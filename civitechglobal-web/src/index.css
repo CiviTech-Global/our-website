@@ -1513,9 +1513,281 @@ body:has([data-app-shell]) #enamad-seal {
   .app-well,
   .app-raised,
   .glass,
+  .liquid-glass,
+  .spotlight-card,
+  .holo-card,
   .card-edge,
   .primary-pill,
   .glass-pill {
     border: 1px solid CanvasText;
   }
+}
+
+/* ===========================================================================
+   Bagh 2.0 — the Noor materials
+   ===========================================================================
+   The garden, rendered in light. These are additive materials for the 2026
+   redesign: the tokens and the existing classes above are untouched, so a
+   page can adopt the new materials one section at a time.
+
+   - .liquid-glass      the glass capsule's successor: brighter edge light,
+                        saturation lifted, blur kept cheap (8px)
+   - .spotlight-card    a card whose border and interior answer the pointer
+                        via --mouse-x / --mouse-y (SpotlightCard.tsx)
+   - .holo-card         the floating glass telemetry card in the hero
+   - .bagh-noor-stage   the hero's ground when the 3D scene stands on it
+   - .aurora-band       the deep band's top-edge glow (footer, page closers)
+
+   Every one of them degrades: forced colours get real borders (above),
+   reduced motion stills what moves, and none of them is load-bearing for
+   reading the page. */
+
+/* ---- Lenis ----------------------------------------------------------------
+   The library's own recommendations: the scrolling element stops forcing
+   smooth behaviour (Lenis animates the scroll position itself), and a
+   stopped Lenis holds the page still. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ---- Liquid glass ----------------------------------------------------------
+   The navbar capsule and the floating chrome. The old .glass blur (8px)
+   stays on cards; this adds the saturation lift and the 1px top-edge light
+   that reads as a real sheet of glass without a 20px blur the mid-range
+   phones in the audience would pay for in frames. */
+.liquid-glass {
+  background: color-mix(in oklch, var(--color-surface-50) 72%, transparent);
+  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  border: 1px solid color-mix(in oklch, var(--color-surface-950) 10%, transparent);
+  box-shadow:
+    inset 0 1px 0 oklch(100% 0 0 / 0.35),
+    var(--shadow-app-raised);
+}
+.dark .liquid-glass {
+  background: color-mix(in oklch, var(--color-surface-100) 68%, transparent);
+  border-color: oklch(100% 0 0 / 0.09);
+  box-shadow:
+    inset 0 1px 0 oklch(100% 0 0 / 0.12),
+    var(--shadow-app-raised);
+}
+
+/* ---- Spotlight card --------------------------------------------------------
+   The pointer's position rides in as --mouse-x / --mouse-y (written by
+   SpotlightCard.tsx, no React state). Two layers:
+   ::before — the border: a 1px ring masked out of a radial gradient, so the
+              edge lights up only near the pointer.
+   ::after  — the interior pool: the same radial light, spilled inward.
+   Both sit under the card's content (z-index), and both only arm where a
+   hover can exist. */
+.spotlight-card {
+  position: relative;
+}
+.spotlight-card::before,
+.spotlight-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--duration-slow) var(--ease-expressive);
+  z-index: 0;
+}
+/* The lit edge. Two mask layers exclude the content box from the padding
+   box, leaving a 1px ring that the radial gradient paints. */
+.spotlight-card::before {
+  padding: 1px;
+  background: radial-gradient(
+    260px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    color-mix(in oklch, var(--spotlight-color, var(--color-brand-green-400)) 70%, transparent),
+    transparent 70%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+}
+/* The pool of light inside. */
+.spotlight-card::after {
+  background: radial-gradient(
+    320px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    color-mix(in oklch, var(--spotlight-color, var(--color-brand-green-400)) 9%, transparent),
+    transparent 65%
+  );
+}
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-card:hover::before,
+  .spotlight-card:hover::after {
+    opacity: 1;
+  }
+}
+/* Content above the light: children that establish their own stacking
+   context (a link's hover transform) must not slip under the glow. */
+.spotlight-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---- Holographic card ------------------------------------------------------
+   The floating telemetry cards around the 3D stage. A glass sheet with a
+   specular top edge and a faint accent bleed at one corner — the social
+   campaign's holographic frames, translated into the garden's materials.
+   The float itself is a Framer Motion animation on the element, not here. */
+.holo-card {
+  position: relative;
+  border-radius: 14px;
+  background: color-mix(in oklch, var(--color-surface-50) 78%, transparent);
+  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  border: 1px solid color-mix(in oklch, var(--color-surface-950) 12%, transparent);
+  box-shadow:
+    inset 0 1px 0 oklch(100% 0 0 / 0.4),
+    0 18px 36px -18px oklch(22% 0.03 75 / 0.4);
+  overflow: hidden;
+}
+.holo-card::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklch, var(--color-brand-green-400) 80%, transparent),
+    transparent
+  );
+}
+.dark .holo-card {
+  background: color-mix(in oklch, var(--color-surface-100) 72%, transparent);
+  border-color: oklch(100% 0 0 / 0.1);
+  box-shadow:
+    inset 0 1px 0 oklch(100% 0 0 / 0.14),
+    0 18px 36px -18px oklch(0% 0 0 / 0.7);
+}
+
+/* ---- The Noor stage ---------------------------------------------------------
+   The hero's ground when the 3D scene stands on it: two soft radial breaths
+   (turquoise and lapis) over the plaster, so the WebGL canvas — which is
+   transparent — has an atmosphere to sit in before the first frame renders. */
+.bagh-noor-stage {
+  background:
+    radial-gradient(46rem 30rem at 74% 6%, oklch(72% 0.109 182 / 0.12), transparent 62%),
+    radial-gradient(40rem 26rem at 18% 82%, oklch(55% 0.16 264 / 0.07), transparent 60%),
+    var(--color-ground);
+}
+.dark .bagh-noor-stage {
+  background:
+    radial-gradient(46rem 30rem at 74% 6%, oklch(72% 0.109 182 / 0.14), transparent 62%),
+    radial-gradient(40rem 26rem at 18% 82%, oklch(55% 0.16 264 / 0.1), transparent 60%),
+    var(--color-ground);
+}
+
+/* ---- Aurora band -----------------------------------------------------------
+   A top-edge glow for the deep band: one thin arc of the garden's two accents
+   where the band meets the page. Decorative; the band reads fully without it. */
+.aurora-band {
+  position: relative;
+}
+.aurora-band::before {
+  content: '';
+  position: absolute;
+  inset-inline: 8%;
+  top: -1px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklch, var(--color-brand-green-400) 75%, transparent),
+    color-mix(in oklch, var(--color-brand-amber-300) 75%, transparent),
+    color-mix(in oklch, var(--color-brand-lapis-400) 75%, transparent),
+    transparent
+  );
+  opacity: 0.8;
+}
+
+/* ---- Holo card motion -------------------------------------------------------
+   Three floats, deliberately out of step — equal timing reads as machinery.
+   Amplitude stays under 8px: these cards are atmosphere around the 3D mark,
+   not the show. Reduced motion stills them (global kill-switch); the footer's
+   pause control freezes them mid-flight like every other CSS animation. */
+@keyframes holo-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+.holo-float-a {
+  animation: holo-float 7s ease-in-out infinite;
+}
+.holo-float-b {
+  animation: holo-float 8.5s ease-in-out -2.2s infinite;
+}
+.holo-float-c {
+  animation: holo-float 7.8s ease-in-out -4.1s infinite;
+}
+
+/* The week of demos: four bars rising in sequence, then resting. */
+@keyframes holo-bar {
+  0%,
+  100% {
+    transform: scaleY(0.55);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.holo-bar {
+  height: 100%;
+  transform-origin: bottom;
+  animation: holo-bar 2.6s ease-in-out calc(var(--bar, 0) * 260ms) infinite;
+}
+
+/* The fixed price, filled once the card settles — 2.4s, once. */
+@keyframes holo-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.holo-fill {
+  transform-origin: left;
+  animation: holo-fill 2.4s var(--ease-expressive-enter) 0.6s both;
+}
+[dir='rtl'] .holo-fill {
+  transform-origin: right;
+}
+
+/* The live LED: the app-led token, breathing. */
+@keyframes holo-led {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+.holo-led {
+  animation: holo-led 2.2s ease-in-out infinite;
 }

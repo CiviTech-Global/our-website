@@ -116,6 +116,8 @@ const en: typeof fa = {
     heroSubtitle: 'From consulting and UX design through development, deployment and maintenance — a senior team, a transparent estimate, and staged delivery where you see real progress at every step.',
     heroCtaPrimary: 'Start a project',
     heroCtaSecondary: 'Free consultation',
+    heroSceneLabel:
+      'Interactive 3D scene of the Rayan Tamaddon Jahan Gostar emblem: an eight-fold crystalline core above a living wave field, with luminous orbits around it',
     trustEyebrow: 'Trusted by organisations',
     trustProjects: 'Projects delivered',
     trustCustomers: 'Client organisations',

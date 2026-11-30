@@ -36,6 +36,19 @@ export default defineConfig({
           const vendor = ['react', 'react-dom', 'react-router', 'scheduler'];
           if (vendor.some((name) => id.includes(`/node_modules/${name}/`))) return 'vendor';
           if (id.includes('/node_modules/@tanstack/')) return 'query';
+          // The redesign's two heavy dependencies get chunks of their own so
+          // the landing page never downloads them to paint its first frame:
+          // three.js rides only with the 3D hero (lazy, on demand), and the
+          // motion stack rides with the scroll-choreographed sections that
+          // import it. @types/three is types-only and never reaches a chunk.
+          if (id.includes('/node_modules/three/')) return 'three';
+          if (
+            ['gsap', 'lenis', 'framer-motion', '@gsap/react'].some((name) =>
+              id.includes(`/node_modules/${name}/`)
+            )
+          ) {
+            return 'motion';
+          }
           return undefined;
         },
       },

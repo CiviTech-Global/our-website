@@ -115,6 +115,8 @@ const tr: PartialTranslations = {
     heroSubtitle: 'Danışmanlık ve kullanıcı deneyimi tasarımından geliştirme, devreye alma ve bakıma kadar — kıdemli bir ekip, şeffaf bir maliyet tahmini ve her adımda gerçek ilerlemeyi gördüğünüz aşamalı teslimat.',
     heroCtaPrimary: 'Proje başlatın',
     heroCtaSecondary: 'Ücretsiz danışmanlık',
+    heroSceneLabel:
+      'Rayan Tamaddon Jahan Gostar ambleminin 3B sahnesi: canlı dalga alanının üzerinde sekiz köşeli kristal çekirdek, etrafında ışıklı yörüngeler',
     trustEyebrow: 'Kurumların güveni',
     trustProjects: 'Teslim edilen proje',
     trustCustomers: 'Müşteri kurumu',

@@ -109,6 +109,8 @@ const es: PartialTranslations = {
     heroSubtitle: 'De la consultoría y el diseño UX al desarrollo, la puesta en producción y el mantenimiento: un equipo senior, una estimación transparente y una entrega por etapas en la que ve un progreso real en cada paso.',
     heroCtaPrimary: 'Iniciar un proyecto',
     heroCtaSecondary: 'Asesoría gratuita',
+    heroSceneLabel:
+      'Escena 3D interactiva del emblema de Rayan Tamaddon Jahan Gostar: un núcleo cristalino octogonal sobre un campo de ondas vivo, rodeado de órbitas luminosas',
     trustEyebrow: 'La confianza de organizaciones',
     trustProjects: 'Proyectos entregados',
     trustCustomers: 'Organizaciones clientes',

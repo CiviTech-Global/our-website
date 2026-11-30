@@ -105,6 +105,8 @@ const de: PartialTranslations = {
     heroSubtitle: 'Von Beratung und UX-Design über Entwicklung, Rollout und Wartung – ein erfahrenes Team, eine transparente Schätzung und eine gestufte Lieferung, bei der Sie bei jedem Schritt echten Fortschritt sehen.',
     heroCtaPrimary: 'Projekt starten',
     heroCtaSecondary: 'Kostenlose Beratung',
+    heroSceneLabel:
+      'Interaktive 3D-Szene des Emblems von Rayan Tamaddon Jahan Gostar: ein achteckiger Kristallkern über einem lebendigen Wellenfeld, umgeben von leuchtenden Orbits',
     trustEyebrow: 'Vertrauen von Organisationen',
     trustProjects: 'Gelieferte Projekte',
     trustCustomers: 'Kundenorganisationen',
