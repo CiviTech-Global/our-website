@@ -6,6 +6,7 @@ import { generateTrackingCode } from './insurance-request.service.js';
 import { PUBLIC_LISTING_WHERE } from './moderation.js';
 import { notifySafely } from './notifications.service.js';
 import { activeDriver, driverByName } from './payment/index.js';
+import { postSettlementForReference } from './payment/settlement.service.js';
 import { beneficiarySplit, partnerCommissionPercent } from './payment/partner-split.js';
 
 /**
@@ -435,6 +436,9 @@ export async function confirmPayment(reference: string, buyerId?: string) {
   const order = intent.order;
 
   if (intent.status === 'SUCCEEDED') {
+    // Idempotent no-op after the first posting; covers a settlement the
+    // gateway callback already recorded as paid without posting the books.
+    await postSettlementForReference(reference);
     return { status: intent.status, orderId: intent.orderId };
   }
 
@@ -450,6 +454,8 @@ export async function confirmPayment(reference: string, buyerId?: string) {
   });
 
   if (result.status === 'SUCCEEDED') {
+    await postSettlementForReference(reference);
+
     // Conditional on the status at the moment of writing, not the one read
     // before the gateway call. The buyer can cancel in another tab while the
     // gateway is answering; an unconditional write would then mark a cancelled

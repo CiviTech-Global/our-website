@@ -45,7 +45,9 @@ services:
     # The base file reads civitechglobal-server/.env, which does not exist on
     # the server. Everything the API needs is set explicitly below.
     env_file: !reset []
-    environment:
+    # Anchored: the worker service below runs the same codebase against the
+    # same services and needs this exact environment, plus QUEUE_ENABLED.
+    environment: &api_environment
       NODE_ENV: "{{ node_env }}"
       PORT: "5000"
       # Product features (group_vars "Product features"). Set explicitly: unset
@@ -140,6 +142,10 @@ services:
       # bills, freelance payment requests); the partner's share is split to
       # their payout Sheba at the gateway (multiplexing).
       PAYMENT_PARTNER_COMMISSION_PERCENT: "{{ payment_partner_commission_percent }}"
+      # Email/member-SMS sends are enqueued for the worker service below
+      # instead of being sent in-request. When the queue is unreachable the
+      # API degrades to the old in-request send on its own.
+      QUEUE_ENABLED: "true"
       # The Android app: its version floor and latest release, and where it
       # can be had (capabilities.routes.ts). Empty means not set yet.
       MOBILE_MIN_VERSION: "{{ mobile_min_version }}"
@@ -166,6 +172,23 @@ services:
       resources:
         limits:
           memory: 512M
+
+  # The background worker (W3): drains the mail/sms/scheduled BullMQ queues.
+  # Same image and environment as the api — it calls the same provider
+  # modules — with the worker entrypoint from the base compose file.
+  worker:
+    build: !reset null        # deploy the CI image; never build on the server
+    image: {{ image_api }}
+    env_file: !reset []
+    environment:
+      <<: *api_environment
+      QUEUE_ENABLED: "true"
+    healthcheck:
+      disable: true
+    deploy:
+      resources:
+        limits:
+          memory: 256M
 
   # No bot service. The base compose file does not define one either; see the
   # note there. Nothing Telegram-based is deployed.

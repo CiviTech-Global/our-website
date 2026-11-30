@@ -5,6 +5,7 @@ import { redis } from '../../config/redis.js';
 import { sha256Hex } from '../../utils/hash.js';
 import { normalizeIranMobile } from '../../utils/persian.js';
 import { canSendSms, smsProvider } from './index.js';
+import { enqueueSms } from '../../worker/queues.js';
 import {
   SMS_TEMPLATES,
   SmsLinkError,
@@ -138,7 +139,23 @@ export async function sendSms(kind: SmsKind, target: SmsTarget, tokens: SmsToken
 
 /** Background send: never throws, never delays the caller. */
 export function sendSmsSafely(kind: SmsKind, target: SmsTarget, tokens: SmsTokens): void {
-  sendSms(kind, target, tokens).catch((error) => {
+  dispatchInBackground(kind, target, tokens).catch((error) => {
+    logger.error({ err: error, kind }, 'SMS dispatch crashed');
+  });
+}
+
+/**
+ * Queued when the worker runs (QUEUE_ENABLED), sent in-process when it does
+ * not. The worker's processor calls this same sendSms, so the daily cap, the
+ * template checks and the SmsMessage log row are identical on both paths —
+ * the queue changes WHERE the text leaves from, never how. Codes never come
+ * through here: they are awaited in-request by their callers on purpose.
+ */
+async function dispatchInBackground(kind: SmsKind, target: SmsTarget, tokens: SmsTokens): Promise<void> {
+  // `.catch(() => false)` is belt-and-braces: enqueueSms promises never to
+  // throw, and a queue hiccup must degrade to a direct send, not lose the text.
+  if (await enqueueSms(kind, target, tokens).catch(() => false)) return;
+  await sendSms(kind, target, tokens).catch((error) => {
     logger.error({ err: error, kind }, 'SMS dispatch crashed');
   });
 }

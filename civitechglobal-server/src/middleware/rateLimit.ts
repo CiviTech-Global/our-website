@@ -186,6 +186,26 @@ export const projectRespondRateLimiter = rateLimit({
 });
 
 /**
+ * The public event beacon (POST /events, W7).
+ *
+ * Higher-frequency than a form submission — every shop page view fires one —
+ * so the window is short and the ceiling generous; but it is still an
+ * unauthenticated write per call, and an unbounded one would let a script
+ * invent a merchant's traffic wholesale. Two a second sustained is far above
+ * what one browsing person produces.
+ */
+export const publicEventRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 120,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  keyGenerator,
+  message: rateLimitMessage,
+  store: createStore('rl:events:'),
+  passOnStoreError: true,
+});
+
+/**
  * Every API call. 300 per 15 minutes is ample for a person, but a developer's
  * browser and a screenshot script share 127.0.0.1, and hot reloads plus
  * StrictMode's double effects burn through it in minutes — so outside

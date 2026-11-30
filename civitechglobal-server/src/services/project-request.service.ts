@@ -12,6 +12,8 @@ import {
 } from './client-identity.service.js';
 import { removeFile, storeFiles, type IncomingFile } from './attachment.service.js';
 import { generateTrackingCode, isUniqueViolation } from './insurance-request.service.js';
+import { resolveIntakeBusinessId } from './business-overview.service.js';
+import { captureAttribution, type AttributionInput } from './attribution.service.js';
 
 /**
  * Intake for software project enquiries.
@@ -55,6 +57,12 @@ export interface ProjectRequestInput {
 
   ndaRequired: boolean;
   clientNotes?: string;
+
+  /** Optional shared-Business link; honoured only for a member/owner — see resolveIntakeBusinessId. */
+  businessId?: string;
+
+  /** Where the visitor came from (W7); recorded against the created request. */
+  attribution?: AttributionInput;
 }
 
 export interface SubmitResult {
@@ -65,13 +73,16 @@ export interface SubmitResult {
 
 export async function submitRequest(
   input: ProjectRequestInput,
-  files: IncomingFile[]
+  files: IncomingFile[],
+  /** The signed-in caller, when there is one. Guests have none and their businessId is ignored. */
+  userId?: string
 ): Promise<SubmitResult> {
   // Cheap, order-dependent validation first: there is no point writing 25 MB
   // to disk for a caller who is over their daily limit.
   const email = normalizeEmail(input.email);
   const phone = normalizePhone(input.phone);
   assertBudgetIsCoherent(input);
+  const businessId = await resolveIntakeBusinessId(userId, input.businessId);
 
   const stored = await storeFiles(files);
 
@@ -80,7 +91,7 @@ export async function submitRequest(
       const identity = await resolveIdentity(tx, { email, phone });
       await assertWithinRateLimits(tx, identity);
 
-      const request = await createWithUniqueTrackingCode(tx, identity.id, email, phone, input, stored);
+      const request = await createWithUniqueTrackingCode(tx, identity.id, email, phone, input, stored, businessId);
       await recordRequest(tx, identity.id);
 
       return {
@@ -89,6 +100,9 @@ export async function submitRequest(
         attachmentCount: stored.length,
       };
     });
+    // Where this lead came from (W7). After the transaction so the row can
+    // point at the committed request; non-fatal by design.
+    await captureAttribution(input.attribution, { projectRequestId: result.id }, userId);
     sendSmsSafely('received', { phone }, { token: result.trackingCode, token2: 'پروژه' });
     return result;
   } catch (error) {
@@ -119,7 +133,8 @@ async function createWithUniqueTrackingCode(
   email: string,
   phone: string,
   input: ProjectRequestInput,
-  stored: Awaited<ReturnType<typeof storeFiles>>
+  stored: Awaited<ReturnType<typeof storeFiles>>,
+  businessId: string | null
 ) {
   // Same three-attempt retry as the insurance flow: a collision in a 28-symbol
   // 10-character space is not expected, but P2002 is the only correct way to
@@ -156,6 +171,7 @@ async function createWithUniqueTrackingCode(
           engagementModel: input.engagementModel,
           ndaRequired: input.ndaRequired,
           clientNotes: input.clientNotes,
+          businessId,
           attachments: {
             create: stored.map((file) => ({
               originalName: file.originalName,

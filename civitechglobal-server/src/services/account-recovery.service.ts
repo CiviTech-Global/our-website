@@ -5,6 +5,7 @@ import { env } from '../config/env.js';
 import { logger } from '../config/logger.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { emailProvider } from './email/index.js';
+import { enqueueEmail } from '../worker/queues.js';
 import { hashPassword } from '../utils/password.js';
 import { sha256Hex } from '../utils/hash.js';
 import { emailLookupHash } from './auth.service.js';
@@ -90,6 +91,11 @@ async function redeemToken(rawToken: string, purpose: UserTokenPurpose) {
  * the enumeration leak the generic response exists to prevent.
  */
 async function sendQuietly(to: string, subject: string, text: string): Promise<void> {
+  // Queued when the worker runs (QUEUE_ENABLED): the send then happens off the
+  // request path, with BullMQ's retries. Queue off or unreachable returns
+  // false and falls through to the old in-request send, so a Redis outage
+  // never costs a reset link.
+  if (await enqueueEmail({ to, subject, text })) return;
   try {
     await emailProvider().send({ to, subject, text });
   } catch (error) {

@@ -8,6 +8,8 @@ import { logger } from '../config/logger.js';
 import { sha256Hex } from '../utils/hash.js';
 import { toPage } from '../utils/page.js';
 import { generateTrackingCode } from './insurance-request.service.js';
+import { resolveIntakeBusinessId } from './business-overview.service.js';
+import { captureAttribution, type AttributionInput } from './attribution.service.js';
 
 /**
  * Consultation requests.
@@ -38,6 +40,10 @@ export interface ConsultationInput {
   background?: string;
   expertSlug?: string;
   availability: AvailabilityInput[];
+  /** Optional shared-Business link; honoured only for a member/owner — see resolveIntakeBusinessId. */
+  businessId?: string;
+  /** Where the visitor came from (W7); recorded against the created request. */
+  attribution?: AttributionInput;
 }
 
 /** Midnight UTC for a yyyy-mm-dd, which is what a @db.Date column stores. */
@@ -61,7 +67,7 @@ function assertNotPast(day: Date, now: Date): void {
 
 const MAX_WINDOWS = 6;
 
-export async function createRequest(input: ConsultationInput, now = new Date()) {
+export async function createRequest(input: ConsultationInput, now = new Date(), userId?: string) {
   if (input.availability.length === 0) {
     throw new AppError('حداقل یک بازهٔ زمانی برای تماس انتخاب کنید.', 400);
   }
@@ -97,6 +103,7 @@ export async function createRequest(input: ConsultationInput, now = new Date()) 
   }
 
   const phone = input.phone.trim();
+  const businessId = await resolveIntakeBusinessId(userId, input.businessId);
   const created = await prisma.consultationRequest.create({
     data: {
       trackingCode: generateTrackingCode(),
@@ -109,12 +116,15 @@ export async function createRequest(input: ConsultationInput, now = new Date()) 
       goal: input.goal?.trim() || null,
       background: input.background?.trim() || null,
       expertId,
+      businessId,
       availability: { create: windows },
     },
     select: { id: true, trackingCode: true, createdAt: true },
   });
 
   logger.info({ requestId: created.id, topic: input.topic, expertId }, 'Consultation requested');
+  // Where this lead came from (W7); non-fatal by design — see captureAttribution.
+  await captureAttribution(input.attribution, { consultationRequestId: created.id }, userId);
   sendSmsSafely('received', { phone }, { token: created.trackingCode, token2: 'مشاوره' });
   // An expert with an account hears that somebody asked for them by name.
   if (expertUserId) {

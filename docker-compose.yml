@@ -60,6 +60,10 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-civitech}:${POSTGRES_PASSWORD:-civitech}@postgres:5432/${POSTGRES_DB:-civitechglobal}
       REDIS_URL: redis://redis:6379
+      # Email/SMS sends go through the worker below instead of the request
+      # path. Stated explicitly so the switch is visible; when off (or when
+      # the queue is unreachable) the API falls back to sending in-request.
+      QUEUE_ENABLED: "true"
     ports:
       # Loopback only. nginx (the web service, or a host nginx in production)
       # is the single public listener; an API reachable on 0.0.0.0 lets a
@@ -70,6 +74,33 @@ services:
       # writable layer and every redeploy destroys them — which is exactly what
       # happened until it was caught. The path matches UPLOAD_DIR's default.
       - uploads:/app/storage/project-attachments
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  # The background worker (W3): BullMQ consumers for the mail, sms and
+  # scheduled queues on the same Redis. Same image as the api, different
+  # entrypoint. No ports: it serves nobody, it only drains queues.
+  worker:
+    build:
+      context: ./civitechglobal-server
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    command: ["node", "dist/worker/index.js"]
+    env_file:
+      - ./civitechglobal-server/.env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-civitech}:${POSTGRES_PASSWORD:-civitech}@postgres:5432/${POSTGRES_DB:-civitechglobal}
+      REDIS_URL: redis://redis:6379
+      QUEUE_ENABLED: "true"
+    # The image's baked-in HEALTHCHECK probes the API's HTTP port, which the
+    # worker does not listen on; liveness here is the restart policy's job.
+    healthcheck:
+      disable: true
     depends_on:
       postgres:
         condition: service_healthy

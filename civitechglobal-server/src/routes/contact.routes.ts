@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { authenticate } from '../middleware/authenticate.js';
+import { authenticate, optionalAuth } from '../middleware/authenticate.js';
 import { requirePermission } from '../middleware/requirePermission.js';
 import { PERMISSIONS } from '../auth/permissions.js';
 import { AppError } from '../middleware/errorHandler.js';
@@ -19,11 +19,16 @@ import * as contact from '../services/contact.service.js';
  * account, and staff answer from the panel.
  */
 
+const TICKET_CATEGORIES = ['GENERAL', 'SUPPORT', 'SALES', 'BILLING', 'ABUSE'] as const;
+
 const contactSchema = z.object({
   name: z.string().trim().min(2, 'نام الزامی است').max(120),
   email: z.string().trim().toLowerCase().email('ایمیل معتبر نیست'),
   subject: z.string().trim().max(200).optional(),
   message: z.string().trim().min(10, 'پیام خود را کمی کامل‌تر بنویسید').max(5000),
+  // What the sender says this is (W9). Optional: the form may not ask, and
+  // staff can recategorise from the inbox either way.
+  category: z.enum(TICKET_CATEGORIES).optional(),
 });
 
 /** Ten characters from the unambiguous alphabet, however it was typed. */
@@ -38,10 +43,15 @@ const trackingCodeSchema = z.object({
 const router = Router();
 
 // Public. Same budget as an insurance submission: cheap to serve, but an
-// unauthenticated write a bot would happily repeat.
-router.post('/', insuranceSubmitRateLimiter, validate(contactSchema), async (req, res, next) => {
+// unauthenticated write a bot would happily repeat. optionalAuth so a ticket
+// from a signed-in member is linked to their account (W9); guests still get
+// their tracking code.
+router.post('/', insuranceSubmitRateLimiter, optionalAuth, validate(contactSchema), async (req, res, next) => {
   try {
-    const created = await contact.submitTicket(req.body as z.infer<typeof contactSchema>);
+    const created = await contact.submitTicket({
+      ...(req.body as z.infer<typeof contactSchema>),
+      userId: req.user?.userId,
+    });
     successResponse(
       res,
       created,
@@ -92,6 +102,12 @@ const listQuerySchema = z.object({
     .enum(['true', 'false'])
     .optional()
     .transform((value) => value === 'true'),
+  category: z.enum(TICKET_CATEGORIES).optional(),
+  // The SLA view: deadline passed, still no first reply.
+  breached: z
+    .enum(['true', 'false'])
+    .optional()
+    .transform((value) => value === 'true'),
 });
 
 router.get('/', validate({ query: listQuerySchema }), async (req, res, next) => {
@@ -122,6 +138,7 @@ const updateSchema = z.object({
   read: z.boolean().optional(),
   status: z.enum(['OPEN', 'ANSWERED', 'CLOSED']).optional(),
   internalNotes: z.string().trim().max(5000).optional(),
+  category: z.enum(TICKET_CATEGORIES).optional(),
 });
 
 router.patch('/:id', validate(updateSchema), async (req, res, next) => {

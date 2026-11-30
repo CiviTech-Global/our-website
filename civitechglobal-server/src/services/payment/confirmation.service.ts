@@ -5,6 +5,7 @@ import { AppError } from '../../middleware/errorHandler.js';
 import { confirmPayment as confirmOrderPayment } from '../trademaster-order.service.js';
 import { confirmPayment as confirmSubscriptionPayment } from '../billing/subscription.service.js';
 import { confirmPayment as confirmPaymentRequest } from './payment-request.service.js';
+import { postSettlementForReference } from './settlement.service.js';
 
 /**
  * Confirming a payment from the gateway's callback.
@@ -28,12 +29,23 @@ export async function confirmByReference(reference: string): Promise<{ status: P
   });
   if (!intent) throw new AppError('این پرداخت پیدا نشد.', 404);
 
-  if (intent.purpose === 'ORDER') return confirmOrderPayment(reference);
-  if (intent.purpose === 'PAYMENT_REQUEST') return confirmPaymentRequest(reference);
+  let result: { status: PaymentStatus };
+  if (intent.purpose === 'ORDER') result = await confirmOrderPayment(reference);
+  else if (intent.purpose === 'PAYMENT_REQUEST') result = await confirmPaymentRequest(reference);
   // SUBSCRIPTION rows are scoped to their payer everywhere else; the callback
   // recovers the payer from the intent itself rather than trusting a session.
-  if (!intent.payerUserId) throw new AppError('این پرداخت پیدا نشد.', 404);
-  return confirmSubscriptionPayment(reference, intent.payerUserId);
+  else {
+    if (!intent.payerUserId) throw new AppError('این پرداخت پیدا نشد.', 404);
+    result = await confirmSubscriptionPayment(reference, intent.payerUserId);
+  }
+
+  // Settled money gets books: a balanced ledger posting plus a RevenueEntry.
+  // Called on every SUCCEEDED answer, including the short-circuit ones — the
+  // posting is idempotent (see settlement.service.ts), so a refresh or a
+  // second callback cannot double-post, and a posting that failed earlier is
+  // retried here rather than lost.
+  if (result.status === 'SUCCEEDED') await postSettlementForReference(reference);
+  return result;
 }
 
 /**

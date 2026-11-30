@@ -10,6 +10,17 @@ import { userRepository } from '../database/prisma/repositories/user.repository.
  * business. Each intake now reports a total and, more usefully, how many of
  * those are still waiting on somebody here.
  */
+/**
+ * BigInt does not survive JSON.stringify; the recent-lead rows carry the W4
+ * money columns, so the amounts cross as decimal strings — the same
+ * convention every money field already uses on the wire.
+ */
+function serialize<T>(value: T): unknown {
+  return JSON.parse(
+    JSON.stringify(value, (_key, v: unknown) => (typeof v === 'bigint' ? v.toString() : v))
+  );
+}
+
 export async function getAdminDashboard() {
   const [
     totalUsers,
@@ -19,6 +30,9 @@ export async function getAdminDashboard() {
     inProgress,
     completed,
     cancelled,
+    quoted,
+    won,
+    lost,
     recentLeads,
     totalProjects,
     openProjects,
@@ -34,6 +48,9 @@ export async function getAdminDashboard() {
     insuranceRequestRepository.count({ where: { status: 'IN_PROGRESS' } }),
     insuranceRequestRepository.count({ where: { status: 'COMPLETED' } }),
     insuranceRequestRepository.count({ where: { status: 'CANCELLED' } }),
+    insuranceRequestRepository.count({ where: { status: 'QUOTED' } }),
+    insuranceRequestRepository.count({ where: { status: 'WON' } }),
+    insuranceRequestRepository.count({ where: { status: 'LOST' } }),
     insuranceRequestRepository.findManyWithRelations({ take: 5 }),
 
     prisma.projectRequest.count(),
@@ -59,13 +76,18 @@ export async function getAdminDashboard() {
       insurance: { total: totalLeads, open: newLeads },
       messages: { total: totalMessages, open: unreadMessages },
     },
+    // Named keys, never enum ordinal: Postgres appended QUOTED/WON/LOST at
+    // the END of the LeadStatus enum, after CANCELLED.
     leadsByStatus: {
       NEW: newLeads,
       CONTACTED: contacted,
       IN_PROGRESS: inProgress,
       COMPLETED: completed,
       CANCELLED: cancelled,
+      QUOTED: quoted,
+      WON: won,
+      LOST: lost,
     },
-    recentLeads,
+    recentLeads: serialize(recentLeads),
   };
 }

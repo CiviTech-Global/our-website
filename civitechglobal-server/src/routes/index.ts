@@ -26,6 +26,9 @@ import pushRoutes from './push.routes.js';
 import billingRoutes from './billing.routes.js';
 import paymentsRoutes from './payments.routes.js';
 import siteRoutes from './site.routes.js';
+import businessRoutes from './business.routes.js';
+import eventRoutes from './events.routes.js';
+import scorecardRoutes from './scorecard.routes.js';
 
 const router = Router();
 
@@ -37,6 +40,10 @@ router.use('/auth', phoneRoutes);
 // request.routes.ts for why.
 router.use('/requests', requestRoutes);
 router.use('/admin/dashboard', dashboardRoutes);
+// The weekly scorecard (W8). Before '/admin' for the same reason as the demo
+// routes below: that router demands the 'users' permission of everything
+// under it, and the scorecard's readers hold 'analytics'.
+router.use('/admin/scorecard', scorecardRoutes);
 // Before '/admin': that router applies authenticate to everything under it, so
 // mounted after, a request here would be answered 401 by it rather than 404 by
 // the production guard below — which is the difference between 'this does not
@@ -104,6 +111,15 @@ router.use('/work', workRoutes);
 router.use('/bookshop', bookshopRoutes);
 
 router.use('/billing', billingRoutes);
+
+// The shared Business record's staff side: one merchant's footprint, and the
+// team that runs it. Not under /trademaster — the footprint spans modules
+// that are not behind the trademaster flag.
+router.use('/businesses', businessRoutes);
+
+// The public event beacon: views, calls and clicks on a business's pages,
+// feeding the weekly merchant report. Unauthenticated; see events.routes.ts.
+router.use('/events', eventRoutes);
 
 // The payment gateway's callback: unauthenticated by design — the buyer
 // arrives from the gateway's redirect, possibly with no session at all.

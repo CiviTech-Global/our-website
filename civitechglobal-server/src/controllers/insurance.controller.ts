@@ -54,6 +54,18 @@ export async function submitRequest(req: Request, res: Response, next: NextFunct
       phone: req.body.phone,
       answers: req.body.answers,
       email: req.body.email ?? null,
+      businessId: req.body.businessId,
+      userId: req.user?.userId,
+      attribution: {
+        utmSource: req.body.utmSource,
+        utmMedium: req.body.utmMedium,
+        utmCampaign: req.body.utmCampaign,
+        utmTerm: req.body.utmTerm,
+        utmContent: req.body.utmContent,
+        landingPath: req.body.landingPath,
+        // The header, not the body: the client cannot forget to send it.
+        referrer: req.get('referer'),
+      },
     });
     successResponse(res, result, 'درخواست شما با موفقیت ثبت شد.', 201);
   } catch (error) {

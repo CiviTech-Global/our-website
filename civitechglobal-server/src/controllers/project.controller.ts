@@ -59,8 +59,22 @@ export async function submit(req: Request, res: Response, next: NextFunction): P
     );
 
     const result = await requestService.submitRequest(
-      { ...input, website: input.website || undefined },
-      files
+      {
+        ...input,
+        website: input.website || undefined,
+        attribution: {
+          utmSource: input.utmSource,
+          utmMedium: input.utmMedium,
+          utmCampaign: input.utmCampaign,
+          utmTerm: input.utmTerm,
+          utmContent: input.utmContent,
+          landingPath: input.landingPath,
+          // The header, not the payload: the client cannot forget to send it.
+          referrer: req.get('referer'),
+        },
+      },
+      files,
+      req.user?.userId
     );
 
     successResponse(res, result, 'درخواست شما ثبت شد. کد رهگیری را نگه دارید.', 201);

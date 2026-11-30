@@ -18,6 +18,14 @@ enum LeadStatus {
   IN_PROGRESS
   COMPLETED
   CANCELLED
+  /// A price has been put in front of the applicant; the ball is with them.
+  /// (Added by W4; the database appends new values, so pipeline order is
+  /// NEW → CONTACTED → QUOTED → IN_PROGRESS → WON/LOST, not the list order.)
+  QUOTED
+  /// The policy was sold. Carries premiumAmount/commissionAmount.
+  WON
+  /// The applicant said no, or went elsewhere.
+  LOST
 }
 
 /// How a product is sold. SELF_SERVE products publish a real field list and get
@@ -119,6 +127,8 @@ model User {
 
   /// Contact tickets this account has answered.
   contactReplies ContactReply[] @relation("ContactReplyAuthor")
+  /// Contact tickets this account sent while signed in (W9).
+  contactMessagesSent ContactMessage[] @relation("ContactMessageSender")
 
   // ---- Marketplace --------------------------------------------------------
   verification          UserVerification?
@@ -155,6 +165,8 @@ model User {
   businesses         Business[] @relation("BusinessOwner")
   businessesReviewed Business[] @relation("BusinessReviewer")
   businessesOpened   Business[] @relation("BusinessOpener")
+  /// The businesses whose teams this account sits on.
+  businessMemberships BusinessMember[] @relation("BusinessMemberships")
   productsReviewed   Product[]  @relation("ProductReviewer")
   orders             Order[]    @relation("OrderBuyer")
 
@@ -163,6 +175,15 @@ model User {
   awardsMade            MarketplaceAward[]    @relation("AwardedBy")
   paymentRequestsCreated  PaymentRequest[]  @relation("PaymentRequestCreator")
   paymentRequestsReceived PaymentRequest[]  @relation("PaymentRequestPayer")
+
+  /// Revenue entries naming this account, and the ones it recorded by hand.
+  revenueEntries        RevenueEntry[] @relation("RevenueEntryUser")
+  revenueEntriesCreated RevenueEntry[] @relation("RevenueEntryCreator")
+
+  /// Where this account's sign-up and intakes came from (W7).
+  attributions Attribution[] @relation("UserAttributions")
+  /// Actions this account performed on business pages (W7).
+  businessEvents BusinessEvent[] @relation("BusinessEventActor")
   assignedRequests      InsuranceRequest[]    @relation("LeadAssignee")
   consultationsAssigned ConsultationRequest[] @relation("ConsultationAssignee")
 
@@ -453,11 +474,33 @@ model InsuranceRequest {
 
   status LeadStatus @default(NEW)
 
+  // ---- Sales pipeline (W4) -------------------------------------------------
+
+  /// What the policy costs the customer, in IRT (toman) minor units — the
+  /// same convention as PaymentIntent.amount. Set once the lead is QUOTED.
+  premiumAmount BigInt? @map("premium_amount")
+  /// Our commission on the policy, IRT. Becomes a RevenueEntry on WON.
+  commissionAmount BigInt? @map("commission_amount")
+  /// When the sold policy lapses; drives the 30/14/3-day renewal reminders.
+  policyExpiresAt DateTime? @map("policy_expires_at")
+  /// When `status` last changed — the pipeline's aging clock. Set by the
+  /// service on every transition; null on rows that predate the field.
+  statusChangedAt DateTime? @map("status_changed_at")
+  /// How many renewal reminders have already gone out for the current
+  /// policy, so the worker does not send the 30-day one twice.
+  renewalRemindersSent Int @default(0) @map("renewal_reminders_sent")
+
   // Row-level ownership: null means the lead sits in the unassigned pool.
   // ADMIN principals only see/act on leads assigned to them or unassigned;
   // SUPER_ADMIN sees/acts on all leads regardless of this field.
   assignedToId String? @map("assigned_to_id")
   assignedTo   User?   @relation("LeadAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  /// The business this enquiry is for, when the applicant attached one they
+  /// belong to. Optional, and SetNull so removing a business never removes
+  /// the enquiry with it.
+  businessId String?   @map("business_id")
+  business   Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -466,12 +509,17 @@ model InsuranceRequest {
   category    InsuranceCategory?    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   subcategory InsuranceSubcategory? @relation(fields: [subcategoryId], references: [id], onDelete: Restrict)
 
+  attribution Attribution?
+
   @@index([status])
   @@index([createdAt])
   @@index([phoneNumberHash])
   @@index([assignedToId])
   @@index([productId])
   @@index([source])
+  @@index([businessId])
+  /// The renewal sweep: WON rows approaching policyExpiresAt.
+  @@index([status, policyExpiresAt])
   @@map("insurance_requests")
 }
 
@@ -664,8 +712,15 @@ model ProjectRequest {
   assignedToId String? @map("assigned_to_id")
   assignedTo   User?   @relation("AssignedProjectRequests", fields: [assignedToId], references: [id], onDelete: SetNull)
 
+  /// The business this brief is for, when the client attached one they belong
+  /// to. Optional, and SetNull so removing a business never removes the brief.
+  businessId String?   @map("business_id")
+  business   Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+
   attachments ProjectAttachment[]
   proposals   ProjectProposal[]
+
+  attribution Attribution?
 
   createdAt DateTime @default(now()) @map("createdAt")
   updatedAt DateTime @updatedAt @map("updatedAt")
@@ -674,6 +729,7 @@ model ProjectRequest {
   @@index([createdAt])
   @@index([identityId])
   @@index([assignedToId])
+  @@index([businessId])
   @@map("project_requests")
 }
 
@@ -1018,6 +1074,17 @@ enum TicketStatus {
   CLOSED
 }
 
+/// What kind of ticket a contact message is (W9). Default GENERAL: the
+/// public form does not ask, so staff recategorise from the inbox.
+/// ABUSE exists so fraud/dispute reports route to trust and safety.
+enum TicketCategory {
+  GENERAL
+  SUPPORT
+  SALES
+  BILLING
+  ABUSE
+}
+
 model ContactMessage {
   id String @id @default(cuid())
 
@@ -1043,6 +1110,25 @@ model ContactMessage {
   handledAt     DateTime? @map("handled_at")
   internalNotes String?   @map("internal_notes")
 
+  /// The business this message is about, when it could be tied to one. Set by
+  /// staff or the backfill — the public form stays as it was.
+  businessId String?   @map("business_id")
+  business   Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+
+  // ---- Ticketing (W9) ------------------------------------------------------
+
+  category TicketCategory @default(GENERAL)
+
+  /// The account the sender was signed in with, when there was one. SetNull:
+  /// the ticket must outlive the account, like the replies do.
+  userId String? @map("user_id")
+  user   User?   @relation("ContactMessageSender", fields: [userId], references: [id], onDelete: SetNull)
+
+  /// When a first reply is due — the SLA clock for the queue.
+  slaDueAt DateTime? @map("sla_due_at")
+  /// When staff first replied; with createdAt, the response-time metric.
+  firstRespondedAt DateTime? @map("first_responded_at")
+
   replies ContactReply[]
 
   createdAt DateTime @default(now()) @map("createdAt")
@@ -1051,6 +1137,9 @@ model ContactMessage {
   @@index([createdAt])
   @@index([emailHash])
   @@index([status, createdAt])
+  @@index([businessId])
+  /// The SLA sweep: open tickets nearing slaDueAt.
+  @@index([status, slaDueAt])
   @@map("contact_messages")
 }
 
@@ -2363,15 +2452,23 @@ model ConsultationRequest {
   assignedToId String? @map("assigned_to_id")
   assignedTo   User?   @relation("ConsultationAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
 
+  /// The business this consultation is for, when the asker attached one they
+  /// belong to. Optional, and SetNull like every other business link.
+  businessId String?   @map("business_id")
+  business   Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+
   contactedAt DateTime? @map("contacted_at")
   /// When the conversation was actually fixed for, once it is.
   scheduledAt DateTime? @map("scheduled_at")
+
+  attribution Attribution?
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@index([status, createdAt])
   @@index([expertId])
+  @@index([businessId])
   @@map("consultation_requests")
 }
 
@@ -2506,8 +2603,24 @@ model Business {
   products Product[]
   orders   Order[]
 
+  /// The people who work for this business, beyond the owner.
+  members BusinessMember[]
+
   jobPosts          JobPost[]          @relation("BusinessJobPosts")
   freelanceProjects FreelanceProject[] @relation("BusinessProjects")
+
+  // The rest of the business's footprint across the platform. All optional
+  // links, set at intake or by the backfill; see BusinessMember above.
+  insuranceRequests     InsuranceRequest[]
+  projectRequests       ProjectRequest[]
+  consultationRequests  ConsultationRequest[]
+  services              Service[]
+  contactMessages       ContactMessage[]
+  companies             Company[]
+  revenueEntries        RevenueEntry[]
+
+  /// Views, calls, messages… on this business's pages (W7).
+  events BusinessEvent[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -2524,6 +2637,44 @@ model Business {
   @@index([name(ops: raw("gin_trgm_ops"))], map: "businesses_name_trgm_idx", type: Gin)
   @@index([featured, createdAt])
   @@map("businesses")
+}
+
+/// What a member of a business's team may do for it.
+///
+/// OWNER is reserved for the account `Business.ownerId` names; the desk hands
+/// out MANAGER and STAFF. Kept small on purpose — finer-grained rights are a
+/// later decision, and an enum nobody uses yet is easier to extend than one
+/// with half-wired values.
+enum BusinessMemberRole {
+  OWNER
+  MANAGER
+  STAFF
+}
+
+/// One person on a business's team.
+///
+/// Complements `Business.ownerId` rather than replacing it: the owner remains
+/// the one accountable account, and this is everyone they have brought in to
+/// help run the shop. An intake form may attach a request to a business only
+/// when the person filing it is a member here (or the owner) — see
+/// services/business-overview.service.ts.
+model BusinessMember {
+  id String @id @default(cuid())
+
+  businessId String   @map("business_id")
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  userId String @map("user_id")
+  user   User   @relation("BusinessMemberships", fields: [userId], references: [id], onDelete: Cascade)
+
+  role BusinessMemberRole @default(STAFF)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([businessId, userId])
+  @@index([userId])
+  @@map("business_members")
 }
 
 /// What kind of business a shop is: the guild list (اصناف).
@@ -2978,9 +3129,21 @@ model PaymentRequest {
   title       String
   description String?
 
-  /// Frozen at creation.
+  /**
+   * Frozen at creation. When the request carries line items it is their sum
+   * plus `vatAmount`, computed by the server at issue — never sent by a client.
+   */
   amount   BigInt
   currency String @default("IRT")
+
+  /// VAT on the invoice, when it applies — سامانه مودیان readiness [verify].
+  /// Already inside `amount`; kept apart so the invoice can show it as a line.
+  vatAmount BigInt? @map("vat_amount")
+
+  /// Which revenue stream a settled payment is booked to, when staff say so
+  /// at issue. Null: derived from the links — a consultation bills its
+  /// commission, an award a freelance fee, anything else is software work.
+  revenueStream RevenueStream? @map("revenue_stream")
 
   /// The partner's share, settled to this Sheba at the gateway. Null: the
   /// whole amount settles to the platform account.
@@ -3012,11 +3175,37 @@ model PaymentRequest {
   /// tried twice is two attempts.
   intents PaymentIntent[]
 
+  /// The invoice lines, when it was issued as an itemised invoice.
+  items PaymentRequestItem[]
+
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@index([payerUserId])
   @@map("payment_requests")
+}
+
+/**
+ * One line of an itemised invoice — a W6 addition; a request without items
+ * is the one-line bill it always was. The parent's `amount` stays the frozen
+ * total: SUM(quantity * unitAmount) + vatAmount, computed at issue so a total
+ * can never drift from the lines that make it up (the Order/OrderItem rule).
+ */
+model PaymentRequestItem {
+  id String @id @default(cuid())
+
+  paymentRequestId String         @map("payment_request_id")
+  paymentRequest   PaymentRequest @relation(fields: [paymentRequestId], references: [id], onDelete: Cascade)
+
+  description String
+  quantity    Int    @default(1)
+  /// IRT per unit, frozen at issue.
+  unitAmount  BigInt @map("unit_amount")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([paymentRequestId])
+  @@map("payment_request_items")
 }
 
 // ---------------------------------------------------------------------------
@@ -3183,13 +3372,20 @@ model Company {
   /// «شناسهٔ ملی» of the legal entity. Unique: one company, one account.
   nationalId String? @unique @map("national_id")
 
+  /// The employer's public company page. One per account.
   jobs              JobPost[]
   projects          FreelanceProject[] @relation("CompanyProjects")
   planSubscriptions PlanSubscription[]
 
+  /// The business this company page belongs to, when the two are the same
+  /// organisation. Link, don't merge — see business-systems/06 §2.
+  businessId String?   @map("business_id")
+  business   Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
+  @@index([businessId])
   @@map("companies")
 }
 
@@ -3455,6 +3651,11 @@ model Service {
   featuredAt DateTime?    @map("featured_at")
   viewCount  Int          @default(0) @map("view_count")
 
+  /// The business this service is sold under, when the seller attached one
+  /// they belong to. Optional, and SetNull like every other business link.
+  businessId String?   @map("business_id")
+  business   Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+
   packages ServicePackage[]
   extras   ServiceExtra[]
   images   ServiceImage[]
@@ -3467,6 +3668,7 @@ model Service {
   @@index([ownerId])
   @@index([workCategoryId])
   @@index([featured, state])
+  @@index([businessId])
   @@map("services")
 }
 
@@ -4037,4 +4239,248 @@ model SiteSetting {
   updatedById String? @map("updated_by_id")
 
   @@map("site_settings")
+}
+
+
+// ---------------------------------------------------------------------------
+// Revenue record + double-entry ledger (W5)
+//
+// RevenueEntry is the flat "where did money come from" table the scorecard and
+// the monthly profit report read; staff can hand-enter rows before the ledger
+// is wired to payments. The ledger is the append-only double-entry truth:
+// every money movement is a LedgerTransaction whose LedgerEntries balance
+// (debits = credits). Balance enforcement is service-level — by design there
+// are no triggers, and no updatedAt anywhere below: mistakes are corrected by
+// a reversing transaction, never by editing. See
+// business-systems/07-payments-and-ledger.md §3.
+// ---------------------------------------------------------------------------
+
+/// Which line of the business a revenue row belongs to.
+enum RevenueStream {
+  BUSINESS_PLAN
+  USER_PLAN
+  MARKETPLACE_COMMISSION
+  CONSULTATION_COMMISSION
+  FREELANCE_FEE
+  BOOST
+  INSURANCE_COMMISSION
+  SOFTWARE
+}
+
+/// One recognised piece of revenue — hand-entered by staff today, posted
+/// automatically from the ledger later. Same table either way, so the reports
+/// do not change when automation lands.
+model RevenueEntry {
+  id String @id @default(cuid())
+
+  stream RevenueStream
+
+  /// IRT (toman), matching PaymentIntent.amount.
+  amount BigInt
+
+  /// Who the revenue is from, when it belongs to a business or a user.
+  /// SetNull both: revenue already earned must not vanish with the account.
+  businessId String?   @map("business_id")
+  business   Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+
+  userId String? @map("user_id")
+  user   User?   @relation("RevenueEntryUser", fields: [userId], references: [id], onDelete: SetNull)
+
+  /// Free-text origin: 'manual', 'payment', a tracking code — whatever lets a
+  /// human trace the row back to where it came from.
+  source      String?
+  description String?
+
+  /// When the money was earned — may be before the row was entered.
+  occurredAt DateTime @map("occurred_at")
+
+  /// The staff account that recorded it, when entered by hand.
+  createdById String? @map("created_by_id")
+  createdBy   User?   @relation("RevenueEntryCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([stream, occurredAt])
+  @@index([businessId])
+  @@map("revenue_entries")
+}
+
+/// The five account classes of ordinary bookkeeping.
+enum LedgerAccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  REVENUE
+  EXPENSE
+}
+
+/// A named account in the chart of accounts, e.g. `asset:gateway-clearing`,
+/// `revenue:commission:orders`, `liability:payable:business:<id>`.
+model LedgerAccount {
+  id String @id @default(cuid())
+
+  code String @unique
+  name String
+  type LedgerAccountType
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  entries LedgerEntry[]
+
+  @@map("ledger_accounts")
+}
+
+/// One business event in the books: a payment, a refund, a payout, an
+/// adjustment. Append-only — no updatedAt on purpose.
+model LedgerTransaction {
+  id String @id @default(cuid())
+
+  memo String?
+
+  /// What produced it: 'payment_intent', 'payout', … plus that row's id.
+  /// Plain strings rather than a FK, so any module can post without the
+  /// ledger knowing its tables.
+  referenceType String? @map("reference_type")
+  referenceId   String? @map("reference_id")
+
+  occurredAt DateTime @map("occurred_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  entries LedgerEntry[]
+
+  @@map("ledger_transactions")
+}
+
+enum LedgerDirection {
+  DEBIT
+  CREDIT
+}
+
+/// One line of a transaction: account, direction, amount. `amount` is
+/// positive IRT minor units; the direction carries the sign. Debits must
+/// equal credits per transaction — enforced by the posting service, not the
+/// database.
+model LedgerEntry {
+  id String @id @default(cuid())
+
+  transactionId String            @map("transaction_id")
+  transaction   LedgerTransaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+
+  accountId String         @map("account_id")
+  account   LedgerAccount @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  direction LedgerDirection
+  amount    BigInt
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([accountId])
+  @@index([transactionId])
+  @@map("ledger_entries")
+}
+
+
+// ---------------------------------------------------------------------------
+// Attribution + business events (W7)
+//
+// Attribution answers "where did this lead come from" — UTM tags, referrer
+// and landing path, captured once per intake. BusinessEvent is the per-shop
+// activity log (views, calls, messages…) that feeds the weekly merchant
+// report. See business-systems/06-connecting-the-systems.md §2.
+// ---------------------------------------------------------------------------
+
+/// Where one intake came from. One row per request/sign-up at most — the
+/// unique FKs say which intake it belongs to, all optional because an
+/// attribution can also stand alone (e.g. a sign-up with no request yet).
+model Attribution {
+  id String @id @default(cuid())
+
+  utmSource   String? @map("utm_source")
+  utmMedium   String? @map("utm_medium")
+  utmCampaign String? @map("utm_campaign")
+  utmTerm     String? @map("utm_term")
+  utmContent  String? @map("utm_content")
+
+  /// document.referrer at landing, and the path the visitor arrived on.
+  referrer    String?
+  landingPath String? @map("landing_path")
+
+  /// The account this attribution belongs to, when the visitor signed up.
+  /// SetNull: marketing history must not vanish with an account.
+  userId String? @map("user_id")
+  user   User?   @relation("UserAttributions", fields: [userId], references: [id], onDelete: SetNull)
+
+  insuranceRequestId String?           @unique @map("insurance_request_id")
+  insuranceRequest   InsuranceRequest? @relation(fields: [insuranceRequestId], references: [id], onDelete: SetNull)
+
+  projectRequestId String?         @unique @map("project_request_id")
+  projectRequest   ProjectRequest? @relation(fields: [projectRequestId], references: [id], onDelete: SetNull)
+
+  consultationRequestId String?              @unique @map("consultation_request_id")
+  consultationRequest   ConsultationRequest? @relation(fields: [consultationRequestId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("attributions")
+}
+
+/// What a visitor did on a business's pages.
+enum BusinessEventKind {
+  VIEW
+  CALL
+  MESSAGE
+  CLICK
+  ORDER
+}
+
+/// One action on a business or its listings — the raw material of the weekly
+/// "your shop got X views, Y calls" merchant report. Append-only.
+model BusinessEvent {
+  id String @id @default(cuid())
+
+  businessId String   @map("business_id")
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  kind BusinessEventKind
+
+  /// What the action was on, when it was more specific than the shop itself:
+  /// 'product', 'service', … plus that row's id. Plain strings, so any
+  /// module can log without this table knowing its tables.
+  subjectType String? @map("subject_type")
+  subjectId   String? @map("subject_id")
+
+  /// Who did it, when signed in. SetNull: the event outlives the account.
+  actorUserId String? @map("actor_user_id")
+  actorUser   User?   @relation("BusinessEventActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([businessId, kind, createdAt])
+  @@map("business_events")
+}
+
+
+// ---------------------------------------------------------------------------
+// The weekly scorecard (W8)
+// ---------------------------------------------------------------------------
+
+/// The scorecard of one ISO week, frozen every Monday 00:05 Tehran by the
+/// `weekly-scorecard-snapshot` worker job so that history never changes when
+/// data is corrected later. `numbers` is the whole computed payload — see
+/// services/scorecard.service.ts for its documented shape; screens render it
+/// generically and show "—" for every null, never a fake zero.
+model ScorecardSnapshot {
+  id String @id @default(cuid())
+
+  /// Monday 00:00 Tehran of the week the numbers describe, stored in UTC.
+  /// Unique: one row per week, upserted, so a re-run never duplicates.
+  weekStart DateTime @unique @map("week_start")
+
+  /// The computed scorecard payload (ScorecardNumbers), JSON-safe: every
+  /// money amount already a decimal string, every uncomputable number null.
+  numbers Json
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("scorecard_snapshots")
 }

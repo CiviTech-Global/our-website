@@ -14,6 +14,7 @@ import { serveStoredFile } from '../services/file-response.js';
 import * as experts from '../services/experts.service.js';
 import * as consultations from '../services/consultation.service.js';
 import { memberAccountSchema } from '../validators/accounts.schema.js';
+import { attributionFieldsSchema } from '../validators/attribution.schema.js';
 import { profileLink } from '../validators/marketplace.schema.js';
 
 /**
@@ -60,6 +61,13 @@ const requestSchema = z.object({
     )
     .min(1, 'حداقل یک بازهٔ زمانی انتخاب کنید')
     .max(6),
+  // Optional link to the shared Business record. Honoured only for a
+  // signed-in caller who owns or belongs to that business; ignored for
+  // guests — the service decides, the schema only bounds the value.
+  businessId: trimmed(40).min(1).optional(),
+  // Where the visitor came from (W7). Optional and anonymous-safe; recorded
+  // against the created request by attribution.service.
+  ...attributionFieldsSchema.shape,
 });
 
 /** Toman per hour. Blank clears it; the service decides whether it may be blank. */
@@ -222,7 +230,23 @@ router.post(
   projectSubmitRateLimiter,
   validate({ body: requestSchema }),
   wrap(async (req, res) => {
-    const result = await consultations.createRequest(req.body as never);
+    const result = await consultations.createRequest(
+      {
+        ...(req.body as Record<string, unknown>),
+        attribution: {
+          utmSource: req.body.utmSource,
+          utmMedium: req.body.utmMedium,
+          utmCampaign: req.body.utmCampaign,
+          utmTerm: req.body.utmTerm,
+          utmContent: req.body.utmContent,
+          landingPath: req.body.landingPath,
+          // The header, not the body: the client cannot forget to send it.
+          referrer: req.get('referer'),
+        },
+      } as never,
+      new Date(),
+      req.user?.userId,
+    );
     successResponse(res, result, 'درخواست مشاوره ثبت شد. کد رهگیری را نگه دارید.', 201);
   })
 );

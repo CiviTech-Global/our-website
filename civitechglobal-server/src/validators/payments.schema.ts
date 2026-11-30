@@ -31,11 +31,39 @@ const sheba = z.preprocess(
     .pipe(z.string().regex(/^IR\d{24}$/, 'شماره شبا معتبر نیست')),
 );
 
+/** One line of an itemised invoice. The total is computed server-side. */
+export const paymentRequestItemSchema = z.object({
+  description: z.string().trim().min(1, 'شرح ردیف لازم است').max(200),
+  quantity: z.coerce.number().int().min(1).max(10000).default(1),
+  unitAmount: money.refine((value) => value > 0n, 'مبلغ باید بیشتر از صفر باشد'),
+});
+
 export const paymentRequestCreateSchema = z
   .object({
     title: z.string().trim().min(3, 'عنوان باید دست‌کم ۳ نویسه باشد').max(200),
     description: z.string().trim().max(1000).optional(),
-    amount: money.refine((value) => value > 0n, 'مبلغ باید بیشتر از صفر باشد'),
+    /**
+     * The one-line bill's amount. With `items` it is computed from the lines
+     * (+ VAT) and must be left out, so a total can never disagree with them.
+     */
+    amount: money.refine((value) => value > 0n, 'مبلغ باید بیشتر از صفر باشد').optional(),
+    /** Invoice lines; their sum (+ vatAmount) becomes the amount. */
+    items: z.array(paymentRequestItemSchema).min(1).max(50).optional(),
+    /** VAT, already inside the computed amount — shown as its own line. */
+    vatAmount: money.refine((value) => value >= 0n, 'مبلغ مالیات نمی‌تواند منفی باشد').optional(),
+    /** Which revenue stream a settled payment books to; derived from links when absent. */
+    revenueStream: z
+      .enum([
+        'BUSINESS_PLAN',
+        'USER_PLAN',
+        'MARKETPLACE_COMMISSION',
+        'CONSULTATION_COMMISSION',
+        'FREELANCE_FEE',
+        'BOOST',
+        'INSURANCE_COMMISSION',
+        'SOFTWARE',
+      ])
+      .optional(),
     currency: z.literal('IRT').default('IRT'),
     /** The member being billed, when they have an account. */
     payerUserId: z.string().trim().min(1).max(40).optional(),
@@ -50,6 +78,14 @@ export const paymentRequestCreateSchema = z
   .refine((body) => !(body.consultationRequestId && body.awardId), {
     message: 'یک صورتحساب فقط برای یک مورد است',
     path: ['awardId'],
+  })
+  .refine((body) => Boolean(body.items?.length) !== Boolean(body.amount !== undefined), {
+    message: 'یا مبلغ کلی، یا ردیف‌های صورتحساب — نه هر دو، نه هیچ‌کدام',
+    path: ['items'],
+  })
+  .refine((body) => body.vatAmount === undefined || Boolean(body.items?.length), {
+    message: 'مالیات فقط روی صورتحساب ردیف‌دار معنا دارد',
+    path: ['vatAmount'],
   });
 
 export const paymentRequestListSchema = z.object({

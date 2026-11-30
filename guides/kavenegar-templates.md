@@ -93,6 +93,19 @@ Used for: Staff set the time of an insurance callback or a consultation. (kind `
 - `%token10`: minute, e.g. 30
 - `%token20`: تماس or مشاوره
 
+## civiRenewal
+
+Used for: A WON policy is 30, 14 or 3 days from expiring; sent by the renewal sweep. (kind `renewal`)
+
+```
+رایان تمدن جهان گستر
+بیمهٔ شما روز %token %token2 به پایان می‌رسد.
+برای تمدید آن با ما تماس بگیرید.
+```
+
+- `%token`: day of the month, e.g. 25
+- `%token2`: month, e.g. آبان
+
 ## civiProposalReady
 
 Used for: Staff sent the proposal for a software project request. (kind `proposalReady`)

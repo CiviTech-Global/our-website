@@ -1,3 +1,4 @@
+import type { TicketCategory } from '@prisma/client';
 import { prisma } from '../config/database.js';
 import { toPage } from '../utils/page.js';
 import { searchWhere } from './list-search.js';
@@ -20,17 +21,32 @@ import { generateTrackingCode, isUniqueViolation } from './insurance-request.ser
  * it to. The form says so.
  */
 
+/**
+ * The review handoff limit from business-systems/06-connecting-the-systems.md
+ * §3: a message handed to the review desk is answered within 24 hours. Every
+ * ticket carries that as a deadline from the moment it is created, so the
+ * inbox can show what is about to breach instead of somebody remembering.
+ */
+export const TICKET_SLA_HOURS = 24;
+
 export interface ContactInput {
   name: string;
   email: string;
   subject?: string;
   message: string;
+  /** What the sender says this is; staff can recategorise from the inbox. */
+  category?: TicketCategory;
+  /** The account the sender was signed in with, when there was one. */
+  userId?: string;
 }
 
 /** Enough attempts that exhausting them means something is wrong, not unlucky. */
 const CODE_ATTEMPTS = 5;
 
 export async function submitTicket(input: ContactInput) {
+  const now = new Date();
+  const slaDueAt = new Date(now.getTime() + TICKET_SLA_HOURS * 60 * 60 * 1000);
+
   for (let attempt = 0; attempt < CODE_ATTEMPTS; attempt += 1) {
     try {
       return await prisma.contactMessage.create({
@@ -41,6 +57,9 @@ export async function submitTicket(input: ContactInput) {
           emailHash: sha256Hex(input.email),
           subject: input.subject,
           message: input.message,
+          category: input.category ?? 'GENERAL',
+          userId: input.userId ?? null,
+          slaDueAt,
         },
         select: { trackingCode: true, createdAt: true },
       });
@@ -96,10 +115,19 @@ export async function listTickets(query: {
   status?: string;
   unread?: boolean;
   search?: string;
+  /** Only tickets the sender (or staff) filed under this category. */
+  category?: TicketCategory;
+  /** Only tickets whose SLA clock ran out with no first reply yet. */
+  breached?: boolean;
 }) {
   const where = {
     ...(query.status ? { status: query.status as never } : {}),
     ...(query.unread ? { readAt: null } : {}),
+    ...(query.category ? { category: query.category } : {}),
+    // Breached = the deadline passed and nobody has replied yet. A ticket
+    // answered late is history, not a fire; only the still-silent ones need
+    // the queue's attention.
+    ...(query.breached ? { slaDueAt: { lt: new Date() }, firstRespondedAt: null } : {}),
     ...searchWhere(query.search, ['trackingCode', 'fullName', 'email', 'subject']),
   };
 
@@ -143,9 +171,11 @@ export async function listTickets(query: {
 export async function reply(messageId: string, body: string, authorId: string) {
   const ticket = await prisma.contactMessage.findUnique({
     where: { id: messageId },
-    select: { id: true },
+    select: { id: true, firstRespondedAt: true },
   });
   if (!ticket) throw new AppError('پیام پیدا نشد.', 404);
+
+  const now = new Date();
 
   return prisma.$transaction(async (tx) => {
     const created = await tx.contactReply.create({
@@ -164,7 +194,10 @@ export async function reply(messageId: string, body: string, authorId: string) {
         status: 'ANSWERED',
         // Answering something is reading it. Leaving it unread after a reply
         // means the inbox counter lies to the next person who opens it.
-        readAt: new Date(),
+        readAt: now,
+        // The SLA clock stops at the FIRST staff reply and never restarts —
+        // with createdAt it is the response-time metric the scorecard reads.
+        ...(ticket.firstRespondedAt ? {} : { firstRespondedAt: now }),
       },
     });
 
@@ -174,7 +207,13 @@ export async function reply(messageId: string, body: string, authorId: string) {
 
 export async function updateTicket(
   id: string,
-  input: { read?: boolean; status?: 'OPEN' | 'ANSWERED' | 'CLOSED'; internalNotes?: string },
+  input: {
+    read?: boolean;
+    status?: 'OPEN' | 'ANSWERED' | 'CLOSED';
+    internalNotes?: string;
+    /** Staff recategorising from the inbox — the public form rarely knows. */
+    category?: TicketCategory;
+  },
 ) {
   const existing = await prisma.contactMessage.findUnique({ where: { id } });
   if (!existing) throw new AppError('پیام پیدا نشد.', 404);
@@ -193,6 +232,7 @@ export async function updateTicket(
       handledAt:
         input.status === undefined ? undefined : input.status === 'CLOSED' ? (existing.handledAt ?? now) : null,
       internalNotes: input.internalNotes,
+      category: input.category,
     },
   });
 }

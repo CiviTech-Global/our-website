@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { normalizeIranMobile } from '../utils/persian.js';
+import { attributionFieldsSchema } from './attribution.schema.js';
 
 /**
  * Normalises to the canonical 09xxxxxxxxx form at the edge.
@@ -54,6 +55,14 @@ export const submitRequestSchema = z.object({
   // this only bounds the payload so a malformed body fails cheaply.
   answers: z.record(z.string(), z.unknown()),
   email: z.string().email('ایمیل نامعتبر است').max(200).optional().nullable(),
+  // Optional link to the shared Business record. Honoured only for a signed-in
+  // caller who owns or belongs to that business; ignored for guests — the
+  // service decides, the schema only bounds the value.
+  businessId: z.string().trim().min(1).max(40).optional(),
+
+  // Where the visitor came from (W7). Optional and anonymous-safe; recorded
+  // against the created request by attribution.service.
+  ...attributionFieldsSchema.shape,
 });
 
 export type SubmitRequestBody = z.infer<typeof submitRequestSchema>;

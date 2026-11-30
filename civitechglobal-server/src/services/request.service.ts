@@ -1,5 +1,7 @@
 import { scheduledTokens, sendSmsSafely } from './sms/dispatch.js';
 import type { LeadStatus, Prisma, Role } from '@prisma/client';
+import { prisma } from '../config/database.js';
+import { recordRevenue } from './revenue/revenue.service.js';
 import { toPage } from '../utils/page.js';
 import { searchWhere } from './list-search.js';
 import { AppError } from '../middleware/errorHandler.js';
@@ -93,10 +95,84 @@ export async function getRequestById(
   return { request, answers, formChangedSinceSubmission };
 }
 
-export async function updateRequestStatus(id: string, status: LeadStatus, principal: RequestingPrincipal) {
+/** What a status change may carry beside the status itself (W4 pipeline). */
+export interface StatusTransitionInput {
+  status: LeadStatus;
+  /** IRT minor units. */
+  premiumAmount?: bigint;
+  /** IRT minor units. */
+  commissionAmount?: bigint;
+  policyExpiresAt?: Date;
+}
+
+/**
+ * Moving a lead through the pipeline.
+ *
+ * Deliberately not a state machine: any status may follow any status, and the
+ * only rules are the ones a wrong answer would corrupt — WON without money
+ * recorded is a close-rate report that lies, so the premium and commission
+ * must exist (sent now, or already on the row from QUOTED) before the lead may
+ * be called won. statusChangedAt stamps every real transition; sending the
+ * status a lead already has changes nothing and restarts no clock.
+ *
+ * WON also resets the renewal counter: reminders belong to a policy, and a
+ * lead being (re-)won is a new policy — the old count must not silence the
+ * 30/14/3-day reminders for it.
+ *
+ * The finance handoff (06 §3: "WON insurance → RevenueEntry same day") happens
+ * here: the commission becomes revenue the moment the lead is won, keyed by
+ * tracking code so a retried or repeated WON cannot record the same policy
+ * twice — a genuinely new policy is a new request row with its own code.
+ */
+export async function updateRequestStatus(
+  id: string,
+  input: StatusTransitionInput,
+  principal: RequestingPrincipal,
+) {
   const request = await insuranceRequestRepository.findFirstWithRelations(scopeWhere({ id }, principal));
   if (!request) throw new AppError('Request not found', 404);
-  return insuranceRequestRepository.updateStatus(id, status);
+
+  const data: Prisma.InsuranceRequestUpdateInput = {};
+
+  if (input.status === 'QUOTED' && input.premiumAmount !== undefined) {
+    data.premiumAmount = input.premiumAmount;
+  }
+
+  let wonCommission: bigint | null = null;
+
+  if (input.status === 'WON') {
+    const premium = input.premiumAmount ?? request.premiumAmount;
+    const commission = input.commissionAmount ?? request.commissionAmount;
+    if (premium === null || commission === null) {
+      throw new AppError('ثبت درخواست به‌عنوان «موفق» نیازمند مبلغ حق بیمه و کارمزد است.', 400);
+    }
+    data.premiumAmount = premium;
+    data.commissionAmount = commission;
+    if (input.policyExpiresAt) data.policyExpiresAt = input.policyExpiresAt;
+    data.renewalRemindersSent = 0;
+    wonCommission = commission;
+  }
+
+  if (request.status !== input.status) data.statusChangedAt = new Date();
+
+  const updated = await insuranceRequestRepository.updateStatus(id, input.status, data);
+
+  if (wonCommission !== null && wonCommission > 0n) {
+    const source = `insurance:${request.trackingCode}`;
+    const alreadyRecorded = await prisma.revenueEntry.findFirst({ where: { source }, select: { id: true } });
+    if (!alreadyRecorded) {
+      await recordRevenue({
+        stream: 'INSURANCE_COMMISSION',
+        amount: wonCommission,
+        businessId: request.businessId ?? undefined,
+        source,
+        description: `کارمزد بیمه‌نامه ${request.trackingCode}`,
+        createdById: principal.userId,
+      });
+    }
+  }
+
+  return updated;
 }
 
 export async function assignRequest(
@@ -135,14 +211,18 @@ export async function scheduleCallback(
 
 export async function getRequestStats(principal: RequestingPrincipal) {
   const base = scopeWhere({}, principal);
-  const [total, newRequests, contacted, inProgress, completed, cancelled] = await Promise.all([
-    insuranceRequestRepository.count({ where: base }),
-    insuranceRequestRepository.count({ where: scopeWhere({ status: 'NEW' }, principal) }),
-    insuranceRequestRepository.count({ where: scopeWhere({ status: 'CONTACTED' }, principal) }),
-    insuranceRequestRepository.count({ where: scopeWhere({ status: 'IN_PROGRESS' }, principal) }),
-    insuranceRequestRepository.count({ where: scopeWhere({ status: 'COMPLETED' }, principal) }),
-    insuranceRequestRepository.count({ where: scopeWhere({ status: 'CANCELLED' }, principal) }),
-  ]);
+  const [total, newRequests, contacted, inProgress, completed, cancelled, quoted, won, lost] =
+    await Promise.all([
+      insuranceRequestRepository.count({ where: base }),
+      insuranceRequestRepository.count({ where: scopeWhere({ status: 'NEW' }, principal) }),
+      insuranceRequestRepository.count({ where: scopeWhere({ status: 'CONTACTED' }, principal) }),
+      insuranceRequestRepository.count({ where: scopeWhere({ status: 'IN_PROGRESS' }, principal) }),
+      insuranceRequestRepository.count({ where: scopeWhere({ status: 'COMPLETED' }, principal) }),
+      insuranceRequestRepository.count({ where: scopeWhere({ status: 'CANCELLED' }, principal) }),
+      insuranceRequestRepository.count({ where: scopeWhere({ status: 'QUOTED' }, principal) }),
+      insuranceRequestRepository.count({ where: scopeWhere({ status: 'WON' }, principal) }),
+      insuranceRequestRepository.count({ where: scopeWhere({ status: 'LOST' }, principal) }),
+    ]);
 
-  return { total, newLeads: newRequests, contacted, inProgress, completed, cancelled };
+  return { total, newLeads: newRequests, contacted, inProgress, completed, cancelled, quoted, won, lost };
 }

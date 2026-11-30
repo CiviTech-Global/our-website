@@ -13,6 +13,8 @@ import { validateAnswers } from '../insurance/catalog/schema.js';
 import { verifyPhoneToken } from './otp.service.js';
 import { canSendSms } from './sms/index.js';
 import { publishNewRequest } from './notify.service.js';
+import { resolveIntakeBusinessId } from './business-overview.service.js';
+import { captureAttribution, type AttributionInput } from './attribution.service.js';
 
 /**
  * Tracking-code alphabet: digits and uppercase letters, minus the characters
@@ -91,6 +93,12 @@ export interface SubmitRequestInput {
   phone?: string;
   answers: Record<string, unknown>;
   email?: string | null;
+  /** Optional shared-Business link; honoured only for a member/owner — see resolveIntakeBusinessId. */
+  businessId?: string;
+  /** The signed-in caller, when there is one. Guests have none and their businessId is ignored. */
+  userId?: string;
+  /** Where the visitor came from (W7); recorded against the created request. */
+  attribution?: AttributionInput;
 }
 
 export interface SubmitRequestResult {
@@ -153,6 +161,8 @@ export async function submitRequest(input: SubmitRequestInput): Promise<SubmitRe
     throw new AppError('اطلاعات تماس ناقص است.', 400);
   }
 
+  const businessId = await resolveIntakeBusinessId(input.userId, input.businessId);
+
   const created = await createWithUniqueTrackingCode((trackingCode) => ({
     trackingCode,
     productId: productRow.id,
@@ -168,6 +178,7 @@ export async function submitRequest(input: SubmitRequestInput): Promise<SubmitRe
     city: contact.city,
     preferredContactTime: contact.preferredContactTime,
     notes: contact.notes,
+    businessId,
   }));
 
   logger.info(
@@ -196,6 +207,10 @@ export async function submitRequest(input: SubmitRequestInput): Promise<SubmitRe
     body: `${productRow.title} — کد ${created.trackingCode}`,
     link: '/admin/requests',
   });
+
+  // Where this lead came from (W7). After the request exists so the row can
+  // point at it; non-fatal by design — see captureAttribution.
+  await captureAttribution(input.attribution, { insuranceRequestId: created.id }, input.userId);
 
   // The tracking code is the applicant's only way back; a text keeps it.
   sendSmsSafely('received', { phone }, { token: created.trackingCode, token2: 'بیمه' });

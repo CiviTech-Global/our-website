@@ -13,6 +13,9 @@ import * as subscriptions from '../services/billing/subscription.service.js';
 import { createCompanyAccount, listVouchedAccounts } from '../services/accounts.service.js';
 import { companyAccountSchema } from '../validators/accounts.schema.js';
 import { smsReport } from '../services/sms/report.js';
+import { listRevenue, recordRevenue } from '../services/revenue/revenue.service.js';
+import { trialBalance } from '../services/ledger/ledger.service.js';
+import { revenueEntryCreateSchema, revenueListQuerySchema } from '../validators/revenue.schema.js';
 
 /**
  * Plans: the public price list, a member's own billing, checkout through the
@@ -209,6 +212,50 @@ router.get(
   validate({ query: z.object({ days: z.coerce.number().int().min(1).max(365).default(30) }) }),
   wrap(async (req, res) => {
     successResponse(res, await smsReport(Number(req.query.days)));
+  }),
+);
+
+// --- Staff: the revenue record and the books ---------------------------------------
+
+/** A hand-entered revenue row: an insurance commission, a software invoice paid by transfer. */
+router.post(
+  '/admin/revenue',
+  ...canBill,
+  validate({ body: revenueEntryCreateSchema }),
+  wrap(async (req, res) => {
+    const body = req.body as z.infer<typeof revenueEntryCreateSchema>;
+    const entry = await recordRevenue({ ...body, createdById: req.user!.userId });
+    successResponse(res, entry, 'درآمد ثبت شد.', 201);
+  }),
+);
+
+/** The revenue list, with the totals a report wants next to it. */
+router.get(
+  '/admin/revenue',
+  ...canBill,
+  validate({ query: revenueListQuerySchema }),
+  wrap(async (req, res) => {
+    successResponse(res, await listRevenue(req.query as never));
+  }),
+);
+
+/** Per-account sums and the proof that debits equal credits. */
+router.get(
+  '/admin/ledger/trial-balance',
+  ...canBill,
+  wrap(async (_req, res) => {
+    const report = await trialBalance();
+    successResponse(res, {
+      accounts: report.accounts.map((row) => ({
+        ...row,
+        debits: row.debits.toString(),
+        credits: row.credits.toString(),
+        balance: row.balance.toString(),
+      })),
+      totalDebits: report.totalDebits.toString(),
+      totalCredits: report.totalCredits.toString(),
+      balanced: report.balanced,
+    });
   }),
 );
 

@@ -45,6 +45,7 @@ function assertNotWeak(key: string, value: string, isProduction: boolean): void 
 const nodeEnv = optional('NODE_ENV', 'development');
 const isProduction = nodeEnv === 'production';
 const rawCookieSecure = optional('COOKIE_SECURE', 'false') === 'true';
+const rawQueueEnabled = optional('QUEUE_ENABLED', '').trim().toLowerCase();
 
 export const env = {
   NODE_ENV: nodeEnv,
@@ -56,6 +57,19 @@ export const env = {
 
   DATABASE_URL: required('DATABASE_URL'),
   REDIS_URL: required('REDIS_URL'),
+
+  // --- Background jobs (BullMQ worker) --------------------------------------
+  //
+  // When on, email and member-SMS sends are enqueued on Redis for the worker
+  // process (src/worker) instead of being sent inside the request. The default
+  // follows REDIS_URL — a deployment with a queue backend uses it — except
+  // under test, where nothing may reach for a real queue. An explicit
+  // QUEUE_ENABLED wins either way; off means every send happens in-request,
+  // exactly as before the worker existed. The enqueue helpers also degrade to
+  // that same in-request path when the queue is enabled but unreachable.
+  QUEUE_ENABLED: rawQueueEnabled
+    ? rawQueueEnabled === 'true'
+    : Boolean(process.env.REDIS_URL?.trim()) && nodeEnv !== 'test',
 
   JWT_SECRET: required('JWT_SECRET'),
   JWT_REFRESH_SECRET: required('JWT_REFRESH_SECRET'),

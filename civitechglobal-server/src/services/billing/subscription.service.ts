@@ -4,6 +4,7 @@ import { AppError } from '../../middleware/errorHandler.js';
 import { generateTrackingCode } from '../insurance-request.service.js';
 import { activeDriver, driverByName } from '../payment/index.js';
 import { notifySafely } from '../notifications.service.js';
+import { postSettlementForReference } from '../payment/settlement.service.js';
 import {
   PERIOD_DISCOUNT_PERCENT,
   PLAN_CATALOG,
@@ -220,6 +221,9 @@ export async function confirmPayment(reference: string, payerUserId: string) {
   if (!intent?.subscription) throw new AppError('این پرداخت پیدا نشد.', 404);
 
   if (intent.status === 'SUCCEEDED') {
+    // Idempotent no-op after the first posting; covers a settlement the
+    // gateway callback already recorded as paid without posting the books.
+    await postSettlementForReference(reference);
     return { status: intent.status, subscriptionId: intent.subscription.id, code: intent.subscription.code };
   }
 
@@ -232,6 +236,10 @@ export async function confirmPayment(reference: string, payerUserId: string) {
       settledAt: result.status === 'SUCCEEDED' ? new Date() : null,
     },
   });
+
+  if (result.status === 'SUCCEEDED') {
+    await postSettlementForReference(reference);
+  }
 
   if (result.status === 'SUCCEEDED' && (await activate(intent.subscription.id, intent.subscription.months))) {
     notifySafely(payerUserId, {

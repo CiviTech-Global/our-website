@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client';
+import type { Prisma, RevenueStream } from '@prisma/client';
 import { prisma } from '../../config/database.js';
 import { env } from '../../config/env.js';
 import { AppError } from '../../middleware/errorHandler.js';
@@ -7,6 +7,7 @@ import { generateTrackingCode } from '../insurance-request.service.js';
 import { notifySafely } from '../notifications.service.js';
 import { activeDriver, driverByName } from './index.js';
 import { beneficiarySplit, partnerCommissionPercent } from './partner-split.js';
+import { postSettlementForReference } from './settlement.service.js';
 
 /**
  * Payment requests: bills the desk issues for work the platform arranged.
@@ -30,10 +31,24 @@ function appOrigin(): string {
   return env.APP_URL.replace(/\/+$/, '');
 }
 
+export interface InvoiceItemInput {
+  description: string;
+  quantity: number;
+  /** IRT per unit. */
+  unitAmount: bigint;
+}
+
 export interface CreatePaymentRequestInput {
   title: string;
   description?: string;
-  amount: bigint;
+  /** The one-line bill's amount. Computed from `items` (+ vatAmount) when those are given. */
+  amount?: bigint;
+  /** Invoice lines; their sum + vatAmount becomes the frozen total. */
+  items?: InvoiceItemInput[];
+  /** VAT, inside the computed total. */
+  vatAmount?: bigint;
+  /** Which revenue stream a settled payment books to; derived from the links when absent. */
+  revenueStream?: RevenueStream;
   currency: 'IRT';
   payerUserId?: string;
   consultationRequestId?: string;
@@ -72,9 +87,27 @@ async function assertLinkTargets(input: CreatePaymentRequestInput): Promise<void
   }
 }
 
+/**
+ * The frozen total. With items it is computed — sum of the lines plus VAT —
+ * so the total can never disagree with the lines the payer is shown; without
+ * them it is the one-line bill's own amount. The route validator enforces
+ * exactly one of the two; the checks here are the service's own backstop.
+ */
+function invoiceTotal(input: CreatePaymentRequestInput): bigint {
+  if (input.items?.length) {
+    const lines = input.items.reduce((sum, item) => sum + item.unitAmount * BigInt(item.quantity), 0n);
+    return lines + (input.vatAmount ?? 0n);
+  }
+  if (input.amount === undefined || input.amount <= 0n) {
+    throw new AppError('مبلغ صورتحساب باید بیشتر از صفر باشد.', 400);
+  }
+  return input.amount;
+}
+
 export async function createPaymentRequest(staffId: string, raw: CreatePaymentRequestInput) {
   const input = { ...raw };
   await assertLinkTargets(input);
+  const amount = invoiceTotal(input);
 
   // A rare retry after a unique-code collision should not bill twice; the
   // link unique keys make the second insert fail loudly instead.
@@ -83,7 +116,9 @@ export async function createPaymentRequest(staffId: string, raw: CreatePaymentRe
       code: generateTrackingCode(),
       title: input.title,
       description: input.description ?? null,
-      amount: input.amount,
+      amount,
+      vatAmount: input.vatAmount ?? null,
+      revenueStream: input.revenueStream ?? null,
       currency: input.currency,
       payerUserId: input.payerUserId ?? null,
       consultationRequestId: input.consultationRequestId ?? null,
@@ -91,11 +126,24 @@ export async function createPaymentRequest(staffId: string, raw: CreatePaymentRe
       beneficiaryIban: input.beneficiaryIban ?? null,
       beneficiaryName: input.beneficiaryName ?? null,
       createdById: staffId,
+      items: input.items?.length
+        ? {
+            create: input.items.map((item) => ({
+              description: item.description,
+              quantity: item.quantity,
+              unitAmount: item.unitAmount,
+            })),
+          }
+        : undefined,
     },
     select: { id: true, code: true },
   });
 
-  return { ...request, payUrl: `${appOrigin()}/pay?code=${encodeURIComponent(request.code)}` };
+  return {
+    ...request,
+    amount: amount.toString(),
+    payUrl: `${appOrigin()}/pay?code=${encodeURIComponent(request.code)}`,
+  };
 }
 
 export async function listPaymentRequests(query: {
@@ -161,14 +209,37 @@ export async function listPaymentRequests(query: {
 export async function paymentRequestStatus(code: string) {
   const request = await prisma.paymentRequest.findFirst({
     where: { code },
-    select: { code: true, title: true, description: true, amount: true, currency: true, paidAt: true },
+    select: {
+      code: true,
+      title: true,
+      description: true,
+      amount: true,
+      vatAmount: true,
+      currency: true,
+      paidAt: true,
+      items: { orderBy: { createdAt: 'asc' }, select: { description: true, quantity: true, unitAmount: true } },
+    },
   });
   if (!request) throw new AppError('این صورتحساب پیدا نشد.', 404);
+
+  // The invoice view: the lines the total was computed from, with the VAT
+  // kept apart so the page can show it as its own row.
+  const lines = request.items.map((item) => ({
+    description: item.description,
+    quantity: item.quantity,
+    unitAmount: item.unitAmount.toString(),
+    lineTotal: (item.unitAmount * BigInt(item.quantity)).toString(),
+  }));
+  const subtotal = request.items.reduce((sum, item) => sum + item.unitAmount * BigInt(item.quantity), 0n);
+
   return {
     code: request.code,
     title: request.title,
     description: request.description,
     amount: request.amount.toString(),
+    vatAmount: request.vatAmount?.toString() ?? null,
+    subtotal: request.items.length ? subtotal.toString() : null,
+    items: lines,
     currency: request.currency,
     paid: request.paidAt !== null,
     paidAt: request.paidAt,
@@ -240,6 +311,9 @@ export async function confirmPayment(reference: string) {
   const request = intent.paymentRequest;
 
   if (intent.status === 'SUCCEEDED' || request.paidAt) {
+    // Already settled: make sure the books exist anyway — idempotent, and it
+    // is what retries a posting that failed after the money was confirmed.
+    await postSettlementForReference(reference);
     return { status: 'SUCCEEDED' as const, code: request.code };
   }
 
@@ -268,6 +342,7 @@ export async function confirmPayment(reference: string) {
         link: '/dashboard',
       });
     }
+    await postSettlementForReference(reference);
     return { status: 'SUCCEEDED' as const, code: request.code };
   }
 

@@ -42,6 +42,7 @@ export interface CreateWebRequestInput {
   city: string;
   preferredContactTime: string;
   notes?: string | null;
+  businessId?: string | null;
 }
 
 export interface CreateBotRequestInput {
@@ -84,6 +85,7 @@ export const insuranceRequestRepository = {
         city: data.city,
         preferredContactTime: data.preferredContactTime,
         notes: data.notes ?? null,
+        businessId: data.businessId ?? null,
       },
       include: requestListInclude,
     });
@@ -157,8 +159,18 @@ export const insuranceRequestRepository = {
     });
   },
 
-  updateStatus: (id: string, status: LeadStatus) => {
-    return requestDelegate.update({ where: { id }, data: { status }, include: requestListInclude });
+  /**
+   * A status change plus whatever sales fields the transition carries (W4):
+   * premium/commission on QUOTED and WON, expiry on WON, statusChangedAt on
+   * every real transition. The service decides what belongs together; the
+   * repository only writes it in one update.
+   */
+  updateStatus: (id: string, status: LeadStatus, extra: Prisma.InsuranceRequestUpdateInput = {}) => {
+    return requestDelegate.update({
+      where: { id },
+      data: { ...extra, status },
+      include: requestListInclude,
+    });
   },
 
   scheduleCallback: (id: string, callbackScheduledAt: Date | null) => {

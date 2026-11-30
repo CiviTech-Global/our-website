@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { attributionFieldsSchema } from './attribution.schema.js';
 
 /**
  * Wire format for the project enquiry.
@@ -92,6 +93,15 @@ export const projectRequestSchema = z
 
     ndaRequired: z.boolean().default(false),
     clientNotes: trimmed(2000).optional(),
+
+    // Optional link to the shared Business record. Honoured only for a
+    // signed-in caller who owns or belongs to that business; ignored for
+    // guests — the service decides, the schema only bounds the value.
+    businessId: trimmed(40).min(1).optional(),
+
+    // Where the visitor came from (W7). Optional and anonymous-safe; recorded
+    // against the created request by attribution.service.
+    ...attributionFieldsSchema.shape,
   })
   .superRefine((value, ctx) => {
     if (!value.budgetUnknown && value.budgetMin === undefined && value.budgetMax === undefined) {

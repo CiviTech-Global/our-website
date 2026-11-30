@@ -80,6 +80,12 @@ export const SMS_TEMPLATES = {
     },
     purpose: 'Staff set the time of an insurance callback or a consultation.',
   },
+  renewal: {
+    name: 'civiRenewal',
+    text: `${SIGNATURE}\nبیمهٔ شما روز %token %token2 به پایان می‌رسد.\nبرای تمدید آن با ما تماس بگیرید.`,
+    tokens: { token: 'day of the month, e.g. 25', token2: 'month, e.g. آبان' },
+    purpose: 'A WON policy is 30, 14 or 3 days from expiring; sent by the renewal sweep.',
+  },
   proposalReady: {
     name: 'civiProposalReady',
     text: `${SIGNATURE}\nپیشنهاد ما (هزینه و زمان‌بندی) برای پروژهٔ نرم‌افزاری شما آماده است.\nبا کد رهگیری %token در بخش «پیگیری درخواست» سایت، آن را ببینید و پاسخ دهید.`,

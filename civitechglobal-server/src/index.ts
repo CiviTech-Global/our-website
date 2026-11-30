@@ -4,6 +4,7 @@ import { logger } from './config/logger.js';
 import { initSentry } from './config/sentry.js';
 import { connectPrisma, disconnectPrisma } from './config/database.js';
 import { disconnectRedis } from './config/redis.js';
+import { closeQueues } from './worker/queues.js';
 
 initSentry(env.SENTRY_DSN || undefined, env.NODE_ENV);
 
@@ -43,6 +44,7 @@ function gracefulShutdown(signal: string): void {
     logger.info('HTTP server closed');
     try {
       await disconnectPrisma();
+      await closeQueues();
       await disconnectRedis();
     } catch (err) {
       logger.error({ err }, 'Error during graceful shutdown');
