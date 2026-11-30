@@ -130,8 +130,13 @@ db_app_user: civitech_app
 sms_provider: kavenegar
 
 # Push notifications to the mobile app (services/push in the API). "none"
-# registers phones and sends nothing: the setting until a Pushe account
-# exists. "pushe" needs vault_pushe_api_token and pushe_app_id; deploy.yml
+# registers phones and sends nothing.
+# 2026-11-29 decision: Pushe is out of service, so "pushe" is off the table.
+# Alternatives to evaluate before re-enabling: FCM (unreliable from Iranian
+# server IPs and absent on GMS-less devices — the Bazaar/Myket audience), or
+# another domestic provider. Until then the in-app notification center and
+# Kavenegar SMS carry every alert; push stays "none".
+# "pushe" needs vault_pushe_api_token and pushe_app_id; deploy.yml
 # refuses it with either missing. "console" is refused in production.
 push_provider: none
 pushe_app_id: ""
@@ -267,6 +272,10 @@ storage_region: us-east-1
 # vault.yml as vault_email_api_key, and set email_from to an address on a domain
 # that provider has verified. config/env.ts still refuses 'console' in
 # production: links logged to stdout are live credentials sitting in a log.
+# 2026-11-29 decision: email is OFF for now by choice (vault_email_api_key is
+# already set — flipping this to "resend" + email_from on a verified domain is
+# all it takes later). Consequence while off: the weekly merchant report and
+# renewal email legs send nothing; SMS legs still go through Kavenegar.
 email_provider: none
 email_from: ""
 email_domain: ""

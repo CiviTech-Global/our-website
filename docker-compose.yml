@@ -146,6 +146,39 @@ services:
       # First boot downloads signatures and can take several minutes.
       start_period: 300s
 
+  # Self-hosted error tracking (Sentry SaaS blocks Iranian IPs, so the DSN
+  # points here instead). GlitchTip speaks the Sentry SDK protocol: the API's
+  # existing @sentry/node needs no code change — set SENTRY_DSN to the DSN
+  # this instance issues and errors flow to your own server.
+  #
+  # Behind a profile: it wants ~512 MB of RAM and its own database. Start it
+  # with `--profile errors`, after creating its database once:
+  #   docker exec our-website-postgres-1 psql -U civitech -c "CREATE DATABASE glitchtip;"
+  # Then open http://127.0.0.1:8080, create the admin user and a project, and
+  # put the project DSN into SENTRY_DSN (locally in .env, in production in the
+  # vault as vault_sentry_dsn).
+  glitchtip:
+    image: glitchtip/glitchtip:latest
+    profiles: ["errors"]
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-civitech}:${POSTGRES_PASSWORD:-civitech}@postgres:5432/glitchtip
+      # Database 1 keeps GlitchTip's keys apart from the API's queues and OTPs.
+      REDIS_URL: redis://redis:6379/1
+      # Empty is fine while the profile is off; GlitchTip refuses to boot
+      # without a real one, which is the reminder to set it when enabling.
+      SECRET_KEY: ${GLITCHTIP_SECRET_KEY:-}
+      # One container runs web + worker; fine at this scale.
+      GLITCHTIP_EMBED_WORKER: "true"
+      PORT: "8080"
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
   web:
     build:
       context: ./civitechglobal-web
