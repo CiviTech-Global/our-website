@@ -24,6 +24,8 @@ import { toPersianDigits } from '@/i18n/utils';
 import { CANONICAL_ORIGIN, useDocumentTitle } from '@/lib/documentTitle';
 import { breadcrumbSchema } from '@/lib/structuredData';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
+import { SpotlightCard } from '@/components/ui/SpotlightCard';
+import { PageHeroStage } from '@/components/ui/PageHeroStage';
 import { BandCta } from '@/components/marketing/BandCta';
 
 /**
@@ -77,23 +79,22 @@ export default function ServicesPage() {
 
   return (
     <div className="page-frame !pt-0">
-      {/* Page head: the same garden-lit stage the home hero uses, so every core
-          page reads as one studio. */}
-      <section className="hero-canvas bagh-ground -mx-4 mb-14 px-4 pb-16 pt-14 text-center sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-        <AnimatedSection>
-          <p className="eyebrow justify-center">{t.home.servicesEyebrow}</p>
-          <h1 className="mx-auto mt-4 max-w-3xl text-4xl font-bold text-text-primary sm:text-5xl">
-            {t.services.title}
-          </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg leading-loose text-text-secondary">
-            {t.services.subtitle}
-          </p>
-          <Link to="/start-project" className="primary-pill mt-8">
-            {t.nav.startProject}
-            <ArrowIcon className="size-4 rtl:-scale-x-100" aria-hidden="true" />
-          </Link>
-        </AnimatedSection>
-      </section>
+      {/* Page head: the unified Noor stage every core page shares. */}
+      <div className="-mx-4 mt-0 sm:-mx-6 lg:-mx-8">
+        <PageHeroStage
+          className="rounded-none border-0"
+          align="center"
+          eyebrow={t.home.servicesEyebrow}
+          title={t.services.title}
+          subtitle={t.services.subtitle}
+          actions={
+            <Link to="/start-project" className="primary-pill">
+              {t.nav.startProject}
+              <ArrowIcon className="size-4 rtl:-scale-x-100" aria-hidden="true" />
+            </Link>
+          }
+        />
+      </div>
 
       {/* Software development */}
       <section className="mb-16">
@@ -111,7 +112,8 @@ export default function ServicesPage() {
               delay={i * 0.08}
               className={`h-full ${service.span ? 'lg:col-span-2' : ''}`}
             >
-              <article
+              <SpotlightCard
+                as="article"
                 className={`ct-lift flex h-full flex-col rounded-3xl p-7 ${
                   service.hero
                     ? 'card-edge sm:p-9'
@@ -129,7 +131,7 @@ export default function ServicesPage() {
                   {service.title}
                 </h3>
                 <p className="mt-2 flex-1 text-sm leading-7 text-text-secondary">{service.desc}</p>
-              </article>
+              </SpotlightCard>
             </AnimatedSection>
           ))}
         </div>

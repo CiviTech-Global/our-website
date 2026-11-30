@@ -1002,6 +1002,30 @@ details.faq-item[open] .faq-answer {
   }
 }
 
+/* ---- ClipPathTabs -----------------------------------------------------------
+   The duplicate-layer tab switcher (ClipPathTabs.tsx). Base track renders
+   inactive tabs; a second, absolutely-stacked copy renders them active with
+   a solid pill, clipped by a measured inset rect to the selected tab. The
+   clip animates; nothing reflows. The second layer ignores pointers and
+   screen readers. */
+.clip-tabs-active {
+  position: absolute;
+  inset: 1px;
+  display: flex;
+  padding: 0.25rem;
+  border-radius: calc(0.5rem - 1px);
+  background-color: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+  clip-path: var(--clip, inset(0 100% 0 100%));
+  transition: clip-path var(--duration-moderate) cubic-bezier(0.77, 0, 0.175, 1);
+}
+.clip-tabs-active .truncate {
+  color: inherit;
+}
+.clip-tabs .text-text-secondary {
+  color: var(--color-text-secondary);
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 10px;

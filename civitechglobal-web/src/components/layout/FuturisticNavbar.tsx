@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import {
   ArrowUpRight,
@@ -18,9 +18,12 @@ import { useAuth } from '@/contexts/AuthProvider';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
 import { CommandPaletteLauncher } from './CommandPaletteLauncher';
-import { motion } from 'framer-motion';
 import logoSrc from '@/assets/logos/concept logo - no bg - white.png';
 import { features } from '@/lib/features';
+
+// The active-page pill carries framer-motion in a chunk of its own; it
+// mounts only where it renders.
+const NavPill = lazy(() => import('./NavPill').then((m) => ({ default: m.NavPill })));
 
 type NavKey =
   | 'cart'
@@ -292,15 +295,11 @@ export function FuturisticNavbar() {
                     <>
                       {/* The shared-layout indicator: one pill, springing
                           between destinations at bounce 0 (critically
-                          damped) — framer-motion's `layoutId`, synced inside
-                          the same React tree. */}
+                          damped); its own lazy chunk. */}
                       {isActive && (
-                        <motion.span
-                          layoutId="nav-active-pill"
-                          aria-hidden="true"
-                          className="absolute inset-0 rounded-full bg-surface-200/80 dark:bg-surface-200/40"
-                          transition={{ type: 'spring', duration: 0.35, bounce: 0 }}
-                        />
+                        <Suspense fallback={null}>
+                          <NavPill />
+                        </Suspense>
                       )}
                       <span className="relative">{t.nav[entry.key]}</span>
                     </>

@@ -36,19 +36,18 @@ export default defineConfig({
           const vendor = ['react', 'react-dom', 'react-router', 'scheduler'];
           if (vendor.some((name) => id.includes(`/node_modules/${name}/`))) return 'vendor';
           if (id.includes('/node_modules/@tanstack/')) return 'query';
-          // The redesign's two heavy dependencies get chunks of their own so
+          // The redesign's heavy dependencies get chunks of their own so
           // the landing page never downloads them to paint its first frame:
-          // three.js rides only with the 3D hero (lazy, on demand), and the
-          // motion stack rides with the scroll-choreographed sections that
-          // import it. @types/three is types-only and never reaches a chunk.
+          // three.js rides only with the 3D hero (lazy, on demand); the
+          // scroll stack (gsap + lenis) rides with SmoothScroll, mounted
+          // after first paint; framer-motion rides with the components
+          // that use it; @types/three is types-only and never reaches a
+          // chunk.
           if (id.includes('/node_modules/three/')) return 'three';
-          if (
-            ['gsap', 'lenis', 'framer-motion', '@gsap/react'].some((name) =>
-              id.includes(`/node_modules/${name}/`)
-            )
-          ) {
+          if (['gsap', 'lenis'].some((name) => id.includes(`/node_modules/${name}/`))) {
             return 'motion';
           }
+          if (id.includes('/node_modules/framer-motion/')) return 'framer';
           return undefined;
         },
       },

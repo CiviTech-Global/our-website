@@ -9,6 +9,7 @@ import { formatRange } from '@/lib/marketplace';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { ClipPathTabs } from '@/components/ui/ClipPathTabs';
 import { RatingStars } from '@/components/marketplace/RatingStars';
 import { VerifiedBadge } from '@/components/marketplace/VerifiedBadge';
 import { JobRow } from '@/components/jobs/JobUi';
@@ -100,31 +101,18 @@ export function MarketplaceShowcase() {
       {listings.length > 0 && (
         <AnimatedSection delay={0.05}>
           <div className="mt-10">
-            <div className="mb-5 flex flex-wrap items-center justify-center gap-2">
-              <button
-                type="button"
-                onClick={() => setTab('jobs')}
-                aria-pressed={tab === 'jobs'}
-                className={
-                  tab === 'jobs'
-                    ? 'rounded-full bg-brand-green-500 px-4 py-1.5 text-sm font-medium text-white'
-                    : 'rounded-full border border-border-default px-4 py-1.5 text-sm text-text-secondary'
-                }
-              >
-                {t.market.featuredJobsTab}
-              </button>
-              <button
-                type="button"
-                onClick={() => setTab('projects')}
-                aria-pressed={tab === 'projects'}
-                className={
-                  tab === 'projects'
-                    ? 'rounded-full bg-brand-green-500 px-4 py-1.5 text-sm font-medium text-white'
-                    : 'rounded-full border border-border-default px-4 py-1.5 text-sm text-text-secondary'
-                }
-              >
-                {t.market.featuredProjectsTab}
-              </button>
+            {/* The duplicate-layer clip-path switcher (Emil Kowalski's
+                pattern): one pill slides between tabs; no reflow, no bleed. */}
+            <div className="mx-auto mb-5 max-w-xs">
+              <ClipPathTabs
+                label={t.market.showcaseTitle}
+                value={tab}
+                onChange={(id) => setTab(id === 'projects' ? 'projects' : 'jobs')}
+                tabs={[
+                  { id: 'jobs', label: t.market.featuredJobsTab },
+                  { id: 'projects', label: t.market.featuredProjectsTab },
+                ]}
+              />
             </div>
 
             <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
