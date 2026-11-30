@@ -17,6 +17,8 @@ import { useTheme } from '@/contexts/ThemeProvider';
 import { useAuth } from '@/contexts/AuthProvider';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
+import { CommandPaletteLauncher } from './CommandPaletteLauncher';
+import { motion } from 'framer-motion';
 import logoSrc from '@/assets/logos/concept logo - no bg - white.png';
 import { features } from '@/lib/features';
 
@@ -254,7 +256,10 @@ export function FuturisticNavbar() {
         <nav
           aria-label={t.common.brand}
           className={cn(
-            'glass mx-auto flex max-w-[76rem] items-center justify-between gap-2 rounded-full py-2 ps-4 pe-2 shadow-soft transition-all duration-(--dur-reveal) motion-reduce:transition-none lg:gap-3',
+            // 2.0: the liquid-glass capsule — brighter edge light, a
+            // saturation lift over the page behind it; hairline + lift on
+            // scroll, as before.
+            'liquid-glass mx-auto flex max-w-[76rem] items-center justify-between gap-2 rounded-full py-2 ps-4 pe-2 shadow-soft transition-all duration-(--dur-reveal) motion-reduce:transition-none lg:gap-3',
             scrolled && 'shadow-soft-lg'
           )}
         >
@@ -276,20 +281,38 @@ export function FuturisticNavbar() {
                   to={entry.to}
                   className={({ isActive }) =>
                     cn(
-                      'whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition-colors duration-(--dur-feedback)',
+                      'relative whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition-colors duration-(--dur-feedback)',
                       isActive
                         ? 'text-brand-green-700 dark:text-brand-green-300'
                         : 'text-text-secondary hover:bg-surface-200/70 hover:text-text-primary'
                     )
                   }
                 >
-                  {t.nav[entry.key]}
+                  {({ isActive }) => (
+                    <>
+                      {/* The shared-layout indicator: one pill, springing
+                          between destinations at bounce 0 (critically
+                          damped) — framer-motion's `layoutId`, synced inside
+                          the same React tree. */}
+                      {isActive && (
+                        <motion.span
+                          layoutId="nav-active-pill"
+                          aria-hidden="true"
+                          className="absolute inset-0 rounded-full bg-surface-200/80 dark:bg-surface-200/40"
+                          transition={{ type: 'spring', duration: 0.35, bounce: 0 }}
+                        />
+                      )}
+                      <span className="relative">{t.nav[entry.key]}</span>
+                    </>
+                  )}
                 </NavLink>
               </li>
             ))}
           </ul>
 
           <div className="flex items-center gap-1">
+            {/* The ⌘K palette trigger; the palette itself is lazy. */}
+            <CommandPaletteLauncher />
             <HelpButton className="hidden sm:inline-flex" />
             <LocalePicker />
             <IconToggle

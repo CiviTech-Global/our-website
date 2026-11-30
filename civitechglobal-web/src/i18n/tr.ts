@@ -103,8 +103,22 @@ const tr: PartialTranslations = {
     all: 'Tüm bölümler',
     groupMain: 'Ana bölümler',
     groupEcosystem: 'Ürünlerimiz',
+    quickSearch: 'Hızlı arama',
   },
 
+  command: {
+    title: 'Komut menüsü',
+    placeholder: 'Bölümleri ve eylemleri ara…',
+    noResults: 'Sonuç bulunamadı',
+    groupNav: 'Git',
+    groupPlatform: 'Platformlar',
+    groupActions: 'Eylemler',
+    hintTheme: 'Açık/koyu değiştir',
+    hintNavigate: '↑↓ gezin',
+    hintOpen: '↵ aç',
+    hintClose: 'Esc kapat',
+    results: '{count} sonuç',
+  },
   theme: { light: 'Açık tema', dark: 'Koyu tema' },
 
 

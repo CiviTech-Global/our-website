@@ -97,8 +97,22 @@ const es: PartialTranslations = {
     all: 'Todas las secciones',
     groupMain: 'Secciones principales',
     groupEcosystem: 'Nuestros productos',
+    quickSearch: 'Búsqueda rápida',
   },
 
+  command: {
+    title: 'Menú de comandos',
+    placeholder: 'Buscar secciones y acciones…',
+    noResults: 'Sin resultados',
+    groupNav: 'Ir a',
+    groupPlatform: 'Plataformas',
+    groupActions: 'Acciones',
+    hintTheme: 'Alternar claro/oscuro',
+    hintNavigate: '↑↓ moverse',
+    hintOpen: '↵ abrir',
+    hintClose: 'Esc cerrar',
+    results: '{count} resultados',
+  },
   theme: { light: 'Modo claro', dark: 'Modo oscuro' },
 
 

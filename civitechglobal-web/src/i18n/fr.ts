@@ -93,8 +93,22 @@ const fr: PartialTranslations = {
     all: 'Toutes les sections',
     groupMain: 'Sections principales',
     groupEcosystem: 'Nos produits',
+    quickSearch: 'Recherche rapide',
   },
 
+  command: {
+    title: 'Menu de commandes',
+    placeholder: 'Rechercher sections et actions…',
+    noResults: 'Aucun résultat',
+    groupNav: 'Aller à',
+    groupPlatform: 'Plateformes',
+    groupActions: 'Actions',
+    hintTheme: 'Basculer clair/sombre',
+    hintNavigate: '↑↓ naviguer',
+    hintOpen: '↵ ouvrir',
+    hintClose: 'Esc fermer',
+    results: '{count} résultats',
+  },
   theme: { light: 'Thème clair', dark: 'Thème sombre' },
 
 
