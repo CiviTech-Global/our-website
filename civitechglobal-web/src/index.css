@@ -867,8 +867,9 @@ p {
 }
 
 /* The process timeline's rail: a static hairline with a turquoise-to-lapis
-   fill that the component grows via --spine (0..1) as the section scrolls
-   into view. */
+   fill that GSAP's ScrollTrigger scrubs (ProcessTimeline.tsx). The element's
+   base state is full — under reduced motion no tween exists and the spine
+   simply stands drawn. */
 .timeline-rail {
   position: absolute;
   inset-block: 0.5rem;
@@ -882,12 +883,21 @@ p {
   inset: 0;
   border-radius: inherit;
   background: linear-gradient(180deg, var(--color-brand-green-400), var(--color-brand-lapis-500));
-  transform: scaleY(var(--spine, 0));
+  transform: scaleY(1);
   transform-origin: top;
-  transition: transform 120ms linear;
 }
 .dark .timeline-fill {
   background: linear-gradient(180deg, var(--color-brand-green-300), var(--color-brand-lapis-400));
+}
+
+/* A step whose moment has come: its node grows a saffron ring and a small
+   lift — the eye lands where the fill has just arrived. */
+.step-node.is-lit {
+  border-color: var(--color-brand-amber-500);
+  box-shadow:
+    0 0 0 4px color-mix(in oklch, var(--color-brand-amber-400) 22%, transparent),
+    0 6px 14px -6px oklch(22% 0.03 75 / 0.35);
+  transform: scale(1.12);
 }
 
 /* ---- Maps (components/trademaster/ShopMap) --------------------------------
@@ -968,6 +978,28 @@ p {
   /* Night tiles: the same map, dimmed and cooled, so a white map does not
      glare out of a dark page. Pins and cards are not in this pane. */
   filter: brightness(0.72) contrast(1.05) saturate(0.8);
+}
+
+/* The FAQ's answer: a soft rise on open (everywhere), and where the browser
+   knows `::details-content` the panel itself grows instead of snapping —
+   a progressive enhancement that degrades to the fade alone. */
+details.faq-item[open] .faq-answer {
+  animation: ct-fade-up var(--duration-slower) var(--ease-expressive-enter) both;
+}
+@supports (interpolate-size: allow-keywords) and (selector(details::details-content)) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+  details.faq-item::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size var(--duration-slower) var(--ease-expressive),
+      content-visibility var(--duration-slower) allow-discrete;
+  }
+  details.faq-item[open]::details-content {
+    block-size: auto;
+  }
 }
 
 /* Custom scrollbar */
@@ -1790,4 +1822,119 @@ html.lenis body {
 }
 .holo-led {
   animation: holo-led 2.2s ease-in-out infinite;
+}
+
+/* ---- Bento mini-UIs ---------------------------------------------------------
+   The live previews inside the services bento (ServicesBento.tsx). Pure CSS
+   and SMIL loops — no JavaScript runs for any of them — and the global
+   reduced-motion switch stills each at a complete final frame. */
+@keyframes bento-node {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.5);
+    opacity: 0.6;
+  }
+}
+.bento-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bento-node 2.4s ease-in-out infinite;
+}
+
+/* The wireframe that becomes a form: a cross-fade with a beat of hold. */
+@keyframes bento-morph-a {
+  0%,
+  38% {
+    opacity: 1;
+  }
+  50%,
+  88% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes bento-morph-b {
+  0%,
+  38% {
+    opacity: 0;
+  }
+  50%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.bento-morph-a {
+  animation: bento-morph-a 7s var(--ease-expressive) infinite;
+}
+.bento-morph-b {
+  animation: bento-morph-b 7s var(--ease-expressive) infinite;
+}
+
+/* The terminal that types. Widths are in ch against a monospace face, so
+   each line's steps match its characters; the caret blinks apart from the
+   typing. */
+@keyframes bento-type {
+  0% {
+    width: 0;
+  }
+  55%,
+  92% {
+    width: var(--line-w);
+  }
+  100% {
+    width: var(--line-w);
+  }
+}
+.bento-type-1,
+.bento-type-2,
+.bento-type-3 {
+  width: 0;
+  animation: bento-type 6s steps(28, end) infinite;
+}
+.bento-type-1 {
+  --line-w: 13ch;
+}
+.bento-type-2 {
+  --line-w: 26ch;
+  animation-delay: 0.5s;
+}
+.bento-type-3 {
+  --line-w: 19ch;
+  animation-delay: 1s;
+}
+@keyframes bento-caret {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+.bento-caret {
+  animation: bento-caret 1s steps(1) infinite;
+}
+
+/* The sparkline that draws itself. */
+@keyframes bento-draw {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  55%,
+  90% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
 }

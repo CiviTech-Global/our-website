@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { usePublicProjects, showcaseImageSrc, type ShowcaseProject } from '@/api/showcase';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
+import { SpotlightCard } from '@/components/ui/SpotlightCard';
 
 /**
  * Selected work: featured showcase projects from the API, three per row.
@@ -53,7 +54,7 @@ export function SelectedWork() {
 function WorkCard({ project }: { project: ShowcaseProject }) {
   const cover = showcaseImageSrc(project.coverUrl);
   return (
-    <article className="card-edge ct-lift group flex h-full flex-col overflow-hidden rounded-3xl">
+    <SpotlightCard as="article" className="card-edge ct-lift group flex h-full flex-col overflow-hidden rounded-3xl">
       {cover ? (
         <img
           src={cover}
@@ -89,6 +90,6 @@ function WorkCard({ project }: { project: ShowcaseProject }) {
           </ul>
         )}
       </div>
-    </article>
+    </SpotlightCard>
   );
 }

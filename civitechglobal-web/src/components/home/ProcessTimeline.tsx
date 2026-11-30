@@ -5,47 +5,93 @@ import { toPersianDigits } from '@/i18n/utils';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
 
 /**
- * The process timeline: four numbered steps beside a rail whose turquoise fill
- * draws downward as the section scrolls through the viewport — the reference
- * studio's signature, rebuilt with the site's own motion discipline
- * (transform only, passive listener, rAF-throttled, reduced-motion safe).
+ * The process timeline, choreographed.
  *
- * The fill height is written straight to the element as --spine (0..1) rather
- * than lifted into React state: a scroll handler that re-rended the tree on
- * every frame would jank on the mid-range phones much of the audience uses.
+ * What GSAP's ScrollTrigger adds over the previous hand-rolled rAF listener:
+ * the spine's fill is scrubbed (tied to scroll position with a small lag, so
+ * it feels attached to the scrollbar rather than chasing it), and each step
+ * lights its node as the fill passes it — the reader's eye is led down the
+ * rail instead of merely watching it grow.
+ *
+ * Every tween is created inside `gsap.matchMedia('(prefers-reduced-motion:
+ * no-preference)')`: under reduced motion no tween exists at all — nothing
+ * is ever hidden waiting to animate — and the fill simply stands at full.
+ * The section is lazy-loaded from the home page precisely so this module's
+ * gsap import stays out of the landing bundle.
  */
 export function ProcessTimeline() {
   const { t, locale } = useLocale();
-  const listRef = useRef<HTMLOListElement>(null);
-  const fillRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const list = listRef.current;
-    const fill = fillRef.current;
-    if (!list || !fill) return;
+    const section = sectionRef.current;
+    if (!section) return;
 
-    let ticking = false;
-    const update = () => {
-      ticking = false;
-      const rect = list.getBoundingClientRect();
-      const viewport = window.innerHeight || document.documentElement.clientHeight;
-      // Starts drawing when the list enters the lower three quarters of the
-      // viewport; completes as its middle passes the upper quarter.
-      const progress = (viewport * 0.78 - rect.top) / (rect.height * 0.9);
-      fill.style.setProperty('--spine', String(Math.min(1, Math.max(0, progress))));
-    };
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(update);
-    };
+    const fill = section.querySelector<HTMLElement>('.timeline-fill');
+    const steps = Array.from(section.querySelectorAll<HTMLElement>('[data-step]'));
 
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    let cancelled = false;
+    let revert: (() => void) | null = null;
+
+    // gsap arrives by dynamic import: this section is in the eager home
+    // chunk, and gsap must not be. By the time a reader scrolls here the
+    // 'motion' chunk (shared with SmoothScroll) is long since in memory.
+    void import('@/lib/motion/gsap').then(({ gsap, ScrollTrigger }) => {
+      if (cancelled) return;
+
+      // Under reduced motion: fill the spine statically, light every node,
+      // and create no tween at all.
+      const mm = gsap.matchMedia();
+      revert = () => mm.revert();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        if (fill) {
+          gsap.fromTo(
+            fill,
+            { scaleY: 0 },
+            {
+              scaleY: 1,
+              ease: 'none',
+              // scrub 0.6: the fill trails the scrollbar by a fraction of a
+              // second — attached, not glued.
+              scrollTrigger: {
+                trigger: steps[0]?.parentElement ?? section,
+                start: 'top 78%',
+                end: 'bottom 45%',
+                scrub: 0.6,
+              },
+            }
+          );
+        }
+        for (const step of steps) {
+          // The entrance: the step rises into place as it arrives.
+          gsap.fromTo(
+            step,
+            { opacity: 0, y: 28 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.55,
+              ease: 'power2.out',
+              scrollTrigger: { trigger: step, start: 'top 85%' },
+            }
+          );
+          // The lighting, independent of the entrance so scrolling back
+          // un-lights the node without replaying the rise. toggleClass
+          // flips `is-lit` on at `start` and off at `end` — both
+          // directions handled by the trigger itself.
+          ScrollTrigger.create({
+            trigger: step,
+            start: 'top 62%',
+            end: 'bottom 28%',
+            toggleClass: { targets: step, className: 'is-lit' },
+          });
+        }
+      });
+    });
+
     return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      cancelled = true;
+      revert?.();
     };
   }, []);
 
@@ -63,7 +109,7 @@ export function ProcessTimeline() {
   ];
 
   return (
-    <section className="py-12">
+    <section ref={sectionRef} className="py-12">
       <AnimatedSection className="mb-12">
         <p className="eyebrow">{t.home.processEyebrow}</p>
         <h2 className="mt-3 max-w-2xl text-3xl font-extrabold text-text-primary sm:text-4xl">
@@ -74,20 +120,22 @@ export function ProcessTimeline() {
 
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.2fr_0.8fr]">
         <div className="relative">
-          {/* The rail: a hairline with the gradient fill growing inside it. */}
+          {/* The rail: a hairline with the gradient fill drawn inside it,
+              scrubbed by ScrollTrigger (above). */}
           <div className="timeline-rail" aria-hidden="true">
-            <div ref={fillRef} className="timeline-fill" />
+            <div className="timeline-fill" />
           </div>
-          <ol ref={listRef} className="flex flex-col gap-10">
+          <ol className="flex flex-col gap-10">
             {steps.map((step, i) => (
-              <li key={step.title} className="relative ps-12">
-                <span className="absolute start-0 top-0 flex size-9 -translate-x-0 items-center justify-center rounded-full border border-brand-green-200 bg-brand-green-50 text-sm font-bold text-brand-green-700 dark:border-brand-green-400/40 dark:bg-surface-100 dark:text-brand-green-300">
+              <li key={step.title} data-step className="relative ps-12">
+                <span
+                  aria-hidden="true"
+                  className="step-node absolute start-0 top-0 flex size-9 items-center justify-center rounded-full border border-brand-green-200 bg-brand-green-50 text-sm font-bold tabular-nums text-brand-green-700 transition-[box-shadow,border-color,transform] duration-(--duration-slow) ltr:left-0 rtl:right-0 dark:border-brand-green-400/40 dark:bg-surface-100 dark:text-brand-green-300"
+                >
                   {locale === 'fa' ? toPersianDigits(i + 1) : i + 1}
                 </span>
-                <AnimatedSection delay={i * 0.05}>
-                  <h3 className="text-xl font-bold text-text-primary">{step.title}</h3>
-                  <p className="mt-2 max-w-xl leading-7 text-text-secondary">{step.desc}</p>
-                </AnimatedSection>
+                <h3 className="text-xl font-bold text-text-primary">{step.title}</h3>
+                <p className="mt-2 max-w-xl leading-7 text-text-secondary">{step.desc}</p>
               </li>
             ))}
           </ol>

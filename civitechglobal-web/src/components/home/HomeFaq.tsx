@@ -23,7 +23,7 @@ export function HomeFaq() {
       <div className="mx-auto max-w-3xl space-y-4">
         {t.home.faq.map((item, i) => (
           <AnimatedSection key={item.q} delay={i * 0.05}>
-            <details className="group rounded-2xl border border-border-default bg-surface-50 shadow-soft">
+            <details className="faq-item group rounded-2xl border border-border-default bg-surface-50 shadow-soft">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 text-sm font-bold text-text-primary [&::-webkit-details-marker]:hidden sm:text-base">
                 {item.q}
                 <ChevronDown
@@ -31,7 +31,7 @@ export function HomeFaq() {
                   aria-hidden="true"
                 />
               </summary>
-              <p className="px-5 pb-5 text-sm leading-7 text-text-secondary">{item.a}</p>
+              <p className="faq-answer px-5 pb-5 text-sm leading-7 text-text-secondary">{item.a}</p>
             </details>
           </AnimatedSection>
         ))}

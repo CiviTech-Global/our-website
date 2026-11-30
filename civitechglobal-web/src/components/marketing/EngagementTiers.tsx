@@ -2,6 +2,8 @@ import { Link } from 'react-router';
 import { Boxes, Cable, Store } from 'lucide-react';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
+import { SpotlightCard } from '@/components/ui/SpotlightCard';
+import { Magnetic } from '@/components/ui/Magnetic';
 
 /**
  * The three engagement tiers: fixed-scope packages with the scope and price
@@ -51,7 +53,9 @@ export function EngagementTiers() {
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         {packages.map((pkg, i) => (
           <AnimatedSection key={pkg.title} delay={i * 0.08} className="h-full">
-            <article
+            <SpotlightCard
+              as="article"
+              color={pkg.recommended ? 'var(--color-brand-amber-400)' : undefined}
               className={`ct-lift flex h-full flex-col rounded-3xl p-7 ${
                 pkg.recommended
                   ? 'card-edge'
@@ -72,10 +76,20 @@ export function EngagementTiers() {
                 <span className="size-1.5 rounded-full bg-brand-green-500" aria-hidden="true" />
                 {pkg.meta}
               </p>
-              <Link to={`/start-project?package=${pkg.query}`} className="glass-pill mt-5 !min-h-11 px-5 text-sm">
-                {t.home.packagesCta}
-              </Link>
-            </article>
+              {/* The recommended path's ask is the page's magnetic element
+                  this far down; the other two stay ordinary links. */}
+              {pkg.recommended ? (
+                <Magnetic className="mt-5 w-fit">
+                  <Link to={`/start-project?package=${pkg.query}`} className="primary-pill !min-h-11 px-5 text-sm">
+                    {t.home.packagesCta}
+                  </Link>
+                </Magnetic>
+              ) : (
+                <Link to={`/start-project?package=${pkg.query}`} className="glass-pill mt-5 !min-h-11 w-fit px-5 text-sm">
+                  {t.home.packagesCta}
+                </Link>
+              )}
+            </SpotlightCard>
           </AnimatedSection>
         ))}
       </div>

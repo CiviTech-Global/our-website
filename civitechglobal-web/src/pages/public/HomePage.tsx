@@ -13,11 +13,13 @@ import { CANONICAL_ORIGIN, SITE_NAME, useDocumentTitle } from '@/lib/documentTit
 import { faqPageSchema, organizationSchema, websiteSchema } from '@/lib/structuredData';
 import { LOCALE_TAGS } from '@/i18n/locales';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
+import { SpotlightCard } from '@/components/ui/SpotlightCard';
 import { BandCta } from '@/components/marketing/BandCta';
 import { EngagementTiers } from '@/components/marketing/EngagementTiers';
 import { HomeHero } from '@/components/home/HomeHero';
 import { TrustBar } from '@/components/home/TrustBar';
 import { IndustryMarquee } from '@/components/home/IndustryMarquee';
+import { PainPointReveal } from '@/components/home/PainPointReveal';
 import { ServicesBento } from '@/components/home/ServicesBento';
 import { HomeFaq } from '@/components/home/HomeFaq';
 import { SelectedWork } from '@/components/home/SelectedWork';
@@ -31,6 +33,11 @@ import { ProcessTimeline } from '@/components/home/ProcessTimeline';
  * insurance — real businesses, but secondary ones — stay in a single
  * ecosystem strip near the end instead of competing with the studio
  * narrative, and the page closes on the deep band like the footer does.
+ *
+ * The 2.0 page has two performances and only two: the 3D Noor scene in the
+ * hero, and the problem statement that lights up under the reader's scroll.
+ * Everything between is quieter on purpose — delight that interrupts the
+ * pitch stops being delight.
  */
 export default function HomePage() {
   const { t, locale } = useLocale();
@@ -80,7 +87,7 @@ export default function HomePage() {
       <HomeHero />
       <TrustBar />
       <IndustryMarquee />
-      <PainPoint />
+      <PainPointReveal />
       <WhyUs />
       <ServicesBento />
       <SelectedWork />
@@ -100,30 +107,6 @@ export default function HomePage() {
         secondaryTo="/contact"
       />
     </div>
-  );
-}
-
-function PainPoint() {
-  const { t, locale } = useLocale();
-  const ArrowIcon = locale === 'fa' ? ArrowLeft : ArrowRight;
-  return (
-    <section className="py-14 text-center">
-      <AnimatedSection>
-        <h2 className="mx-auto max-w-3xl text-3xl font-bold leading-snug text-text-primary sm:text-4xl">
-          {t.home.painTitle}
-        </h2>
-        <p className="mx-auto mt-5 max-w-2xl text-lg leading-loose text-text-secondary">
-          {t.home.painBody}
-        </p>
-        <Link
-          to="/services"
-          className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-brand-green-700 underline-offset-4 hover:underline dark:text-brand-green-300"
-        >
-          {t.home.painCta}
-          <ArrowIcon className="size-4 rtl:-scale-x-100" aria-hidden="true" />
-        </Link>
-      </AnimatedSection>
-    </section>
   );
 }
 
@@ -163,11 +146,14 @@ function WhyUs() {
 function Ecosystem() {
   const { t, locale } = useLocale();
   const ArrowIcon = locale === 'fa' ? ArrowLeft : ArrowRight;
+  // Each vertical gets its own garden accent for the pointer light: the
+  // market firouzeh, insurance lajvard, jobs saffron, freelance anar — the
+  // tilework's palette, one hue per door.
   const tiles = [
-    { icon: Store, title: t.nav.localMarket, to: '/marketplace' },
-    { icon: ShieldCheck, title: t.nav.insurance, to: '/insurance' },
-    { icon: Briefcase, title: t.nav.jobs, to: '/jobs' },
-    { icon: FolderKanban, title: t.nav.freelance, to: '/projects' },
+    { icon: Store, title: t.nav.localMarket, to: '/marketplace', accent: 'var(--color-brand-green-400)' },
+    { icon: ShieldCheck, title: t.nav.insurance, to: '/insurance', accent: 'var(--color-brand-lapis-400)' },
+    { icon: Briefcase, title: t.nav.jobs, to: '/jobs', accent: 'var(--color-brand-amber-400)' },
+    { icon: FolderKanban, title: t.nav.freelance, to: '/projects', accent: 'var(--color-brand-red-300)' },
   ];
   return (
     <section className="py-12">
@@ -183,20 +169,34 @@ function Ecosystem() {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {tiles.map((tile, i) => (
           <AnimatedSection key={tile.to} delay={i * 0.05}>
-            <Link
-              to={tile.to}
+            <SpotlightCard
+              color={tile.accent}
               className="glass ct-lift flex h-full flex-col items-center gap-3 rounded-3xl px-4 py-8 text-center shadow-soft"
             >
-              <span className="flex size-12 items-center justify-center rounded-xl bg-brand-green-50 text-brand-green-700 dark:bg-brand-green-400/10 dark:text-brand-green-300">
-                <tile.icon className="size-6" aria-hidden="true" />
-              </span>
-              <span className="text-sm font-bold text-text-primary">{tile.title}</span>
-              <ArrowIcon className="size-4 text-brand-green-600 rtl:-scale-x-100 dark:text-brand-green-300" aria-hidden="true" />
-            </Link>
+              <Link
+                to={tile.to}
+                className="group flex flex-col items-center gap-3"
+              >
+                <span
+                  className="flex size-12 items-center justify-center rounded-xl"
+                  style={{
+                    color: tile.accent,
+                    backgroundColor: `color-mix(in oklch, ${tile.accent} 12%, transparent)`,
+                  }}
+                >
+                  <tile.icon className="size-6" aria-hidden="true" />
+                </span>
+                <span className="text-sm font-bold text-text-primary">{tile.title}</span>
+                <ArrowIcon
+                  className="size-4 transition-transform duration-(--dur-feedback) group-hover:-translate-x-1 rtl:-scale-x-100 rtl:group-hover:translate-x-1"
+                  style={{ color: tile.accent }}
+                  aria-hidden="true"
+                />
+              </Link>
+            </SpotlightCard>
           </AnimatedSection>
         ))}
       </div>
     </section>
   );
 }
-
