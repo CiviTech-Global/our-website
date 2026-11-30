@@ -1,10 +1,11 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { useParams } from 'react-router';
 import { Globe, Mail, MapPin, Phone, Store } from 'lucide-react';
 import { apiAssetSrc } from '@/lib/apiAsset';
 import { usePublicProducts, usePublicShop } from '@/api/trademaster';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { useDocumentTitle } from '@/lib/documentTitle';
+import { reportBusinessEvent } from '@/lib/businessEvents';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Spinner } from '@/components/ui/Spinner';
 import { ListPager } from '@/components/ui/ListPager';
@@ -60,6 +61,13 @@ export default function ShopDetailPage() {
     contentLocale: 'fa',
     description: shop?.summary,
   });
+
+  // The W7 beacon: one VIEW per shop opened. Fire-and-forget — it never
+  // blocks the page and never surfaces an error.
+  const shopId = shop?.id;
+  useEffect(() => {
+    if (shopId) reportBusinessEvent(shopId, 'VIEW');
+  }, [shopId]);
 
   if (isLoading) {
     return (
@@ -141,7 +149,12 @@ export default function ShopDetailPage() {
                 <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <dt className="sr-only">{t.trademaster.phone}</dt>
                 <dd>
-                  <a href={`tel:${shop.phone}`} className="hover:underline" dir="ltr">
+                  <a
+                    href={`tel:${shop.phone}`}
+                    className="hover:underline"
+                    dir="ltr"
+                    onClick={() => reportBusinessEvent(shop.id, 'CALL')}
+                  >
                     {shop.phone}
                   </a>
                 </dd>
@@ -152,7 +165,12 @@ export default function ShopDetailPage() {
                 <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <dt className="sr-only">{t.trademaster.email}</dt>
                 <dd>
-                  <a href={`mailto:${shop.email}`} className="hover:underline" dir="ltr">
+                  <a
+                    href={`mailto:${shop.email}`}
+                    className="hover:underline"
+                    dir="ltr"
+                    onClick={() => reportBusinessEvent(shop.id, 'CLICK')}
+                  >
                     {shop.email}
                   </a>
                 </dd>
@@ -171,6 +189,7 @@ export default function ShopDetailPage() {
                     rel="noopener noreferrer nofollow"
                     className="hover:underline"
                     dir="ltr"
+                    onClick={() => reportBusinessEvent(shop.id, 'CLICK')}
                   >
                     {t.trademaster.visitWebsite}
                   </a>

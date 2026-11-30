@@ -2,7 +2,16 @@ import type fa from '@/i18n/fa';
 import type { LeadStatus } from '@/types/requests';
 import type { BadgeVariant } from '@/components/ui/Badge';
 
-export const LEAD_STATUSES: LeadStatus[] = ['NEW', 'CONTACTED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'];
+export const LEAD_STATUSES: LeadStatus[] = [
+  'NEW',
+  'CONTACTED',
+  'IN_PROGRESS',
+  'COMPLETED',
+  'CANCELLED',
+  'QUOTED',
+  'WON',
+  'LOST',
+];
 
 export function leadStatusBadgeVariant(status: LeadStatus): BadgeVariant {
   switch (status) {
@@ -14,7 +23,12 @@ export function leadStatusBadgeVariant(status: LeadStatus): BadgeVariant {
       return 'warning';
     case 'COMPLETED':
       return 'success';
+    case 'QUOTED':
+      return 'info';
+    case 'WON':
+      return 'success';
     case 'CANCELLED':
+    case 'LOST':
       return 'danger';
     default:
       return 'default';
@@ -31,6 +45,12 @@ export function leadStatusLabel(t: typeof fa, status: LeadStatus): string {
       return t.admin.inProgress;
     case 'COMPLETED':
       return t.admin.completed;
+    case 'QUOTED':
+      return t.admin.quoted;
+    case 'WON':
+      return t.admin.won;
+    case 'LOST':
+      return t.admin.lost;
     case 'CANCELLED':
       return t.admin.cancelled;
     default:

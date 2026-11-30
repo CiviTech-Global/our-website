@@ -48,11 +48,21 @@ export function useRequest(id: string | undefined) {
   });
 }
 
+export interface UpdateRequestStatusInput {
+  status: LeadStatus;
+  /** IRT minor units; required to reach WON (or already set from QUOTED). */
+  premiumAmount?: string;
+  /** IRT minor units; required to reach WON. */
+  commissionAmount?: string;
+  /** ISO 8601 instant; optional on WON — drives the renewal reminders. */
+  policyExpiresAt?: string;
+}
+
 export function useUpdateRequestStatus(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (status: LeadStatus) => {
-      const res = await api.put<InsuranceRequest>(`/requests/${id}/status`, { status });
+    mutationFn: async (input: UpdateRequestStatusInput) => {
+      const res = await api.put<InsuranceRequest>(`/requests/${id}/status`, input);
       return res.data;
     },
     onSuccess: () => {

@@ -1,6 +1,19 @@
 import type { Audience, IntakeMode } from './insurance';
 
-export type LeadStatus = 'NEW' | 'CONTACTED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+/**
+ * The five original statuses, then the pipeline statuses the W4 migration
+ * appended to the Postgres enum. Order here is for humans; never sort rows by
+ * it — the enum's own order is historical.
+ */
+export type LeadStatus =
+  | 'NEW'
+  | 'CONTACTED'
+  | 'IN_PROGRESS'
+  | 'COMPLETED'
+  | 'CANCELLED'
+  | 'QUOTED'
+  | 'WON'
+  | 'LOST';
 
 /** Which channel the enquiry arrived through. */
 export type RequestSource = 'WEB' | 'TELEGRAM';
@@ -58,6 +71,12 @@ export interface InsuranceRequest {
 
   callbackScheduledAt?: string | null;
   status: LeadStatus;
+
+  /** The pipeline's money, in IRT minor units as decimal strings. */
+  premiumAmount?: string | null;
+  commissionAmount?: string | null;
+  /** ISO instant; set on WON, drives the renewal reminders. */
+  policyExpiresAt?: string | null;
   assignedToId?: string | null;
   createdAt: string;
   updatedAt: string;

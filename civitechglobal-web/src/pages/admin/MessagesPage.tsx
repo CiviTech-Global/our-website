@@ -3,7 +3,7 @@ import { SegmentedControl } from '@/components/app/SegmentedControl';
 import { useState } from 'react';
 import type { Paged } from '@/types/api';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCheck, Mail, MailOpen, RotateCcw, Send } from 'lucide-react';
+import { AlarmClock, CheckCheck, Mail, MailOpen, RotateCcw, Send } from 'lucide-react';
 import { api } from '@/config/api';
 import { apiMessage } from '@/lib/apiMessage';
 import { useLocale } from '@/i18n/LocaleProvider';
@@ -13,6 +13,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { formatDate, toPersianDigits } from '@/i18n/utils';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Select } from '@/components/ui/Select';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ListToolbar } from '@/components/ui/ListToolbar';
@@ -21,6 +22,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { TextArea } from '@/components/ui/TextArea';
 
 type TicketStatus = 'OPEN' | 'ANSWERED' | 'CLOSED';
+type TicketCategory = 'GENERAL' | 'SUPPORT' | 'SALES' | 'BILLING' | 'ABUSE';
 
 interface Reply {
   id: string;
@@ -33,6 +35,7 @@ interface ContactMessage {
   id: string;
   trackingCode: string;
   status: TicketStatus;
+  category: TicketCategory;
   name: string;
   email: string;
   subject: string | null;
@@ -47,6 +50,7 @@ type Inbox = Paged<ContactMessage> & { unread: number; open: number };
 
 const PAGE_SIZE = 20;
 const STATUSES: TicketStatus[] = ['OPEN', 'ANSWERED', 'CLOSED'];
+const CATEGORIES: TicketCategory[] = ['GENERAL', 'SUPPORT', 'SALES', 'BILLING', 'ABUSE'];
 
 const STATUS_VARIANT: Record<TicketStatus, 'info' | 'success' | 'default'> = {
   OPEN: 'info',
@@ -69,23 +73,30 @@ export default function MessagesPage() {
   const { showToast } = useToast();
   const qc = useQueryClient();
 
-  const controls = useListControls({ pageSize: PAGE_SIZE, filters: { status: 'ALL', unread: '' } });
+  const controls = useListControls({
+    pageSize: PAGE_SIZE,
+    filters: { status: 'ALL', unread: '', category: 'ALL', breached: '' },
+  });
   const status = controls.filters.status as TicketStatus | 'ALL';
   const unreadOnly = controls.filters.unread === 'true';
+  const category = controls.filters.category as TicketCategory | 'ALL';
+  const breachedOnly = controls.filters.breached === 'true';
   const num = (value: number) => (locale === 'fa' ? toPersianDigits(value) : String(value));
 
   const { data, isLoading } = useQuery({
-    queryKey: ['contact', 'inbox', controls.page, status, unreadOnly, controls.search],
+    queryKey: ['contact', 'inbox', controls.page, status, unreadOnly, category, breachedOnly, controls.search],
     queryFn: async () => {
       const res = await api.get<Inbox>('/contact', {
         params: {
           page: controls.page,
           pageSize: PAGE_SIZE,
           status: status === 'ALL' ? undefined : status,
-          // Sent only when it is on. The server reads this as a boolean and
-          // "false" is a string, so passing it always would filter the inbox
-          // down to nothing the moment somebody turned it off.
+          // Sent only when they are on. The server reads these as booleans
+          // and "false" is a string, so passing one always would filter the
+          // inbox down to nothing the moment somebody turned it off.
           unread: unreadOnly ? 'true' : undefined,
+          breached: breachedOnly ? 'true' : undefined,
+          category: category === 'ALL' ? undefined : category,
           search: controls.search || undefined,
         },
       });
@@ -128,6 +139,32 @@ export default function MessagesPage() {
               {t.contact.inboxUnreadOnly}
               {data && data.unread > 0 ? ` (${num(data.unread)})` : ''}
             </Button>
+
+            {/* The SLA view: the deadline passed and nobody has replied. */}
+            <Button
+              type="button"
+              variant={breachedOnly ? 'primary' : 'outline'}
+              size="sm"
+              aria-pressed={breachedOnly}
+              onClick={() => controls.setFilter('breached', breachedOnly ? '' : 'true')}
+            >
+              <AlarmClock className="size-4" aria-hidden="true" />
+              {t.contact.breachedOnly}
+            </Button>
+
+            <Select
+              className="w-40"
+              aria-label={t.contact.filterCategory}
+              value={category}
+              onChange={(e) => controls.setFilter('category', e.target.value)}
+            >
+              <option value="ALL">{t.contact.allCategories}</option>
+              {CATEGORIES.map((value) => (
+                <option key={value} value={value}>
+                  {t.contact.categories[value]}
+                </option>
+              ))}
+            </Select>
 
             <SegmentedControl<TicketStatus | 'ALL'>
             label={t.app.filterByStatus}
@@ -180,6 +217,10 @@ export default function MessagesPage() {
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
                   {!message.readAt && <Badge variant="info">{t.contact.inboxUnread}</Badge>}
+                  {/* What the sender (or the desk) says this ticket is. */}
+                  <Badge variant={message.category === 'ABUSE' ? 'danger' : 'default'}>
+                    {t.contact.categories[message.category] ?? message.category}
+                  </Badge>
                   <Badge variant={STATUS_VARIANT[message.status]}>
                     {t.contact.statuses[message.status]}
                   </Badge>

@@ -35,7 +35,9 @@ import {
   Layers,
   Library,
   BadgeDollarSign,
+  CalendarCheck,
   CreditCard,
+  HandCoins,
   MessageSquareText,
   KeyRound,
 } from 'lucide-react';
@@ -154,6 +156,13 @@ export function AdminLayout() {
     icon: <Building2 />,
   };
 
+  /** One merchant's footprint across every module, with its team. */
+  const businessOverview: NavItem = {
+    to: '/admin/businesses',
+    label: t.bizOverview.title,
+    icon: <Store />,
+  };
+
   const when = (condition: boolean, ...items: NavItem[]) => (condition ? items : []);
 
   // Everything with work waiting, busiest first — the overview module's
@@ -249,7 +258,11 @@ export function AdminLayout() {
           id: 'insights',
           label: t.analytics.title,
           hint: n.staffInsightsHint,
-          items: when(can('analytics'), { to: '/admin/marketplace', label: t.analytics.title, icon: <BarChart3 /> }),
+          items: when(
+            can('analytics'),
+            { to: '/admin/marketplace', label: t.analytics.title, icon: <BarChart3 /> },
+            { to: '/admin/scorecard', label: t.scorecard.title, icon: <CalendarCheck /> }
+          ),
         }
       ),
     },
@@ -271,7 +284,13 @@ export function AdminLayout() {
           id: 'setup',
           label: t.admin.navSetup,
           hint: n.staffSetupHint,
-          items: when(features.tradeMaster && can('trademaster'), tradeMasterOpenShop, tradeMasterCategories, tradeMasterGuilds),
+          items: when(
+            features.tradeMaster && can('trademaster'),
+            tradeMasterOpenShop,
+            tradeMasterCategories,
+            tradeMasterGuilds,
+            businessOverview
+          ),
         }
       ),
     },
@@ -344,6 +363,7 @@ export function AdminLayout() {
             can('billing'),
             { to: '/admin/plans', label: t.plans.adminPlansTitle, icon: <BadgeDollarSign /> },
             { to: '/admin/payments', label: t.payments.adminTitle, icon: <CreditCard /> },
+            { to: '/admin/revenue', label: t.revenue.adminTitle, icon: <HandCoins /> },
             { to: '/admin/sms', label: t.sms.adminTitle, icon: <MessageSquareText /> },
           ),
         },

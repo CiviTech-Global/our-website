@@ -21,6 +21,7 @@ import { Select } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
 import { LEAD_STATUSES, leadStatusBadgeVariant, leadStatusLabel } from '@/lib/leadStatus';
+import { buildStatusPayload, type CloseFormError } from '@/lib/leadClose';
 import { describeRequestCategory, describeRequestSubject, requestCategoryEmoji } from '@/lib/requestSubject';
 import type { LeadStatus } from '@/types/requests';
 
@@ -34,6 +35,11 @@ export default function RequestDetailPage() {
   const scheduleCallback = useScheduleCallback(id ?? '');
   const { data: users } = useAdminUsers({ page: 1, limit: 100 });
   const [pendingStatus, setPendingStatus] = useState<LeadStatus | null>(null);
+  // The pipeline's money fields, asked for only when the chosen status needs
+  // them (QUOTED: optional premium; WON: premium + commission + expiry).
+  const [premium, setPremium] = useState('');
+  const [commission, setCommission] = useState('');
+  const [policyExpiresAt, setPolicyExpiresAt] = useState('');
 
   if (isLoading) {
     return (
@@ -54,12 +60,26 @@ export default function RequestDetailPage() {
 
   async function handleSave() {
     if (!pendingStatus || pendingStatus === request.status) return;
+    // The same rules the server enforces, checked before the round trip: WON
+    // without money recorded is a close-rate report that lies.
+    const built = buildStatusPayload(
+      pendingStatus,
+      { premium, commission, policyExpiresAt },
+      Boolean(request.premiumAmount),
+    );
+    if (!built.ok) {
+      showToast(closeFormErrorText(t, built.error), 'error');
+      return;
+    }
     try {
-      await updateStatus.mutateAsync(pendingStatus);
+      await updateStatus.mutateAsync(built.input);
       showToast(t.admin.statusUpdated, 'success');
       setPendingStatus(null);
-    } catch {
-      showToast(t.errors.networkError, 'error');
+      setPremium('');
+      setCommission('');
+      setPolicyExpiresAt('');
+    } catch (error) {
+      showToast(apiMessage(error, t.errors.networkError), 'error');
     }
   }
 
@@ -277,9 +297,76 @@ export default function RequestDetailPage() {
             {t.common.save}
           </Button>
         </div>
+
+        {/* The money the pipeline statuses carry. WON needs the premium and
+            the commission — typed here, or already recorded by a QUOTED;
+            QUOTED may carry the premium it quoted. Amounts are Toman. */}
+        {(selectedStatus === 'QUOTED' || selectedStatus === 'WON') && pendingStatus !== request.status && (
+          <div className="mt-4 rounded border border-app-border-light bg-app-subtle p-4">
+            <p className="mb-3 text-label text-app-text-4">
+              {selectedStatus === 'WON' ? t.admin.closeFormHintWon : t.admin.closeFormHintQuoted}
+              {selectedStatus === 'WON' && request.premiumAmount && (
+                <> ({t.admin.premiumAmount}: {request.premiumAmount})</>
+              )}
+            </p>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div>
+                <label htmlFor="premium" className="mb-1.5 block text-body font-medium text-app-text">
+                  {t.admin.premiumAmount}
+                </label>
+                <Input
+                  id="premium"
+                  value={premium}
+                  onChange={(e) => setPremium(e.target.value)}
+                  inputMode="numeric"
+                  className="ltr"
+                  placeholder={request.premiumAmount ?? undefined}
+                />
+              </div>
+              {selectedStatus === 'WON' && (
+                <>
+                  <div>
+                    <label htmlFor="commission" className="mb-1.5 block text-body font-medium text-app-text">
+                      {t.admin.commissionAmount}
+                    </label>
+                    <Input
+                      id="commission"
+                      value={commission}
+                      onChange={(e) => setCommission(e.target.value)}
+                      inputMode="numeric"
+                      className="ltr"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="policy-expiry" className="mb-1.5 block text-body font-medium text-app-text">
+                      {t.admin.policyExpiresAt}
+                    </label>
+                    <Input
+                      id="policy-expiry"
+                      type="date"
+                      value={policyExpiresAt}
+                      onChange={(e) => setPolicyExpiresAt(e.target.value)}
+                      className="ltr text-start"
+                    />
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        )}
       </Card>
     </div>
   );
+}
+
+function closeFormErrorText(t: ReturnType<typeof useLocale>['t'], error: CloseFormError): string {
+  switch (error) {
+    case 'premiumRequired':
+    case 'commissionRequired':
+      return t.admin.closeFormHintWon;
+    case 'amountInvalid':
+      return t.admin.amountInvalid;
+  }
 }
 
 /**

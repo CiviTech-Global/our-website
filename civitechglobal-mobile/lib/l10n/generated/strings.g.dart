@@ -53,11 +53,55 @@ class Strings extends L10nNode {
   StringsCategoryDesk get categoryDesk => StringsCategoryDesk(node("categoryDesk"));
   StringsAppDownload get appDownload => StringsAppDownload(node("appDownload"));
   StringsMobile get mobile => StringsMobile(node("mobile"));
+  StringsPricing get pricing => StringsPricing(node("pricing"));
+  StringsScorecard get scorecard => StringsScorecard(node("scorecard"));
+  StringsRevenue get revenue => StringsRevenue(node("revenue"));
+  StringsBizOverview get bizOverview => StringsBizOverview(node("bizOverview"));
   StringsWork get work => StringsWork(node("work"));
   StringsBookshop get bookshop => StringsBookshop(node("bookshop"));
   StringsPlans get plans => StringsPlans(node("plans"));
   StringsDashNav get dashNav => StringsDashNav(node("dashNav"));
   StringsSms get sms => StringsSms(node("sms"));
+  StringsSocialRail get socialRail => StringsSocialRail(node("socialRail"));
+}
+
+class StringsSocialRail extends L10nNode {
+  const StringsSocialRail(super.raw);
+
+  String get railLabel => string("railLabel");
+  String get collapse => string("collapse");
+  String get expand => string("expand");
+  String get adminTitle => string("adminTitle");
+  String get adminIntro => string("adminIntro");
+  String get enabledLabel => string("enabledLabel");
+  String get enabledHint => string("enabledHint");
+  String get linksTitle => string("linksTitle");
+  String get linksHint => string("linksHint");
+  String get linksEmpty => string("linksEmpty");
+  String get addLink => string("addLink");
+  String get removeLink => string("removeLink");
+  String get labelField => string("labelField");
+  String get urlField => string("urlField");
+  String get urlHint => string("urlHint");
+  String get iconField => string("iconField");
+  String get save => string("save");
+  String get saved => string("saved");
+  StringsSocialRailIcons get icons => StringsSocialRailIcons(node("icons"));
+}
+
+class StringsSocialRailIcons extends L10nNode {
+  const StringsSocialRailIcons(super.raw);
+
+  String get instagram => string("instagram");
+  String get telegram => string("telegram");
+  String get whatsapp => string("whatsapp");
+  String get linkedin => string("linkedin");
+  String get github => string("github");
+  String get youtube => string("youtube");
+  String get x => string("x");
+  String get phone => string("phone");
+  String get email => string("email");
+  String get link => string("link");
 }
 
 class StringsSms extends L10nNode {
@@ -948,6 +992,10 @@ class StringsWork extends L10nNode {
   String get serviceQueueTitle => string("serviceQueueTitle");
   String get feature => string("feature");
   String get unfeature => string("unfeature");
+  String get deskCreateService => string("deskCreateService");
+  String get deskCreateServiceSubtitle => string("deskCreateServiceSubtitle");
+  String get deskServiceCreated => string("deskServiceCreated");
+  String get deskServiceHint => string("deskServiceHint");
   String get hourlyContract => string("hourlyContract");
   String get hourlyRate => string("hourlyRate");
   String get weeklyLimit => string("weeklyLimit");
@@ -965,6 +1013,147 @@ class StringsWork extends L10nNode {
   String get totalApproved => string("totalApproved");
   String get noTimesheets => string("noTimesheets");
   String get serviceOrderContract => string("serviceOrderContract");
+}
+
+class StringsBizOverview extends L10nNode {
+  const StringsBizOverview(super.raw);
+
+  String get title => string("title");
+  String get subtitle => string("subtitle");
+  String get searchPlaceholder => string("searchPlaceholder");
+  String get pickHint => string("pickHint");
+  String get noResults => string("noResults");
+  String get loadError => string("loadError");
+  String get ownerLabel => string("ownerLabel");
+  String get codeLabel => string("codeLabel");
+  String get membersTitle => string("membersTitle");
+  String get roleLabel => string("roleLabel");
+  String get roleOwner => string("roleOwner");
+  String get roleManager => string("roleManager");
+  String get roleStaff => string("roleStaff");
+  String get addMemberTitle => string("addMemberTitle");
+  String get userSearchPlaceholder => string("userSearchPlaceholder");
+  String get addButton => string("addButton");
+  String get added => string("added");
+  String get addError => string("addError");
+  String get remove => string("remove");
+  String get removeConfirm => string("removeConfirm");
+  String get removed => string("removed");
+  String get moduleEmpty => string("moduleEmpty");
+  String get modJobPosts => string("modJobPosts");
+  String get modFreelanceProjects => string("modFreelanceProjects");
+  String get modInsuranceRequests => string("modInsuranceRequests");
+  String get modProjectRequests => string("modProjectRequests");
+  String get modConsultationRequests => string("modConsultationRequests");
+  String get modServices => string("modServices");
+  String get modContactMessages => string("modContactMessages");
+  String get modCompanies => string("modCompanies");
+}
+
+class StringsRevenue extends L10nNode {
+  const StringsRevenue(super.raw);
+
+  String get adminTitle => string("adminTitle");
+  String get subtitle => string("subtitle");
+  String get recordTitle => string("recordTitle");
+  String get recordHint => string("recordHint");
+  String get streamLabel => string("streamLabel");
+  String get amountLabel => string("amountLabel");
+  String get businessIdLabel => string("businessIdLabel");
+  String get userIdLabel => string("userIdLabel");
+  String get descriptionLabel => string("descriptionLabel");
+  String get occurredAtLabel => string("occurredAtLabel");
+  String get recordButton => string("recordButton");
+  String get recording => string("recording");
+  String get recorded => string("recorded");
+  String get recordError => string("recordError");
+  String get amountInvalid => string("amountInvalid");
+  String get listTitle => string("listTitle");
+  String get filterStream => string("filterStream");
+  String get filterAll => string("filterAll");
+  String get fromLabel => string("fromLabel");
+  String get toLabel => string("toLabel");
+  String get totalLabel => string("totalLabel");
+  String get listDate => string("listDate");
+  String get listStream => string("listStream");
+  String get listAmount => string("listAmount");
+  String get listSource => string("listSource");
+  String get listSubject => string("listSubject");
+  String get listDescription => string("listDescription");
+  String get listRecordedBy => string("listRecordedBy");
+  String get empty => string("empty");
+  String get loadError => string("loadError");
+  String get trialTitle => string("trialTitle");
+  String get trialSubtitle => string("trialSubtitle");
+  String get trialAccount => string("trialAccount");
+  String get trialType => string("trialType");
+  String get trialDebits => string("trialDebits");
+  String get trialCredits => string("trialCredits");
+  String get trialBalance => string("trialBalance");
+  String get trialTotal => string("trialTotal");
+  String get balancedBadge => string("balancedBadge");
+  String get unbalancedBadge => string("unbalancedBadge");
+  String get irt => string("irt");
+  L10nMap get streams => L10nMap(node("streams"));
+  L10nMap get accountTypes => L10nMap(node("accountTypes"));
+}
+
+class StringsScorecard extends L10nNode {
+  const StringsScorecard(super.raw);
+
+  String get title => string("title");
+  String get subtitle => string("subtitle");
+  String get liveBadge => string("liveBadge");
+  String get snapshotBadge => string("snapshotBadge");
+  String get prevWeek => string("prevWeek");
+  String get nextWeek => string("nextWeek");
+  String get storedWeeks => string("storedWeeks");
+  String get loadError => string("loadError");
+  String get secBusinesses => string("secBusinesses");
+  String get secCrossSell => string("secCrossSell");
+  String get secUsers => string("secUsers");
+  String get secInsurance => string("secInsurance");
+  String get secSoftware => string("secSoftware");
+  String get secMoney => string("secMoney");
+  String get secService => string("secService");
+  String get secPlans => string("secPlans");
+  String get businessesNew => string("businessesNew");
+  String get businessesPending => string("businessesPending");
+  String get businessesApproved => string("businessesApproved");
+  String get businessesActive => string("businessesActive");
+  String get medianReviewHours => string("medianReviewHours");
+  String get crossInsurance => string("crossInsurance");
+  String get crossProjects => string("crossProjects");
+  String get crossConsultations => string("crossConsultations");
+  String get usersNew => string("usersNew");
+  String get usersJobApplications => string("usersJobApplications");
+  String get usersBids => string("usersBids");
+  String get insuranceNew => string("insuranceNew");
+  String get insuranceQuoted => string("insuranceQuoted");
+  String get insuranceWon => string("insuranceWon");
+  String get insuranceLost => string("insuranceLost");
+  String get insuranceCloseRate => string("insuranceCloseRate");
+  String get insuranceCommission => string("insuranceCommission");
+  String get insuranceRenewals => string("insuranceRenewals");
+  String get softwareNew => string("softwareNew");
+  String get softwareProposals => string("softwareProposals");
+  String get pipelineLabel => string("pipelineLabel");
+  String get totalRevenue => string("totalRevenue");
+  String get revenuePerBusiness => string("revenuePerBusiness");
+  String get ticketsOpened => string("ticketsOpened");
+  String get slaBreached => string("slaBreached");
+  String get quotaEvents => string("quotaEvents");
+  String get activeSubscriptions => string("activeSubscriptions");
+}
+
+class StringsPricing extends L10nNode {
+  const StringsPricing(super.raw);
+
+  String get plansTitle => string("plansTitle");
+  String get plansSubtitle => string("plansSubtitle");
+  String get faqEyebrow => string("faqEyebrow");
+  String get faqTitle => string("faqTitle");
+  List<List<String>> get faq => pairs("faq");
 }
 
 class StringsMobile extends L10nNode {
@@ -1525,6 +1714,14 @@ class StringsTrademasterDesk extends L10nNode {
   String get create => string("create");
   String get created => string("created");
   String get createdDraft => string("createdDraft");
+  String get transferOwner => string("transferOwner");
+  String get transferHint => string("transferHint");
+  String get transferConfirm => string("transferConfirm");
+  String get transferred => string("transferred");
+  String get addListing => string("addListing");
+  String get addListingSubtitle => string("addListingSubtitle");
+  String get createListing => string("createListing");
+  String get listingCreated => string("listingCreated");
 }
 
 class StringsTrademasterExplore extends L10nNode {
@@ -2983,6 +3180,15 @@ class StringsAdmin extends L10nNode {
   String get assignUpdated => string("assignUpdated");
   String get callbackUpdated => string("callbackUpdated");
   String get callbackCleared => string("callbackCleared");
+  String get quoted => string("quoted");
+  String get won => string("won");
+  String get lost => string("lost");
+  String get premiumAmount => string("premiumAmount");
+  String get commissionAmount => string("commissionAmount");
+  String get policyExpiresAt => string("policyExpiresAt");
+  String get closeFormHintWon => string("closeFormHintWon");
+  String get closeFormHintQuoted => string("closeFormHintQuoted");
+  String get amountInvalid => string("amountInvalid");
   String get dashboard => string("dashboard");
   String get groupIntake => string("groupIntake");
   String get groupAdministration => string("groupAdministration");
@@ -3290,6 +3496,10 @@ class StringsContact extends L10nNode {
   String get inboxUnread => string("inboxUnread");
   String get inboxMarkRead => string("inboxMarkRead");
   String get inboxMarkUnread => string("inboxMarkUnread");
+  String get filterCategory => string("filterCategory");
+  String get allCategories => string("allCategories");
+  String get breachedOnly => string("breachedOnly");
+  L10nMap get categories => L10nMap(node("categories"));
 }
 
 class StringsJoin extends L10nNode {
@@ -3641,33 +3851,98 @@ class StringsHome extends L10nNode {
   String get heroSubtitle => string("heroSubtitle");
   String get heroCtaPrimary => string("heroCtaPrimary");
   String get heroCtaSecondary => string("heroCtaSecondary");
-  String get missionTitle => string("missionTitle");
-  String get missionBody => string("missionBody");
-  String get visionBody => string("visionBody");
-  String get whatWeDoTitle => string("whatWeDoTitle");
-  String get whatWeDoSubtitle => string("whatWeDoSubtitle");
-  String get feature0Title => string("feature0Title");
-  String get feature0Desc => string("feature0Desc");
-  String get feature1Title => string("feature1Title");
-  String get feature1Desc => string("feature1Desc");
-  String get feature2Title => string("feature2Title");
-  String get feature2Desc => string("feature2Desc");
-  String get feature3Title => string("feature3Title");
-  String get feature3Desc => string("feature3Desc");
-  String get howWeWorkTitle => string("howWeWorkTitle");
-  String get howWeWorkSubtitle => string("howWeWorkSubtitle");
-  String get work0Title => string("work0Title");
-  String get work0Desc => string("work0Desc");
-  String get work1Title => string("work1Title");
-  String get work1Desc => string("work1Desc");
-  String get work2Title => string("work2Title");
-  String get work2Desc => string("work2Desc");
+  String get trustEyebrow => string("trustEyebrow");
+  String get trustProjects => string("trustProjects");
+  String get trustCustomers => string("trustCustomers");
+  String get trustMaintained => string("trustMaintained");
+  String get painTitle => string("painTitle");
+  String get painBody => string("painBody");
+  String get painCta => string("painCta");
+  String get industriesEyebrow => string("industriesEyebrow");
+  List<String> get industries => strings("industries");
+  String get servicesEyebrow => string("servicesEyebrow");
+  String get servicesTitle => string("servicesTitle");
+  String get servicesSubtitle => string("servicesSubtitle");
+  String get serviceCustomTitle => string("serviceCustomTitle");
+  String get serviceCustomDesc => string("serviceCustomDesc");
+  String get serviceDesignTitle => string("serviceDesignTitle");
+  String get serviceDesignDesc => string("serviceDesignDesc");
+  String get serviceDevTitle => string("serviceDevTitle");
+  String get serviceDevDesc => string("serviceDevDesc");
+  String get serviceStrategyTitle => string("serviceStrategyTitle");
+  String get serviceStrategyDesc => string("serviceStrategyDesc");
+  String get servicesCta => string("servicesCta");
+  String get workEyebrow => string("workEyebrow");
+  String get workTitle => string("workTitle");
+  String get workSubtitle => string("workSubtitle");
+  String get workCta => string("workCta");
+  String get processEyebrow => string("processEyebrow");
+  String get processTitle => string("processTitle");
+  String get processSubtitle => string("processSubtitle");
+  String get step1Title => string("step1Title");
+  String get step1Desc => string("step1Desc");
+  String get step2Title => string("step2Title");
+  String get step2Desc => string("step2Desc");
+  String get step3Title => string("step3Title");
+  String get step3Desc => string("step3Desc");
+  String get step4Title => string("step4Title");
+  String get step4Desc => string("step4Desc");
+  String get promise1Title => string("promise1Title");
+  String get promise1Desc => string("promise1Desc");
+  String get promise2Title => string("promise2Title");
+  String get promise2Desc => string("promise2Desc");
+  String get promise3Title => string("promise3Title");
+  String get promise3Desc => string("promise3Desc");
+  String get packagesEyebrow => string("packagesEyebrow");
+  String get packagesTitle => string("packagesTitle");
+  String get packagesSubtitle => string("packagesSubtitle");
+  String get pkg1Title => string("pkg1Title");
+  String get pkg1Desc => string("pkg1Desc");
+  String get pkg1Meta => string("pkg1Meta");
+  String get pkg2Title => string("pkg2Title");
+  String get pkg2Desc => string("pkg2Desc");
+  String get pkg2Meta => string("pkg2Meta");
+  String get pkg3Title => string("pkg3Title");
+  String get pkg3Desc => string("pkg3Desc");
+  String get pkg3Meta => string("pkg3Meta");
+  String get packagesNote => string("packagesNote");
+  String get packagesCta => string("packagesCta");
+  String get pkgPopular => string("pkgPopular");
+  String get whyEyebrow => string("whyEyebrow");
+  String get whyTitle => string("whyTitle");
+  String get why1Title => string("why1Title");
+  String get why1Desc => string("why1Desc");
+  String get why2Title => string("why2Title");
+  String get why2Desc => string("why2Desc");
+  String get why3Title => string("why3Title");
+  String get why3Desc => string("why3Desc");
+  String get why4Title => string("why4Title");
+  String get why4Desc => string("why4Desc");
+  String get consultEyebrow => string("consultEyebrow");
+  String get consultTitle => string("consultTitle");
+  String get consultBody => string("consultBody");
+  String get consultStep1 => string("consultStep1");
+  String get consultStep2 => string("consultStep2");
+  String get consultStep3 => string("consultStep3");
+  String get consultCta => string("consultCta");
+  String get faqEyebrow => string("faqEyebrow");
+  String get faqTitle => string("faqTitle");
+  List<List<String>> get faq => pairs("faq");
+  String get finalCtaTitle => string("finalCtaTitle");
+  String get finalCtaBody => string("finalCtaBody");
+  String get finalCtaPrimary => string("finalCtaPrimary");
+  String get ecosystemEyebrow => string("ecosystemEyebrow");
+  String get ecosystemTitle => string("ecosystemTitle");
+  String get ecosystemBody => string("ecosystemBody");
+  String get ecosystemCta => string("ecosystemCta");
   String get alsoTitle => string("alsoTitle");
   String get alsoInsuranceTitle => string("alsoInsuranceTitle");
   String get alsoInsuranceDesc => string("alsoInsuranceDesc");
   String get alsoInsuranceCta => string("alsoInsuranceCta");
-  String get ctaTitle => string("ctaTitle");
-  String get ctaSubtitle => string("ctaSubtitle");
+  String get outroTitle => string("outroTitle");
+  String get outroSubtitle => string("outroSubtitle");
+  String get outroCtaPrimary => string("outroCtaPrimary");
+  String get outroCtaSecondary => string("outroCtaSecondary");
 }
 
 class StringsTheme extends L10nNode {
@@ -3714,6 +3989,9 @@ class StringsNav extends L10nNode {
   String get viewSite => string("viewSite");
   String get localMarket => string("localMarket");
   String get cart => string("cart");
+  String get all => string("all");
+  String get groupMain => string("groupMain");
+  String get groupEcosystem => string("groupEcosystem");
 }
 
 class StringsList extends L10nNode {

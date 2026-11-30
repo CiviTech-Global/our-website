@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { Eye, ImageOff, Info, Mail, MapPin, Phone, ShoppingBag, Store } from 'lucide-react';
 import { apiAssetSrc } from '@/lib/apiAsset';
+import { reportBusinessEvent } from '@/lib/businessEvents';
 import { usePublicProduct, usePublicProducts } from '@/api/trademaster';
 import { useCart } from '@/lib/cart';
 import { features } from '@/lib/features';
@@ -54,6 +55,16 @@ export default function MarketProductDetailPage() {
     // Written by its owner, in Persian: see contentLocale in documentTitle.
     contentLocale: 'fa',
   });
+
+  // The W7 beacon: one VIEW per product opened, tied to its shop. The shop's
+  // id is the business id — a shop IS the business.
+  const businessId = product?.shop.id;
+  const productId = product?.id;
+  useEffect(() => {
+    if (businessId && productId) {
+      reportBusinessEvent(businessId, 'VIEW', { type: 'product', id: productId });
+    }
+  }, [businessId, productId]);
 
   if (isLoading) {
     return (
@@ -344,6 +355,9 @@ export default function MarketProductDetailPage() {
                       href={`tel:${product.shop.phone}`}
                       className="inline-flex items-center gap-1 text-text-secondary hover:underline"
                       dir="ltr"
+                      onClick={() =>
+                        reportBusinessEvent(product.shop.id, 'CALL', { type: 'product', id: product.id })
+                      }
                     >
                       <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                       {product.shop.phone}
@@ -354,6 +368,9 @@ export default function MarketProductDetailPage() {
                       href={`mailto:${product.shop.email}`}
                       className="inline-flex items-center gap-1 text-text-secondary hover:underline"
                       dir="ltr"
+                      onClick={() =>
+                        reportBusinessEvent(product.shop.id, 'CLICK', { type: 'product', id: product.id })
+                      }
                     >
                       <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                       {product.shop.email}

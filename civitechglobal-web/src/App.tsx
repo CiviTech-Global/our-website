@@ -161,6 +161,9 @@ const BusinessCategoriesPage = lazy(() => import('@/pages/admin/BusinessCategori
 const CompaniesAdminPage = lazy(() => import('@/pages/admin/CompaniesAdminPage'));
 const JobQueuePage = lazy(() => import('@/pages/admin/JobQueuePage'));
 const MarketplaceAnalyticsPage = lazy(() => import('@/pages/admin/MarketplaceAnalyticsPage'));
+const ScorecardPage = lazy(() => import('@/pages/admin/ScorecardPage'));
+const BusinessOverviewPage = lazy(() => import('@/pages/admin/BusinessOverviewPage'));
+const AdminRevenuePage = lazy(() => import('@/pages/admin/RevenuePage'));
 const AuditLogPage = lazy(() => import('@/pages/admin/AuditLogPage'));
 const ApplicationQueuePage = lazy(() => import('@/pages/admin/ApplicationQueuePage'));
 const ProjectQueuePage = lazy(() => import('@/pages/admin/ProjectQueuePage'));
@@ -1142,6 +1145,18 @@ export default function App() {
             </RequirePermission>
           }
         />
+        {/* The revenue record and the books: hand-entered revenue, the list,
+            and the trial balance that proves the ledger. */}
+        <Route
+          path="revenue"
+          element={
+            <RequirePermission permission="billing">
+              <Suspense fallback={<RouteLoadingFallback />}>
+                <AdminRevenuePage />
+              </Suspense>
+            </RequirePermission>
+          }
+        />
         <Route
           path="accounts"
           element={
@@ -1220,6 +1235,29 @@ export default function App() {
                 <RequirePermission permission="trademaster">
                   <Suspense fallback={<RouteLoadingFallback />}>
                     <BusinessCategoriesPage />
+                  </Suspense>
+                </RequirePermission>
+              }
+            />
+            {/* The business overview: one merchant's footprint across every
+                module, with its team. The picker reuses the shop queue's
+                search — a shop IS the business. */}
+            <Route
+              path="businesses"
+              element={
+                <RequirePermission permission="trademaster">
+                  <Suspense fallback={<RouteLoadingFallback />}>
+                    <BusinessOverviewPage />
+                  </Suspense>
+                </RequirePermission>
+              }
+            />
+            <Route
+              path="businesses/:id"
+              element={
+                <RequirePermission permission="trademaster">
+                  <Suspense fallback={<RouteLoadingFallback />}>
+                    <BusinessOverviewPage />
                   </Suspense>
                 </RequirePermission>
               }
@@ -1326,6 +1364,17 @@ export default function App() {
             <RequirePermission permission="analytics">
               <Suspense fallback={<RouteLoadingFallback />}>
                 <MarketplaceAnalyticsPage />
+              </Suspense>
+            </RequirePermission>
+          }
+        />
+        {/* The weekly scorecard: the analytics desk's Monday screen. */}
+        <Route
+          path="scorecard"
+          element={
+            <RequirePermission permission="analytics">
+              <Suspense fallback={<RouteLoadingFallback />}>
+                <ScorecardPage />
               </Suspense>
             </RequirePermission>
           }
