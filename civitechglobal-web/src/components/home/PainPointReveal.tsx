@@ -72,7 +72,7 @@ export function PainPointReveal() {
 
   return (
     <section ref={sectionRef} className="py-14 text-center">
-      <h2 className="mx-auto max-w-3xl text-3xl font-bold leading-snug text-text-primary sm:text-4xl">
+      <h2 className="mx-auto max-w-3xl font-display text-3xl font-bold leading-snug text-text-primary sm:text-4xl">
         {words.map((word, index) => (
           <span key={`${word}-${index}`} aria-hidden="true" data-word className="inline-block">
             {word}

@@ -32,10 +32,12 @@ export function HomeHero() {
       <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
         <AnimatedSection>
           <p className="bagh-chip mb-6">{t.home.heroEyebrow}</p>
+          {/* The display face (Estedad, D3): the hero headline is the one
+              place the brand speaks in its display cut. */}
           <KineticWords
             text={t.home.heroTitle}
             className={cn(
-              'max-w-3xl text-[clamp(2.4rem,1.5rem+3.4vw,4.2rem)] font-bold leading-[1.3] text-text-primary'
+              'max-w-3xl font-display text-[clamp(2.4rem,1.5rem+3.4vw,4.2rem)] font-bold leading-[1.3] text-text-primary'
             )}
           />
           <p className="mt-6 max-w-xl text-lg leading-loose text-text-secondary">

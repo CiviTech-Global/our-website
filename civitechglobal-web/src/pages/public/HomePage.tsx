@@ -122,7 +122,7 @@ function WhyUs() {
     <section className="py-12">
       <AnimatedSection className="mb-10">
         <p className="eyebrow">{t.home.whyEyebrow}</p>
-        <h2 className="mt-3 text-3xl font-extrabold text-text-primary sm:text-4xl">
+        <h2 className="mt-3 font-display text-3xl font-extrabold text-text-primary sm:text-4xl">
           {t.home.whyTitle}
         </h2>
       </AnimatedSection>
@@ -159,7 +159,7 @@ function Ecosystem() {
     <section className="py-12">
       <AnimatedSection className="mb-10 text-center">
         <p className="eyebrow justify-center">{t.home.ecosystemEyebrow}</p>
-        <h2 className="mx-auto mt-3 max-w-2xl text-3xl font-extrabold text-text-primary sm:text-4xl">
+        <h2 className="mx-auto mt-3 max-w-2xl font-display text-3xl font-extrabold text-text-primary sm:text-4xl">
           {t.home.ecosystemTitle}
         </h2>
         <p className="mx-auto mt-3 max-w-2xl leading-loose text-text-secondary">

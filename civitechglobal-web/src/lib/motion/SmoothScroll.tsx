@@ -109,7 +109,19 @@ export function SmoothScroll() {
     // measurements match the real page.
     ScrollTrigger.refresh();
 
+    // The display face (Estedad) and Vazirmatn swap in after first paint and
+    // change measured heights; pinned triggers re-measure once the fonts
+    // have truly settled. `document.fonts` is absent in jsdom, hence the
+    // guard.
+    let fontsCancelled = false;
+    if (typeof document.fonts?.ready?.then === 'function') {
+      void document.fonts.ready.then(() => {
+        if (!fontsCancelled) ScrollTrigger.refresh();
+      });
+    }
+
     return () => {
+      fontsCancelled = true;
       observer.disconnect();
       reduceMotion.removeEventListener('change', onReduceChange);
       stop();

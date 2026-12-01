@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Outlet } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import { FuturisticNavbar } from './FuturisticNavbar';
 import { FuturisticFooter } from './FuturisticFooter';
 import { PageHelp } from '@/components/help/PageHelp';
@@ -13,6 +13,15 @@ const SmoothScroll = lazy(() =>
 );
 
 export function PublicLayout() {
+  const { pathname } = useLocation();
+  // The page-turn key: the FIRST path segment, not the whole path. Moving
+  // between sections rises the new page in; moving within one (a filtered
+  // board, /jobs → /jobs/in/tehran, a paged list) keeps the page mounted
+  // exactly as before, so filter and scroll state survive. The locale
+  // prefix is the router's basename and never appears here; a locale switch
+  // is a full navigation and needs no transition.
+  const sectionKey = `/${pathname.split('/')[1] ?? ''}`;
+
   return (
     // The public site speaks Bagh at its expressive intensity: slower
     // curves, the garden ground, room for one performance per page.
@@ -24,7 +33,13 @@ export function PublicLayout() {
       </Suspense>
       <FuturisticNavbar />
       <main className="flex-1">
-        <Outlet />
+        {/* The route transition: the incoming page rises a breath (CSS only,
+            index.css `.page-turn`). Enter-only — an exit would delay every
+            navigation — and inert under reduced motion and the pause
+            control. */}
+        <div key={sectionKey} className="page-turn">
+          <Outlet />
+        </div>
         {/* Every public page ends with its guide: what it is, how to use it,
             what it connects to, and its questions. */}
         <PageHelp />

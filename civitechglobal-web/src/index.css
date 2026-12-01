@@ -1989,3 +1989,86 @@ html.lenis body {
     stroke-dashoffset: 0;
   }
 }
+
+
+/* ---- Page turn (M2) ---------------------------------------------------------
+   The public pages' route transition: the incoming page rises a breath as it
+   arrives. Enter-only by design — an exit animation would hold the old page
+   on screen for ~200ms on every navigation, which is theatre at the reader's
+   expense. The wrapper is keyed by the first path segment (PublicLayout), so
+   param changes inside one section (a filtered board, a paged list) never
+   remount. Transform + opacity only; the global reduced-motion switch reduces
+   it to nothing, and the pause control must exempt it — a frozen enter would
+   hold the page at opacity 0.
+
+   Fill mode is `backwards`, never `both`/`forwards`: the final keyframe IS
+   the element's natural state, so nothing is lost — but a forwards fill
+   keeps the transform animation applied forever, and a filled transform
+   animation makes the wrapper a containing block for `position: fixed`
+   descendants, which silently breaks ScrollTrigger's pins (they pin
+   relative to the wrapper instead of the viewport — caught in the M2
+   design-shots, where the pinned showcase scrolled away blank). */
+@keyframes page-turn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-turn {
+  animation: page-turn 340ms var(--ease-expressive-enter) backwards;
+}
+html[data-motion='paused'] .page-turn {
+  animation: none;
+}
+
+/* ---- Horizontal work showcase (M2) ------------------------------------------
+   SelectedWork's pinned chapter. The base layout — the grid in the markup —
+   is the fallback for mobile, reduced motion, no-JS and the prerender; these
+   rules apply only while GSAP has armed the pin (`work-horizontal` on the
+   section, desktop + no-preference only). The viewport clips the track's
+   horizontal overflow; `clip` on one axis keeps the other `visible`, so card
+   hover lifts and shadows are not amputated. */
+.work-horizontal .work-viewport {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+.work-horizontal .work-track {
+  display: flex;
+  width: max-content;
+}
+.work-horizontal .work-track > * {
+  width: min(26rem, 78vw);
+  flex-shrink: 0;
+}
+
+/* The reading rail under the track: hidden until the pin arms, then filled
+   left-to-right (right-to-left in RTL) by the same scrub. */
+.work-rail {
+  display: none;
+}
+.work-horizontal .work-rail {
+  display: block;
+  height: 2px;
+  margin-top: 2rem;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--color-brand-green-400) 18%, transparent);
+  overflow: hidden;
+}
+.work-rail-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    var(--color-brand-green-400),
+    var(--color-brand-lapis-400)
+  );
+  transform: scaleX(0);
+  transform-origin: left;
+}
+[dir='rtl'] .work-rail-fill {
+  transform-origin: right;
+}

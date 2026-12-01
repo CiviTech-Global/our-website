@@ -112,7 +112,7 @@ export function ProcessTimeline() {
     <section ref={sectionRef} className="py-12">
       <AnimatedSection className="mb-12">
         <p className="eyebrow">{t.home.processEyebrow}</p>
-        <h2 className="mt-3 max-w-2xl text-3xl font-extrabold text-text-primary sm:text-4xl">
+        <h2 className="mt-3 max-w-2xl font-display text-3xl font-extrabold text-text-primary sm:text-4xl">
           {t.home.processTitle}
         </h2>
         <p className="mt-3 max-w-2xl text-text-secondary">{t.home.processSubtitle}</p>

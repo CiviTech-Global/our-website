@@ -16,7 +16,7 @@ export function HomeFaq() {
     <section className="py-12">
       <AnimatedSection className="mb-10 text-center">
         <p className="eyebrow justify-center">{t.home.faqEyebrow}</p>
-        <h2 className="mx-auto mt-3 max-w-2xl text-3xl font-extrabold text-text-primary sm:text-4xl">
+        <h2 className="mx-auto mt-3 max-w-2xl font-display text-3xl font-extrabold text-text-primary sm:text-4xl">
           {t.home.faqTitle}
         </h2>
       </AnimatedSection>
