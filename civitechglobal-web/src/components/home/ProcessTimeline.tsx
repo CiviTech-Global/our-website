@@ -130,7 +130,7 @@ export function ProcessTimeline() {
               <li key={step.title} data-step className="relative ps-12">
                 <span
                   aria-hidden="true"
-                  className="step-node absolute start-0 top-0 flex size-9 items-center justify-center rounded-full border border-brand-green-200 bg-brand-green-50 text-sm font-bold tabular-nums text-brand-green-700 transition-[box-shadow,border-color,transform] duration-(--duration-slow) ltr:left-0 rtl:right-0 dark:border-brand-green-400/40 dark:bg-surface-100 dark:text-brand-green-300"
+                  className="step-node absolute start-0 top-0 flex size-9 items-center justify-center rounded-full border border-brand-green-200 bg-brand-green-50 text-sm font-bold tabular-nums text-brand-green-700 transition-[box-shadow,border-color,transform] duration-(--duration-slow) dark:border-brand-green-400/40 dark:bg-surface-100 dark:text-brand-green-300"
                 >
                   {locale === 'fa' ? toPersianDigits(i + 1) : i + 1}
                 </span>

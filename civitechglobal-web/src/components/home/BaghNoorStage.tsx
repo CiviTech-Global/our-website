@@ -63,7 +63,9 @@ export function BaghNoorStage() {
         <OrbitalMotif />
       </div>
 
-      {sceneState === 'loading' && (
+      {/* The scene, mounted for good once it has started; it renders nothing
+          until its first frame, and the SVG fades out as `ready` lands. */}
+      {sceneState !== 'idle' && (
         <div className="absolute inset-0">
           <BaghNoorCanvas
             label={t.home.heroSceneLabel}
