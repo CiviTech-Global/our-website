@@ -1,11 +1,11 @@
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 
 /**
  * The navbar's active indicator, in its own chunk.
  *
- * Split out of FuturisticNavbar so framer-motion rides a lazily-fetched
+ * Split out of FuturisticNavbar so motion rides a lazily-fetched
  * chunk instead of gating first paint; the pill's `layoutId` works inside
- * its own Suspense boundary — framer-motion shares layout state across the
+ * its own Suspense boundary — motion shares layout state across the
  * tree, not per boundary.
  */
 export function NavPill() {

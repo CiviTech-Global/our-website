@@ -8,7 +8,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
  * directly, so a component can never tween with a `scrollTrigger` config and
  * hit the "ScrollTrigger is not registered" runtime error. The dashboards
  * import nothing from this module, and `manualChunks` in vite.config keeps
- * gsap, lenis and framer-motion out of the vendor chunk the landing page
+ * gsap, lenis and motion out of the vendor chunk the landing page
  * downloads first — they ride in the same lazy chunk as the pages that use
  * them.
  */

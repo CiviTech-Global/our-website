@@ -21,7 +21,7 @@ import { CommandPaletteLauncher } from './CommandPaletteLauncher';
 import logoSrc from '@/assets/logos/concept logo - no bg - white.png';
 import { features } from '@/lib/features';
 
-// The active-page pill carries framer-motion in a chunk of its own; it
+// The active-page pill carries motion in a chunk of its own; it
 // mounts only where it renders.
 const NavPill = lazy(() => import('./NavPill').then((m) => ({ default: m.NavPill })));
 
