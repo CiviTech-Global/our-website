@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import logoUrl from '@/assets/logos/concept logo - no bg - white.png';
 
 /**
@@ -9,9 +11,14 @@ import logoUrl from '@/assets/logos/concept logo - no bg - white.png';
  *  1. The pool: an eight-sided lapis crystal, the pavilion pool of the
  *     chahar-bagh plan the site's SVG motifs draw. Fresnel rim, gradient
  *     face, an octagonal brass rim.
- *  2. The logo: the real white mark as a floating texture above the pool —
- *     lit by a turquoise halo sprite so it reads on both themes — tilting
- *     gently toward the pointer.
+ *  2. The mark: the real 3D rayan logo (a meshopt-compressed GLB, loaded
+ *     with GLTFLoader + MeshoptDecoder) floating above the pool — lit by a
+ *     small light rig and a turquoise halo sprite so it reads on both
+ *     themes — tilting gently toward the pointer. If the model cannot be
+ *     loaded, the previous flat white mark is rebuilt in its place. The
+ *     first frame waits for that decision, so the SVG fallback in
+ *     BaghNoorStage hands over to a finished centrepiece, never an empty
+ *     pool.
  *  3. The field: a custom GLSL wave plane breathing under everything, its
  *     crest turquoise, its trough lapis, fading to nothing at the edges.
  *  Around them, two dotted orbital rings and nine lit octahedral nodes —
@@ -46,6 +53,9 @@ const PALETTE = {
     rim: new THREE.Color('#d9a13c'), // saffron brass
     halo: new THREE.Color('#3ecfbc'),
     node: new THREE.Color('#35b7a8'),
+    logoSky: new THREE.Color('#eaf4ff'),
+    logoKey: new THREE.Color('#fff4e0'),
+    logoGlow: 0.12,
     waveOpacity: 0.4,
   },
   dark: {
@@ -56,6 +66,9 @@ const PALETTE = {
     rim: new THREE.Color('#e8b455'),
     halo: new THREE.Color('#57e6d2'),
     node: new THREE.Color('#4fd8c6'),
+    logoSky: new THREE.Color('#9fd8e8'),
+    logoKey: new THREE.Color('#cdeeff'),
+    logoGlow: 0.55,
     waveOpacity: 0.5,
   },
 };
@@ -107,11 +120,15 @@ export default function BaghNoorCanvas({ label, onReady }: BaghNoorCanvasProps) 
     // ---- Theme ----------------------------------------------------------
     let dark = document.documentElement.classList.contains('dark');
     let palette = dark ? PALETTE.dark : PALETTE.light;
+    // Assigned in section 3, once the mark's light rig exists; the theme
+    // observer calls it so the GLB stays readable across a live flip.
+    let applyLogoTheme = () => {};
     const themeObserver = new MutationObserver(() => {
       const next = document.documentElement.classList.contains('dark');
       if (next !== dark) {
         dark = next;
         palette = dark ? PALETTE.dark : PALETTE.light;
+        applyLogoTheme();
       }
     });
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
@@ -230,24 +247,130 @@ export default function BaghNoorCanvas({ label, onReady }: BaghNoorCanvasProps) 
     rim.position.y = -0.42;
     scene.add(rim);
 
-    // ---- 3. The logo, floating above the pool ----------------------------
-    const logoTexture = new THREE.TextureLoader().load(logoUrl, (texture) => {
-      texture.colorSpace = THREE.SRGBColorSpace;
-      texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-    });
-    track(logoTexture);
-    const logoGeometry = track(new THREE.PlaneGeometry(2.1, 2.1));
-    const logoMaterial = track(
-      new THREE.MeshBasicMaterial({
-        map: logoTexture,
-        transparent: true,
-        depthWrite: false,
-        opacity: 0.98,
-      })
+    // ---- 3. The mark: the real 3D rayan logo ------------------------------
+    // Teardown flag and the load gate: the loop starts only once the model
+    // question is answered (`settle` is wired to the loop below).
+    let disposed = false;
+    let settled = false;
+    let settle = () => {};
+
+    // The group carries the float/tilt animation; whatever ends up inside —
+    // the GLB mark or the flat fallback — inherits it.
+    const logoGroup = new THREE.Group();
+    logoGroup.position.y = 0.5;
+    scene.add(logoGroup);
+
+    // A small light rig for the mark, the only PBR material in the scene:
+    // the hemisphere keeps the shadow side alive, the key light rakes
+    // across the extrusion so the relief reads as depth, not silhouette.
+    const hemisphereLight = new THREE.HemisphereLight(palette.logoSky, palette.poolEdge, 1.2);
+    const keyLight = new THREE.DirectionalLight(palette.logoKey, 3);
+    keyLight.position.set(2.5, 4, 3.5);
+    scene.add(hemisphereLight, keyLight);
+
+    // The GLB's own material, tuned after load; a live theme flip re-lights
+    // it (the rest of the scene is theme-coloured at construction).
+    const logoMaterials: THREE.MeshStandardMaterial[] = [];
+    applyLogoTheme = () => {
+      hemisphereLight.color.copy(palette.logoSky);
+      hemisphereLight.groundColor.copy(palette.poolEdge);
+      hemisphereLight.intensity = dark ? 1.9 : 1.1;
+      keyLight.color.copy(palette.logoKey);
+      keyLight.intensity = 3;
+      for (const material of logoMaterials) {
+        // The mark's own lapis is deep; a poolTop-coloured glow keeps the
+        // relief readable on the night garden without flattening the form.
+        material.emissive.copy(palette.poolTop);
+        material.emissiveIntensity = palette.logoGlow;
+      }
+    };
+    applyLogoTheme();
+
+    // The flat white mark, as it was before the GLB: kept as the fallback
+    // so a failed download never leaves the pool without its centrepiece.
+    const buildFlatMark = () => {
+      const texture = new THREE.TextureLoader().load(logoUrl, (loaded) => {
+        loaded.colorSpace = THREE.SRGBColorSpace;
+        loaded.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+      });
+      track(texture);
+      const geometry = track(new THREE.PlaneGeometry(2.1, 2.1));
+      const material = track(
+        new THREE.MeshBasicMaterial({
+          map: texture,
+          transparent: true,
+          depthWrite: false,
+          opacity: 0.98,
+        })
+      );
+      logoGroup.add(new THREE.Mesh(geometry, material));
+    };
+
+    // The mark arrives meshopt-compressed (see public/models/README.md), so
+    // the loader is handed the decoder. The scene's first frame waits for
+    // this load to settle — success or failure — so the SVG fallback in
+    // BaghNoorStage hands over to a finished centrepiece.
+    const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    // Every resource the GLB brings — geometry, materials, the webp texture
+    // maps — so nothing survives teardown, whichever path disposes it.
+    const eachModelResource = (root: THREE.Object3D, release: (item: { dispose: () => void }) => void) => {
+      root.traverse((object) => {
+        if (!(object instanceof THREE.Mesh)) return;
+        release(object.geometry);
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        for (const material of materials) {
+          for (const value of Object.values(material)) {
+            if (value instanceof THREE.Texture) release(value);
+          }
+          release(material);
+        }
+      });
+    };
+    loader.load(
+      `${import.meta.env.BASE_URL}models/rayan_logo_3d.glb`,
+      (gltf) => {
+        if (disposed) {
+          // The stage unmounted while the model was in flight.
+          eachModelResource(gltf.scene, (item) => item.dispose());
+          return;
+        }
+        // The mark is modelled lying flat; stand it up to face the camera,
+        // then centre it and scale it to the space the flat mark occupied.
+        const model = gltf.scene;
+        model.rotation.x = Math.PI / 2;
+        model.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(model);
+        const size = box.getSize(new THREE.Vector3());
+        const centre = box.getCenter(new THREE.Vector3());
+        model.position.sub(centre);
+        eachModelResource(model, track);
+        model.traverse((object) => {
+          if (!(object instanceof THREE.Mesh)) return;
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          for (const material of materials) {
+            const standard = material as THREE.MeshStandardMaterial;
+            // 0.75 metalness with no environment map reads black; pull it
+            // toward a lit ceramic and let the theme's glow carry the dark.
+            standard.metalness = 0.3;
+            standard.roughness = 0.32;
+            logoMaterials.push(standard);
+          }
+        });
+        const holder = new THREE.Group();
+        holder.scale.setScalar(2.2 / Math.max(size.x, size.y));
+        holder.add(model);
+        logoGroup.add(holder);
+        applyLogoTheme();
+        settle();
+      },
+      undefined,
+      () => {
+        if (disposed) return;
+        buildFlatMark();
+        settle();
+      }
     );
-    const logo = new THREE.Mesh(logoGeometry, logoMaterial);
-    logo.position.y = 0.5;
-    scene.add(logo);
 
     // The halo behind the mark: a procedurally drawn radial gradient sprite,
     // additive, so the white logo has its noor on every background.
@@ -384,10 +507,10 @@ export default function BaghNoorCanvas({ label, onReady }: BaghNoorCanvasProps) 
       camera.position.z = CAMERA_BASE.z + scrollDrift * 1.2;
       camera.lookAt(0, 0.35, 0);
 
-      logo.position.y = 0.5 + Math.sin(elapsed * 0.8) * 0.07;
-      logo.rotation.y = smoothed.x * 0.28 + drift;
-      logo.rotation.x = -smoothed.y * 0.16;
-      halo.position.y = logo.position.y;
+      logoGroup.position.y = 0.5 + Math.sin(elapsed * 0.8) * 0.07;
+      logoGroup.rotation.y = smoothed.x * 0.28 + drift;
+      logoGroup.rotation.x = -smoothed.y * 0.16;
+      halo.position.y = logoGroup.position.y;
       halo.material.opacity = 0.3 + Math.sin(elapsed * 0.9) * 0.05;
 
       pool.rotation.y = elapsed * 0.06 + drift * 2;
@@ -425,6 +548,11 @@ export default function BaghNoorCanvas({ label, onReady }: BaghNoorCanvasProps) 
       document.documentElement.getAttribute('data-motion') === 'paused';
 
     const syncLoop = () => {
+      if (!settled) {
+        // The model is still in flight (or its fallback is being built);
+        // render nothing — the SVG fallback is still on screen.
+        return;
+      }
       if (offscreen || hiddenTab || pausedByControl) {
         renderer.setAnimationLoop(null);
       } else if (reducedMotion.matches) {
@@ -435,6 +563,12 @@ export default function BaghNoorCanvas({ label, onReady }: BaghNoorCanvasProps) 
       } else {
         renderer.setAnimationLoop(animate);
       }
+    };
+
+    settle = () => {
+      if (settled || disposed) return;
+      settled = true;
+      syncLoop();
     };
 
     const intersectionObserver = new IntersectionObserver(
@@ -466,6 +600,7 @@ export default function BaghNoorCanvas({ label, onReady }: BaghNoorCanvasProps) 
 
     // ---- Teardown ----------------------------------------------------------
     return () => {
+      disposed = true;
       renderer.setAnimationLoop(null);
       intersectionObserver.disconnect();
       controlObserver.disconnect();
