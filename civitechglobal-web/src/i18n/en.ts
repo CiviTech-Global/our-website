@@ -124,6 +124,8 @@ const en: typeof fa = {
     dark: 'Dark mode',
   },
   home: {
+    scrollCue: 'Scroll down',
+    sectionNav: 'Page sections',
     seoTitle: 'Custom Software Design & Development Studio',
     heroEyebrow: 'Custom software design & development studio',
     heroTitle: 'We design and build custom software for your business',

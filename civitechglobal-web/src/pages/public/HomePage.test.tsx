@@ -60,7 +60,6 @@ describe('HomePage (2026 rebrand)', () => {
       fa.home.heroTitle,
       fa.home.industriesEyebrow, // the marquee's visually-hidden h2
       fa.home.painTitle,
-      fa.home.whyTitle,
       fa.home.servicesTitle,
       fa.home.processTitle,
       fa.home.packagesTitle,

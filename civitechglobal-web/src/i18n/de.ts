@@ -113,6 +113,8 @@ const de: PartialTranslations = {
 
 
   home: {
+    scrollCue: 'Nach unten scrollen',
+    sectionNav: 'Seitenabschnitte',
     seoTitle: 'Studio für Softwaredesign & -entwicklung',
     heroEyebrow: 'Studio für Softwaredesign & -entwicklung',
     heroTitle: 'Wir gestalten und entwickeln Individualsoftware für Ihr Unternehmen',

@@ -1,22 +1,16 @@
 import { Link } from 'react-router';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Briefcase,
-  FolderKanban,
-  ShieldCheck,
-  Store,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, Briefcase, FolderKanban, ShieldCheck, Store } from 'lucide-react';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { toPersianDigits } from '@/i18n/utils';
+import { displayHeadingClass, bodyClass } from '@/lib/i18nType';
 import { CANONICAL_ORIGIN, SITE_NAME, useDocumentTitle } from '@/lib/documentTitle';
 import { faqPageSchema, organizationSchema, websiteSchema } from '@/lib/structuredData';
 import { LOCALE_TAGS } from '@/i18n/locales';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
 import { SpotlightCard } from '@/components/ui/SpotlightCard';
 import { BandCta } from '@/components/marketing/BandCta';
-import { EngagementTiers } from '@/components/marketing/EngagementTiers';
+import { cn } from '@/lib/utils';
 import { HomeHero } from '@/components/home/HomeHero';
+import { HomeSectionRail } from '@/components/home/HomeSectionRail';
 import { TrustBar } from '@/components/home/TrustBar';
 import { IndustryMarquee } from '@/components/home/IndustryMarquee';
 import { PainPointReveal } from '@/components/home/PainPointReveal';
@@ -26,18 +20,14 @@ import { SelectedWork } from '@/components/home/SelectedWork';
 import { ProcessTimeline } from '@/components/home/ProcessTimeline';
 
 /**
- * The 2026 rebrand home page, on the conversion-blueprint spine: hero →
- * trust → industries → problem → why us → services bento → work → process →
- * packages → FAQ → ecosystem → final band CTA. Custom software design and
- * development is the hero and the spine of every fold; the marketplace and
- * insurance — real businesses, but secondary ones — stay in a single
- * ecosystem strip near the end instead of competing with the studio
- * narrative, and the page closes on the deep band like the footer does.
+ * The home page, rebuilt from zero on the Phenomenon branch. The order is the
+ * conversion spine: hero → proof → industries → problem → services → work →
+ * process → packages → FAQ → ecosystem → closing band. The sticky side rail
+ * follows the reader through the in-page sections; the navbar above it only
+ * links to other pages.
  *
- * The 2.0 page has two performances and only two: the 3D Noor scene in the
- * hero, and the problem statement that lights up under the reader's scroll.
- * Everything between is quieter on purpose — delight that interrupts the
- * pitch stops being delight.
+ * The page has one performance: the 3D logo in the hero. Everything below it
+ * is quiet on purpose, so the one moment of motion reads as deliberate.
  */
 export default function HomePage() {
   const { t, locale } = useLocale();
@@ -83,72 +73,108 @@ export default function HomePage() {
   });
 
   return (
-    <div className="page-frame !pt-0">
+    <>
+      <HomeSectionRail />
       <HomeHero />
-      <TrustBar />
-      <IndustryMarquee />
-      <PainPointReveal />
-      <WhyUs />
-      <ServicesBento />
-      <SelectedWork />
-      <ProcessTimeline />
-      <EngagementTiers />
-      <HomeFaq />
-      <Ecosystem />
-      {/* The page closer: the free-consult offer restated on the deep indigo
-          band, so the page ends with one decisive ask. */}
-      <BandCta
-        eyebrow={t.home.consultEyebrow}
-        title={t.home.finalCtaTitle}
-        body={t.home.finalCtaBody}
-        primaryLabel={t.home.finalCtaPrimary}
-        primaryTo="/start-project"
-        secondaryLabel={t.home.consultCta}
-        secondaryTo="/contact"
-      />
-    </div>
+      <div className="page-frame">
+        <TrustBar />
+        <IndustryMarquee />
+        <PainPointReveal />
+        <ServicesBento />
+        <SelectedWork />
+        <ProcessTimeline />
+        <Packages />
+        <HomeFaq />
+        <Ecosystem />
+        {/* The page closer: the free-consult offer restated on the deep indigo
+            band, so the page ends with one decisive ask. */}
+        <BandCta
+          eyebrow={t.home.consultEyebrow}
+          title={t.home.finalCtaTitle}
+          body={t.home.finalCtaBody}
+          primaryLabel={t.home.finalCtaPrimary}
+          primaryTo="/start-project"
+          secondaryLabel={t.home.consultCta}
+          secondaryTo="/contact"
+        />
+      </div>
+    </>
   );
 }
 
-function WhyUs() {
+/**
+ * The three fixed-price paths. Each card is a price-free promise with its
+ * timeline, and links to the intake form with its package preselected. The
+ * middle path is the recommended one, so it alone gets the filled button and
+ * the badge.
+ */
+function Packages() {
   const { t, locale } = useLocale();
-  const reasons = [
-    { title: t.home.why1Title, desc: t.home.why1Desc },
-    { title: t.home.why2Title, desc: t.home.why2Desc },
-    { title: t.home.why3Title, desc: t.home.why3Desc },
-    { title: t.home.why4Title, desc: t.home.why4Desc },
+  const ArrowIcon = locale === 'fa' ? ArrowLeft : ArrowRight;
+  const packages = [
+    { slug: 'shop-website', title: t.home.pkg1Title, desc: t.home.pkg1Desc, meta: t.home.pkg1Meta },
+    { slug: 'ordering-inventory', title: t.home.pkg2Title, desc: t.home.pkg2Desc, meta: t.home.pkg2Meta },
+    { slug: 'custom-integration', title: t.home.pkg3Title, desc: t.home.pkg3Desc, meta: t.home.pkg3Meta },
   ];
+
   return (
-    <section className="py-12">
-      <AnimatedSection className="mb-10">
-        <p className="eyebrow">{t.home.whyEyebrow}</p>
-        <h2 className="mt-3 font-display text-3xl font-extrabold text-text-primary sm:text-4xl">
-          {t.home.whyTitle}
+    <section id="packages" className="scroll-mt-24 py-16 lg:py-24">
+      <AnimatedSection className="mb-12 max-w-2xl">
+        <p className="eyebrow">{t.home.packagesEyebrow}</p>
+        <h2 className={cn('mt-3 font-display text-text-primary', displayHeadingClass(locale))}>
+          {t.home.packagesTitle}
         </h2>
+        <p className="mt-3 text-text-secondary">{t.home.packagesSubtitle}</p>
       </AnimatedSection>
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        {reasons.map((reason, i) => (
-          <AnimatedSection key={reason.title} delay={i * 0.06}>
-            <div className="glass rounded-3xl p-7 shadow-soft">
-              <span className="text-3xl font-bold tabular-nums text-brand-green-600 dark:text-brand-green-300">
-                {locale === 'fa' ? toPersianDigits(i + 1) : `0${i + 1}`}
-              </span>
-              <h3 className="mt-3 text-lg font-bold text-text-primary">{reason.title}</h3>
-              <p className="mt-2 text-sm leading-7 text-text-secondary">{reason.desc}</p>
-            </div>
-          </AnimatedSection>
-        ))}
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        {packages.map((pkg, i) => {
+          const featured = i === 1;
+          return (
+            <AnimatedSection key={pkg.slug} delay={i * 0.06} className="h-full">
+              <article
+                className={cn(
+                  'relative flex h-full flex-col rounded-[2rem] border p-7 sm:p-8',
+                  featured
+                    ? 'border-brand-green-400 bg-surface-50 shadow-soft-lg ring-1 ring-brand-green-400/40 dark:bg-surface-100'
+                    : 'border-border-default bg-surface-50 shadow-soft dark:bg-surface-100'
+                )}
+              >
+                {featured && (
+                  <span className="bagh-chip absolute -top-3 start-7 text-xs">{t.home.pkgPopular}</span>
+                )}
+                <p className="text-sm font-semibold text-brand-green-700 dark:text-brand-green-300">{pkg.meta}</p>
+                <h3 className="mt-3 font-display text-2xl font-bold text-text-primary">{pkg.title}</h3>
+                <p className="mt-3 flex-1 text-sm leading-7 text-text-secondary">{pkg.desc}</p>
+                <Link
+                  to={`/start-project?package=${pkg.slug}`}
+                  className={cn(featured ? 'primary-pill' : 'glass-pill', 'mt-7 justify-center')}
+                >
+                  {t.home.packagesCta}
+                  <ArrowIcon className="size-4 rtl:-scale-x-100" aria-hidden="true" />
+                </Link>
+              </article>
+            </AnimatedSection>
+          );
+        })}
       </div>
+
+      <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-7 text-text-muted">
+        {t.home.packagesNote}
+      </p>
     </section>
   );
 }
 
+/**
+ * The ecosystem: the four doors beyond the studio, as quiet tiles. Secondary
+ * on purpose; the studio's narrative is the spine above.
+ */
 function Ecosystem() {
   const { t, locale } = useLocale();
   const ArrowIcon = locale === 'fa' ? ArrowLeft : ArrowRight;
   // Each vertical gets its own garden accent for the pointer light: the
-  // market firouzeh, insurance lajvard, jobs saffron, freelance anar — the
-  // tilework's palette, one hue per door.
+  // market firouzeh, insurance lajvard, jobs saffron, freelance anar.
   const tiles = [
     { icon: Store, title: t.nav.localMarket, to: '/marketplace', accent: 'var(--color-brand-green-400)' },
     { icon: ShieldCheck, title: t.nav.insurance, to: '/insurance', accent: 'var(--color-brand-lapis-400)' },
@@ -156,13 +182,13 @@ function Ecosystem() {
     { icon: FolderKanban, title: t.nav.freelance, to: '/projects', accent: 'var(--color-brand-red-300)' },
   ];
   return (
-    <section className="py-12">
-      <AnimatedSection className="mb-10 text-center">
+    <section className="py-16 lg:py-24">
+      <AnimatedSection className="mb-12 text-center">
         <p className="eyebrow justify-center">{t.home.ecosystemEyebrow}</p>
-        <h2 className="mx-auto mt-3 max-w-2xl font-display text-3xl font-extrabold text-text-primary sm:text-4xl">
+        <h2 className={cn('mx-auto mt-3 max-w-2xl font-display text-text-primary', displayHeadingClass(locale))}>
           {t.home.ecosystemTitle}
         </h2>
-        <p className="mx-auto mt-3 max-w-2xl leading-loose text-text-secondary">
+        <p className={cn('mx-auto mt-3 max-w-2xl text-text-secondary', bodyClass(locale))}>
           {t.home.ecosystemBody}
         </p>
       </AnimatedSection>
@@ -173,10 +199,7 @@ function Ecosystem() {
               color={tile.accent}
               className="glass ct-lift flex h-full flex-col items-center gap-3 rounded-3xl px-4 py-8 text-center shadow-soft"
             >
-              <Link
-                to={tile.to}
-                className="group flex flex-col items-center gap-3"
-              >
+              <Link to={tile.to} className="group flex flex-col items-center gap-3">
                 <span
                   className="flex size-12 items-center justify-center rounded-xl"
                   style={{

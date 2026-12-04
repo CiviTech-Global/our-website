@@ -4,11 +4,10 @@ import { toPersianDigits } from '@/i18n/utils';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
 
 /**
- * The trust bar: real numbers from the showcase API (projects delivered,
- * client organisations, projects under maintenance) plus an edge-masked
- * marquee of customer names and logos. Renders nothing until the API answers,
- * so a prerender without a server — or a failed request — leaves no empty
- * chrome behind.
+ * The trust strip: three real numbers from the showcase API above an
+ * edge-masked marquee of customer names. Renders nothing until the API
+ * answers, so a prerender without a server (or a failed request) leaves no
+ * empty chrome behind.
  */
 export function TrustBar() {
   const { t, locale } = useLocale();
@@ -25,20 +24,14 @@ export function TrustBar() {
 
   const stats: Array<{ value: number; label: string }> = [];
   if (projectList.length > 0) stats.push({ value: projectList.length, label: t.home.trustProjects });
-  if (customerList.length > 0)
-    stats.push({ value: customerList.length, label: t.home.trustCustomers });
+  if (customerList.length > 0) stats.push({ value: customerList.length, label: t.home.trustCustomers });
   if (maintained > 0) stats.push({ value: maintained, label: t.home.trustMaintained });
 
   return (
-    <section className="py-10">
+    <section className="py-12 lg:py-16">
       {customerList.length > 0 && (
-        <>
-          <AnimatedSection>
-            <p className="eyebrow justify-center">{t.home.trustEyebrow}</p>
-          </AnimatedSection>
-          {/* Two copies of the list slide -50% and loop; the mask fades both
-              ends. Pauses on hover (CSS), and the global kill-switch stops it
-              for reduced motion. */}
+        <AnimatedSection>
+          <p className="eyebrow justify-center">{t.home.trustEyebrow}</p>
           <div className="marquee mt-6" dir="ltr">
             <div className="marquee-track items-center gap-12 pe-12">
               {[...customerList, ...customerList].map((org, i) => {
@@ -58,20 +51,21 @@ export function TrustBar() {
               })}
             </div>
           </div>
-        </>
+        </AnimatedSection>
       )}
 
       {stats.length > 0 && (
         <AnimatedSection delay={0.08}>
-          <dl className="mx-auto mt-10 grid max-w-3xl grid-cols-1 gap-6 text-center sm:grid-cols-3">
+          <dl className="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-3">
             {stats.map((stat) => (
-              <div key={stat.label} className="card-edge flex flex-col rounded-2xl px-4 py-5">
-                {/* dt precedes dd in the DOM (spec order); the flex order
-                    keeps the big value on top visually. */}
-                <dt className="order-2 mt-1 text-sm font-medium text-text-secondary">{stat.label}</dt>
-                <dd className="order-1 text-4xl font-bold tabular-nums text-brand-green-600 dark:text-brand-green-300">
+              <div
+                key={stat.label}
+                className="glass flex flex-col items-center rounded-[1.75rem] px-6 py-7 text-center shadow-soft"
+              >
+                <dd className="font-display text-5xl font-bold tabular-nums text-brand-green-600 dark:text-brand-green-300">
                   {digits(stat.value)}
                 </dd>
+                <dt className="mt-2 text-sm font-medium text-text-secondary">{stat.label}</dt>
               </div>
             ))}
           </dl>

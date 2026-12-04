@@ -10,7 +10,15 @@ import { useHelp } from './HelpContext';
  * says so and points to the help centre, which is still the right answer to
  * "where do I find help?".
  */
-export function HelpButton({ variant = 'public', className }: { variant?: 'public' | 'app'; className?: string }) {
+export function HelpButton({
+  variant = 'public',
+  iconOnly = false,
+  className,
+}: {
+  variant?: 'public' | 'app';
+  iconOnly?: boolean;
+  className?: string;
+}) {
   const { t } = useLocale();
   const { open, isOpen } = useHelp();
 
@@ -29,7 +37,11 @@ export function HelpButton({ variant = 'public', className }: { variant?: 'publi
       )}
     >
       <CircleHelp className="size-4" aria-hidden="true" />
-      <span className={variant === 'app' ? 'hidden text-sm sm:inline' : 'hidden lg:inline'}>{t.help.openGuide}</span>
+      {!iconOnly && (
+        <span className={variant === 'app' ? 'hidden text-sm sm:inline' : 'hidden lg:inline'}>
+          {t.help.openGuide}
+        </span>
+      )}
       <span className="sr-only">{t.help.openGuideLabel}</span>
     </button>
   );

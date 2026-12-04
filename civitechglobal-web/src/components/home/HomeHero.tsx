@@ -1,51 +1,68 @@
 import { Link } from 'react-router';
-import { ArrowLeft, ArrowRight, Store } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BadgeCheck, CalendarCheck, ChevronDown, ClipboardCheck } from 'lucide-react';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { BAZAAR_APP_URL, bazaarLink } from '@/lib/storeLinks';
-import { useAppDownloads } from '@/api/capabilities';
+import { toPersianDigits } from '@/i18n/utils';
+import { displayHeroClass, bodyClass } from '@/lib/i18nType';
+import { cn } from '@/lib/utils';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
 import { KineticWords } from '@/components/ui/KineticWords';
 import { Magnetic } from '@/components/ui/Magnetic';
-import { BaghNoorStage } from './BaghNoorStage';
-import { cn } from '@/lib/utils';
+import { HeroLogo } from './HeroLogo';
 
 /**
- * The hero: a full-bleed garden stage on the Noor ground.
+ * The hero, in three columns: the promise on the start side, the logo in a
+ * ring at the centre, the proof on the end side. The headline is the only
+ * display-size type on the page; the right card lists the three commitments a
+ * prospect checks first. Below the grid a scroll cue hands over to the page.
  *
- * The visual is now the 3D scene — the logo as a lit object above the lapis
- * pool, the wave field breathing beneath, nine verticals in orbit — with the
- * SVG garden as its instant fallback (BaghNoorStage). The headline rises
- * word by word (Persian-safe); the primary action is magnetic, the one
- * element on the page allowed to lean toward the pointer.
+ * The three cards stretch to equal height (`items-stretch`), so the grid's
+ * shape stays the same when the copy length changes between locales — a
+ * longer Persian headline stretches its card instead of resizing the others.
+ *
+ * The section runs the full viewport width and one viewport tall: the
+ * navbar floats over its top edge, the grid takes the room between, and the
+ * scroll cue closes it at the bottom — the whole first screen in one view.
+ * It sits outside the page frame, its inner container lining up with the
+ * frame's edges.
+ *
+ * On small screens the three stack: headline, logo, commitments. The reading
+ * order never depends on the grid, so the DOM order is the same everywhere.
  */
 export function HomeHero() {
   const { t, locale } = useLocale();
   const ArrowIcon = locale === 'fa' ? ArrowLeft : ArrowRight;
-
-  // The server's store link once it answers; the known one until then, so the
-  // prerendered hero carries it. A server with no Bazaar link hides it.
-  const downloads = useAppDownloads();
-  const bazaar = downloads ? downloads.bazaar : BAZAAR_APP_URL;
+  const digits = (n: number) => (locale === 'fa' ? toPersianDigits(n) : `0${n}`);
+  const promises = [
+    { icon: ClipboardCheck, title: t.home.promise1Title, desc: t.home.promise1Desc },
+    { icon: CalendarCheck, title: t.home.promise2Title, desc: t.home.promise2Desc },
+    { icon: BadgeCheck, title: t.home.promise3Title, desc: t.home.promise3Desc },
+  ];
 
   return (
-    <section className="bagh-noor-stage relative -mx-4 overflow-hidden rounded-b-[var(--radius-feature)] px-4 pb-24 pt-14 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 lg:pb-28 lg:pt-20">
-      <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
-        <AnimatedSection>
+    <section
+      id="top"
+      className="bagh-noor-stage relative w-full overflow-hidden rounded-b-[var(--radius-feature)]"
+    >
+      {/* The first screen: a little gutter back on the edges, the grid a
+          touch narrower than the viewport, one short viewport tall, the
+          grid centred in the room between navbar and scroll cue. The cue
+          rides above the blur layer that dissolves the stage into the page
+          below. */}
+      <div className="mx-auto flex min-h-[80svh] w-full max-w-[88rem] flex-col px-4 pb-5 pt-24 sm:px-6 lg:px-8 lg:pt-28">
+        <div className="grid flex-1 items-center gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,30rem)_minmax(0,1fr)] xl:gap-8">
+        <AnimatedSection className="glass h-fit rounded-[2rem] p-7 shadow-soft sm:p-9">
           <p className="bagh-chip mb-6">{t.home.heroEyebrow}</p>
-          {/* The display face (Estedad, D3): the hero headline is the one
-              place the brand speaks in its display cut. */}
           <KineticWords
             text={t.home.heroTitle}
             className={cn(
-              'max-w-3xl font-display text-[clamp(2.4rem,1.5rem+3.4vw,4.2rem)] font-bold leading-[1.3] text-text-primary'
+              'font-display font-bold text-text-primary',
+              displayHeroClass(locale)
             )}
           />
-          <p className="mt-6 max-w-xl text-lg leading-loose text-text-secondary">
+          <p className={cn('mt-5 text-base text-text-secondary', bodyClass(locale))}>
             {t.home.heroSubtitle}
           </p>
-          <div className="mt-9 flex flex-wrap items-center gap-3">
-            {/* The page's one magnetic element: the decisive ask leans toward
-                the pointer and springs back — feedback, not a toy. */}
+          <div className="mt-8 flex flex-wrap gap-3">
             <Magnetic>
               <Link to="/start-project" className="primary-pill">
                 {t.home.heroCtaPrimary}
@@ -56,33 +73,46 @@ export function HomeHero() {
               {t.home.heroCtaSecondary}
             </Link>
           </div>
-          {bazaar && (
-            <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <a
-                href={bazaarLink(bazaar, locale)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-surface-950 px-4 py-2 text-sm font-medium text-surface-50 transition hover:opacity-90 dark:bg-surface-50 dark:text-surface-950"
-              >
-                <Store className="size-4" aria-hidden="true" />
-                {t.appDownload.bazaar}
-              </a>
-              <Link
-                to="/app"
-                className="text-sm font-semibold text-brand-green-700 underline-offset-4 hover:underline dark:text-brand-green-300"
-              >
-                {t.appDownload.title}
-              </Link>
-            </div>
-          )}
         </AnimatedSection>
 
-        <AnimatedSection delay={0.12} className="relative">
-          <BaghNoorStage />
+        <AnimatedSection delay={0.1} className="flex items-center">
+          <HeroLogo />
         </AnimatedSection>
+
+        <AnimatedSection delay={0.2} className="glass rounded-[2rem] p-7 shadow-soft sm:p-9">
+          <h2 className="text-sm font-bold text-brand-green-700 dark:text-brand-green-300">
+            {t.home.processEyebrow}
+          </h2>
+          <ol className="mt-6 space-y-6">
+            {promises.map((promise, i) => (
+              <li key={promise.title} className="flex gap-4">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-green-50 text-brand-green-700 dark:bg-brand-green-400/10 dark:text-brand-green-300">
+                  <promise.icon className="size-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs tabular-nums text-text-muted">{digits(i + 1)}</p>
+                  <h3 className="mt-0.5 text-base font-bold text-text-primary">{promise.title}</h3>
+                  <p className={cn('mt-1 text-sm text-text-secondary', bodyClass(locale))}>
+                    {promise.desc}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </AnimatedSection>
+        </div>
       </div>
 
-      {/* The stage dissolves into the page below: stacked blur strips. */}
+      <a
+        href="#services"
+        className="group relative z-10 mx-auto mb-1 mt-6 flex w-fit items-center gap-3 text-sm font-semibold text-text-secondary"
+      >
+        <span className="flex size-12 items-center justify-center rounded-full border border-border-default bg-surface-50 shadow-soft transition-colors group-hover:border-brand-green-400 motion-safe:animate-bounce dark:bg-surface-100">
+          <ChevronDown className="size-5 text-brand-green-600 dark:text-brand-green-300" aria-hidden="true" />
+        </span>
+        {t.home.scrollCue}
+      </a>
+
       <div className="progressive-blur" aria-hidden="true" />
     </section>
   );

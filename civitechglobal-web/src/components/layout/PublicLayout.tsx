@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { FuturisticNavbar } from './FuturisticNavbar';
+import { HomeNavbar } from './HomeNavbar';
 import { FuturisticFooter } from './FuturisticFooter';
 import { PageHelp } from '@/components/help/PageHelp';
 import { SocialRail } from './SocialRail';
@@ -21,6 +22,9 @@ export function PublicLayout() {
   // prefix is the router's basename and never appears here; a locale switch
   // is a full navigation and needs no transition.
   const sectionKey = `/${pathname.split('/')[1] ?? ''}`;
+  // The home route carries its own navbar (the concept's capsule and side
+  // rail); every other public page keeps the shared navigation for now.
+  const isHome = pathname === '/';
 
   return (
     // The public site speaks Bagh at its expressive intensity: slower
@@ -31,7 +35,7 @@ export function PublicLayout() {
       <Suspense fallback={null}>
         <SmoothScroll />
       </Suspense>
-      <FuturisticNavbar />
+      {isHome ? <HomeNavbar overlay /> : <FuturisticNavbar />}
       <main className="flex-1">
         {/* The route transition: the incoming page rises a breath (CSS only,
             index.css `.page-turn`). Enter-only — an exit would delay every
@@ -46,8 +50,9 @@ export function PublicLayout() {
       </main>
       <FuturisticFooter />
       {/* The social/shortcut rail — renders nothing until a super admin
-          enables it, so public pages are untouched by default. */}
-      <SocialRail />
+          enables it, so public pages are untouched by default. On the home
+          route the rail also carries the help icon. */}
+      <SocialRail showHelp={isHome} />
     </div>
   );
 }

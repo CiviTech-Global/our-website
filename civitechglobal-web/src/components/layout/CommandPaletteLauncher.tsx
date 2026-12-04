@@ -12,7 +12,7 @@ const CommandPalette = lazy(() => import('./CommandPalette'));
  * `lazy()`, and it renders nothing while closed — so the trigger costs a
  * button and an event listener.
  */
-export function CommandPaletteLauncher() {
+export function CommandPaletteLauncher({ variant = 'default' }: { variant?: 'default' | 'expanding' }) {
   const { t } = useLocale();
   const [open, setOpen] = useState(false);
   // The palette's strings are only read once it is open; `t.nav.quickSearch`
@@ -36,22 +36,48 @@ export function CommandPaletteLauncher() {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={openPalette}
-        aria-label={label}
-        aria-haspopup="dialog"
-        aria-keyshortcuts="Control+K Meta+K"
-        title={`${label} (Ctrl K)`}
-        className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-border-default bg-surface-50/60 px-3 text-sm text-text-muted transition-colors hover:border-border-strong hover:text-text-primary dark:bg-surface-100/60"
-      >
-        <Search className="size-4" aria-hidden="true" />
-        <span className="hidden xl:inline">{label}</span>
-        <kbd className="hidden rounded border border-border-default px-1 py-0.5 text-[10px] font-semibold xl:inline-block">
-          {/* "Ctrl K" reads in both directions; keep it LTR-neutral. */}
-          <span dir="ltr">Ctrl K</span>
-        </kbd>
-      </button>
+      {/* The `expanding` variant: the icon alone at rest, the label and the
+          shortcut hint gliding out on hover — a width transition, not a
+          reveal, so nothing reflows outside the pill. */}
+      {variant === 'expanding' ? (
+        <button
+          type="button"
+          onClick={openPalette}
+          aria-label={label}
+          aria-haspopup="dialog"
+          aria-keyshortcuts="Control+K Meta+K"
+          title={`${label} (Ctrl K)`}
+          className="group inline-flex h-10 shrink-0 items-center gap-2 overflow-hidden rounded-full border border-border-default bg-surface-50/60 px-3 text-sm text-text-muted transition-colors duration-(--dur-feedback) hover:border-border-strong hover:text-text-primary dark:bg-surface-100/60"
+        >
+          <Search className="size-4 shrink-0" aria-hidden="true" />
+          <span className="max-w-0 whitespace-nowrap opacity-0 transition-all duration-(--dur-reveal) ease-out group-hover:max-w-40 group-hover:opacity-100 motion-reduce:transition-none">
+            {label}
+          </span>
+          <kbd
+            dir="ltr"
+            className="max-w-0 overflow-hidden whitespace-nowrap rounded border border-border-default px-1 py-0.5 text-[10px] font-semibold opacity-0 transition-all duration-(--dur-reveal) ease-out group-hover:max-w-16 group-hover:px-1 group-hover:opacity-100 motion-reduce:transition-none"
+          >
+            Ctrl K
+          </kbd>
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={openPalette}
+          aria-label={label}
+          aria-haspopup="dialog"
+          aria-keyshortcuts="Control+K Meta+K"
+          title={`${label} (Ctrl K)`}
+          className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-border-default bg-surface-50/60 px-3 text-sm text-text-muted transition-colors hover:border-border-strong hover:text-text-primary dark:bg-surface-100/60"
+        >
+          <Search className="size-4" aria-hidden="true" />
+          <span className="hidden xl:inline">{label}</span>
+          <kbd className="hidden rounded border border-border-default px-1 py-0.5 text-[10px] font-semibold xl:inline-block">
+            {/* "Ctrl K" reads in both directions; keep it LTR-neutral. */}
+            <span dir="ltr">Ctrl K</span>
+          </kbd>
+        </button>
+      )}
       {open && (
         <Suspense fallback={null}>
           <CommandPalette onClose={closePalette} />

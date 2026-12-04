@@ -117,6 +117,8 @@ const es: PartialTranslations = {
 
 
   home: {
+    scrollCue: 'Desplazar hacia abajo',
+    sectionNav: 'Secciones de la página',
     seoTitle: 'Estudio de diseño y desarrollo de software a medida',
     heroEyebrow: 'Estudio de diseño y desarrollo de software a medida',
     heroTitle: 'Diseñamos y desarrollamos software a medida para su negocio',

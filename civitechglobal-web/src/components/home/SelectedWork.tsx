@@ -114,7 +114,7 @@ export function SelectedWork() {
   if (featured.length === 0) return null;
 
   return (
-    <section ref={sectionRef} className="py-12">
+    <section ref={sectionRef} id="work" className="scroll-mt-24 py-16 lg:py-24">
       <div data-work-stage>
         <AnimatedSection className="mb-10">
           <p className="eyebrow">{t.home.workEyebrow}</p>
@@ -160,22 +160,22 @@ export function SelectedWork() {
 function WorkCard({ project }: { project: ShowcaseProject }) {
   const cover = showcaseImageSrc(project.coverUrl);
   return (
-    <SpotlightCard as="article" className="card-edge ct-lift group flex h-full flex-col overflow-hidden rounded-3xl">
+    <SpotlightCard as="article" className="group flex h-full flex-col overflow-hidden rounded-[2rem] border border-border-default bg-surface-50 shadow-soft transition-transform duration-(--dur-feedback) hover:-translate-y-1 motion-reduce:transform-none dark:bg-surface-100">
       {cover ? (
         <img
           src={cover}
           alt=""
           loading="lazy"
-          className="h-44 w-full object-cover transition-transform duration-(--dur-reveal) motion-reduce:transition-none group-hover:scale-[1.03]"
+          className="h-48 w-full object-cover transition-transform duration-(--dur-reveal) motion-reduce:transition-none group-hover:scale-[1.03]"
         />
       ) : (
-        <div className="hero-canvas bagh-ground flex h-44 items-center justify-center">
-          <span className="text-5xl font-bold text-brand-green-600/80 dark:text-brand-green-300/80">
+        <div className="bagh-ground flex h-48 items-center justify-center">
+          <span className="font-display text-6xl font-bold text-brand-green-600/80 dark:text-brand-green-300/80">
             {project.title.trim().charAt(0)}
           </span>
         </div>
       )}
-      <div className="flex flex-1 flex-col p-6">
+      <div className="flex flex-1 flex-col p-7">
         {project.category && (
           <span className="bagh-chip w-fit text-xs">{project.category}</span>
         )}

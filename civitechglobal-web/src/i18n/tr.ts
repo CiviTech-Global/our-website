@@ -123,6 +123,8 @@ const tr: PartialTranslations = {
 
 
   home: {
+    scrollCue: 'Aşağı kaydırın',
+    sectionNav: 'Sayfa bölümleri',
     seoTitle: 'Özel Yazılım Tasarım ve Geliştirme Stüdyosu',
     heroEyebrow: 'Özel yazılım tasarım ve geliştirme stüdyosu',
     heroTitle: 'İşiniz için özel yazılımı tasarlar ve geliştiririz',

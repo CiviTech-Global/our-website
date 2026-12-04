@@ -113,6 +113,8 @@ const fr: PartialTranslations = {
 
 
   home: {
+    scrollCue: 'Défiler vers le bas',
+    sectionNav: 'Sections de la page',
     seoTitle: 'Studio de conception et développement de logiciels sur mesure',
     heroEyebrow: 'Studio de conception et développement de logiciels sur mesure',
     heroTitle: 'Nous concevons et développons des logiciels sur mesure pour votre entreprise',
