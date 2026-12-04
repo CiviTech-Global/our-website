@@ -322,7 +322,10 @@
 @utility page-frame {
   margin-inline: auto;
   width: 100%;
-  max-width: 80rem;
+  /* Full-width like the home hero: the frame now stops only where the
+     hero's inner container does, so every public page's content spans the
+     same width the hero grid does. Reading columns keep their own cap. */
+  max-width: 88rem;
   padding-inline: 1rem;
   padding-block: 2.5rem 4rem;
   @media (width >= 40rem) {
