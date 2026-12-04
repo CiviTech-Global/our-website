@@ -1,6 +1,5 @@
 import { lazy, Suspense } from 'react';
 import { Outlet, useLocation } from 'react-router';
-import { FuturisticNavbar } from './FuturisticNavbar';
 import { HomeNavbar } from './HomeNavbar';
 import { FuturisticFooter } from './FuturisticFooter';
 import { PageHelp } from '@/components/help/PageHelp';
@@ -35,7 +34,9 @@ export function PublicLayout() {
       <Suspense fallback={null}>
         <SmoothScroll />
       </Suspense>
-      {isHome ? <HomeNavbar overlay /> : <FuturisticNavbar />}
+      {/* The capsule navbar everywhere; only the home route floats it over
+          the hero (which runs behind it). */}
+      <HomeNavbar overlay={isHome} />
       <main className="flex-1">
         {/* The route transition: the incoming page rises a breath (CSS only,
             index.css `.page-turn`). Enter-only — an exit would delay every
