@@ -12,6 +12,7 @@
 - `flutter analyze --fatal-infos`: clean.
 - `flutter test`: 7,386 tests passing, including the layout audit.
 - Signed with the existing upload key; certificate fingerprint matches the website's App Links file.
+- Version code 2041: one higher than the published 1.0.0 universal APK (2040). A single universal APK is uploaded, so Cafe Bazaar's ARM64 > ARM32 > ALL rule does not apply.
 - Verified on a physical Galaxy S21 FE (Android 16): app launches, `/pricing` opens via App Link, and the Pay action is visible on paid tiers.
 
 ## Note

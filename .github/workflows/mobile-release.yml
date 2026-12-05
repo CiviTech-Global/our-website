@@ -64,20 +64,20 @@ jobs:
 
       - name: Build signed APKs
         run: |
-          flutter build apk --release --split-per-abi \
+          flutter build apk --release \
             --obfuscate --split-debug-info=build/symbols
 
       - name: Check the signing
         run: |
-          for apk in build/app/outputs/flutter-apk/app-*-release.apk; do
-            keytool -printcert -jarfile "$apk" | grep -i SHA256
-          done
+          SIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          "$SIGNER" verify --print-certs \
+            build/app/outputs/flutter-apk/app-release.apk | grep -i SHA-256
 
       - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
-          name: rayan-release-apks
-          path: civitechglobal-mobile/build/app/outputs/flutter-apk/app-*-release.apk
+          name: rayan-release-apk
+          path: civitechglobal-mobile/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
 
       - name: Upload symbols

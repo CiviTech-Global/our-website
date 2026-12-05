@@ -190,9 +190,13 @@ In order:
 2. **Build the release** with the upload key (`android/key.properties`):
 
    ```sh
-   flutter build apk --release --split-per-abi --obfuscate \
-     --split-debug-info=build/symbols --build-number=<next>
+   flutter build apk --release --obfuscate \
+     --split-debug-info=build/symbols
    ```
+
+   Upload the single universal `app-release.apk` to Cafe Bazaar. Cafe Bazaar
+   requires ARM64 > ARM32 > ALL when split APKs are uploaded; the universal
+   APK keeps version codes simple and matches the published 1.0.0 release.
 
    Keep `build/symbols` for reading crash reports. Raise the build number
    above every one installed or uploaded before. Add
