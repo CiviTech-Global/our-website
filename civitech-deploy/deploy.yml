@@ -190,7 +190,7 @@
       # it silently.
       ansible.builtin.command:
         cmd: >-
-          docker compose -f docker-compose.yml -f docker-compose.prod.yml
+          docker compose {{ compose_profiles }} -f docker-compose.yml -f docker-compose.prod.yml
           up -d postgres
         chdir: "{{ app_root }}"
       changed_when: true
@@ -200,7 +200,7 @@
 
     - name: Wait for postgres to accept connections
       ansible.builtin.command:
-        cmd: docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T postgres pg_isready -U {{ postgres_user }}
+        cmd: docker compose {{ compose_profiles }} -f docker-compose.yml -f docker-compose.prod.yml exec -T postgres pg_isready -U {{ postgres_user }}
         chdir: "{{ app_root }}"
       register: pg_ready
       until: pg_ready.rc == 0

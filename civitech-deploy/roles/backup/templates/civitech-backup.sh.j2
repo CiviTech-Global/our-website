@@ -36,7 +36,7 @@ BACKUP_REMOTE="{{ backup_remote }}"
 PG_USER="{{ postgres_user }}"
 PG_DB="{{ postgres_db }}"
 
-COMPOSE="docker compose -f ${APP_ROOT}/docker-compose.yml -f ${APP_ROOT}/docker-compose.prod.yml"
+COMPOSE="docker compose {{ compose_profiles }} -f ${APP_ROOT}/docker-compose.yml -f ${APP_ROOT}/docker-compose.prod.yml"
 
 mkdir -p "$BACKUP_DIR"
 
