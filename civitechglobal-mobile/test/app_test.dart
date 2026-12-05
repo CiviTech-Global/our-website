@@ -68,7 +68,9 @@ void main() {
     expect(find.text('Choose your language'), findsNothing);
     expect(find.text('Explore'), findsWidgets);
     expect(
-      find.bySemanticsLabel('Building the future of civic technology'),
+      find.bySemanticsLabel(
+        'We design and build custom software for your business',
+      ),
       findsOneWidget,
     );
   });
