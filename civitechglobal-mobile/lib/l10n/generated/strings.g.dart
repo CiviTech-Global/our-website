@@ -3846,6 +3846,19 @@ class StringsAbout extends L10nNode {
 class StringsHome extends L10nNode {
   const StringsHome(super.raw);
 
+  String get missionTitle => string("missionTitle");
+  String get missionBody => string("missionBody");
+  String get whatWeDoTitle => string("whatWeDoTitle");
+  String get feature0Title => string("feature0Title");
+  String get feature0Desc => string("feature0Desc");
+  String get feature1Title => string("feature1Title");
+  String get feature1Desc => string("feature1Desc");
+  String get feature2Title => string("feature2Title");
+  String get feature2Desc => string("feature2Desc");
+  String get feature3Title => string("feature3Title");
+  String get feature3Desc => string("feature3Desc");
+  String get ctaTitle => string("ctaTitle");
+  String get ctaSubtitle => string("ctaSubtitle");
   String get scrollCue => string("scrollCue");
   String get sectionNav => string("sectionNav");
   String get seoTitle => string("seoTitle");

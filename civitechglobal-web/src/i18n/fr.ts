@@ -113,6 +113,21 @@ const fr: PartialTranslations = {
 
 
   home: {
+    // Still read by the mobile app (see export-mobile-l10n); the web homepage
+    // dropped these sections in the redesign, the app has not.
+    missionTitle: 'Notre mission et notre vision',
+    missionBody: 'Rayan Tamaddon Jahan Gostar con├ºoit et d├⌐veloppe des logiciels de tous types ΓÇö open source avant tout ΓÇö pour les particuliers, les entreprises et les organisations, de fa├ºon professionnelle et parfaitement adapt├⌐e ├á lΓÇÖactivit├⌐ et aux besoins sp├⌐cifiques de chaque client. Notre engagement : des solutions logicielles de la plus haute qualit├⌐ possible, dans les meilleurs d├⌐lais et au co├╗t le plus optimis├⌐.',
+    whatWeDoTitle: 'Services de conception et de d├⌐veloppement de logiciels',
+    feature0Title: 'D├⌐veloppement intelligent de logiciels sur mesure',
+    feature0Desc: 'Un logiciel con├ºu autour de vos processus et de vos objectifs ΓÇö ├⌐tape par ├⌐tape, intelligemment, avec un maximum dΓÇÖautomatisation et toujours sous votre supervision. Du conseil au d├⌐ploiement.',
+    feature1Title: 'D├⌐veloppement dΓÇÖapplications web et mobiles',
+    feature1Desc: 'Des applications web et mobiles rapides, ├⌐volutives et conviviales, conformes aux plus hauts standards de qualit├⌐ et de performance.',
+    feature2Title: 'Plateformes dΓÇÖentreprise et de technologie civique',
+    feature2Desc: 'Des plateformes qui rapprochent organisations, institutions et citoyens, pour que chaque service soit ├á port├⌐e de clic.',
+    feature3Title: 'Analyse et visualisation de donn├⌐es',
+    feature3Desc: 'Transformer des donn├⌐es brutes en tableaux de bord interactifs, en rapports clairs et en informations exploitables, pour des d├⌐cisions plus simples et plus ├⌐clair├⌐es.',
+    ctaTitle: 'Vous avez un projet en t├¬te ?',
+    ctaSubtitle: 'Pr├⌐sentez-nous votre id├⌐e et recevez gratuitement une estimation des co├╗ts et une proposition technique ΓÇö ou contactez-nous pour du conseil technique ou pour rejoindre lΓÇÖ├⌐quipe.',
     scrollCue: 'Défiler vers le bas',
     sectionNav: 'Sections de la page',
     seoTitle: 'Studio de conception et développement de logiciels sur mesure',
