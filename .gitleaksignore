@@ -32,3 +32,7 @@ e3d6833c627bb302db4cdbe01b57e938e829d48f:civitechglobal-web/src/components/home/
 e3d6833c627bb302db4cdbe01b57e938e829d48f:civitechglobal-web/src/components/home/HeroMotif.tsx:generic-api-key:83
 # A made-up key in the Kavenegar client test (reviewed 2026-11-12); not a credential.
 3c5f62eb6e56af09ec6647bda39e19f4a7b6b006:civitechglobal-server/src/services/sms/kavenegar.test.ts:generic-api-key:10
+# Reviewed 2026-12-05: same false positive as the HeroMotif entries above —
+# Tailwind class names ("dark:stroke-brand-lapis-800" etc.) in the rebuilt
+# homepage hero, read as a key=value secret by the generic-api-key rule.
+a65d2700320c2ae5954159736fc5dcb8a4fb5f33:civitechglobal-web/src/components/home/HomeHero.tsx:generic-api-key:145

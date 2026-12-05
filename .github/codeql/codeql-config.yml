@@ -1,0 +1,13 @@
+name: civitech-codeql-config
+
+# Test files build throwaway Express harnesses (no CSRF middleware, no rate
+# limiters) purely to exercise controllers in isolation. Analysing them
+# produced alerts (js/missing-token-validation, js/missing-rate-limiting)
+# about code that never runs outside vitest, drowning the real signal.
+paths-ignore:
+  - "**/*.test.ts"
+  - "**/*.test.tsx"
+  - "**/*.test.js"
+  - "**/*.spec.ts"
+  - "**/*.spec.tsx"
+  - "**/*.spec.js"

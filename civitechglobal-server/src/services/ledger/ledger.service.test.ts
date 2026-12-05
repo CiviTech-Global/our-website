@@ -15,9 +15,11 @@ import { afterAll, describe, expect, it } from 'vitest';
 const { prisma } = await import('../../config/database.js');
 const ledger = await import('./ledger.service.js');
 const { ACCOUNT_CODES, postTransaction, trialBalance, ensureAccounts, assertBalanced } = ledger;
+type AccountCode = (typeof ledger)['ACCOUNT_CODES'][keyof (typeof ledger)['ACCOUNT_CODES']];
 
 const RUN = randomUUID().slice(0, 8);
 const posted: string[] = [];
+const testAccountCodes: string[] = [];
 
 async function post(input: Parameters<typeof postTransaction>[0]) {
   const result = await postTransaction(input);
@@ -28,6 +30,7 @@ async function post(input: Parameters<typeof postTransaction>[0]) {
 afterAll(async () => {
   await prisma.ledgerEntry.deleteMany({ where: { transactionId: { in: posted } } });
   await prisma.ledgerTransaction.deleteMany({ where: { id: { in: posted } } });
+  await prisma.ledgerAccount.deleteMany({ where: { code: { in: testAccountCodes } } });
   await prisma.$disconnect();
 });
 
@@ -136,6 +139,24 @@ describe('append-only', () => {
 
 describe('trial balance', () => {
   it('sums per account, and total debits equal total credits', async () => {
+    // Accounts of this run's own. The suite shares its database with every
+    // other test file, and several post to (and clean up from) the real chart
+    // concurrently, so an exact delta on a shared account — or on the global
+    // totals — is a race this test kept losing. These three codes belong to
+    // this run alone and are removed in afterAll.
+    const clearing = `test:clearing-${RUN}` as AccountCode;
+    const commission = `test:commission-${RUN}` as AccountCode;
+    const payable = `test:payable-${RUN}` as AccountCode;
+    testAccountCodes.push(clearing, commission, payable);
+    await prisma.ledgerAccount.createMany({
+      data: [
+        { code: clearing, name: 'test clearing', type: 'ASSET' },
+        { code: commission, name: 'test commission', type: 'REVENUE' },
+        { code: payable, name: 'test payable', type: 'LIABILITY' },
+      ],
+      skipDuplicates: true,
+    });
+
     const before = await trialBalance();
     expect(before.balanced).toBe(true);
 
@@ -145,27 +166,20 @@ describe('trial balance', () => {
       referenceId: `tb-${RUN}`,
       occurredAt: new Date(),
       entries: [
-        { accountCode: ACCOUNT_CODES.gatewayClearing, direction: 'DEBIT', amount: 1_000_000n },
-        { accountCode: ACCOUNT_CODES.revenueMarketplaceCommission, direction: 'CREDIT', amount: 80_000n },
-        { accountCode: ACCOUNT_CODES.partnerPayable, direction: 'CREDIT', amount: 920_000n },
+        { accountCode: clearing, direction: 'DEBIT', amount: 1_000_000n },
+        { accountCode: commission, direction: 'CREDIT', amount: 80_000n },
+        { accountCode: payable, direction: 'CREDIT', amount: 920_000n },
       ],
     });
 
     const after = await trialBalance();
+    // Every posting is balanced and atomic, so the books as a whole balance
+    // no matter what the neighbouring suites are doing to them right now.
     expect(after.balanced).toBe(true);
-    expect(after.totalDebits - before.totalDebits).toBe(1_000_000n);
-    expect(after.totalCredits - before.totalCredits).toBe(1_000_000n);
 
     const row = (report: typeof after, code: string) => report.accounts.find((account) => account.code === code)!;
-    expect(row(after, ACCOUNT_CODES.gatewayClearing).debits - row(before, ACCOUNT_CODES.gatewayClearing).debits).toBe(
-      1_000_000n,
-    );
-    expect(
-      row(after, ACCOUNT_CODES.partnerPayable).credits - row(before, ACCOUNT_CODES.partnerPayable).credits,
-    ).toBe(920_000n);
-    expect(
-      row(after, ACCOUNT_CODES.revenueMarketplaceCommission).credits -
-        row(before, ACCOUNT_CODES.revenueMarketplaceCommission).credits,
-    ).toBe(80_000n);
+    expect(row(after, clearing).debits - row(before, clearing).debits).toBe(1_000_000n);
+    expect(row(after, payable).credits - row(before, payable).credits).toBe(920_000n);
+    expect(row(after, commission).credits - row(before, commission).credits).toBe(80_000n);
   });
 });
