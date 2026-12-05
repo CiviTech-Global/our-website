@@ -1989,6 +1989,14 @@
   "stRefunded": "İade edildi"
  },
  "pay": {
+  "checkoutTitle": "Ödemeyi tamamla",
+  "checkoutBody": "Güvenli ödeme sayfasına yönlendirileceksiniz. Ödedikten sonra buraya geri dönün.",
+  "payPlan": "Bu plan için öde",
+  "confirming": "Ödeme kontrol ediliyor...",
+  "tryAgain": "Tekrar dene",
+  "viewPlans": "Planlara dön",
+  "transactionsTitle": "İşlemler",
+  "noTransactions": "Henüz işlem yok",
   "title": "Fatura ödeme",
   "subtitle": "Faturayı inceleyin ve çevrim içi ödeyin.",
   "codeLabel": "Ödeme kodu",

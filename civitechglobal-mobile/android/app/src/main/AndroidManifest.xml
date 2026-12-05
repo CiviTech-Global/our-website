@@ -78,7 +78,10 @@
                 <data android:path="/dashboard/verification"/>
                 <data android:path="/dashboard/expert"/>
                 <data android:path="/dashboard/billing"/>
+        <data android:path="/dashboard/billing/return"/>
+        <data android:path="/dashboard/transactions"/>
                 <data android:path="/pricing"/>
+        <data android:path="/pay"/>
                 <data android:pathPrefix="/profiles/"/>
                 <data android:path="/jobs"/>
                 <data android:path="/projects"/>
@@ -152,7 +155,10 @@
                 <data android:path="/en/dashboard/verification"/>
                 <data android:path="/en/dashboard/expert"/>
                 <data android:path="/en/dashboard/billing"/>
+        <data android:path="/en/dashboard/billing/return"/>
+        <data android:path="/en/dashboard/transactions"/>
                 <data android:path="/en/pricing"/>
+        <data android:path="/en/pay"/>
                 <data android:pathPrefix="/en/profiles/"/>
                 <data android:path="/en/jobs"/>
                 <data android:path="/en/projects"/>
@@ -226,7 +232,10 @@
                 <data android:path="/tr/dashboard/verification"/>
                 <data android:path="/tr/dashboard/expert"/>
                 <data android:path="/tr/dashboard/billing"/>
+        <data android:path="/tr/dashboard/billing/return"/>
+        <data android:path="/tr/dashboard/transactions"/>
                 <data android:path="/tr/pricing"/>
+        <data android:path="/tr/pay"/>
                 <data android:pathPrefix="/tr/profiles/"/>
                 <data android:path="/tr/jobs"/>
                 <data android:path="/tr/projects"/>
@@ -300,7 +309,10 @@
                 <data android:path="/de/dashboard/verification"/>
                 <data android:path="/de/dashboard/expert"/>
                 <data android:path="/de/dashboard/billing"/>
+        <data android:path="/de/dashboard/billing/return"/>
+        <data android:path="/de/dashboard/transactions"/>
                 <data android:path="/de/pricing"/>
+        <data android:path="/de/pay"/>
                 <data android:pathPrefix="/de/profiles/"/>
                 <data android:path="/de/jobs"/>
                 <data android:path="/de/projects"/>
@@ -374,7 +386,10 @@
                 <data android:path="/fr/dashboard/verification"/>
                 <data android:path="/fr/dashboard/expert"/>
                 <data android:path="/fr/dashboard/billing"/>
+        <data android:path="/fr/dashboard/billing/return"/>
+        <data android:path="/fr/dashboard/transactions"/>
                 <data android:path="/fr/pricing"/>
+        <data android:path="/fr/pay"/>
                 <data android:pathPrefix="/fr/profiles/"/>
                 <data android:path="/fr/jobs"/>
                 <data android:path="/fr/projects"/>
@@ -448,7 +463,10 @@
                 <data android:path="/es/dashboard/verification"/>
                 <data android:path="/es/dashboard/expert"/>
                 <data android:path="/es/dashboard/billing"/>
+        <data android:path="/es/dashboard/billing/return"/>
+        <data android:path="/es/dashboard/transactions"/>
                 <data android:path="/es/pricing"/>
+        <data android:path="/es/pay"/>
                 <data android:pathPrefix="/es/profiles/"/>
                 <data android:path="/es/jobs"/>
                 <data android:path="/es/projects"/>

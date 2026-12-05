@@ -2073,6 +2073,14 @@ const en: typeof fa = {
   },
 
   pay: {
+    checkoutTitle: 'Complete payment',
+    checkoutBody: 'You will be taken to the secure payment page. Come back here after paying.',
+    payPlan: 'Pay for this plan',
+    confirming: 'Checking payment...',
+    tryAgain: 'Try again',
+    viewPlans: 'Back to plans',
+    transactionsTitle: 'Transactions',
+    noTransactions: 'No transactions yet',
     title: 'Pay an invoice',
     subtitle: 'Review the invoice and pay it online.',
     codeLabel: 'Payment code',

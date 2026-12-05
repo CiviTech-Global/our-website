@@ -2257,6 +2257,14 @@ class StringsConsultHowSteps extends L10nNode {
 class StringsPay extends L10nNode {
   const StringsPay(super.raw);
 
+  String get checkoutTitle => string("checkoutTitle");
+  String get checkoutBody => string("checkoutBody");
+  String get payPlan => string("payPlan");
+  String get confirming => string("confirming");
+  String get tryAgain => string("tryAgain");
+  String get viewPlans => string("viewPlans");
+  String get transactionsTitle => string("transactionsTitle");
+  String get noTransactions => string("noTransactions");
   String get title => string("title");
   String get subtitle => string("subtitle");
   String get codeLabel => string("codeLabel");

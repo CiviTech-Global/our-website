@@ -1989,6 +1989,14 @@
   "stRefunded": "Erstattet"
  },
  "pay": {
+  "checkoutTitle": "Zahlung abschließen",
+  "checkoutBody": "Sie werden zur sicheren Zahlungsseite weitergeleitet. Kommen Sie nach der Zahlung hierher zurück.",
+  "payPlan": "Für diesen Tarif bezahlen",
+  "confirming": "Zahlung wird geprüft...",
+  "tryAgain": "Erneut versuchen",
+  "viewPlans": "Zurück zu den Tarifen",
+  "transactionsTitle": "Transaktionen",
+  "noTransactions": "Noch keine Transaktionen",
   "title": "Rechnung bezahlen",
   "subtitle": "Prüfen Sie die Rechnung und zahlen Sie sie online.",
   "codeLabel": "Zahlungscode",

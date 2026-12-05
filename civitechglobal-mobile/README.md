@@ -90,6 +90,14 @@ their backup, outside the repository. Without the file a release build falls
 back to the debug key. That is fine for `flutter run --release` but cannot
 be uploaded to a store.
 
+**CI build:** `.github/workflows/mobile-release.yml` (Actions → Mobile release →
+Run workflow) runs format, analyze, tests, restores the upload key, builds the
+three obfuscated APKs and uploads them plus `build/symbols` as artifacts. It
+does not publish to any store. Four repository secrets are required:
+`ANDROID_KEYSTORE_BASE64` (base64 of the `.jks`), `ANDROID_STORE_PASSWORD`,
+`ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. The workflow stops with a
+clear error if any is missing, so it can never upload a debug-signed build.
+
 ## Website links (Android App Links)
 
 `AndroidManifest.xml` claims the website paths the app has a screen for,

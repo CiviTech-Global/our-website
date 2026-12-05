@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/auth/session.dart';
 import '../../core/format.dart';
+import '../../core/links.dart';
 import '../../design/palette.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/async_view.dart';
@@ -12,7 +13,9 @@ import '../../design/widgets/bagh_key.dart';
 import '../../design/widgets/home_leading.dart';
 import '../../design/widgets/soft_surface.dart';
 import '../../l10n/l10n.dart';
+import '../account/account_page.dart' show describeError;
 import '../intake/track_screen.dart' show StatusPill;
+import '../payments/payments_data.dart';
 import 'plans_data.dart';
 
 /// The price list: three kinds of holder, four tiers each, every item with
@@ -99,7 +102,9 @@ class _PricingScreenState extends ConsumerState<PricingScreen> {
                   children: [
                     for (final tier in planTiers)
                       _TierCard(
+                        subject: _subject,
                         tier: tier,
+                        months: 1,
                         features: data.features
                             .where((f) => f.subject == _subject)
                             .toList(),
@@ -121,13 +126,17 @@ class _PricingScreenState extends ConsumerState<PricingScreen> {
 
 class _TierCard extends ConsumerWidget {
   const _TierCard({
+    required this.subject,
     required this.tier,
+    required this.months,
     required this.features,
     required this.total,
     required this.language,
   });
 
+  final String subject;
   final String tier;
+  final int months;
   final List<PlanFeature> features;
   final TierTotal? total;
   final String language;
@@ -194,9 +203,56 @@ class _TierCard extends ConsumerWidget {
                   ),
                 ],
               ),
+          if (!free)
+            BaghKey(
+              label: s.pay.payPlan,
+              kind: BaghKeyKind.outline,
+              expand: true,
+              onPressed: () => startPlanCheckout(
+                ref,
+                context,
+                subject: subject,
+                tier: tier,
+                months: months,
+              ),
+            ),
         ],
       ),
     );
+  }
+}
+
+/// Ask the server for a hosted checkout, then leave the app for Zibal's
+/// page. The server builds the return URL (in the reader's language) and
+/// registers the callback; the app only opens the URL it was given.
+Future<void> startPlanCheckout(
+  WidgetRef ref,
+  BuildContext context, {
+  required String subject,
+  required String tier,
+  required int months,
+}) async {
+  final s = ref.read(stringsProvider);
+  try {
+    final result = await ref
+        .read(paymentActionsProvider)
+        .checkoutPlan(
+          subject: subject,
+          tier: tier,
+          months: months,
+          language: ref.read(l10nProvider).language,
+        );
+    if (result.redirectUrl.isEmpty) throw ApiException(message: s.pay.error);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(s.trademaster.paymentStarted)));
+    await openExternal(result.redirectUrl);
+  } catch (error) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(describeError(s, error))));
   }
 }
 
@@ -428,14 +484,32 @@ class _History extends ConsumerWidget {
                   ),
                 ),
                 Flexible(
-                  child: StatusPill(
-                    p.statuses.label(sub.status),
-                    tone: switch (sub.status) {
-                      'ACTIVE' => 0,
-                      'PENDING_PAYMENT' => 1,
-                      'CANCELLED' => 3,
-                      _ => 2,
-                    },
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 6,
+                    children: [
+                      StatusPill(
+                        p.statuses.label(sub.status),
+                        tone: switch (sub.status) {
+                          'ACTIVE' => 0,
+                          'PENDING_PAYMENT' => 1,
+                          'CANCELLED' => 3,
+                          _ => 2,
+                        },
+                      ),
+                      if (sub.status == 'PENDING_PAYMENT' && sub.tier != null)
+                        BaghKey(
+                          label: s.pay.payButton,
+                          kind: BaghKeyKind.outline,
+                          onPressed: () => startPlanCheckout(
+                            ref,
+                            context,
+                            subject: sub.subject,
+                            tier: sub.tier!,
+                            months: sub.months,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ],

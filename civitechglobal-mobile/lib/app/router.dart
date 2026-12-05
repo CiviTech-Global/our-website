@@ -54,6 +54,7 @@ import '../features/market/market_screens.dart';
 import '../features/market/my_shops_screens.dart';
 import '../features/me/me_screen.dart';
 import '../features/me/requests_screen.dart';
+import '../features/payments/payment_screens.dart';
 import '../features/plans/plans_screens.dart';
 import '../features/profile/expert_self_screen.dart';
 import '../features/profile/freelancer_card_screen.dart';
@@ -477,6 +478,26 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/dashboard/billing',
         builder: (_, _) => const BillingScreen(),
+      ),
+      // Hosted checkout returns here as an App Link, with the reference the
+      // server put into its own return URL.
+      GoRoute(
+        path: '/dashboard/billing/return',
+        builder: (_, state) => PaymentReturnScreen(
+          reference: state.uri.queryParameters['reference'] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: '/dashboard/transactions',
+        builder: (_, _) => const TransactionsScreen(),
+      ),
+      // A public invoice, opened from a bill link or entered by code.
+      GoRoute(
+        path: '/pay',
+        builder: (_, state) => PaymentRequestScreen(
+          code: state.uri.queryParameters['code'] ?? '',
+          reference: state.uri.queryParameters['reference'],
+        ),
       ),
       GoRoute(
         path: '/dashboard/verification',

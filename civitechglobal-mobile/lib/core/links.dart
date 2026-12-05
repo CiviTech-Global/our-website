@@ -42,6 +42,10 @@ const appPaths = <String>{
   // The notice for an expert's review links here (expert.reviewed).
   '/dashboard/expert',
   '/dashboard/billing',
+  // Hosted checkout and public invoice links come back into these screens.
+  '/dashboard/billing/return',
+  '/dashboard/transactions',
+  '/pay',
   '/pricing',
   '/jobs',
   '/companies',

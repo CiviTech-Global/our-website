@@ -1989,6 +1989,14 @@
   "stRefunded": "Reembolsada"
  },
  "pay": {
+  "checkoutTitle": "Completar el pago",
+  "checkoutBody": "Te llevaremos a la página de pago segura. Vuelve aquí después de pagar.",
+  "payPlan": "Pagar este plan",
+  "confirming": "Comprobando el pago...",
+  "tryAgain": "Intentar de nuevo",
+  "viewPlans": "Volver a los planes",
+  "transactionsTitle": "Transacciones",
+  "noTransactions": "Todavía no hay transacciones",
   "title": "Pagar una factura",
   "subtitle": "Revise la factura y páguela en línea.",
   "codeLabel": "Código de pago",

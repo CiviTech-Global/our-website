@@ -1,0 +1,206 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/api/api_client.dart';
+
+/// The payment flow the website uses, exposed to the app through the same
+/// API client (bearer token, `X-Client: mobile`, locale header).
+///
+/// The app never talks to Zibal and never sees the merchant id: the server
+/// creates a payment intent and returns a hosted `redirectUrl`, and the
+/// gateway calls the server's registered callback. The server's own return
+/// URL is a website path, which the app registers as an App Link so the
+/// user lands back here with `?reference=` to confirm.
+
+typedef CheckoutResult = ({
+  String subscriptionId,
+  String code,
+  String total,
+  String redirectUrl,
+  String reference,
+});
+
+typedef ConfirmResult = ({String status, String? subscriptionId, String? code});
+
+typedef PayRequestResult = ({String redirectUrl, String reference});
+
+typedef PaymentRequestInfo = ({
+  String code,
+  String title,
+  String? description,
+  String amount,
+  String currency,
+  bool paid,
+  String? paidAt,
+});
+
+typedef TransactionInfo = ({
+  String id,
+  String purpose,
+  String status,
+  String amount,
+  String currency,
+  String? reference,
+  String? createdAt,
+});
+
+typedef PaymentConfig = ({
+  String driver,
+  bool merchantConfigured,
+  bool testMerchant,
+});
+
+Map<Object?, Object?> _map(Object? value) =>
+    value is Map<Object?, Object?> ? value : const {};
+String? _text(Object? v) => v is String && v.trim().isNotEmpty ? v : null;
+bool _bool(Object? v) => v == true || v == 'true' || v == 1;
+
+CheckoutResult _checkout(Object? data) {
+  final m = _map(data);
+  return (
+    subscriptionId: '${m['subscriptionId'] ?? ''}',
+    code: '${m['code'] ?? ''}',
+    total: '${m['total'] ?? '0'}',
+    redirectUrl: _text(m['redirectUrl']) ?? '',
+    reference: '${m['reference'] ?? ''}',
+  );
+}
+
+ConfirmResult _confirm(Object? data) {
+  final m = _map(data);
+  return (
+    status: '${m['status'] ?? 'PENDING'}',
+    subscriptionId: _text(m['subscriptionId']),
+    code: _text(m['code']),
+  );
+}
+
+PayRequestResult _payRequest(Object? data) {
+  final m = _map(data);
+  return (
+    redirectUrl: _text(m['redirectUrl']) ?? '',
+    reference: '${m['reference'] ?? ''}',
+  );
+}
+
+PaymentRequestInfo _requestInfo(Object? data) {
+  final m = _map(data);
+  return (
+    code: '${m['code'] ?? ''}',
+    title: '${m['title'] ?? ''}',
+    description: _text(m['description']),
+    amount: '${m['amount'] ?? '0'}',
+    currency: '${m['currency'] ?? 'IRT'}',
+    paid: _bool(m['paid']),
+    paidAt: _text(m['paidAt']),
+  );
+}
+
+PaymentConfig _config(Object? data) {
+  final m = _map(data);
+  return (
+    driver: '${m['driver'] ?? ''}',
+    merchantConfigured: _bool(m['merchantConfigured']),
+    testMerchant: _bool(m['testMerchant']),
+  );
+}
+
+List<TransactionInfo> _transactions(Object? data) {
+  final root = _map(data);
+  final items = root['items'] ?? root['rows'] ?? root['transactions'];
+  if (items is! List) return const [];
+  return items.whereType<Map<Object?, Object?>>().map((m) {
+    return (
+      id: '${m['id'] ?? ''}',
+      purpose: '${m['purpose'] ?? ''}',
+      status: '${m['status'] ?? ''}',
+      amount: '${m['amount'] ?? '0'}',
+      currency: '${m['currency'] ?? 'IRT'}',
+      reference: _text(m['reference']),
+      createdAt: _text(m['createdAt']),
+    );
+  }).toList();
+}
+
+/// The invoice behind `/pay?code=...`. The code is the credential — the
+/// endpoint is public, exactly as it is on the website.
+final paymentRequestProvider = FutureProvider.autoDispose
+    .family<PaymentRequestInfo, String>((ref, code) {
+      if (code.isEmpty) throw ArgumentError.value(code, 'code');
+      return ref
+          .read(apiClientProvider)
+          .get(
+            '/payments/requests/${Uri.encodeComponent(code)}',
+            parse: _requestInfo,
+          );
+    });
+
+final paymentConfigProvider = FutureProvider.autoDispose<PaymentConfig>(
+  (ref) => ref.read(apiClientProvider).get('/payments/config', parse: _config),
+);
+
+final transactionsProvider = FutureProvider.autoDispose<List<TransactionInfo>>(
+  (ref) => ref
+      .read(apiClientProvider)
+      .get(
+        '/payments/transactions',
+        query: const {'page': 1, 'pageSize': 20},
+        parse: _transactions,
+      ),
+);
+
+final paymentActionsProvider = Provider<PaymentActions>(PaymentActions.new);
+
+class PaymentActions {
+  const PaymentActions(this._ref);
+
+  final Ref _ref;
+
+  ApiClient get _api => _ref.read(apiClientProvider);
+
+  /// Start a subscription payment. `tier` and `months` match the server's
+  /// selection schema; the locale goes into the server-built return URL so
+  /// the App Link points at the reader's own language.
+  Future<CheckoutResult> checkoutPlan({
+    required String subject,
+    required String tier,
+    required int months,
+    required String language,
+  }) {
+    return _api.post<CheckoutResult>(
+      '/billing/checkout',
+      body: {
+        'subject': subject,
+        'tier': tier,
+        'months': months,
+        'locale': language,
+      },
+      parse: _checkout,
+    );
+  }
+
+  Future<ConfirmResult> confirmPlan(String reference) {
+    if (reference.isEmpty) throw ArgumentError.value(reference, 'reference');
+    return _api.post<ConfirmResult>(
+      '/billing/confirm',
+      body: {'reference': reference},
+      parse: _confirm,
+    );
+  }
+
+  Future<PayRequestResult> payRequest(String code) {
+    if (code.isEmpty) throw ArgumentError.value(code, 'code');
+    return _api.post<PayRequestResult>(
+      '/payments/requests/${Uri.encodeComponent(code)}/pay',
+      parse: _payRequest,
+    );
+  }
+
+  Future<ConfirmResult> confirmRequest(String reference) {
+    if (reference.isEmpty) throw ArgumentError.value(reference, 'reference');
+    return _api.post<ConfirmResult>(
+      '/payments/requests/confirm',
+      body: {'reference': reference},
+      parse: _confirm,
+    );
+  }
+}
