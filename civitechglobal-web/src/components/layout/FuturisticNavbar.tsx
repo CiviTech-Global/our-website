@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import {
   ArrowUpRight,
@@ -17,8 +17,13 @@ import { useTheme } from '@/contexts/ThemeProvider';
 import { useAuth } from '@/contexts/AuthProvider';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
-import logoSrc from '@/assets/logos/concept logo - no bg - white.png';
+import { CommandPaletteLauncher } from './CommandPaletteLauncher';
+import { BrandMark } from '@/components/ui/BrandMark';
 import { features } from '@/lib/features';
+
+// The active-page pill carries motion in a chunk of its own; it
+// mounts only where it renders.
+const NavPill = lazy(() => import('./NavPill').then((m) => ({ default: m.NavPill })));
 
 type NavKey =
   | 'cart'
@@ -50,6 +55,8 @@ interface NavLinkItem {
   key: NavKey;
 }
 
+export type { NavLinkItem };
+
 /**
  * The 2026 rebrand navigation: a floating glass capsule with the four pages a
  * first-time visitor needs, one primary action, and a calm grouped menu for
@@ -68,7 +75,7 @@ const DIRECT_LINKS: NavLinkItem[] = [
 ];
 
 /** The menu's two groups: what we sell and who we are, then the ecosystem. */
-const MAIN_LINKS: NavLinkItem[] = [
+export const MAIN_LINKS: NavLinkItem[] = [
   { to: '/services', key: 'services' },
   { to: '/start-project', key: 'startProject' },
   { to: '/portfolio', key: 'portfolio' },
@@ -83,7 +90,7 @@ const MAIN_LINKS: NavLinkItem[] = [
   { to: '/track', key: 'track' },
 ];
 
-const ECOSYSTEM_LINKS: NavLinkItem[] = [
+export const ECOSYSTEM_LINKS: NavLinkItem[] = [
   { to: '/jobs', key: 'jobs' },
   { to: '/projects', key: 'freelance' },
   ...(features.projectsV2
@@ -254,16 +261,15 @@ export function FuturisticNavbar() {
         <nav
           aria-label={t.common.brand}
           className={cn(
-            'glass mx-auto flex max-w-[76rem] items-center justify-between gap-2 rounded-full py-2 ps-4 pe-2 shadow-soft transition-all duration-(--dur-reveal) motion-reduce:transition-none lg:gap-3',
+            // 2.0: the liquid-glass capsule — brighter edge light, a
+            // saturation lift over the page behind it; hairline + lift on
+            // scroll, as before.
+            'liquid-glass mx-auto flex max-w-[76rem] items-center justify-between gap-2 rounded-full py-2 ps-4 pe-2 shadow-soft transition-all duration-(--dur-reveal) motion-reduce:transition-none lg:gap-3',
             scrolled && 'shadow-soft-lg'
           )}
         >
-          <Link to="/" className="flex shrink-0 items-center gap-2 font-semibold text-text-primary">
-            <img
-              src={logoSrc}
-              alt={t.common.brand}
-              className="size-8 object-contain invert dark:invert-0"
-            />
+          <Link to="/" aria-label={t.common.brand} className="flex shrink-0 items-center gap-2 font-semibold text-text-primary">
+            <BrandMark className="size-8 object-contain" />
             <span className="gradient-text hidden sm:inline">{t.common.brand}</span>
           </Link>
 
@@ -276,20 +282,34 @@ export function FuturisticNavbar() {
                   to={entry.to}
                   className={({ isActive }) =>
                     cn(
-                      'whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition-colors duration-(--dur-feedback)',
+                      'relative whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition-colors duration-(--dur-feedback)',
                       isActive
                         ? 'text-brand-green-700 dark:text-brand-green-300'
                         : 'text-text-secondary hover:bg-surface-200/70 hover:text-text-primary'
                     )
                   }
                 >
-                  {t.nav[entry.key]}
+                  {({ isActive }) => (
+                    <>
+                      {/* The shared-layout indicator: one pill, springing
+                          between destinations at bounce 0 (critically
+                          damped); its own lazy chunk. */}
+                      {isActive && (
+                        <Suspense fallback={null}>
+                          <NavPill />
+                        </Suspense>
+                      )}
+                      <span className="relative">{t.nav[entry.key]}</span>
+                    </>
+                  )}
                 </NavLink>
               </li>
             ))}
           </ul>
 
           <div className="flex items-center gap-1">
+            {/* The ⌘K palette trigger; the palette itself is lazy. */}
+            <CommandPaletteLauncher />
             <HelpButton className="hidden sm:inline-flex" />
             <LocalePicker />
             <IconToggle
@@ -372,8 +392,8 @@ export function FuturisticNavbar() {
                 {/* Sheet-only chrome: the panel on desktop is dismissed by
                     the trigger, Escape, or a press outside it. */}
                 <div className="flex items-center justify-between lg:hidden">
-                  <Link to="/" onClick={closeOverlay} className="flex items-center gap-2 font-semibold">
-                    <img src={logoSrc} alt={t.common.brand} className="size-9 object-contain invert dark:invert-0" />
+                  <Link to="/" onClick={closeOverlay} aria-label={t.common.brand} className="flex items-center gap-2 font-semibold">
+                    <BrandMark className="size-9 object-contain" />
                     <span className="gradient-text">{t.common.brand}</span>
                   </Link>
                   <button

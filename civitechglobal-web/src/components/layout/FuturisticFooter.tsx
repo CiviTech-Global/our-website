@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowUpRight, LifeBuoy, Pause, Play } from 'lucide-react';
 import { useLocale } from '@/i18n/LocaleProvider';
+import { Magnetic } from '@/components/ui/Magnetic';
 import logoSrc from '@/assets/logos/concept logo - no bg - white.png';
 
 const MOTION_STORAGE_KEY = 'rtjg-motion';
@@ -57,7 +58,7 @@ export function FuturisticFooter() {
   return (
     // Same edges as the page frame and the navbar.
     <footer className="mt-8 px-4 pb-6 sm:px-6 lg:px-8">
-      <div className="rounded-3xl bg-band text-band-fg shadow-soft">
+      <div className="aurora-band rounded-3xl bg-band text-band-fg shadow-soft">
         <div className="px-6 py-10 sm:px-10">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
             <div>
@@ -76,10 +77,12 @@ export function FuturisticFooter() {
                   address we could print, and one that bounces reads as being
                   ignored — the contact form is the actual channel. */}
               <div className="mt-5 flex flex-wrap items-center gap-3">
-                <Link to="/contact" className="primary-pill !min-h-11 px-6 text-sm">
-                  {t.nav.contact}
-                  <ArrowUpRight className="size-4 rtl:-scale-x-100" aria-hidden="true" />
-                </Link>
+                <Magnetic>
+                  <Link to="/contact" className="primary-pill !min-h-11 px-6 text-sm">
+                    {t.nav.contact}
+                    <ArrowUpRight className="size-4 rtl:-scale-x-100" aria-hidden="true" />
+                  </Link>
+                </Magnetic>
                 <Link
                   to="/help"
                   className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/35 px-5 text-sm font-semibold text-white transition-colors duration-(--dur-feedback) hover:border-brand-amber-300 hover:text-brand-amber-300"

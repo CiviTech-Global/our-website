@@ -97,18 +97,36 @@ const es: PartialTranslations = {
     all: 'Todas las secciones',
     groupMain: 'Secciones principales',
     groupEcosystem: 'Nuestros productos',
+    quickSearch: 'Búsqueda rápida',
   },
 
+  command: {
+    title: 'Menú de comandos',
+    placeholder: 'Buscar secciones y acciones…',
+    noResults: 'Sin resultados',
+    groupNav: 'Ir a',
+    groupPlatform: 'Plataformas',
+    groupActions: 'Acciones',
+    hintTheme: 'Alternar claro/oscuro',
+    hintNavigate: '↑↓ moverse',
+    hintOpen: '↵ abrir',
+    hintClose: 'Esc cerrar',
+    results: '{count} resultados',
+  },
   theme: { light: 'Modo claro', dark: 'Modo oscuro' },
 
 
   home: {
+    scrollCue: 'Desplazar hacia abajo',
+    sectionNav: 'Secciones de la página',
     seoTitle: 'Estudio de diseño y desarrollo de software a medida',
     heroEyebrow: 'Estudio de diseño y desarrollo de software a medida',
     heroTitle: 'Diseñamos y desarrollamos software a medida para su negocio',
     heroSubtitle: 'De la consultoría y el diseño UX al desarrollo, la puesta en producción y el mantenimiento: un equipo senior, una estimación transparente y una entrega por etapas en la que ve un progreso real en cada paso.',
     heroCtaPrimary: 'Iniciar un proyecto',
     heroCtaSecondary: 'Asesoría gratuita',
+    heroSceneLabel:
+      'Escena 3D interactiva del emblema de Rayan Tamaddon Jahan Gostar: un núcleo cristalino octogonal sobre un campo de ondas vivo, rodeado de órbitas luminosas',
     trustEyebrow: 'La confianza de organizaciones',
     trustProjects: 'Proyectos entregados',
     trustCustomers: 'Organizaciones clientes',

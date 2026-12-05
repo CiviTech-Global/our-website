@@ -2,6 +2,7 @@ import { useEffect, useState, type ComponentType } from 'react';
 import { ChevronRight, Link2, Mail, MessageCircle, Phone, Send, Share2 } from 'lucide-react';
 import { useSocialRail, type SocialRailIcon } from '@/api/site';
 import { Github, Instagram, Linkedin, XLogo, Youtube } from '@/components/ui/BrandIcons';
+import { HelpButton } from '@/components/help/HelpButton';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { cn } from '@/lib/utils';
 
@@ -45,7 +46,7 @@ const isExternal = (url: string) => /^https?:\/\//.test(url);
  * breaks because of it. The collapsed choice is the visitor's, kept in
  * localStorage like the footer's motion toggle.
  */
-export function SocialRail() {
+export function SocialRail({ showHelp = false }: { showHelp?: boolean }) {
   const { t } = useLocale();
   const { data } = useSocialRail();
   const [collapsed, setCollapsed] = useState(readCollapsed);
@@ -85,6 +86,13 @@ export function SocialRail() {
   return (
     <nav aria-label={t.socialRail.railLabel} className={placement}>
       <div className="flex flex-col items-center gap-1 rounded-full border border-border-default bg-surface-50 p-1.5 shadow-soft">
+        {/* The page guide, on the routes that moved it here from the bar. */}
+        {showHelp && (
+          <HelpButton
+            iconOnly
+            className="size-10 justify-center rounded-full px-0 py-0 hover:bg-surface-100 hover:text-brand-green-600"
+          />
+        )}
         {data.links.map((link) => {
           const Icon = ICONS[link.icon] ?? Link2;
           return (

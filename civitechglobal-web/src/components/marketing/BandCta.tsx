@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
+import { Magnetic } from '@/components/ui/Magnetic';
 
 interface BandCtaProps {
   /** Small accent line above the title; omitted when not given. */
@@ -32,16 +33,20 @@ export function BandCta({
   return (
     <section className="py-12">
       <AnimatedSection>
-        <div className="rounded-[var(--radius-feature)] bg-band px-6 py-14 text-center text-band-fg shadow-soft-lg sm:px-12">
+        {/* The aurora hairline: the garden's accents meeting the band along
+            its top edge — the closer's one decoration. */}
+        <div className="aurora-band rounded-[var(--radius-feature)] bg-band px-6 py-14 text-center text-band-fg shadow-soft-lg sm:px-12">
           {eyebrow && <p className="eyebrow justify-center">{eyebrow}</p>}
           <h2 className="mx-auto mt-3 max-w-2xl text-3xl font-extrabold text-white sm:text-4xl">
             {title}
           </h2>
           {body && <p className="mx-auto mt-4 max-w-2xl leading-loose">{body}</p>}
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-            <Link to={primaryTo} className="primary-pill">
-              {primaryLabel}
-            </Link>
+            <Magnetic>
+              <Link to={primaryTo} className="primary-pill">
+                {primaryLabel}
+              </Link>
+            </Magnetic>
             {secondaryLabel && secondaryTo && (
               <Link
                 to={secondaryTo}

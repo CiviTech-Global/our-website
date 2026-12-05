@@ -93,18 +93,36 @@ const de: PartialTranslations = {
     all: 'Alle Bereiche',
     groupMain: 'Hauptbereiche',
     groupEcosystem: 'Unsere Produkte',
+    quickSearch: 'Schnelle Suche',
   },
 
+  command: {
+    title: 'Befehlsmenü',
+    placeholder: 'Bereiche und Aktionen suchen…',
+    noResults: 'Nichts gefunden',
+    groupNav: 'Gehe zu',
+    groupPlatform: 'Plattformen',
+    groupActions: 'Aktionen',
+    hintTheme: 'Hell/dunkel wechseln',
+    hintNavigate: '↑↓ bewegen',
+    hintOpen: '↵ öffnen',
+    hintClose: 'Esc schließen',
+    results: '{count} Ergebnisse',
+  },
   theme: { light: 'Heller Modus', dark: 'Dunkler Modus' },
 
 
   home: {
+    scrollCue: 'Nach unten scrollen',
+    sectionNav: 'Seitenabschnitte',
     seoTitle: 'Studio für Softwaredesign & -entwicklung',
     heroEyebrow: 'Studio für Softwaredesign & -entwicklung',
     heroTitle: 'Wir gestalten und entwickeln Individualsoftware für Ihr Unternehmen',
     heroSubtitle: 'Von Beratung und UX-Design über Entwicklung, Rollout und Wartung – ein erfahrenes Team, eine transparente Schätzung und eine gestufte Lieferung, bei der Sie bei jedem Schritt echten Fortschritt sehen.',
     heroCtaPrimary: 'Projekt starten',
     heroCtaSecondary: 'Kostenlose Beratung',
+    heroSceneLabel:
+      'Interaktive 3D-Szene des Emblems von Rayan Tamaddon Jahan Gostar: ein achteckiger Kristallkern über einem lebendigen Wellenfeld, umgeben von leuchtenden Orbits',
     trustEyebrow: 'Vertrauen von Organisationen',
     trustProjects: 'Gelieferte Projekte',
     trustCustomers: 'Kundenorganisationen',
