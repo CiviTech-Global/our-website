@@ -11,6 +11,7 @@ class Strings extends L10nNode {
   StringsCommon get common => StringsCommon(node("common"));
   StringsList get list => StringsList(node("list"));
   StringsNav get nav => StringsNav(node("nav"));
+  StringsCommand get command => StringsCommand(node("command"));
   StringsTheme get theme => StringsTheme(node("theme"));
   StringsHome get home => StringsHome(node("home"));
   StringsAbout get about => StringsAbout(node("about"));
@@ -3845,12 +3846,15 @@ class StringsAbout extends L10nNode {
 class StringsHome extends L10nNode {
   const StringsHome(super.raw);
 
+  String get scrollCue => string("scrollCue");
+  String get sectionNav => string("sectionNav");
   String get seoTitle => string("seoTitle");
   String get heroEyebrow => string("heroEyebrow");
   String get heroTitle => string("heroTitle");
   String get heroSubtitle => string("heroSubtitle");
   String get heroCtaPrimary => string("heroCtaPrimary");
   String get heroCtaSecondary => string("heroCtaSecondary");
+  String get heroSceneLabel => string("heroSceneLabel");
   String get trustEyebrow => string("trustEyebrow");
   String get trustProjects => string("trustProjects");
   String get trustCustomers => string("trustCustomers");
@@ -3952,6 +3956,22 @@ class StringsTheme extends L10nNode {
   String get dark => string("dark");
 }
 
+class StringsCommand extends L10nNode {
+  const StringsCommand(super.raw);
+
+  String get title => string("title");
+  String get placeholder => string("placeholder");
+  String get noResults => string("noResults");
+  String get groupNav => string("groupNav");
+  String get groupPlatform => string("groupPlatform");
+  String get groupActions => string("groupActions");
+  String get hintTheme => string("hintTheme");
+  String get hintNavigate => string("hintNavigate");
+  String get hintOpen => string("hintOpen");
+  String get hintClose => string("hintClose");
+  String get results => string("results");
+}
+
 class StringsNav extends L10nNode {
   const StringsNav(super.raw);
 
@@ -3992,6 +4012,7 @@ class StringsNav extends L10nNode {
   String get all => string("all");
   String get groupMain => string("groupMain");
   String get groupEcosystem => string("groupEcosystem");
+  String get quickSearch => string("quickSearch");
 }
 
 class StringsList extends L10nNode {

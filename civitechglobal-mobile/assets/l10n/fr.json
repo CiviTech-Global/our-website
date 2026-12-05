@@ -93,19 +93,36 @@
   "cart": "Panier",
   "all": "Toutes les sections",
   "groupMain": "Sections principales",
-  "groupEcosystem": "Nos produits"
+  "groupEcosystem": "Nos produits",
+  "quickSearch": "Recherche rapide"
+ },
+ "command": {
+  "title": "Menu de commandes",
+  "placeholder": "Rechercher sections et actions…",
+  "noResults": "Aucun résultat",
+  "groupNav": "Aller à",
+  "groupPlatform": "Plateformes",
+  "groupActions": "Actions",
+  "hintTheme": "Basculer clair/sombre",
+  "hintNavigate": "↑↓ naviguer",
+  "hintOpen": "↵ ouvrir",
+  "hintClose": "Esc fermer",
+  "results": "{count} résultats"
  },
  "theme": {
   "light": "Thème clair",
   "dark": "Thème sombre"
  },
  "home": {
+  "scrollCue": "Défiler vers le bas",
+  "sectionNav": "Sections de la page",
   "seoTitle": "Studio de conception et développement de logiciels sur mesure",
   "heroEyebrow": "Studio de conception et développement de logiciels sur mesure",
   "heroTitle": "Nous concevons et développons des logiciels sur mesure pour votre entreprise",
   "heroSubtitle": "Du conseil et de la conception UX au développement, au déploiement et à la maintenance — une équipe senior, une estimation transparente et une livraison par étapes où vous voyez un progrès réel à chaque pas.",
   "heroCtaPrimary": "Lancer un projet",
   "heroCtaSecondary": "Conseil gratuit",
+  "heroSceneLabel": "Scène 3D interactive de l’emblème de Rayan Tamaddon Jahan Gostar : un cœur cristallin octogonal au-dessus d’un champ d’ondes vivant, entouré d’orbites lumineuses",
   "trustEyebrow": "La confiance des organisations",
   "trustProjects": "Projets livrés",
   "trustCustomers": "Organisations clientes",

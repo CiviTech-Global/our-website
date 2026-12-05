@@ -93,19 +93,36 @@
   "cart": "Basket",
   "all": "All sections",
   "groupMain": "Main sections",
-  "groupEcosystem": "Our products"
+  "groupEcosystem": "Our products",
+  "quickSearch": "Quick search"
+ },
+ "command": {
+  "title": "Command menu",
+  "placeholder": "Search sections and actions…",
+  "noResults": "Nothing found",
+  "groupNav": "Go to",
+  "groupPlatform": "Platforms",
+  "groupActions": "Actions",
+  "hintTheme": "Toggle light/dark",
+  "hintNavigate": "↑↓ to move",
+  "hintOpen": "↵ to open",
+  "hintClose": "Esc to close",
+  "results": "{count} results"
  },
  "theme": {
   "light": "Light mode",
   "dark": "Dark mode"
  },
  "home": {
+  "scrollCue": "Scroll down",
+  "sectionNav": "Page sections",
   "seoTitle": "Custom Software Design & Development Studio",
   "heroEyebrow": "Custom software design & development studio",
   "heroTitle": "We design and build custom software for your business",
   "heroSubtitle": "From consulting and UX design through development, deployment and maintenance — a senior team, a transparent estimate, and staged delivery where you see real progress at every step.",
   "heroCtaPrimary": "Start a project",
   "heroCtaSecondary": "Free consultation",
+  "heroSceneLabel": "Interactive 3D scene of the Rayan Tamaddon Jahan Gostar emblem: an eight-fold crystalline core above a living wave field, with luminous orbits around it",
   "trustEyebrow": "Trusted by organisations",
   "trustProjects": "Projects delivered",
   "trustCustomers": "Client organisations",

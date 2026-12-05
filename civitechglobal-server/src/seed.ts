@@ -46,6 +46,10 @@ async function seedSuperAdmin(): Promise<void> {
     return;
   }
 
+  // A password the operator supplied through the environment is already known
+  // to them, so it is never echoed back; only a freshly generated one is
+  // printed, because it exists nowhere else.
+  const fromEnv = Boolean(process.env.SEED_ADMIN_PASSWORD);
   const rawPassword = process.env.SEED_ADMIN_PASSWORD || generateSecurePassword(20);
   const hashed = await hashPassword(rawPassword);
 
@@ -66,8 +70,12 @@ async function seedSuperAdmin(): Promise<void> {
   console.log('----------------------------------------------------------');
   console.log('  Super Admin created');
   console.log(`  Email:    ${SUPER_ADMIN_EMAIL}`);
-  console.log(`  Password: ${rawPassword}`);
-  console.log('  Save this password now — it will not be shown again.');
+  if (fromEnv) {
+    console.log('  Password: the one set in SEED_ADMIN_PASSWORD (not echoed here).');
+  } else {
+    console.log(`  Password: ${rawPassword}`);
+    console.log('  Save this password now — it will not be shown again.');
+  }
   console.log('----------------------------------------------------------');
 }
 
