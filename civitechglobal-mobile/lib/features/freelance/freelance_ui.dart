@@ -6,6 +6,7 @@ import '../../core/auth/session.dart';
 import '../../core/format.dart';
 import '../../core/geo.dart';
 import '../../core/links.dart';
+import '../../core/localized_text.dart';
 import '../../design/palette.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/remote_image.dart';
@@ -224,6 +225,7 @@ class ProjectCard extends ConsumerWidget {
     final c = BaghColors.of(context);
     final text = Theme.of(context).textTheme;
     final p = project;
+    final title = localizedText(p.title, language);
     final client = p.client;
     final activity = p.activity;
     String n(int v) => localDigits(v, language);
@@ -274,9 +276,9 @@ class ProjectCard extends ConsumerWidget {
                     child: Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
-                        p.title,
+                        title,
                         textDirection: textDirectionOf(
-                          p.title,
+                          title,
                           Directionality.of(context),
                         ),
                         style: text.titleMedium,

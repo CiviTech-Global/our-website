@@ -127,10 +127,10 @@ const en: typeof fa = {
     // Still read by the mobile app (see export-mobile-l10n); the web homepage
     // dropped these sections in the redesign, the app has not.
     missionTitle: 'Our mission and vision',
-    missionBody: 'Rayan Tamaddon Jahan Gostar designs and develops software ΓÇö open source above all ΓÇö for individuals, businesses and organisations, built professionally and fitted precisely to each clientΓÇÖs business and specialist needs. Our commitment is software of the highest possible quality, delivered in the shortest time and at the most efficient cost.',
+    missionBody: 'Rayan Tamaddon Jahan Gostar designs and develops software — open source above all — for individuals, businesses and organisations, built professionally and fitted precisely to each client’s business and specialist needs. Our commitment is software of the highest possible quality, delivered in the shortest time and at the most efficient cost.',
     whatWeDoTitle: 'Software design and development services',
     feature0Title: 'Intelligent custom software development',
-    feature0Desc: 'Software designed around your processes and goals ΓÇö step by step, intelligently, with as much automation as possible and always under your oversight. From consulting to deployment.',
+    feature0Desc: 'Software designed around your processes and goals — step by step, intelligently, with as much automation as possible and always under your oversight. From consulting to deployment.',
     feature1Title: 'Web & mobile app development',
     feature1Desc: 'Fast, scalable, user-friendly web and mobile apps, built to the highest standards of quality and performance.',
     feature2Title: 'Enterprise & civic-tech platforms',
@@ -138,7 +138,7 @@ const en: typeof fa = {
     feature3Title: 'Data analytics & visualisation',
     feature3Desc: 'Turning raw data into interactive dashboards, clear reports and actionable insight, for simpler and smarter decisions.',
     ctaTitle: 'Have a project in mind?',
-    ctaSubtitle: 'Share your idea and get a free cost estimate and technical proposal ΓÇö or get in touch for technical consulting or to join the team.',
+    ctaSubtitle: 'Share your idea and get a free cost estimate and technical proposal — or get in touch for technical consulting or to join the team.',
     scrollCue: 'Scroll down',
     sectionNav: 'Page sections',
     seoTitle: 'Custom Software Design & Development Studio',

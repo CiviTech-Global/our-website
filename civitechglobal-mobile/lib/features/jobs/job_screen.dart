@@ -9,6 +9,7 @@ import '../../core/config.dart';
 import '../../core/format.dart';
 import '../../core/geo.dart';
 import '../../core/links.dart';
+import '../../core/localized_text.dart';
 import '../../design/haptics.dart';
 import '../../design/palette.dart';
 import '../../design/tokens.dart';
@@ -327,6 +328,10 @@ class _Header extends ConsumerWidget {
     final s = ref.watch(stringsProvider);
     final j = s.jobs;
     final language = ref.watch(l10nProvider).language;
+    final title = localizedText(job.title, language);
+    final companyLabel = job.company == null
+        ? null
+        : localizedText(job.company!, language);
     final geo = ref.watch(geoNamesProvider).value ?? GeoNames.empty();
     final c = BaghColors.of(context);
     final text = Theme.of(context).textTheme;
@@ -354,7 +359,7 @@ class _Header extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 4,
                   children: [
-                    if (job.company case final company?)
+                    if (companyLabel case final company?)
                       InkWell(
                         onTap: job.companySlug == null
                             ? null
@@ -381,11 +386,8 @@ class _Header extends ConsumerWidget {
             ],
           ),
           Text(
-            job.title,
-            textDirection: textDirectionOf(
-              job.title,
-              Directionality.of(context),
-            ),
+            title,
+            textDirection: textDirectionOf(title, Directionality.of(context)),
             style: text.headlineSmall,
           ),
           Wrap(

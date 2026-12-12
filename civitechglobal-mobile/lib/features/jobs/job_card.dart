@@ -6,6 +6,7 @@ import '../../core/auth/session.dart';
 import '../../core/format.dart';
 import '../../core/geo.dart';
 import '../../core/links.dart';
+import '../../core/localized_text.dart';
 import '../../core/settings.dart';
 import '../../design/haptics.dart';
 import '../../design/palette.dart';
@@ -115,6 +116,10 @@ class JobCard extends ConsumerWidget {
     final s = ref.watch(stringsProvider);
     final j = s.jobs;
     final language = ref.watch(l10nProvider).language;
+    final title = localizedText(job.title, language);
+    final companyLabel = job.company == null
+        ? null
+        : localizedText(job.company!, language);
     final geo = ref.watch(geoNamesProvider).value ?? GeoNames.empty();
     final c = BaghColors.of(context);
     final text = Theme.of(context).textTheme;
@@ -168,7 +173,7 @@ class JobCard extends ConsumerWidget {
       container: true,
       child: SoftSurface(
         onTap: () => context.push('/jobs/${job.code}'),
-        semanticLabel: job.title,
+        semanticLabel: title,
         padding: EdgeInsets.all(compact ? 12 : 16),
         // An urgent posting is marked down its leading edge, a featured one
         // with a tint; the badges say so in words as well.
@@ -194,7 +199,7 @@ class JobCard extends ConsumerWidget {
                 height: compact ? 40 : 48,
                 fit: BoxFit.contain,
                 radius: 10,
-                initials: job.company?.characters.firstOrNull,
+                initials: companyLabel?.characters.firstOrNull,
                 tint: 2,
               ),
               Expanded(
@@ -239,9 +244,9 @@ class JobCard extends ConsumerWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            job.title,
+                            title,
                             textDirection: textDirectionOf(
-                              job.title,
+                              title,
                               Directionality.of(context),
                             ),
                             // Against the page's own edge, whatever way the
@@ -260,7 +265,7 @@ class JobCard extends ConsumerWidget {
                         SaveJobButton(jobId: job.id),
                       ],
                     ),
-                    if (job.company case final company?)
+                    if (companyLabel case final company?)
                       Wrap(
                         spacing: 6,
                         crossAxisAlignment: WrapCrossAlignment.center,
