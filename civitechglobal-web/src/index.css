@@ -2200,11 +2200,12 @@ html[data-motion='paused'] .page-turn {
   background: radial-gradient(closest-side, rgb(3 7 20 / 0.78) 0%, rgb(3 7 20 / 0.5) 55%, transparent 100%);
   pointer-events: none;
 }
-/* The glow: copper close in, sea blue further out — the logo's two inks. */
+/* The glow of white crystal: a crisp ice-white edge light close in, a
+   faint cold haze further out. */
 .world-emblem__still,
 .world-emblem__live {
-  filter: drop-shadow(0 0 3px rgb(217 130 43 / 0.55)) drop-shadow(0 0 18px rgb(58 143 224 / 0.55))
-    drop-shadow(0 0 42px rgb(58 143 224 / 0.3));
+  filter: drop-shadow(0 0 2px rgb(235 245 255 / 0.6)) drop-shadow(0 0 16px rgb(190 220 255 / 0.4))
+    drop-shadow(0 0 40px rgb(150 195 255 / 0.22));
 }
 .world-emblem__still,
 .world-emblem__live {
