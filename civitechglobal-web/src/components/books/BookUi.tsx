@@ -151,7 +151,7 @@ export function BookTile({ book, className }: { book: BookCardData; className?: 
             <span>{fill(t.bookshop.offersCount, { count: formatNumber(book.offerCount, locale) })}</span>
             {book.bestGrade && <span>· {t.bookshop.grades[book.bestGrade]}</span>}
             {book.freeShipping && (
-              <span className="flex items-center gap-0.5 text-brand-green-700 dark:text-brand-green-400">
+              <span className="flex items-center gap-0.5 text-accent-text">
                 <Truck className="size-3" aria-hidden="true" />
                 {t.bookshop.freeShipping}
               </span>

@@ -21,7 +21,7 @@ export default function NotFoundPage() {
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center px-4 text-center">
       <p className="gradient-text text-7xl font-bold">404</p>
-      <h1 className="mt-4 text-2xl font-semibold text-text-primary">{t.errors.notFoundTitle}</h1>
+      <h1 className="detail-title mt-4">{t.errors.notFoundTitle}</h1>
       <p className="mt-2 max-w-md text-text-secondary">{t.errors.notFoundBody}</p>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <Link to="/">
@@ -33,7 +33,7 @@ export default function NotFoundPage() {
           <Link
             key={waypoint.to}
             to={waypoint.to}
-            className="rounded-full border border-border-default px-4 py-1.5 text-sm text-text-secondary transition-colors hover:border-brand-green-600 dark:hover:border-brand-green-400 hover:text-text-primary"
+            className="rounded-full border border-border-default px-4 py-1.5 text-sm text-text-secondary transition-colors hover:border-accent-text hover:text-text-primary"
           >
             {waypoint.label}
           </Link>

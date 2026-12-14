@@ -165,7 +165,7 @@ function WorkCard({ project }: { project: ShowcaseProject }) {
         />
       ) : (
         <div className="bagh-ground flex h-48 items-center justify-center">
-          <span className="font-display text-6xl font-bold text-brand-green-600/80 dark:text-brand-green-300/80">
+          <span className="font-display text-6xl font-bold text-accent-text/80">
             {project.title.trim().charAt(0)}
           </span>
         </div>

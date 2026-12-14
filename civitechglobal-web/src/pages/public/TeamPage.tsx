@@ -68,7 +68,7 @@ export default function TeamPage() {
             {/* Only titled when there are sections above it; alone, the page
                 heading already says what this list is. */}
             {sections.length > 0 && (
-              <h2 className="text-xl font-semibold text-text-primary">{t.team.otherMembers}</h2>
+              <h2 className="block-title">{t.team.otherMembers}</h2>
             )}
             <MemberGrid members={unsectioned} />
           </section>
@@ -107,7 +107,7 @@ function MemberCard({ member }: { member: TeamMember }) {
   const src = photoSrc(member.photoUrl);
 
   return (
-    <Card className="flex h-full flex-col items-center text-center transition hover:border-brand-green-600 dark:hover:border-brand-green-400">
+    <Card className="flex h-full flex-col items-center text-center transition hover:border-accent-text">
       {src ? (
         <img
           src={src}
@@ -127,7 +127,7 @@ function MemberCard({ member }: { member: TeamMember }) {
       )}
 
       <h3 className="mt-4 font-semibold text-text-primary">{member.name}</h3>
-      <p className="mt-0.5 text-sm text-brand-green-600 dark:text-brand-green-400">{member.title}</p>
+      <p className="mt-0.5 text-sm text-accent-text">{member.title}</p>
 
       {member.bio && (
         <p className="mt-3 whitespace-pre-line text-sm leading-6 text-text-secondary">{member.bio}</p>

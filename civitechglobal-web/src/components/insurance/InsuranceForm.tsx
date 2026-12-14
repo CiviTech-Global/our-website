@@ -155,7 +155,7 @@ export function InsuranceForm({ product, onSubmitted }: InsuranceFormProps) {
               <span
                 className={
                   i <= stepIndex
-                    ? 'h-1.5 w-full rounded-full bg-brand-green-500'
+                    ? 'h-1.5 w-full rounded-full bg-accent-text'
                     : 'h-1.5 w-full rounded-full bg-surface-300'
                 }
                 aria-current={i === stepIndex ? 'step' : undefined}

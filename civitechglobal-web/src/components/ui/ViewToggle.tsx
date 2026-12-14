@@ -58,7 +58,7 @@ export function ViewToggle({ value, onChange, className }: ViewToggleProps) {
               'flex items-center justify-center transition-colors focus-visible:outline-none',
               app
                 ? 'size-7 rounded focus-visible:ring-2 focus-visible:ring-app-primary/40'
-                : 'size-9 rounded-lg focus-visible:ring-2 focus-visible:ring-brand-green-500/40',
+                : 'size-9 rounded-lg focus-visible:ring-2 focus-visible:ring-accent-text/40',
               selected
                 ? app
                   ? 'bg-app-panel text-app-text ring-1 ring-app-border'

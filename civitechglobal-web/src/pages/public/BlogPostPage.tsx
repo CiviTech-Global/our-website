@@ -111,7 +111,7 @@ export default function BlogPostPage() {
       </AnimatedSection>
 
       <AnimatedSection className="mb-8">
-        <h1 className="text-3xl font-bold leading-tight text-text-primary sm:text-4xl">{post.title}</h1>
+        <h1 className="detail-title">{post.title}</h1>
         <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-text-muted">
           <span className="inline-flex items-center gap-1.5">
             <CalendarDays className="size-3.5" aria-hidden="true" />

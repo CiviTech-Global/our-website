@@ -63,7 +63,7 @@ export default function FreelanceProjectDetailPage() {
     return (
       <div className="page-frame page-frame-reading text-center">
         <p className="text-text-secondary">{t.errors.notFoundBody}</p>
-        <Link to="/projects" className="mt-4 inline-block text-brand-green-600 dark:text-brand-green-400 hover:underline">
+        <Link to="/projects" className="mt-4 inline-block text-accent-text hover:underline">
           {t.market.backToProjects}
         </Link>
       </div>
@@ -107,7 +107,7 @@ export default function FreelanceProjectDetailPage() {
       </Link>
 
       <Card>
-        <h1 className="text-2xl font-bold text-text-primary">{project.title}</h1>
+        <h1 className="detail-title">{project.title}</h1>
 
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-text-secondary">
           {project.companyName && <span>{project.companyName}</span>}

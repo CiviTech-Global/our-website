@@ -70,7 +70,7 @@ export default function BookDetailPage() {
     return (
       <div className="page-frame page-frame-reading text-center">
         <p className="text-text-secondary">{t.books.notFound}</p>
-        <Link to="/books" className="mt-4 inline-block text-brand-green-600 dark:text-brand-green-400 hover:underline">
+        <Link to="/books" className="mt-4 inline-block text-accent-text hover:underline">
           {t.books.backToMarket}
         </Link>
       </div>
@@ -133,7 +133,7 @@ export default function BookDetailPage() {
             {book.postedByCompany && <CompanyBadge />}
           </div>
 
-          <h1 className="mt-3 text-3xl font-bold text-text-primary">{book.title}</h1>
+          <h1 className="detail-title mt-3">{book.title}</h1>
           <p className="mt-1 text-text-secondary">{t.books.by.replace('{author}', book.bookAuthor)}</p>
 
           {price && (

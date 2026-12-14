@@ -93,7 +93,7 @@ export function HelpArticleView({
           </Heading>
           <ul className={cn('grid gap-3', compact ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2')}>
             {text.points.map(([title, detail]) => (
-              <li key={title} className="rounded-xl border border-border-default bg-surface-50 p-4">
+              <li key={title} className="aura-card aura-card--sm p-4">
                 <p className="font-medium text-text-primary">{title}</p>
                 <p className="mt-1 text-sm leading-6 text-text-secondary">{detail}</p>
               </li>

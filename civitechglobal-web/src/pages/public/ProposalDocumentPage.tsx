@@ -87,7 +87,7 @@ export default function ProposalDocumentPage() {
           </div>
         </header>
 
-        <h1 className="mb-6 text-2xl font-bold text-text-primary">{data.title}</h1>
+        <h1 className="detail-title mb-6">{data.title}</h1>
 
         {proposal.message && (
           <p className="mb-6 text-sm leading-7 text-text-secondary">{proposal.message}</p>

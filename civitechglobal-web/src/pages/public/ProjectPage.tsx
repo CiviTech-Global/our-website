@@ -103,7 +103,7 @@ export default function ProjectPage() {
             <Button>{t.nav.login}</Button>
           </Link>
         )}
-        <Link to="/projects" className="mt-4 block text-brand-green-600 dark:text-brand-green-400 hover:underline">
+        <Link to="/projects" className="mt-4 block text-accent-text hover:underline">
           {t.work.boardTitle}
         </Link>
       </div>
@@ -175,7 +175,7 @@ function ProjectBody({ project }: { project: ProjectDetail }) {
               {project.visibility && project.visibility !== 'PUBLIC' && <Badge variant="info">{t.work.visibility[project.visibility]}</Badge>}
             </div>
             <div className="flex items-start justify-between gap-3">
-              <h1 className="text-2xl font-bold text-text-primary">{project.title}</h1>
+              <h1 className="detail-title">{project.title}</h1>
               <div className="flex shrink-0 gap-1">
                 <SaveProjectButton projectId={project.id} />
                 <button
@@ -271,7 +271,7 @@ function ProjectBody({ project }: { project: ProjectDetail }) {
                   {t.work.skillsRequired}
                 </h2>
                 {viewer && viewer.match.matched.length > 0 && !viewer.isAuthor && (
-                  <span className="flex items-center gap-1 text-sm text-brand-green-700 dark:text-brand-green-400">
+                  <span className="flex items-center gap-1 text-sm text-accent-text">
                     <BadgeCheck className="size-4" aria-hidden="true" />
                     {fill(t.work.yourMatch, {
                       matched: formatNumber(viewer.match.matched.length, locale),
@@ -431,7 +431,7 @@ function ActionBox({ project }: { project: ProjectDetail }) {
             {viewer.myBid.deliveryDays && ` · ${fill(t.work.daysCount, { count: formatNumber(viewer.myBid.deliveryDays, locale) })}`}
           </p>
           <p className="text-xs text-text-tertiary">{viewer.myBid.clientSeenAt ? t.work.seenByClient : t.work.notSeenYet}</p>
-          <a href="#proposal" className="text-brand-green-600 dark:text-brand-green-400 hover:underline">
+          <a href="#proposal" className="text-accent-text hover:underline">
             {t.work.editProposal}
           </a>
         </div>
@@ -835,7 +835,7 @@ function PriceGuidePanel({ guide, amount }: { guide: PriceGuide; amount: string 
           {hint.text}
         </p>
       )}
-      <Link to="/freelancers" className="inline-flex items-center gap-1 text-xs text-brand-green-600 dark:text-brand-green-400 hover:underline">
+      <Link to="/freelancers" className="inline-flex items-center gap-1 text-xs text-accent-text hover:underline">
         {t.work.talentTitle}
         <ArrowRight className="size-3 rtl:rotate-180" aria-hidden="true" />
       </Link>

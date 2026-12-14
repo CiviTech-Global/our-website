@@ -59,8 +59,8 @@ export default function PayRequestPage() {
   return (
     <div className="page-frame page-frame-reading">
       <AnimatedSection className="mb-8 text-center">
-        <CreditCard className="mx-auto mb-3 size-10 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
-        <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">{t.pay.title}</h1>
+        <CreditCard className="mx-auto mb-3 size-10 text-accent-text" aria-hidden="true" />
+        <h1 className="detail-title">{t.pay.title}</h1>
         <p className="mx-auto mt-3 max-w-md text-text-secondary">{t.pay.subtitle}</p>
       </AnimatedSection>
 

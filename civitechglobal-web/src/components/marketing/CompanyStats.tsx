@@ -36,7 +36,7 @@ export function CompanyStats() {
             {/* dt precedes dd in the DOM (spec order); the flex order keeps
                 the big value on top visually. */}
             <dt className="order-2 mt-1 text-sm font-medium text-text-secondary">{stat.label}</dt>
-            <dd className="order-1 text-4xl font-bold tabular-nums text-brand-green-600 dark:text-brand-green-300">
+            <dd className="order-1 text-4xl font-bold tabular-nums text-accent-text">
               {digits(stat.value)}
             </dd>
           </div>

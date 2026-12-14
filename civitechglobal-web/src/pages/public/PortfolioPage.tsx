@@ -112,7 +112,7 @@ export default function PortfolioPage() {
               className={cn(
                 'rounded-lg px-4 py-2 text-sm font-medium transition-colors',
                 filter === value
-                  ? 'bg-brand-green-500/15 text-brand-green-700 dark:text-brand-green-300'
+                  ? 'bg-accent-soft text-accent-text'
                   : 'text-text-secondary hover:text-text-primary'
               )}
             >
@@ -228,7 +228,7 @@ function ProjectCard({ project }: { project: ShowcaseProject }) {
           className="hero-canvas flex aspect-video w-full items-center justify-center border-b border-border-default"
           aria-hidden="true"
         >
-          <Code2 className="size-10 text-brand-green-600/70 dark:text-brand-green-400/70" />
+          <Code2 className="size-10 text-accent-text/70" />
         </div>
       )}
 
@@ -263,7 +263,7 @@ function ProjectCard({ project }: { project: ShowcaseProject }) {
             {metrics.map((metric) => (
               <div key={metric.label}>
                 <dt className="text-xs text-text-muted">{metric.label}</dt>
-                <dd className="text-base font-bold tabular-nums text-brand-green-700 dark:text-brand-green-300">
+                <dd className="text-base font-bold tabular-nums text-accent-text">
                   {metric.value}
                 </dd>
               </div>
@@ -282,7 +282,7 @@ function ProjectCard({ project }: { project: ShowcaseProject }) {
               type="button"
               aria-expanded={expanded}
               onClick={() => setExpanded((prev) => !prev)}
-              className="w-fit text-sm font-medium text-brand-green-700 hover:underline dark:text-brand-green-300"
+              className="w-fit text-sm font-medium text-accent-text hover:underline"
             >
               {expanded ? t.showcase.readLess : t.showcase.readMore}
             </button>
@@ -340,7 +340,7 @@ function ProjectCard({ project }: { project: ShowcaseProject }) {
                 href={project.projectUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-sm font-medium text-brand-green-700 hover:underline dark:text-brand-green-300"
+                className="inline-flex items-center gap-1 text-sm font-medium text-accent-text hover:underline"
               >
                 <ExternalLink className="size-3.5" aria-hidden="true" />
                 {t.showcase.visitProject}

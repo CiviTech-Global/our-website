@@ -79,7 +79,7 @@ export default function ThirdPartyLandingPage() {
       </AnimatedSection>
 
       <AnimatedSection delay={0.04}>
-        <h2 className="mb-4 text-xl font-semibold text-text-primary sm:text-2xl">{copy.factorsTitle}</h2>
+        <h2 className="mb-4 block-title">{copy.factorsTitle}</h2>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-sm">
             <thead>
@@ -110,12 +110,12 @@ export default function ThirdPartyLandingPage() {
       </AnimatedSection>
 
       <AnimatedSection delay={0.06} className="mt-10">
-        <h2 className="mb-4 text-xl font-semibold text-text-primary sm:text-2xl">{copy.stepsTitle}</h2>
+        <h2 className="mb-4 block-title">{copy.stepsTitle}</h2>
         <ol className="flex flex-col gap-3">
           {copy.steps.map((step, index) => (
             <li key={step} className="flex items-start gap-3 text-sm leading-7 text-text-secondary">
               <span
-                className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-green-500/10 text-xs font-medium text-brand-green-600 dark:text-brand-green-400"
+                className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-medium text-accent-text"
                 aria-hidden="true"
               >
                 {index + 1}
@@ -129,7 +129,7 @@ export default function ThirdPartyLandingPage() {
       <AnimatedSection delay={0.08} className="mt-10">
         <Card>
           <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold text-text-primary">
-            <HelpCircle className="size-5 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
+            <HelpCircle className="size-5 text-accent-text" aria-hidden="true" />
             {copy.faqTitle}
           </h2>
           <div className="flex flex-col divide-y divide-border-default">

@@ -112,7 +112,7 @@ export default function InsurancePage() {
                 className="mb-12"
               >
                 <AnimatedSection className="mb-5" delay={categoryIndex * 0.04}>
-                  <h2 className="text-xl font-semibold text-text-primary sm:text-2xl">
+                  <h2 className="block-title">
                     <span aria-hidden="true">{category.emoji} </span>
                     {locale === 'fa' ? category.title : category.titleEn}
                   </h2>
@@ -143,7 +143,7 @@ export default function InsurancePage() {
                             <span className="inline-flex items-center gap-1.5 text-xs text-text-muted">
                               {product.intakeMode === 'SELF_SERVE' ? (
                                 <>
-                                  <Zap className="size-3.5 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
+                                  <Zap className="size-3.5 text-accent-text" aria-hidden="true" />
                                   {t.insurance.selfServeBadge}
                                 </>
                               ) : (

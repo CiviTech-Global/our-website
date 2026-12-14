@@ -50,7 +50,7 @@ export default function BookPage() {
     return (
       <div className="page-frame page-frame-reading text-center">
         <p className="text-text-secondary">{t.books.notFound}</p>
-        <Link to="/books" className="mt-4 inline-block text-brand-green-600 dark:text-brand-green-400 hover:underline">
+        <Link to="/books" className="mt-4 inline-block text-accent-text hover:underline">
           {t.bookshop.title}
         </Link>
       </div>
@@ -107,7 +107,7 @@ function BookBody({ book }: { book: BookDetail }) {
         </div>
 
         <div className="flex min-w-0 flex-col gap-3">
-          <h1 className="text-3xl font-bold leading-tight text-text-primary">{book.title}</h1>
+          <h1 className="detail-title">{book.title}</h1>
           {book.subtitle && <p className="text-lg text-text-secondary">{book.subtitle}</p>}
           <p className="text-text-secondary">
             {fill(t.bookshop.by, { names: namesText(book.authors, locale) })}
@@ -287,7 +287,7 @@ function OfferRow({ offer, book, onRequest }: { offer: BookOffer; book: BookDeta
                     type="button"
                     onClick={() => setPhoto(index)}
                     aria-label={`${t.bookshop.photos} ${index + 1}`}
-                    className={cn('size-7 overflow-hidden rounded border', index === photo ? 'border-brand-green-600 dark:border-brand-green-400' : 'border-border-default')}
+                    className={cn('size-7 overflow-hidden rounded border', index === photo ? 'border-accent-text' : 'border-border-default')}
                   >
                     <img src={apiAssetSrc(offerPhotoPath(item.id))} alt="" className="size-full object-cover" loading="lazy" />
                   </button>

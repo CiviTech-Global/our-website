@@ -21,7 +21,7 @@ const MARKETING_VARIANTS: Record<ButtonVariant, string> = {
   secondary:
     'border border-border-default bg-surface-200 text-text-primary hover:border-border-strong hover:bg-surface-300',
   outline:
-    'border border-border-strong bg-transparent text-text-primary hover:border-brand-green-600 hover:bg-brand-green-50 hover:text-brand-green-700 dark:hover:border-brand-green-400 dark:hover:bg-brand-green-400/10 dark:hover:text-brand-green-300',
+    'border border-border-strong bg-transparent text-text-primary hover:border-accent-text hover:bg-accent-soft hover:text-accent-text',
   ghost: 'bg-transparent text-text-primary hover:bg-surface-200 dark:hover:bg-surface-300',
   danger:
     'bg-brand-red-500 text-white shadow-[0_2px_0_var(--color-brand-red-800)] hover:bg-brand-red-600 dark:bg-brand-red-400 dark:text-black dark:hover:bg-brand-red-300',

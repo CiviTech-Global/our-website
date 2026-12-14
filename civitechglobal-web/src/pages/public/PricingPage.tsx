@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
+import { SectionHead } from '@/components/ui/SectionHead';
 import { BandCta } from '@/components/marketing/BandCta';
 import { EngagementTiers } from '@/components/marketing/EngagementTiers';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -74,18 +75,14 @@ export default function PricingPage() {
       <EngagementTiers />
 
       {/* The marketplace's monthly plans, clearly the second offer. */}
-      <AnimatedSection className="mb-8 mt-6">
-        <h2 className="text-2xl font-extrabold text-text-primary sm:text-3xl">
-          {t.pricing.plansTitle}
-        </h2>
-        <p className="mt-2 max-w-2xl text-text-secondary">{t.pricing.plansSubtitle}</p>
-        <p className="mt-3 flex items-start gap-2 text-sm text-text-secondary">
+      <SectionHead title={t.pricing.plansTitle} subtitle={t.pricing.plansSubtitle} className="mt-6">
+        <p className="mt-4 inline-flex items-start gap-2 text-sm text-text-secondary">
           <Check className="mt-0.5 size-4 shrink-0 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
           {p.alwaysFree}
         </p>
-      </AnimatedSection>
+      </SectionHead>
 
-      <div role="tablist" aria-label={t.pricing.plansTitle} className="mb-6 flex flex-wrap gap-2">
+      <div role="tablist" aria-label={t.pricing.plansTitle} className="mb-8 flex flex-wrap justify-center gap-2">
         {PLAN_SUBJECTS.map((value) => (
           <button
             key={value}
@@ -96,15 +93,15 @@ export default function PricingPage() {
             className={cn(
               'rounded-full border px-4 py-1.5 text-sm transition-colors',
               subject === value
-                ? 'border-brand-green-600 dark:border-brand-green-400 bg-brand-green-500/10 text-text-primary'
-                : 'border-border-default text-text-secondary hover:border-brand-green-600 dark:hover:border-brand-green-400',
+                ? 'border-accent-text bg-accent-soft text-text-primary'
+                : 'border-border-default text-text-secondary hover:border-accent-text',
             )}
           >
             {p.subjects[value]}
           </button>
         ))}
       </div>
-      <p className="mb-6 text-sm text-text-secondary">{p.subjectHints[subject]}</p>
+      <p className="mx-auto mb-6 max-w-2xl text-center text-sm text-text-secondary">{p.subjectHints[subject]}</p>
 
       {isLoading && (
         <div className="flex justify-center py-16">
@@ -113,7 +110,7 @@ export default function PricingPage() {
       )}
 
       {data && (
-        <div className="overflow-x-auto rounded-2xl border border-border-default bg-surface-50 shadow-soft dark:bg-surface-100">
+        <div className="overflow-x-auto aura-card dark:bg-surface-100">
           <table className="w-full min-w-[640px] text-sm">
             <thead>
               <tr className="border-b border-border-default bg-surface-muted text-start">
@@ -185,7 +182,7 @@ export default function PricingPage() {
         </div>
       )}
 
-      <div className="mt-6">
+      <div className="mt-6 flex justify-center">
         <Link to={customHref.to} state={customHref.state}>
           <Button variant="outline">
             <Sparkles className="size-4" aria-hidden="true" />
@@ -206,11 +203,11 @@ export default function PricingPage() {
         <div className="mx-auto max-w-3xl space-y-4">
           {t.pricing.faq.map((item, i) => (
             <AnimatedSection key={item.q} delay={i * 0.05}>
-              <details className="group rounded-2xl border border-border-default bg-surface-50 shadow-soft">
+              <details className="group aura-card">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 text-sm font-bold text-text-primary [&::-webkit-details-marker]:hidden sm:text-base">
                   {item.q}
                   <ChevronDown
-                    className="size-5 shrink-0 text-brand-green-600 transition-transform group-open:rotate-180 dark:text-brand-green-300"
+                    className="size-5 shrink-0 text-accent-text transition-transform group-open:rotate-180"
                     aria-hidden="true"
                   />
                 </summary>

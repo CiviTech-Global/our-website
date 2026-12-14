@@ -24,6 +24,7 @@ import { toPersianDigits } from '@/i18n/utils';
 import { CANONICAL_ORIGIN, useDocumentTitle } from '@/lib/documentTitle';
 import { breadcrumbSchema } from '@/lib/structuredData';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
+import { SectionHead } from '@/components/ui/SectionHead';
 import { SpotlightCard } from '@/components/ui/SpotlightCard';
 import { PageHeroStage } from '@/components/ui/PageHeroStage';
 import { BandCta } from '@/components/marketing/BandCta';
@@ -98,12 +99,7 @@ export default function ServicesPage() {
 
       {/* Software development */}
       <section className="mb-16">
-        <AnimatedSection className="mb-8">
-          <h2 className="text-2xl font-extrabold text-text-primary sm:text-3xl">
-            {t.services.groupSoftwareTitle}
-          </h2>
-          <p className="mt-2 text-text-secondary">{t.services.groupSoftwareSubtitle}</p>
-        </AnimatedSection>
+        <SectionHead title={t.services.groupSoftwareTitle} subtitle={t.services.groupSoftwareSubtitle} />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {softwareServices.map((service, i) => (
@@ -120,7 +116,7 @@ export default function ServicesPage() {
                     : 'border border-border-default bg-surface-50 shadow-soft'
                 }`}
               >
-                <span className="flex size-12 items-center justify-center rounded-xl bg-brand-green-50 text-brand-green-700 dark:bg-brand-green-400/10 dark:text-brand-green-300">
+                <span className="aura-tile">
                   <service.icon className="size-6" aria-hidden="true" />
                 </span>
                 <h3
@@ -139,12 +135,7 @@ export default function ServicesPage() {
 
       {/* How a project runs: idea to maintenance, in order. */}
       <section className="mb-16">
-        <AnimatedSection className="mb-8">
-          <h2 className="text-2xl font-extrabold text-text-primary sm:text-3xl">
-            {t.services.processTitle}
-          </h2>
-          <p className="mt-2 text-text-secondary">{t.services.processSubtitle}</p>
-        </AnimatedSection>
+        <SectionHead title={t.services.processTitle} subtitle={t.services.processSubtitle} />
         {/* One animation for the list: an <ol> may hold only <li> children. */}
         <AnimatedSection>
           <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -154,10 +145,10 @@ export default function ServicesPage() {
                 className="glass relative flex h-full flex-col gap-2 rounded-3xl p-5 shadow-soft"
               >
                 {/* The same numbered-circle language as the home timeline. */}
-                <span className="absolute top-4 flex size-9 items-center justify-center rounded-full border border-brand-green-200 bg-brand-green-50 text-sm font-bold tabular-nums text-brand-green-700 ltr:right-4 rtl:left-4 dark:border-brand-green-400/40 dark:bg-surface-100 dark:text-brand-green-300">
+                <span className="absolute top-4 flex size-9 items-center justify-center rounded-full border border-accent-text bg-accent-soft text-sm font-bold tabular-nums text-accent-text ltr:right-4 rtl:left-4 dark:bg-surface-100">
                   {locale === 'fa' ? toPersianDigits(index + 1) : index + 1}
                 </span>
-                <step.icon className="size-6 text-brand-green-600 dark:text-brand-green-300" aria-hidden="true" />
+                <step.icon className="size-6 text-accent-text" aria-hidden="true" />
                 <h3 className="mt-1 font-bold text-text-primary">{step.title}</h3>
                 <p className="text-sm leading-6 text-text-secondary">{step.desc}</p>
               </li>
@@ -168,16 +159,12 @@ export default function ServicesPage() {
 
       {/* Why us */}
       <section className="mb-16">
-        <AnimatedSection className="mb-8">
-          <h2 className="text-2xl font-extrabold text-text-primary sm:text-3xl">
-            {t.services.whyTitle}
-          </h2>
-        </AnimatedSection>
+        <SectionHead title={t.services.whyTitle} />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {reasons.map((reason, i) => (
             <AnimatedSection key={reason.title} delay={i * 0.06} className="h-full">
               <div className="flex h-full items-start gap-3 rounded-3xl border border-border-subtle p-5">
-                <reason.icon className="mt-0.5 size-6 shrink-0 text-brand-green-600 dark:text-brand-green-300" aria-hidden="true" />
+                <reason.icon className="mt-0.5 size-6 shrink-0 text-accent-text" aria-hidden="true" />
                 <div>
                   <h3 className="font-bold text-text-primary">{reason.title}</h3>
                   <p className="mt-1 text-sm leading-6 text-text-secondary">{reason.desc}</p>
@@ -190,25 +177,21 @@ export default function ServicesPage() {
 
       {/* Insurance services: the secondary group, visually quieter. */}
       <section className="mb-16">
-        <AnimatedSection className="mb-8">
-          <h2 className="text-2xl font-extrabold text-text-primary sm:text-3xl">
-            {t.services.groupInsuranceTitle}
-          </h2>
-          <p className="mt-2 text-text-secondary">{t.services.groupInsuranceSubtitle}</p>
+        <SectionHead title={t.services.groupInsuranceTitle} subtitle={t.services.groupInsuranceSubtitle}>
           <Link
             to="/insurance"
-            className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-brand-green-700 underline-offset-4 hover:underline dark:text-brand-green-300"
+            className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-accent-text underline-offset-4 hover:underline"
           >
             {t.home.alsoInsuranceCta}
             <ArrowIcon className="size-4 rtl:-scale-x-100" aria-hidden="true" />
           </Link>
-        </AnimatedSection>
+        </SectionHead>
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {insuranceServices.map((service, i) => (
             <AnimatedSection key={service.title} delay={i * 0.06} className="h-full">
-              <article className="ct-lift h-full rounded-3xl border border-border-subtle bg-surface-50 p-6 dark:bg-surface-100">
-                <service.icon className="size-7 text-brand-green-600 dark:text-brand-green-300" aria-hidden="true" />
+              <article className="ct-lift h-full aura-card p-6 dark:bg-surface-100">
+                <service.icon className="size-7 text-accent-text" aria-hidden="true" />
                 <h3 className="mt-3 text-lg font-bold text-text-primary">{service.title}</h3>
                 <p className="mt-2 text-sm leading-7 text-text-secondary">{service.desc}</p>
               </article>

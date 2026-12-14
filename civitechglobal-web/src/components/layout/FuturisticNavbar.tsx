@@ -358,7 +358,7 @@ export function FuturisticNavbar() {
               aria-label={t.nav.all}
               aria-controls="nav-overlay"
               aria-expanded={isOpen}
-              className="ms-1 inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-surface-950 px-3.5 text-sm font-bold text-surface-50 transition-colors duration-(--dur-feedback) hover:bg-brand-lapis-600 dark:bg-accent-text dark:text-black dark:hover:bg-brand-green-300"
+              className="ms-1 inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-surface-950 px-3.5 text-sm font-bold text-surface-50 transition-colors duration-(--dur-feedback) hover:bg-brand-lapis-600 dark:bg-accent-text dark:text-black"
             >
               {isOpen ? <X className="size-4" /> : <Menu className="size-4" />}
               <span className="hidden sm:inline">{t.nav.all}</span>

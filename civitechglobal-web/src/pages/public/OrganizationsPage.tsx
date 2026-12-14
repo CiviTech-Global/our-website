@@ -66,9 +66,9 @@ export default function OrganizationsPage({ kind }: { kind: OrganizationKind }) 
     <div className="page-frame">
       <header className="mb-12 text-center">
         {isCustomer ? (
-          <Building2 className="mx-auto mb-3 size-10 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
+          <Building2 className="mx-auto mb-3 size-10 text-accent-text" aria-hidden="true" />
         ) : (
-          <Handshake className="mx-auto mb-3 size-10 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
+          <Handshake className="mx-auto mb-3 size-10 text-accent-text" aria-hidden="true" />
         )}
         <h1 className="page-title">{title}</h1>
         <p className="page-lede mt-3 mx-auto max-w-2xl">
@@ -156,7 +156,7 @@ export default function OrganizationsPage({ kind }: { kind: OrganizationKind }) 
             {testimonials.map((org) => (
               <li key={org.id}>
                 <Card className="h-full">
-                  <Quote className="size-6 text-brand-green-600 dark:text-brand-green-400 rtl:-scale-x-100" aria-hidden="true" />
+                  <Quote className="size-6 text-accent-text rtl:-scale-x-100" aria-hidden="true" />
                   <blockquote className="mt-3 whitespace-pre-line text-text-primary">
                     {org.testimonialQuote}
                   </blockquote>
@@ -173,8 +173,8 @@ export default function OrganizationsPage({ kind }: { kind: OrganizationKind }) 
 
       {!isLoading && (
         <AnimatedSection className="mt-4">
-          <Card className="flex flex-col items-center gap-4 border-brand-green-600 dark:border-brand-green-400/30 bg-brand-green-500/5 py-10 text-center">
-            <h2 className="text-xl font-semibold text-text-primary">{t.showcase.ctaTitle}</h2>
+          <Card className="flex flex-col items-center gap-4 border-accent-text bg-accent-soft py-10 text-center">
+            <h2 className="block-title">{t.showcase.ctaTitle}</h2>
             <p className="max-w-xl text-text-secondary">{t.showcase.ctaBody}</p>
             <Link to={isCustomer ? '/start-project' : '/contact'}>
               <Button size="lg">{isCustomer ? t.nav.startProject : t.nav.contact}</Button>
@@ -190,7 +190,7 @@ function Group({ title, children }: { title?: string; children: React.ReactNode 
   return (
     <AnimatedSection className="mb-12">
       <section>
-        {title && <h2 className="mb-5 text-xl font-semibold text-text-primary">{title}</h2>}
+        {title && <h2 className="mb-5 block-title">{title}</h2>}
         {children}
       </section>
     </AnimatedSection>
@@ -241,7 +241,7 @@ function OrganizationCard({
   }
 
   return (
-    <Card className="flex h-full flex-col gap-4 transition hover:border-brand-green-600 dark:hover:border-brand-green-400">
+    <Card className="flex h-full flex-col gap-4 transition hover:border-accent-text">
       <div className="flex items-start gap-4">
         {logo}
         <div className="min-w-0 flex-1">
@@ -287,7 +287,7 @@ function OrganizationCard({
             // An outbound link to somebody else's site: no opener, and no
             // referrer telling them where their visitors came from.
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-sm font-medium text-brand-green-600 hover:underline dark:text-brand-green-400"
+            className="inline-flex items-center gap-1 text-sm font-medium text-accent-text hover:underline"
           >
             {t.showcase.visitWebsite}
             <ExternalLink className="size-3.5" aria-hidden="true" />

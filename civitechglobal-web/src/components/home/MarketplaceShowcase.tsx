@@ -72,7 +72,7 @@ export function MarketplaceShowcase() {
   return (
     <section className="py-12" aria-label={t.market.showcaseEyebrow}>
       <AnimatedSection className="mb-10 text-center">
-        <p className="mb-3 inline-block rounded-full border border-brand-green-600 dark:border-brand-green-400/30 bg-brand-green-500/10 px-3 py-1 text-xs font-medium text-brand-green-600 dark:text-brand-green-400">
+        <p className="mb-3 inline-block rounded-full border border-accent-text bg-accent-soft px-3 py-1 text-xs font-medium text-accent-text">
           {t.market.showcaseEyebrow}
         </p>
         <h2 className="text-2xl font-semibold text-text-primary sm:text-3xl">{t.market.showcaseTitle}</h2>
@@ -85,9 +85,9 @@ export function MarketplaceShowcase() {
           {statDefs.map((stat) => (
             <div
               key={stat.label}
-              className="flex flex-col items-center gap-1 rounded-2xl border border-border-default bg-surface-50 p-5 text-center"
+              className="flex flex-col items-center gap-1 aura-card p-5 text-center"
             >
-              <stat.icon className="size-5 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
+              <stat.icon className="size-5 text-accent-text" aria-hidden="true" />
               <span className="text-2xl font-bold text-text-primary">
                 {stat.value === undefined ? '—' : <CountUp value={stat.value} locale={locale} />}
               </span>
@@ -150,7 +150,7 @@ export function MarketplaceShowcase() {
                   <li key={listing.code}>
                     <Link
                       to={`${isJob ? '/jobs' : '/projects'}/${listing.code}`}
-                      className="flex h-full flex-col gap-2 rounded-2xl border border-border-default bg-surface-50 p-5 transition-colors hover:border-brand-green-600 dark:border-brand-green-400/60"
+                      className="flex h-full flex-col gap-2 aura-card aura-card--link p-5"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <h3 className="font-semibold text-text-primary">{listing.title}</h3>
@@ -166,7 +166,7 @@ export function MarketplaceShowcase() {
                       )}
                       {listing.authorProfile && (
                         <div className="flex flex-wrap items-center gap-2 text-xs">
-                          <span className="font-medium text-brand-green-600 dark:text-brand-green-400">
+                          <span className="font-medium text-accent-text">
                             @{listing.authorProfile.username}
                           </span>
                           {listing.authorProfile.verified && <VerifiedBadge />}
@@ -212,11 +212,11 @@ export function MarketplaceShowcase() {
           </h3>
           <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((step, index) => (
-              <li key={step.title} className="relative flex flex-col gap-2 rounded-2xl border border-border-default bg-surface-50 p-5">
-                <span className="absolute top-4 text-3xl font-bold text-brand-green-600 dark:text-brand-green-400/20 ltr:left-4 rtl:right-4">
+              <li key={step.title} className="relative flex flex-col gap-2 aura-card p-5">
+                <span className="absolute top-4 text-3xl font-bold text-accent-text ltr:left-4 rtl:right-4">
                   {locale === 'fa' ? toPersianDigits(index + 1) : index + 1}
                 </span>
-                <step.icon className="size-6 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
+                <step.icon className="size-6 text-accent-text" aria-hidden="true" />
                 <h4 className="mt-1 font-semibold text-text-primary">{step.title}</h4>
                 <p className="text-sm text-text-secondary">{step.body}</p>
               </li>

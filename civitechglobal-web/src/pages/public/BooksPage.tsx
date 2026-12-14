@@ -176,7 +176,7 @@ function BookCard({ book }: { book: PublicBookSummary }) {
     <li>
       <Link
         to={`/books/${book.code}`}
-        className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface transition hover:border-brand-green-600 dark:hover:border-brand-green-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green-500/40"
+        className="group flex h-full flex-col overflow-hidden aura-card aura-card--sm aura-card--link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text/40"
       >
         {/* A fixed aspect box, so a grid of covers lines up whatever shape each
             photograph is. */}
@@ -239,7 +239,7 @@ function BookRow({ book }: { book: PublicBookSummary }) {
     <li>
       <Link
         to={`/books/${book.code}`}
-        className="group flex items-center gap-4 bg-surface p-3 transition hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-green-500/40"
+        className="group flex items-center gap-4 bg-surface p-3 transition hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-text/40"
       >
         <div className="h-20 w-14 shrink-0 overflow-hidden rounded bg-surface-muted">
           <Cover book={book} className="size-full object-contain" />

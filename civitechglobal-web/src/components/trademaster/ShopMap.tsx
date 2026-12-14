@@ -300,7 +300,7 @@ export default function ShopMap({
           Leaflet's panes and controls, inside this map's own stacking context. */}
       {chosen && (
         <div
-          className="ct-pop-in absolute inset-x-2 bottom-2 z-[1100] max-h-[70%] overflow-y-auto rounded-[var(--radius-card)] border border-border-default bg-surface-50 shadow-soft-lg sm:inset-x-auto sm:start-3 sm:bottom-3 sm:w-[300px]"
+          className="ct-pop-in absolute inset-x-2 bottom-2 z-[1100] max-h-[70%] overflow-y-auto aura-card sm:inset-x-auto sm:start-3 sm:bottom-3 sm:w-[300px]"
           role="dialog"
           aria-label={chosen.label}
         >

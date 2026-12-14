@@ -221,7 +221,7 @@ function BidRow({
     <li
       className={cn(
         'rounded-xl border p-4',
-        bid.isCompanyOffer ? 'border-brand-green-300 bg-brand-green-50/40 dark:bg-brand-green-900/10' : 'border-border-default',
+        bid.isCompanyOffer ? 'border-accent-text bg-accent-soft' : 'border-border-default',
         !bid.clientSeenAt && 'ring-1 ring-brand-amber-300',
       )}
     >
@@ -262,7 +262,7 @@ function BidRow({
       </div>
 
       <p className={cn('mt-3 whitespace-pre-line text-sm text-text-secondary', !expanded && 'line-clamp-3')}>{bid.message}</p>
-      <button type="button" className="mt-1 text-xs text-brand-green-600 dark:text-brand-green-400 hover:underline" onClick={() => setExpanded(!expanded)}>
+      <button type="button" className="mt-1 text-xs text-accent-text hover:underline" onClick={() => setExpanded(!expanded)}>
         {expanded ? t.work.hideDetails : t.work.showDetails}
       </button>
 

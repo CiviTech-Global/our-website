@@ -53,7 +53,7 @@ export default function ServicePage() {
     return (
       <div className="page-frame page-frame-reading text-center">
         <p className="text-text-secondary">{t.errors.notFoundBody}</p>
-        <Link to="/freelance-services" className="mt-4 inline-block text-brand-green-600 dark:text-brand-green-400 hover:underline">
+        <Link to="/freelance-services" className="mt-4 inline-block text-accent-text hover:underline">
           {t.work.servicesTitle}
         </Link>
       </div>
@@ -90,7 +90,7 @@ function ServiceBody({ service }: { service: ServiceDetail }) {
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         <main className="flex min-w-0 flex-col gap-8">
           <header className="flex flex-col gap-3">
-            <h1 className="text-2xl font-bold text-text-primary">{service.title}</h1>
+            <h1 className="detail-title">{service.title}</h1>
             <div className="flex flex-wrap items-center gap-3 text-sm text-text-secondary">
               {seller.profile?.username && (
                 <Link to={`/profiles/${seller.profile.username}`} className="font-medium text-text-primary hover:underline">
@@ -136,7 +136,7 @@ function ServiceBody({ service }: { service: ServiceDetail }) {
                         key={row.id}
                         type="button"
                         onClick={() => setImage(index)}
-                        className={cn('shrink-0 overflow-hidden rounded-lg border-2', index === image ? 'border-brand-green-600 dark:border-brand-green-400' : 'border-transparent')}
+                        className={cn('shrink-0 overflow-hidden rounded-lg border-2', index === image ? 'border-accent-text' : 'border-transparent')}
                         aria-label={row.originalName}
                       >
                         <img src={apiAssetSrc(serviceImagePath(row.id))} alt="" className="h-14 w-20 object-cover" loading="lazy" />
@@ -258,7 +258,7 @@ function ServiceBody({ service }: { service: ServiceDetail }) {
               )}
               {seller.bio && <p className="whitespace-pre-line border-t border-border-default pt-3 text-sm text-text-secondary">{seller.bio}</p>}
               {seller.profile?.username && (
-                <Link to={`/profiles/${seller.profile.username}`} className="text-sm text-brand-green-600 dark:text-brand-green-400 hover:underline">
+                <Link to={`/profiles/${seller.profile.username}`} className="text-sm text-accent-text hover:underline">
                   {t.work.viewProfile}
                 </Link>
               )}
@@ -376,7 +376,7 @@ function ServiceBody({ service }: { service: ServiceDetail }) {
                     className={cn(
                       'p-3 text-sm font-medium',
                       row.tier === tier
-                        ? 'border-b-2 border-brand-green-600 dark:border-brand-green-400 text-text-primary'
+                        ? 'border-b-2 border-accent-text text-text-primary'
                         : 'text-text-tertiary hover:text-text-primary',
                     )}
                   >

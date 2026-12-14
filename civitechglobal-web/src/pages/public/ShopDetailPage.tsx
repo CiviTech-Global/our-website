@@ -127,7 +127,7 @@ export default function ShopDetailPage() {
         )}
 
         <div className="min-w-0 flex-1">
-          <h1 className="text-3xl font-bold text-text-primary">{shop.name}</h1>
+          <h1 className="detail-title">{shop.name}</h1>
           {(shop.businessCategory?.name ?? shop.industry) && (
             <p className="mt-1 text-text-tertiary">{shop.businessCategory?.name ?? shop.industry}</p>
           )}
@@ -208,7 +208,7 @@ export default function ShopDetailPage() {
 
       {shop.latitude !== null && shop.longitude !== null && (
         <section className="mb-10">
-          <h2 className="mb-3 text-xl font-semibold text-text-primary">{t.trademaster.location}</h2>
+          <h2 className="mb-3 block-title">{t.trademaster.location}</h2>
           <Suspense fallback={<div className="h-80 animate-pulse rounded-xl bg-surface-muted" />}>
             <ShopMap
               pins={[
@@ -227,7 +227,7 @@ export default function ShopDetailPage() {
 
       <section>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-semibold text-text-primary">{heading}</h2>
+          <h2 className="block-title">{heading}</h2>
           {offersBoth && (
             <KindToggle value={kind} onChange={(next) => controls.setFilter('kind', next)} />
           )}

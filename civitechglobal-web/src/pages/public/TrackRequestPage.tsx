@@ -56,8 +56,8 @@ export default function TrackRequestPage() {
   return (
     <div className="page-frame page-frame-reading">
       <AnimatedSection className="mb-8 text-center">
-        <PackageSearch className="mx-auto mb-3 size-10 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
-        <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">{t.insurance.trackTitle}</h1>
+        <PackageSearch className="mx-auto mb-3 size-10 text-accent-text" aria-hidden="true" />
+        <h1 className="detail-title">{t.insurance.trackTitle}</h1>
         <p className="mx-auto mt-3 max-w-md text-text-secondary">{t.insurance.trackSubtitle}</p>
       </AnimatedSection>
 

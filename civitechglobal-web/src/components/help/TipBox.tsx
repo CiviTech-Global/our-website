@@ -46,11 +46,11 @@ function TipCard({
     <aside
       aria-label={t.help.tipLabel}
       className={cn(
-        'flex items-start gap-3 rounded-xl border border-brand-amber-500/30 bg-brand-amber-500/[0.06] p-4',
+        'flex items-start gap-3 rounded-[1.25rem] border border-accent-text/15 bg-accent-soft p-4',
         className
       )}
     >
-      <Lightbulb className="mt-0.5 size-5 shrink-0 text-brand-amber-500" aria-hidden="true" />
+      <Lightbulb className="mt-0.5 size-5 shrink-0 text-accent-text" aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-2 text-sm font-semibold text-text-primary">
           {title}

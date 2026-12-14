@@ -162,7 +162,7 @@ export default function LoginPage() {
         <div className="text-end">
           <Link
             to="/forgot-password"
-            className="text-sm font-medium text-brand-green-600 hover:underline dark:text-brand-green-400"
+            className="text-sm font-medium text-accent-text hover:underline"
           >
             {t.auth.forgotLink}
           </Link>
@@ -175,7 +175,7 @@ export default function LoginPage() {
 
       <p className="mt-6 text-center text-sm text-text-secondary">
         {t.auth.noAccount}{' '}
-        <Link to="/register" className="font-medium text-brand-green-600 hover:underline dark:text-brand-green-400">
+        <Link to="/register" className="font-medium text-accent-text hover:underline">
           {t.auth.registerLink}
         </Link>
       </p>

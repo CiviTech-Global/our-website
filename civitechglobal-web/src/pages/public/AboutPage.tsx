@@ -5,6 +5,7 @@ import { localeHref } from '@/i18n/localePath';
 import { CANONICAL_ORIGIN, useDocumentTitle } from '@/lib/documentTitle';
 import { breadcrumbSchema } from '@/lib/structuredData';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
+import { SectionHead } from '@/components/ui/SectionHead';
 import { BandCta } from '@/components/marketing/BandCta';
 import { CompanyStats } from '@/components/marketing/CompanyStats';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -54,7 +55,7 @@ export default function AboutPage() {
       <div className="mb-12 grid grid-cols-1 gap-6 sm:grid-cols-2">
         <AnimatedSection>
           <div className="card-edge h-full rounded-3xl p-7">
-            <span className="flex size-12 items-center justify-center rounded-xl bg-brand-green-50 text-brand-green-700 dark:bg-brand-green-400/10 dark:text-brand-green-300">
+            <span className="aura-tile">
               <Target className="size-6" aria-hidden="true" />
             </span>
             <h2 className="mt-4 text-lg font-bold text-text-primary">{t.about.missionTitle}</h2>
@@ -63,7 +64,7 @@ export default function AboutPage() {
         </AnimatedSection>
         <AnimatedSection delay={0.08}>
           <div className="card-edge h-full rounded-3xl p-7">
-            <span className="flex size-12 items-center justify-center rounded-xl bg-brand-green-50 text-brand-green-700 dark:bg-brand-green-400/10 dark:text-brand-green-300">
+            <span className="aura-tile">
               <Eye className="size-6" aria-hidden="true" />
             </span>
             <h2 className="mt-4 text-lg font-bold text-text-primary">{t.about.visionTitle}</h2>
@@ -74,11 +75,8 @@ export default function AboutPage() {
 
       {/* What we do, in one paragraph, with the way to the detail. */}
       <AnimatedSection className="mb-14">
-        <h2 className="text-2xl font-extrabold text-text-primary sm:text-3xl">
-          {t.about.whatWeDoTitle}
-        </h2>
-        <hr className="neon-line mt-4 w-40 [mask-image:none]" />
-        <p className="mt-5 max-w-3xl leading-loose text-text-secondary">{t.about.whatWeDoBody}</p>
+        <h2 className="section-title">{t.about.whatWeDoTitle}</h2>
+        <p className="page-lede mt-4 max-w-3xl">{t.about.whatWeDoBody}</p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link to="/start-project" className="primary-pill !min-h-11 px-6 text-sm">
             {t.nav.startProject}
@@ -90,16 +88,12 @@ export default function AboutPage() {
         </div>
       </AnimatedSection>
 
-      <AnimatedSection className="mb-8 text-center">
-        <h2 className="text-2xl font-extrabold text-text-primary sm:text-3xl">
-          {t.about.valuesTitle}
-        </h2>
-      </AnimatedSection>
+      <SectionHead title={t.about.valuesTitle} />
       <div className="mb-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {values.map((value, i) => (
           <AnimatedSection key={value.title} delay={i * 0.06} className="h-full">
             <div className="glass ct-lift h-full rounded-3xl p-6 text-center shadow-soft">
-              <value.icon className="mx-auto mb-3 size-7 text-brand-green-600 dark:text-brand-green-300" aria-hidden="true" />
+              <value.icon className="mx-auto mb-3 size-7 text-accent-text" aria-hidden="true" />
               <h3 className="mb-1.5 font-bold text-text-primary">{value.title}</h3>
               <p className="text-sm leading-6 text-text-secondary">{value.desc}</p>
             </div>
@@ -115,7 +109,7 @@ export default function AboutPage() {
             <li key={item.to}>
               <Link
                 to={item.to}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border-default px-4 py-2 text-sm text-text-secondary transition-colors duration-(--dur-feedback) hover:border-brand-green-600 dark:border-brand-green-400/60 hover:text-text-primary"
+                className="inline-flex items-center gap-1.5 rounded-full border border-border-default px-4 py-2 text-sm text-text-secondary transition-colors duration-(--dur-feedback) hover:border-accent-text hover:text-text-primary"
               >
                 {item.label}
                 <ArrowIcon className="size-3.5 rtl:-scale-x-100" aria-hidden="true" />
@@ -129,7 +123,7 @@ export default function AboutPage() {
       <AnimatedSection>
         <div className="card-edge flex flex-col gap-4 rounded-3xl p-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-4">
-            <UserPlus className="mt-0.5 size-6 shrink-0 text-brand-green-600 dark:text-brand-green-300" aria-hidden="true" />
+            <UserPlus className="mt-0.5 size-6 shrink-0 text-accent-text" aria-hidden="true" />
             <div>
               <h2 className="text-lg font-bold text-text-primary">{t.join.homeTitle}</h2>
               <p className="mt-1 max-w-xl text-sm leading-6 text-text-secondary">{t.join.homeBody}</p>

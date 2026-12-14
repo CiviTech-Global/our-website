@@ -103,7 +103,7 @@ export default function BookshopPage() {
     return (
       <div className="page-frame page-frame-reading text-center">
         <p className="text-text-secondary">{t.errors.notFoundBody}</p>
-        <Link to="/books" className="mt-4 inline-block text-brand-green-600 dark:text-brand-green-400 hover:underline">
+        <Link to="/books" className="mt-4 inline-block text-accent-text hover:underline">
           {t.bookshop.title}
         </Link>
       </div>
@@ -237,7 +237,7 @@ export default function BookshopPage() {
             to="/books"
             className={cn(
               'shrink-0 rounded-full border px-3 py-1 text-sm',
-              !fixedShelf ? 'border-brand-green-600 dark:border-brand-green-400 bg-brand-green-50 text-brand-green-800 dark:bg-brand-green-900/30 dark:text-brand-green-300' : 'border-border-default text-text-secondary hover:border-border-strong',
+              !fixedShelf ? 'border-accent-text bg-accent-soft text-accent-text' : 'border-border-default text-text-secondary hover:border-border-strong',
             )}
           >
             {t.bookshop.allShelves}
@@ -249,7 +249,7 @@ export default function BookshopPage() {
               className={cn(
                 'shrink-0 rounded-full border px-3 py-1 text-sm',
                 fixedShelf?.id === category.id
-                  ? 'border-brand-green-600 dark:border-brand-green-400 bg-brand-green-50 text-brand-green-800 dark:bg-brand-green-900/30 dark:text-brand-green-300'
+                  ? 'border-accent-text bg-accent-soft text-accent-text'
                   : 'border-border-default text-text-secondary hover:border-border-strong',
               )}
             >

@@ -41,7 +41,7 @@ export function GlowCard({ children, className, glow = 'green' }: GlowCardProps)
     <div
       style={{ '--ct-glow': GLOW_SHADOW[glow], '--ct-edge': GLOW_EDGE[glow] } as React.CSSProperties}
       className={cn(
-        'ct-lift rounded-2xl border border-border-default bg-surface-50 p-6 shadow-soft',
+        'ct-lift aura-card p-6 shadow-soft',
         'hover:[box-shadow:var(--ct-glow)] hover:[border-color:var(--ct-edge)]',
         className
       )}

@@ -70,11 +70,11 @@ export default function ForgotPasswordPage() {
         <SmsPasswordReset />
         <p className="mt-6 flex flex-wrap justify-center gap-4 text-center text-sm text-text-secondary">
           {capabilities.email && (
-            <button type="button" className="font-medium text-brand-green-600 hover:underline dark:text-brand-green-400" onClick={() => setByEmail(true)}>
+            <button type="button" className="font-medium text-accent-text hover:underline" onClick={() => setByEmail(true)}>
               {t.sms.byEmail}
             </button>
           )}
-          <Link to="/login" className="font-medium text-brand-green-600 hover:underline dark:text-brand-green-400">
+          <Link to="/login" className="font-medium text-accent-text hover:underline">
             {t.auth.backToLogin}
           </Link>
         </p>
@@ -137,7 +137,7 @@ export default function ForgotPasswordPage() {
       <p className="mt-6 text-center text-sm text-text-secondary">
         <Link
           to="/login"
-          className="font-medium text-brand-green-600 hover:underline dark:text-brand-green-400"
+          className="font-medium text-accent-text hover:underline"
         >
           {t.auth.backToLogin}
         </Link>

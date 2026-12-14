@@ -194,7 +194,7 @@ export default function MarketProductDetailPage() {
                 <p className="text-sm text-text-tertiary">{product.category.name}</p>
               )}
             </div>
-            <h1 className="mt-1 text-3xl font-bold text-text-primary">{product.title}</h1>
+            <h1 className="detail-title mt-1">{product.title}</h1>
             <p className="mt-3 text-text-secondary">{product.summary}</p>
           </div>
 
@@ -390,7 +390,7 @@ export default function MarketProductDetailPage() {
 
       {product.description && (
         <section className="mt-12 max-w-3xl">
-          <h2 className="mb-3 text-xl font-semibold text-text-primary">
+          <h2 className="mb-3 block-title">
             {t.trademaster.productDescription}
           </h2>
           <p className="whitespace-pre-line text-text-secondary">{product.description}</p>
@@ -422,7 +422,7 @@ function MoreFromShop({ shopSlug, exceptId }: { shopSlug: string; exceptId: stri
 
   return (
     <section className="mt-12">
-      <h2 className="mb-4 text-xl font-semibold text-text-primary">
+      <h2 className="mb-4 block-title">
         {t.trademaster.moreFromShop}
       </h2>
       {/* ProductCard is its own <li>; wrapping it in another made a list

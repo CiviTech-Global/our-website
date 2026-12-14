@@ -175,7 +175,7 @@ export function SaveProjectButton({
   const label = saved ? t.work.savedProject : t.work.saveProject;
   const style = cn(
     'inline-flex items-center gap-1.5 rounded-lg p-2 text-sm transition hover:bg-surface-muted',
-    saved ? 'text-brand-green-600 dark:text-brand-green-400' : 'text-text-secondary',
+    saved ? 'text-accent-text' : 'text-text-secondary',
     className,
   );
 
@@ -407,7 +407,7 @@ export function ProjectCard({
             </li>
           )}
           {project.match && project.match.total > 0 && (
-            <li className="flex items-center gap-1 text-brand-green-700 dark:text-brand-green-400">
+            <li className="flex items-center gap-1 text-accent-text">
               <BadgeCheck aria-hidden="true" />
               {fill(t.work.yourMatch, { matched: number(project.match.matched), total: number(project.match.total) })}
             </li>
@@ -476,7 +476,7 @@ export function ClientPanel({ client, companyName }: { client: ClientStats; comp
         )}
       </ul>
       {client.username && (
-        <Link to={`/profiles/${client.username}`} className="mt-3 inline-block text-sm text-brand-green-600 dark:text-brand-green-400 hover:underline">
+        <Link to={`/profiles/${client.username}`} className="mt-3 inline-block text-sm text-accent-text hover:underline">
           {t.work.viewProfile}
         </Link>
       )}
@@ -683,7 +683,7 @@ export function TalentCard({ row, onInvite }: { row: TalentRow; onInvite?: (user
             className={cn(
               'text-xs',
               stats.availability === 'AVAILABLE'
-                ? 'text-brand-green-700 dark:text-brand-green-400'
+                ? 'text-accent-text'
                 : stats.availability === 'LIMITED'
                   ? 'text-brand-amber-700 dark:text-brand-amber-400'
                   : 'text-text-tertiary',
@@ -706,7 +706,7 @@ export function TalentCard({ row, onInvite }: { row: TalentRow; onInvite?: (user
         {row.serviceCount > 0 && (
           <Link
             to={`/freelance-services?sellerUsername=${encodeURIComponent(row.username)}`}
-            className="text-xs text-brand-green-600 dark:text-brand-green-400 hover:underline"
+            className="text-xs text-accent-text hover:underline"
           >
             {fill(t.work.servicesCount, { count: formatNumber(row.serviceCount, locale) })}
           </Link>

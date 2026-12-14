@@ -142,7 +142,7 @@ export default function RegisterPage() {
 
       <p className="mt-6 text-center text-sm text-text-secondary">
         {t.auth.haveAccount}{' '}
-        <Link to="/login" className="font-medium text-brand-green-600 hover:underline dark:text-brand-green-400">
+        <Link to="/login" className="font-medium text-accent-text hover:underline">
           {t.auth.loginLink}
         </Link>
       </p>

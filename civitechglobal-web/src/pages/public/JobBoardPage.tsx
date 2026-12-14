@@ -187,7 +187,7 @@ export default function JobBoardPage() {
     return (
       <div className="page-frame page-frame-reading text-center">
         <p className="text-text-secondary">{t.errors.notFoundBody}</p>
-        <Link to="/jobs" className="mt-4 inline-block text-brand-green-600 dark:text-brand-green-400 hover:underline">
+        <Link to="/jobs" className="mt-4 inline-block text-accent-text hover:underline">
           {t.market.backToJobs}
         </Link>
       </div>
@@ -322,7 +322,7 @@ export default function JobBoardPage() {
         </div>
         <button
           type="button"
-          className="mt-2 text-sm text-brand-green-600 dark:text-brand-green-400 hover:underline"
+          className="mt-2 text-sm text-accent-text hover:underline"
           onClick={() => setShowAllBenefits((value) => !value)}
         >
           {showAllBenefits ? t.jobs.fewerBenefits : t.jobs.moreBenefits}
@@ -492,7 +492,7 @@ export default function JobBoardPage() {
           )}
 
           <p className="mt-8 text-center text-sm text-text-secondary">
-            <Link to="/companies" className="text-brand-green-600 dark:text-brand-green-400 hover:underline">
+            <Link to="/companies" className="text-accent-text hover:underline">
               {t.jobs.companiesTitle}
             </Link>
           </p>
@@ -530,10 +530,10 @@ function RecommendedStrip({ query }: { query: ReturnType<typeof useRecommendedJo
     return (
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-border-default p-4">
         <p className="flex items-center gap-2 text-sm text-text-secondary">
-          <Sparkles className="size-4 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
+          <Sparkles className="size-4 text-accent-text" aria-hidden="true" />
           {t.jobs.addSkillsPrompt}
         </p>
-        <Link to="/dashboard/profile" className="text-sm font-medium text-brand-green-600 dark:text-brand-green-400 hover:underline">
+        <Link to="/dashboard/profile" className="text-sm font-medium text-accent-text hover:underline">
           {t.jobs.editProfile}
         </Link>
       </div>
@@ -545,7 +545,7 @@ function RecommendedStrip({ query }: { query: ReturnType<typeof useRecommendedJo
     <section className="mb-8" aria-labelledby="recommended-heading">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="recommended-heading" className="flex items-center gap-2 text-lg font-semibold text-text-primary">
-          <Sparkles className="size-4 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
+          <Sparkles className="size-4 text-accent-text" aria-hidden="true" />
           {t.jobs.recommendedTitle}
         </h2>
         <p className="text-xs text-text-tertiary">
@@ -636,7 +636,7 @@ function LandingFooter({ faqs }: { faqs: Array<{ question: string; answer: strin
   return (
     <div className="mt-14 grid gap-10 lg:grid-cols-2">
       <section>
-        <h2 className="mb-4 text-xl font-semibold text-text-primary">{t.jobs.faqTitle}</h2>
+        <h2 className="mb-4 block-title">{t.jobs.faqTitle}</h2>
         <dl className="flex flex-col gap-4">
           {faqs.map((faq) => (
             <div key={faq.question} className="rounded-xl border border-border-default p-4">

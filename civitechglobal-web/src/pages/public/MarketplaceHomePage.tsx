@@ -156,7 +156,7 @@ export default function MarketplaceHomePage() {
       {/* Search and filters */}
       <section
         aria-label={hub.filtersLabel}
-        className="mb-5 flex flex-col gap-3 rounded-[var(--radius-card)] border border-border-default bg-surface-50 p-4 shadow-soft"
+        className="mb-5 flex flex-col gap-3 aura-card p-4 shadow-soft"
       >
         <label className="relative">
           <span className="sr-only">{hub.searchPlaceholder}</span>
@@ -214,7 +214,7 @@ export default function MarketplaceHomePage() {
             <button
               type="button"
               onClick={controls.clear}
-              className="text-sm font-semibold text-brand-green-700 underline-offset-4 hover:underline dark:text-brand-green-300"
+              className="text-sm font-semibold text-accent-text underline-offset-4 hover:underline"
             >
               {hub.clearFilters}
             </button>
@@ -239,7 +239,7 @@ export default function MarketplaceHomePage() {
           className={cn('scroll-mt-24', mobileView === 'map' && 'hidden lg:block')}
         >
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-xl font-bold text-text-primary" role="status">
+            <h2 className="block-title" role="status">
               {results.isLoading ? t.common.loading : hub.shopCount.replace('{count}', formatCount(total, locale))}
             </h2>
             {near ? (

@@ -75,7 +75,7 @@ export default function ExpertProfilePage() {
     return (
       <div className="page-frame page-frame-reading text-center">
         <p className="text-text-secondary">{t.experts.notFound}</p>
-        <Link to="/experts" className="mt-4 inline-block text-brand-green-600 dark:text-brand-green-400 hover:underline">
+        <Link to="/experts" className="mt-4 inline-block text-accent-text hover:underline">
           {t.experts.backToClub}
         </Link>
       </div>
@@ -102,7 +102,7 @@ export default function ExpertProfilePage() {
         </div>
 
         <div className="min-w-0 flex-1">
-          <h1 className="text-3xl font-bold text-text-primary">{expert.fullName}</h1>
+          <h1 className="detail-title">{expert.fullName}</h1>
           <p className="mt-1 text-text-secondary">{expert.headline}</p>
           {expert.affiliation && (
             <p className="mt-1 flex items-center gap-1.5 text-sm text-text-secondary">
@@ -189,7 +189,7 @@ function IconLink({ href, label, icon }: { href: string; label: string; icon: Re
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
-      className="flex size-9 items-center justify-center rounded-lg border border-border-default text-text-secondary transition-colors hover:border-brand-green-600 hover:text-brand-green-600 dark:hover:border-brand-green-400 dark:hover:text-brand-green-400 [&_svg]:size-4"
+      className="flex size-9 items-center justify-center rounded-lg border border-border-default text-text-secondary transition-colors hover:border-accent-text hover:text-accent-text [&_svg]:size-4"
     >
       {icon}
     </a>

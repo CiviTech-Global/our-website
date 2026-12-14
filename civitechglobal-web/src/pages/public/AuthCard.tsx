@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { Card } from '@/components/ui/Card';
+import { BrandMark } from '@/components/ui/BrandMark';
 
 export function AuthCard({
   title,
@@ -26,15 +27,13 @@ export function AuthCard({
       <div
         className="ct-enter w-full max-w-md"
       >
-        <Card glass className="shadow-soft-lg">
+        <Card className="p-8">
           <div className="mb-6 text-center">
-            <Link to="/" className="mb-4 inline-flex items-center gap-2 font-semibold text-text-primary">
-              <span className="flex size-9 items-center justify-center rounded-lg bg-cta-bg text-cta-fg">
-                CT
-              </span>
-              <span className="gradient-text">{t.common.brand}</span>
+            <Link to="/" className="mb-5 inline-flex flex-col items-center gap-2 text-sm font-semibold text-text-secondary">
+              <BrandMark className="size-12 object-contain" />
+              <span>{t.common.brand}</span>
             </Link>
-            <h1 className="text-xl font-semibold text-text-primary">{title}</h1>
+            <h1 className="detail-title">{title}</h1>
             <p className="mt-1 text-sm text-text-secondary">{subtitle}</p>
           </div>
           {children}

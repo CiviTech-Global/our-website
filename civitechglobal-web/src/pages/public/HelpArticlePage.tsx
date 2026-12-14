@@ -66,7 +66,7 @@ export default function HelpArticlePage() {
   if (!entry || !article || !library) {
     return (
       <div className="page-frame text-center">
-        <h1 className="text-2xl font-bold text-text-primary">{t.help.centreTitle}</h1>
+        <h1 className="detail-title">{t.help.centreTitle}</h1>
         <p className="mx-auto mt-3 max-w-md text-text-secondary">
           {entry && !readable ? t.help.staffOnly : t.help.noGuide}
         </p>
@@ -90,11 +90,11 @@ export default function HelpArticlePage() {
           <BackIcon className="size-4" aria-hidden="true" />
           {t.help.backToCentre}
         </Link>
-        <p className="mb-2 flex items-center gap-1.5 text-sm font-medium text-brand-green-600 dark:text-brand-green-400">
+        <p className="mb-2 flex items-center gap-1.5 text-sm font-medium text-accent-text">
           <Icon className="size-4" aria-hidden="true" />
           {library.collection(entry.collection)?.title}
         </p>
-        <h1 className="text-3xl font-bold text-text-primary sm:text-4xl">{article.text.title}</h1>
+        <h1 className="detail-title">{article.text.title}</h1>
         <p className="mt-3 text-lg leading-loose text-text-secondary">{article.text.summary}</p>
         {home && (
           <Link to={home} className="mt-5 inline-block">

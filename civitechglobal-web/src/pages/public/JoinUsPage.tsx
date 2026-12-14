@@ -147,10 +147,10 @@ export default function JoinUsPage() {
         <AnimatedSection>
           <Card className="text-center">
             <CheckCircle2 className="mx-auto mb-4 size-12 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
-            <h1 className="text-2xl font-bold text-text-primary">{t.join.successTitle}</h1>
+            <h1 className="detail-title">{t.join.successTitle}</h1>
             <p className="mx-auto mt-3 max-w-md text-text-secondary">{t.join.successBody}</p>
 
-            <div className="mx-auto mt-6 max-w-xs rounded-xl border border-border-default bg-surface-50 p-4">
+            <div className="mx-auto mt-6 max-w-xs aura-card aura-card--sm p-4">
               <p className="text-xs text-text-muted">{t.join.trackingCode}</p>
               <p className="ltr mt-1 text-2xl font-semibold tracking-[0.3em] text-text-primary">
                 {result.trackingCode}
@@ -203,9 +203,9 @@ export default function JoinUsPage() {
       </AnimatedSection>
 
       <AnimatedSection delay={0.05} className="mb-8">
-        <Card className="border-brand-green-600 dark:border-brand-green-400/30 bg-brand-green-500/5">
+        <Card className="border-accent-text bg-accent-soft">
           <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold text-text-primary">
-            <Info className="size-4 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
+            <Info className="size-4 text-accent-text" aria-hidden="true" />
             {t.join.processTitle}
           </h2>
           <ol className="flex flex-col gap-1.5 text-sm text-text-secondary">
@@ -220,10 +220,10 @@ export default function JoinUsPage() {
           {/* Somebody after an internship or a specific opening has a better door. */}
           <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-secondary">
             <span>{t.join.moreRoutes}</span>
-            <Link to="/volunteer" className="font-medium text-brand-green-600 hover:underline dark:text-brand-green-400">
+            <Link to="/volunteer" className="font-medium text-accent-text hover:underline">
               {t.nav.volunteer}
             </Link>
-            <Link to="/jobs" className="font-medium text-brand-green-600 hover:underline dark:text-brand-green-400">
+            <Link to="/jobs" className="font-medium text-accent-text hover:underline">
               {t.nav.jobs}
             </Link>
           </p>
@@ -307,9 +307,9 @@ export default function JoinUsPage() {
         <Section title={t.join.sectionResume} hint={t.join.resumeHint}>
           <label
             htmlFor="resume"
-            className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-border-default p-6 text-center transition-colors hover:border-brand-green-600 dark:hover:border-brand-green-400"
+            className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-border-default p-6 text-center transition-colors hover:border-accent-text"
           >
-            <FileUp className="size-6 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
+            <FileUp className="size-6 text-accent-text" aria-hidden="true" />
             <span className="text-sm font-medium text-text-primary">{t.join.chooseFile}</span>
             <span className="text-xs text-text-muted">{t.join.fileRules}</span>
             <input

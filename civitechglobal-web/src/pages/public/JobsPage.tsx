@@ -219,7 +219,7 @@ export default function JobsPage() {
 
           return (
             <li key={job.id}>
-              <Card className="transition hover:border-brand-green-600 dark:hover:border-brand-green-400">
+              <Card className="transition hover:border-accent-text">
                 <div
                   className={
                     controls.view === 'cards'
@@ -259,7 +259,7 @@ export default function JobsPage() {
                       <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm">
                         <Link
                           to={`/profiles/${job.authorProfile.username}`}
-                          className="font-medium text-brand-green-600 dark:text-brand-green-400 hover:underline"
+                          className="font-medium text-accent-text hover:underline"
                         >
                           @{job.authorProfile.username}
                         </Link>

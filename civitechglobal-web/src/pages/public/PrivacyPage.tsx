@@ -23,7 +23,7 @@ export default function PrivacyPage() {
         >
           <ShieldCheck className="size-7" />
         </div>
-        <h1 className="text-3xl font-bold text-text-primary">{policy.title}</h1>
+        <h1 className="detail-title">{policy.title}</h1>
         <p className="mt-2 text-sm text-text-tertiary">{policy.updated}</p>
         <p className="mt-4 text-lg leading-relaxed text-text-secondary">{policy.intro}</p>
       </header>
@@ -50,7 +50,7 @@ export default function PrivacyPage() {
       ))}
 
       <p>
-        <Link to="/contact" className="font-medium text-brand-green-600 dark:text-brand-green-400 hover:underline">
+        <Link to="/contact" className="font-medium text-accent-text hover:underline">
           {t.nav.contact}
         </Link>
       </p>

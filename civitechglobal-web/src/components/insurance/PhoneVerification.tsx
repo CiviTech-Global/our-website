@@ -118,7 +118,7 @@ export function PhoneVerification({ onVerified, verifiedPhone }: PhoneVerificati
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border border-border-default bg-surface-50 p-4">
+    <div className="flex flex-col gap-4 aura-card aura-card--sm p-4">
       <div className="flex items-start gap-3">
         <ShieldCheck className="mt-0.5 size-5 shrink-0 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
         <div>

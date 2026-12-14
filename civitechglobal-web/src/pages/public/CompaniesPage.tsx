@@ -130,7 +130,7 @@ export default function CompaniesPage() {
                         {where}
                       </span>
                     )}
-                    <span className="flex items-center gap-1 font-medium text-brand-green-600 dark:text-brand-green-400">
+                    <span className="flex items-center gap-1 font-medium text-accent-text">
                       <Briefcase className="size-3" aria-hidden="true" />
                       {fill(t.jobs.openJobsCount, { count: formatNumber(company.openJobs, locale) })}
                     </span>

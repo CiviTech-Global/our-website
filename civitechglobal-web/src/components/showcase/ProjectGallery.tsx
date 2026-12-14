@@ -51,7 +51,7 @@ export function ProjectGallery({ shots, title }: { shots: ProjectShot[]; title: 
             <button
               type="button"
               onClick={() => setOpen(index)}
-              className="block overflow-hidden rounded-lg border border-border-default transition hover:border-brand-green-600 dark:hover:border-brand-green-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green-500/40"
+              className="block overflow-hidden rounded-lg border border-border-default transition hover:border-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text/40"
               aria-label={t.showcase.shotOf
                 .replace('{index}', number(index + 1))
                 .replace('{total}', number(count))}

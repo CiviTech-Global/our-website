@@ -208,7 +208,7 @@ export default function CartPage() {
       </div>
 
       <form onSubmit={(event) => void handleSubmit(event)} className="mt-10 max-w-2xl">
-        <h2 className="mb-4 text-xl font-semibold text-text-primary">
+        <h2 className="mb-4 block-title">
           {t.trademaster.deliveryDetails}
         </h2>
 

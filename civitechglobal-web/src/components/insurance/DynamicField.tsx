@@ -90,8 +90,8 @@ export function DynamicField({ field, value, error, onChange, onBlur }: DynamicF
                   className={cn(
                     'inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm transition-colors',
                     isSelected
-                      ? 'border-brand-green-600 dark:border-brand-green-400 bg-brand-green-500/10 text-text-primary'
-                      : 'border-border-default text-text-secondary hover:border-brand-green-600 dark:border-brand-green-400/40',
+                      ? 'border-accent-text bg-accent-soft text-text-primary'
+                      : 'border-border-default text-text-secondary hover:border-accent-text',
                   )}
                 >
                   {isSelected && <Check className="size-3.5" aria-hidden="true" />}
@@ -105,7 +105,7 @@ export function DynamicField({ field, value, error, onChange, onBlur }: DynamicF
 
       case 'bool':
         return (
-          <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-border-default bg-surface-50 p-3.5">
+          <label className="flex cursor-pointer items-center gap-3 aura-card aura-card--sm p-3.5">
             <input
               id={id}
               type="checkbox"
@@ -114,7 +114,7 @@ export function DynamicField({ field, value, error, onChange, onBlur }: DynamicF
                 onChange(e.target.checked);
                 onBlur();
               }}
-              className="size-4 accent-brand-green-500"
+              className="size-4 accent-[var(--color-accent-text)]"
             />
             <span className="text-sm text-text-secondary">
               {locale === 'fa' ? 'بله' : 'Yes'}

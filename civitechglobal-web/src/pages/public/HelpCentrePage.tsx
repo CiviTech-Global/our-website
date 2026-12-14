@@ -80,7 +80,7 @@ export default function HelpCentrePage() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t.help.searchPlaceholder}
-            className="w-full rounded-xl border border-border-default bg-surface-50 py-3 pe-4 ps-10 text-text-primary placeholder:text-text-muted focus:border-brand-green-600 dark:border-brand-green-400 focus:outline-none dark:focus:border-brand-green-400"
+            className="w-full rounded-full border border-border-default bg-surface-50 py-3 pe-4 ps-10 text-text-primary placeholder:text-text-muted focus:border-accent-text focus:outline-none"
           />
         </label>
       </AnimatedSection>
@@ -99,7 +99,7 @@ export default function HelpCentrePage() {
               <section key={collection} aria-labelledby={`help-${collection}`}>
                 <AnimatedSection className="mb-5">
                   <h2 id={`help-${collection}`} className="flex items-center gap-2 text-xl font-semibold text-text-primary sm:text-2xl">
-                    <Icon className="size-6 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
+                    <Icon className="size-6 text-accent-text" aria-hidden="true" />
                     {text?.title ?? collection}
                   </h2>
                   {text?.description && <p className="mt-1 max-w-3xl text-text-secondary">{text.description}</p>}
@@ -109,7 +109,7 @@ export default function HelpCentrePage() {
                     <li key={entry.id}>
                       <Link
                         to={`/help/${entry.id}`}
-                        className="flex h-full flex-col gap-1.5 rounded-2xl border border-border-default bg-surface-50 p-5 transition-colors hover:border-brand-green-600 dark:border-brand-green-400/60"
+                        className="flex h-full flex-col gap-1.5 aura-card aura-card--link p-5"
                       >
                         <span className="font-semibold text-text-primary">{article.text.title}</span>
                         <span className="text-sm leading-6 text-text-secondary">{article.text.summary}</span>

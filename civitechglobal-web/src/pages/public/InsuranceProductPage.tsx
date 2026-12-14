@@ -38,7 +38,7 @@ function SubmittedPanel({ result }: { result: SubmitResult }) {
   return (
     <Card glass className="text-center">
       <CheckCircle2 className="mx-auto mb-4 size-12 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
-      <h2 className="text-xl font-semibold text-text-primary">{t.insurance.submittedTitle}</h2>
+      <h2 className="block-title">{t.insurance.submittedTitle}</h2>
       <p className="mx-auto mt-2 max-w-md text-sm text-text-secondary">
         {result.intakeMode === 'CALLBACK'
           ? t.insurance.submittedCallbackBody
@@ -172,12 +172,12 @@ export default function InsuranceProductPage() {
           <span aria-hidden="true">{product.category.emoji} </span>
           {categoryTitle}
         </p>
-        <h1 className="mt-1 text-2xl font-bold text-text-primary sm:text-3xl">{title}</h1>
+        <h1 className="detail-title mt-1">{title}</h1>
 
         <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-border-default px-3 py-1.5 text-xs text-text-secondary">
           {product.intakeMode === 'SELF_SERVE' ? (
             <>
-              <Zap className="size-3.5 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
+              <Zap className="size-3.5 text-accent-text" aria-hidden="true" />
               {t.insurance.selfServeBadge}
             </>
           ) : (
@@ -189,7 +189,7 @@ export default function InsuranceProductPage() {
         </span>
 
         {product.keyFacts.length > 0 && (
-          <dl className="mt-6 grid grid-cols-1 gap-x-8 gap-y-3 rounded-xl border border-border-default bg-surface-50 p-4 sm:grid-cols-2 lg:grid-cols-3">
+          <dl className="mt-6 grid grid-cols-1 gap-x-8 gap-y-3 aura-card aura-card--sm p-4 sm:grid-cols-2 lg:grid-cols-3">
             {product.keyFacts.map((fact) => (
               <div key={fact.label}>
                 <dt className="text-xs text-text-muted">{fact.label}</dt>
@@ -269,14 +269,14 @@ export default function InsuranceProductPage() {
             {product.claimSteps.length > 0 && (
               <Card>
                 <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-text-primary">
-                  <ListChecks className="size-4 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
+                  <ListChecks className="size-4 text-accent-text" aria-hidden="true" />
                   {t.insurance.claimSteps}
                 </h2>
                 <ol className="flex flex-col gap-3">
                   {product.claimSteps.map((step, index) => (
                     <li key={step} className="flex items-start gap-3 text-sm leading-6 text-text-secondary">
                       <span
-                        className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-green-500/10 text-xs font-medium text-brand-green-600 dark:text-brand-green-400"
+                        className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-medium text-accent-text"
                         aria-hidden="true"
                       >
                         {index + 1}
@@ -291,7 +291,7 @@ export default function InsuranceProductPage() {
             {product.requiredDocuments.length > 0 && (
               <Card>
                 <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-text-primary">
-                  <FileText className="size-4 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
+                  <FileText className="size-4 text-accent-text" aria-hidden="true" />
                   {t.insurance.requiredDocuments}
                 </h2>
                 <ul className="flex flex-col gap-2">
@@ -327,7 +327,7 @@ export default function InsuranceProductPage() {
             {product.faq.length > 0 && (
               <Card>
                 <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-text-primary">
-                  <HelpCircle className="size-4 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
+                  <HelpCircle className="size-4 text-accent-text" aria-hidden="true" />
                   {t.insurance.faq}
                 </h2>
                 <div className="flex flex-col divide-y divide-border-default">

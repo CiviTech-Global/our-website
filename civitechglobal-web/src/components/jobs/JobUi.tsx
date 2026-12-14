@@ -101,7 +101,7 @@ export function SaveJobButton({ jobId, className, withLabel = false }: { jobId: 
   const label = saved ? t.jobs.unsave : t.jobs.save;
   const style = cn(
     'inline-flex items-center gap-1.5 rounded-lg p-2 text-sm transition hover:bg-surface-muted',
-    saved ? 'text-brand-green-600 dark:text-brand-green-400' : 'text-text-secondary',
+    saved ? 'text-accent-text' : 'text-text-secondary',
     className,
   );
 
@@ -428,7 +428,7 @@ export function JobRow({
                     className={cn(
                       'inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs',
                       have
-                        ? 'border-brand-green-300 bg-brand-green-50 text-brand-green-800 dark:border-brand-green-800 dark:bg-brand-green-900/30 dark:text-brand-green-300'
+                        ? 'border-accent-text bg-accent-soft text-accent-text'
                         : 'border-border-default text-text-secondary',
                     )}
                   >
@@ -439,7 +439,7 @@ export function JobRow({
               })}
               {skills.length > 5 && <span className="text-xs text-text-tertiary">+{number(skills.length - 5)}</span>}
               {fit && fit.total > 0 && (
-                <span className="ms-1 text-xs font-medium text-brand-green-700 dark:text-brand-green-400">
+                <span className="ms-1 text-xs font-medium text-accent-text">
                   {t.jobs.skillFit.replace('{matched}', number(fit.matched)).replace('{total}', number(fit.total))}
                 </span>
               )}
@@ -482,7 +482,7 @@ export function JobRow({
             {!compact && v2 && !applied && (
               <Link
                 to={`/jobs/${job.code}#apply`}
-                className="relative z-10 ms-auto inline-flex items-center gap-1 rounded-lg bg-brand-green-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-green-700"
+                className="relative z-10 ms-auto inline-flex items-center gap-1 rounded-full bg-cta-bg px-3 py-1.5 text-xs font-semibold text-cta-fg transition hover:bg-cta-bg-hover"
               >
                 {t.jobs.applyCta}
                 <ArrowRight className="size-3 rtl:rotate-180" aria-hidden="true" />
