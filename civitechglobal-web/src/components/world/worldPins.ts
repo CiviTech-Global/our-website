@@ -48,15 +48,22 @@ export interface FrameLayout {
 
 export const FRAMES = layout.frames as Record<FrameKey, FrameLayout>;
 
-/** Pin colours, as rendered in the scene (Blender's PIN_COLORS). */
+/**
+ * Pin colours: the brand's own inks only — the emblem's copper and sea
+ * blue, and Biscay green — so the pins belong to the same picture as the
+ * logo. The names stay as the scene's, grouped onto the three inks.
+ */
+const COPPER = '#d9822b';
+const SEA = '#3a8fe0';
+const BISCAY = '#55c6a9';
 export const PIN_COLORS = {
-  orange: '#ff8a1f',
-  purple: '#b04dff',
-  green: '#3dff7a',
-  blue: '#2f7dff',
-  red: '#ff3b4e',
-  gold: '#ffc23a',
-  teal: '#19f0cf',
+  orange: COPPER,
+  gold: COPPER,
+  red: COPPER,
+  blue: SEA,
+  purple: SEA,
+  green: BISCAY,
+  teal: BISCAY,
 } as const;
 export type PinColor = keyof typeof PIN_COLORS;
 

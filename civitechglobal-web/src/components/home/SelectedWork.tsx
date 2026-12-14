@@ -5,6 +5,7 @@ import { usePublicProjects, showcaseImageSrc, type ShowcaseProject } from '@/api
 import { useLocale } from '@/i18n/LocaleProvider';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
 import { SpotlightCard } from '@/components/ui/SpotlightCard';
+import { SectionHead } from '@/components/ui/SectionHead';
 
 /**
  * Selected work: featured showcase projects from the API — the page's one
@@ -116,13 +117,7 @@ export function SelectedWork() {
   return (
     <section ref={sectionRef} id="work" className="scroll-mt-24 py-16 lg:py-24">
       <div data-work-stage>
-        <AnimatedSection className="mb-10">
-          <p className="eyebrow">{t.home.workEyebrow}</p>
-          <h2 className="mt-3 font-display text-3xl font-extrabold text-text-primary sm:text-4xl">
-            {t.home.workTitle}
-          </h2>
-          <p className="mt-3 max-w-2xl text-text-secondary">{t.home.workSubtitle}</p>
-        </AnimatedSection>
+        <SectionHead eyebrow={t.home.workEyebrow} title={t.home.workTitle} subtitle={t.home.workSubtitle} className="mb-10" />
 
         <div data-work-viewport className="work-viewport">
           <div
@@ -160,7 +155,7 @@ export function SelectedWork() {
 function WorkCard({ project }: { project: ShowcaseProject }) {
   const cover = showcaseImageSrc(project.coverUrl);
   return (
-    <SpotlightCard as="article" className="group flex h-full flex-col overflow-hidden rounded-[2rem] border border-border-default bg-surface-50 shadow-soft transition-transform duration-(--dur-feedback) hover:-translate-y-1 motion-reduce:transform-none dark:bg-surface-100">
+    <SpotlightCard as="article" className="aura-card aura-lift group flex h-full flex-col overflow-hidden">
       {cover ? (
         <img
           src={cover}

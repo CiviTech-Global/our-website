@@ -60,9 +60,9 @@ export function TrustBar() {
             {stats.map((stat) => (
               <div
                 key={stat.label}
-                className="glass flex flex-col items-center rounded-[1.75rem] px-6 py-7 text-center shadow-soft"
+                className="aura-card flex flex-col items-center px-6 py-7 text-center"
               >
-                <dd className="font-display text-5xl font-bold tabular-nums text-brand-green-600 dark:text-brand-green-300">
+                <dd className="font-display text-5xl font-semibold tabular-nums tracking-tight text-brand-lapis-600 dark:text-accent-text">
                   {digits(stat.value)}
                 </dd>
                 <dt className="mt-2 text-sm font-medium text-text-secondary">{stat.label}</dt>

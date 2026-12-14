@@ -1,15 +1,13 @@
 import { useLocale } from '@/i18n/LocaleProvider';
 import { toPersianDigits } from '@/i18n/utils';
-import { displayHeadingClass } from '@/lib/i18nType';
-import { cn } from '@/lib/utils';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
+import { SectionHead } from '@/components/ui/SectionHead';
 
 /**
- * How we work: four stages on one track. On desktop the track is a hairline
- * across the top of the four columns, each stage a numbered node on it; on
- * small screens the track becomes a vertical rule down the start edge. Pure
- * CSS layout, no scroll listener, so the order and the copy are the same in
- * the prerendered HTML and under reduced motion.
+ * How we work: four stages as four floating cards on one track. On desktop a
+ * dashed hairline runs behind the row through each card's number tile; on
+ * small screens the cards stack. Pure CSS layout, so the order and the copy
+ * are the same in the prerendered HTML and under reduced motion.
  */
 export function ProcessTimeline() {
   const { t, locale } = useLocale();
@@ -23,27 +21,21 @@ export function ProcessTimeline() {
 
   return (
     <section id="process" className="scroll-mt-24 py-16 lg:py-24">
-      <AnimatedSection className="mb-14 max-w-2xl">
-        <p className="eyebrow">{t.home.processEyebrow}</p>
-        <h2 className={cn('mt-3 font-display text-text-primary', displayHeadingClass(locale))}>
-          {t.home.processTitle}
-        </h2>
-        <p className="mt-3 text-text-secondary">{t.home.processSubtitle}</p>
-      </AnimatedSection>
+      <SectionHead eyebrow={t.home.processEyebrow} title={t.home.processTitle} subtitle={t.home.processSubtitle} />
 
-      <ol className="relative grid gap-10 ps-12 lg:grid-cols-4 lg:gap-8 lg:ps-0">
+      <ol className="relative grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <span
           aria-hidden="true"
-          className="absolute start-5 top-2 bottom-2 w-px bg-border-default lg:inset-x-0 lg:bottom-auto lg:top-7 lg:h-px lg:w-auto"
+          className="absolute inset-x-[12%] top-[3.1rem] hidden border-t border-dashed border-border-strong lg:block"
         />
         {steps.map((step, i) => (
           <li key={step.title} className="relative">
-            <AnimatedSection delay={i * 0.06}>
-              <span className="absolute -start-12 top-0 flex size-10 items-center justify-center rounded-full border border-brand-green-400 bg-surface-50 font-display text-sm font-bold tabular-nums text-brand-green-700 lg:static lg:mb-6 lg:size-14 lg:text-base dark:bg-surface-100 dark:text-brand-green-300">
-                {digits(i + 1)}
-              </span>
-              <h3 className="text-lg font-bold text-text-primary">{step.title}</h3>
-              <p className="mt-2 text-sm leading-7 text-text-secondary">{step.desc}</p>
+            <AnimatedSection delay={i * 0.06} className="h-full">
+              <div className="aura-card flex h-full flex-col items-center px-6 pb-7 pt-6 text-center">
+                <span className="aura-tile font-display text-base font-bold tabular-nums">{digits(i + 1)}</span>
+                <h3 className="mt-5 text-lg font-semibold text-text-primary">{step.title}</h3>
+                <p className="mt-2 text-sm leading-7 text-text-secondary">{step.desc}</p>
+              </div>
             </AnimatedSection>
           </li>
         ))}

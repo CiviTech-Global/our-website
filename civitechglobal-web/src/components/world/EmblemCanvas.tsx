@@ -59,17 +59,17 @@ const FACE_VERTEX = /* glsl */ `
   }
 `;
 
-// The face carries the gradient logo's own colours, left to right: earth
-// brown on the globe, through slate, to the griffin's deep sea blue. The
+// The face carries the gradient logo's two inks at full strength, left to
+// right: copper on the globe, sea blue on the griffin, with a short crossing. The
 // stops are the logo file's colours as the lit sculpture shows them in the
 // rendered scene, so the live emblem and the rendered still are one object.
 // A faint band of light now and then crosses it, like a passing reflection.
 const EMBLEM_STOPS: readonly (readonly [number, string])[] = [
-  [0.0, '#95633b'],
-  [0.2, '#896f63'],
-  [0.36, '#7a7f8b'],
-  [0.52, '#5784a7'],
-  [1.0, '#5e9ec6'],
+  [0.0, '#c2742f'],
+  [0.3, '#b76932'],
+  [0.42, '#a8643e'],
+  [0.54, '#4c86c0'],
+  [1.0, '#64a0d4'],
 ];
 const FACE_FRAGMENT = /* glsl */ `
   uniform float uTime;

@@ -1,12 +1,13 @@
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { ArrowLeft, ArrowRight, Briefcase, FolderKanban, ShieldCheck, Store } from 'lucide-react';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { displayHeadingClass, bodyClass } from '@/lib/i18nType';
 import { CANONICAL_ORIGIN, SITE_NAME, useDocumentTitle } from '@/lib/documentTitle';
 import { faqPageSchema, organizationSchema, websiteSchema } from '@/lib/structuredData';
 import { LOCALE_TAGS } from '@/i18n/locales';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
 import { SpotlightCard } from '@/components/ui/SpotlightCard';
+import { SectionHead } from '@/components/ui/SectionHead';
 import { BandCta } from '@/components/marketing/BandCta';
 import { cn } from '@/lib/utils';
 import { WorldHero } from '@/components/world/WorldHero';
@@ -119,13 +120,7 @@ function Packages() {
 
   return (
     <section id="packages" className="scroll-mt-24 py-16 lg:py-24">
-      <AnimatedSection className="mb-12 max-w-2xl">
-        <p className="eyebrow">{t.home.packagesEyebrow}</p>
-        <h2 className={cn('mt-3 font-display text-text-primary', displayHeadingClass(locale))}>
-          {t.home.packagesTitle}
-        </h2>
-        <p className="mt-3 text-text-secondary">{t.home.packagesSubtitle}</p>
-      </AnimatedSection>
+      <SectionHead eyebrow={t.home.packagesEyebrow} title={t.home.packagesTitle} subtitle={t.home.packagesSubtitle} />
 
       <div className="grid gap-6 lg:grid-cols-3">
         {packages.map((pkg, i) => {
@@ -133,22 +128,23 @@ function Packages() {
           return (
             <AnimatedSection key={pkg.slug} delay={i * 0.06} className="h-full">
               <article
-                className={cn(
-                  'relative flex h-full flex-col rounded-[2rem] border p-7 sm:p-8',
-                  featured
-                    ? 'border-brand-green-400 bg-surface-50 shadow-soft-lg ring-1 ring-brand-green-400/40 dark:bg-surface-100'
-                    : 'border-border-default bg-surface-50 shadow-soft dark:bg-surface-100'
-                )}
+                className={cn('aura-card relative flex h-full flex-col p-7 sm:p-8', featured && 'aura-featured')}
               >
                 {featured && (
                   <span className="bagh-chip absolute -top-3 start-7 text-xs">{t.home.pkgPopular}</span>
                 )}
-                <p className="text-sm font-semibold text-brand-green-700 dark:text-brand-green-300">{pkg.meta}</p>
-                <h3 className="mt-3 font-display text-2xl font-bold text-text-primary">{pkg.title}</h3>
-                <p className="mt-3 flex-1 text-sm leading-7 text-text-secondary">{pkg.desc}</p>
+                <p className={cn('text-sm font-semibold', featured ? 'text-white/85 dark:text-accent-text' : 'text-brand-lapis-600 dark:text-accent-text')}>
+                  {pkg.meta}
+                </p>
+                <h3 className={cn('mt-3 font-display text-2xl font-semibold', featured ? 'text-white dark:text-text-primary' : 'text-text-primary')}>
+                  {pkg.title}
+                </h3>
+                <p className={cn('mt-3 flex-1 text-sm leading-7', featured ? 'text-white/85 dark:text-text-secondary' : 'text-text-secondary')}>
+                  {pkg.desc}
+                </p>
                 <Link
                   to={`/start-project?package=${pkg.slug}`}
-                  className={cn(featured ? 'primary-pill' : 'glass-pill', 'mt-7 justify-center')}
+                  className={cn(featured ? 'aura-invert-pill' : 'glass-pill', 'mt-7 justify-center')}
                 >
                   {t.home.packagesCta}
                   <ArrowIcon className="size-4 rtl:-scale-x-100" aria-hidden="true" />
@@ -185,31 +181,17 @@ function Ecosystem() {
   ];
   return (
     <section className="py-16 lg:py-24">
-      <AnimatedSection className="mb-12 text-center">
-        <p className="eyebrow justify-center">{t.home.ecosystemEyebrow}</p>
-        <h2 className={cn('mx-auto mt-3 max-w-2xl font-display text-text-primary', displayHeadingClass(locale))}>
-          {t.home.ecosystemTitle}
-        </h2>
-        <p className={cn('mx-auto mt-3 max-w-2xl text-text-secondary', bodyClass(locale))}>
-          {t.home.ecosystemBody}
-        </p>
-      </AnimatedSection>
+      <SectionHead eyebrow={t.home.ecosystemEyebrow} title={t.home.ecosystemTitle} subtitle={t.home.ecosystemBody} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {tiles.map((tile, i) => (
           <AnimatedSection key={tile.to} delay={i * 0.05}>
             <SpotlightCard
               color={tile.accent}
-              className="glass ct-lift flex h-full flex-col items-center gap-3 rounded-3xl px-4 py-8 text-center shadow-soft"
+              className="aura-card aura-lift flex h-full flex-col items-center gap-3 px-4 py-8 text-center"
             >
               <Link to={tile.to} className="group flex flex-col items-center gap-3">
-                <span
-                  className="flex size-12 items-center justify-center rounded-xl"
-                  style={{
-                    color: tile.accent,
-                    backgroundColor: `color-mix(in oklch, ${tile.accent} 12%, transparent)`,
-                  }}
-                >
-                  <tile.icon className="size-6" aria-hidden="true" />
+                <span className="aura-tile" style={{ '--tile': tile.accent, '--tile-dark': tile.accent } as CSSProperties}>
+                  <tile.icon aria-hidden="true" />
                 </span>
                 <span className="text-sm font-bold text-text-primary">{tile.title}</span>
                 <ArrowIcon

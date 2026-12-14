@@ -1,8 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { displayHeadingClass } from '@/lib/i18nType';
-import { cn } from '@/lib/utils';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
+import { SectionHead } from '@/components/ui/SectionHead';
 
 /**
  * The FAQ: the six objections every prospective client raises, as native
@@ -13,25 +12,25 @@ import { AnimatedSection } from '@/components/ui/AnimatedSection';
  * feeds the FAQPage JSON-LD on the home route (see HomePage).
  */
 export function HomeFaq() {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
   return (
     <section id="faq" className="scroll-mt-24 py-16 lg:py-24">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
-        <AnimatedSection className="lg:sticky lg:top-28 lg:self-start">
-          <p className="eyebrow">{t.home.faqEyebrow}</p>
-          <h2 className={cn('mt-3 font-display text-text-primary', displayHeadingClass(locale))}>
-            {t.home.faqTitle}
-          </h2>
-        </AnimatedSection>
+        <SectionHead
+          align="start"
+          eyebrow={t.home.faqEyebrow}
+          title={t.home.faqTitle}
+          className="mb-0 lg:sticky lg:top-28 lg:self-start"
+        />
 
         <div className="space-y-3">
           {t.home.faq.map((item, i) => (
             <AnimatedSection key={item.q} delay={i * 0.05}>
-              <details className="faq-item group rounded-2xl border border-border-default bg-surface-50 shadow-soft">
+              <details className="faq-item aura-card group !rounded-2xl">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 text-sm font-bold text-text-primary [&::-webkit-details-marker]:hidden sm:text-base">
                   {item.q}
                   <ChevronDown
-                    className="size-5 shrink-0 text-brand-green-600 transition-transform group-open:rotate-180 dark:text-brand-green-300"
+                    className="size-5 shrink-0 text-brand-lapis-600 transition-transform group-open:rotate-180 dark:text-accent-text"
                     aria-hidden="true"
                   />
                 </summary>

@@ -44,12 +44,12 @@ export function WorldHero() {
               <span className="world-copy__dot" aria-hidden="true" />
               {t.common.brand}
             </p>
-            <p className="mt-3 text-sm font-semibold text-sky-200/90">{t.home.heroEyebrow}</p>
+            <p className="mt-3 text-sm font-semibold text-[#9ccdf5]">{t.home.heroEyebrow}</p>
             <KineticWords
               text={t.home.heroTitle}
               className={cn('mt-3 font-display font-bold text-white', displayHeroClass(locale))}
             />
-            <p className={cn('mt-4 text-[0.95rem] text-slate-200/90', bodyClass(locale))}>{t.home.heroSubtitle}</p>
+            <p className={cn('mt-4 text-[0.95rem] text-[#dbe4f0]', bodyClass(locale))}>{t.home.heroSubtitle}</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Magnetic>
                 <Link to="/start-project" className="primary-pill">
@@ -61,19 +61,22 @@ export function WorldHero() {
                 {t.home.heroCtaSecondary}
               </Link>
             </div>
-            <p className="mt-6 hidden items-center gap-2 text-xs text-sky-100/75 sm:flex">
-              <MapPin className="size-3.5 text-amber-300" aria-hidden="true" />
-              {t.home.world.hint}
-            </p>
+            {/* The panel's foot: how to use the scene, and the way on down the
+                page — part of the panel, not a control floating in the sky. */}
+            <div className="world-copy__foot">
+              <p className="world-copy__hint">
+                <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+                {t.home.world.hint}
+              </p>
+              <a href="#services" className="world-cue">
+                {t.home.scrollCue}
+                <span className="world-cue__ring" aria-hidden="true">
+                  <ChevronDown className="size-4" />
+                </span>
+              </a>
+            </div>
           </div>
         </div>
-
-        <a href="#services" className="world-cue">
-          <span className="world-cue__ring">
-            <ChevronDown className="size-5" aria-hidden="true" />
-          </span>
-          <span className="sr-only sm:not-sr-only">{t.home.scrollCue}</span>
-        </a>
       </section>
 
       {/* The three commitments, riding up over the stage's lower edge. */}

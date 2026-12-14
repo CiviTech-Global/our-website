@@ -2189,6 +2189,23 @@ html[data-motion='paused'] .page-turn {
 .world-emblem {
   position: absolute;
 }
+/* A soft night halo behind the sculpture: it darkens the lit towers right
+   behind it, so the emblem reads on its own ground instead of among the
+   windows. */
+.world-emblem::before {
+  content: '';
+  position: absolute;
+  inset: -18% -22%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(3 7 20 / 0.78) 0%, rgb(3 7 20 / 0.5) 55%, transparent 100%);
+  pointer-events: none;
+}
+/* The glow: copper close in, sea blue further out — the logo's two inks. */
+.world-emblem__still,
+.world-emblem__live {
+  filter: drop-shadow(0 0 3px rgb(217 130 43 / 0.55)) drop-shadow(0 0 18px rgb(58 143 224 / 0.55))
+    drop-shadow(0 0 42px rgb(58 143 224 / 0.3));
+}
 .world-emblem__still,
 .world-emblem__live {
   position: absolute;
@@ -2499,39 +2516,66 @@ button.world-pin__bulb:focus-visible {
   border-color: rgb(255 255 255 / 0.45);
 }
 
-.world-cue {
-  position: absolute;
-  z-index: 10;
-  left: 50%;
-  bottom: 5rem;
-  translate: -50% 0;
-  /* On landscape screens it stands under the copy panel, at the start side,
-     clear of the plaza pins in the middle. */
-  @media (min-width: 768px) and (min-aspect-ratio: 1/1) {
-    left: auto;
-    inset-inline-start: max(2rem, calc((100% - 88rem) / 2 + 2rem));
-    translate: none;
-  }
+/* The panel's foot: a hairline, the scene hint at the start, the way on
+   down the page at the end. */
+.world-copy__foot {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  font-size: 0.85rem;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+}
+.world-copy__hint {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: #c6d3e4;
+}
+.world-copy__hint svg {
+  color: #e8a15a;
+}
+@media (min-width: 640px) {
+  .world-copy__hint {
+    display: flex;
+  }
+}
+.world-cue {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.6rem;
+  margin-inline-start: auto;
+  font-size: 0.8125rem;
   font-weight: 600;
-  color: rgb(226 236 255 / 0.85);
+  color: #e6eefa;
+  border-radius: 999px;
+}
+.world-cue:hover .world-cue__ring {
+  background: rgb(255 255 255 / 0.16);
+}
+.world-cue:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
 }
 .world-cue__ring {
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2rem;
+  height: 2rem;
   border-radius: 50%;
   border: 1px solid rgb(255 255 255 / 0.3);
   background: rgb(255 255 255 / 0.06);
+  transition: background-color 0.2s ease;
+}
+.world-cue__ring svg {
   animation: world-cue 2.2s ease-in-out infinite;
 }
 @keyframes world-cue {
   50% {
-    translate: 0 4px;
+    translate: 0 3px;
   }
 }
 
@@ -2639,4 +2683,175 @@ button.world-pin__bulb:focus-visible {
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 0.5rem;
+}
+
+/* ---- The aura kit (home sections and every marketing page) -------------
+   After the design samples: centred section heads under a pill label,
+   white floating cards with a soft diffuse drop, raised white icon tiles,
+   halftone dot panels. Light by day, slate cards at night. */
+.section-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 3rem;
+  text-align: center;
+}
+.section-head--start {
+  align-items: flex-start;
+  text-align: start;
+}
+.section-head .page-lede {
+  margin-inline: auto;
+}
+.section-head--start .page-lede {
+  margin-inline: 0;
+}
+.section-title {
+  max-width: 44rem;
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-size: clamp(1.85rem, 1.3rem + 1.8vw, 2.85rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+  text-wrap: balance;
+}
+:lang(fa) .section-title {
+  line-height: 1.45;
+}
+
+.aura-card {
+  border-radius: 2rem;
+  background: var(--color-surface-50);
+  border: 1px solid var(--color-border-default);
+  box-shadow: 0 1px 2px oklch(24% 0.012 260 / 0.04), 0 18px 40px -22px oklch(24% 0.012 260 / 0.28);
+}
+.dark .aura-card {
+  box-shadow: 0 1px 2px oklch(0% 0 0 / 0.4), 0 18px 40px -22px oklch(0% 0 0 / 0.7);
+}
+.aura-lift {
+  transition:
+    translate var(--duration-moderate) var(--ease-glide),
+    box-shadow var(--duration-moderate) var(--ease-glide);
+}
+.aura-lift:hover {
+  translate: 0 -4px;
+  box-shadow: 0 2px 4px oklch(24% 0.012 260 / 0.05), 0 28px 50px -24px oklch(24% 0.012 260 / 0.38);
+}
+@media (prefers-reduced-motion: reduce) {
+  .aura-lift:hover {
+    translate: none;
+  }
+}
+
+/* A halftone panel: the dotted paper inside a card or a closing panel. */
+.aura-dots {
+  background-color: var(--color-ground);
+  background-image: radial-gradient(circle, color-mix(in oklch, var(--color-surface-950) 12%, transparent) 0.8px, transparent 1.1px);
+  background-size: 8px 8px;
+}
+.dark .aura-dots {
+  background-image: radial-gradient(circle, oklch(100% 0 0 / 0.1) 0.8px, transparent 1.1px);
+}
+
+/* The raised white icon tile (the samples' app-icon squircles). The icon
+   takes --tile; by default Luminous Blue (10.4:1 on white). */
+.aura-tile {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 1rem;
+  color: var(--tile, var(--color-brand-lapis-600));
+  background: linear-gradient(180deg, #fff, #f2f4f7);
+  border: 1px solid var(--color-border-subtle);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 2px 4px oklch(24% 0.012 260 / 0.06),
+    0 12px 24px -12px oklch(24% 0.012 260 / 0.4);
+}
+.aura-tile svg {
+  width: 45%;
+  height: 45%;
+}
+.aura-tile--lg {
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 1.5rem;
+}
+.dark .aura-tile {
+  color: var(--tile-dark, var(--color-accent-text));
+  background: linear-gradient(180deg, var(--color-surface-100), var(--color-surface-50));
+  box-shadow:
+    inset 0 1px 0 oklch(100% 0 0 / 0.08),
+    0 12px 24px -12px oklch(0% 0 0 / 0.7);
+}
+
+/* Hairline chips (the industries strip). */
+.aura-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4rem 1.1rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+  background: var(--color-surface-50);
+  border: 1px solid var(--color-border-default);
+}
+
+/* The night hero hands over to the light page: its last stretch fades into
+   the page ground, under the commitments card that rides over the edge. */
+.world-hero::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 1;
+  height: 7rem;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--color-ground));
+}
+
+/* The featured plan: the samples' filled blue card. White text on Luminous
+   Blue is 10.4:1; at night the slate card keeps its accent edge instead. */
+.aura-featured {
+  color: #fff;
+  background: linear-gradient(160deg, #2447c9 0%, var(--color-brand-lapis-600) 70%);
+  border-color: transparent;
+  box-shadow: 0 30px 60px -28px oklch(35% 0.14 265 / 0.7);
+}
+.dark .aura-featured {
+  color: var(--color-text-primary);
+  background: var(--color-surface-100);
+  border: 1px solid var(--color-accent-text);
+}
+
+/* The pill on the featured (blue) plan: white with blue type, 10.4:1. */
+.aura-invert-pill {
+  display: inline-flex;
+  min-height: 3.25rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.75rem;
+  border-radius: 999px;
+  font-weight: 600;
+  color: var(--color-brand-lapis-600);
+  background: #fff;
+  box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.45);
+  transition: translate var(--duration-moderate) var(--ease-glide);
+}
+.aura-invert-pill:hover {
+  translate: 0 -2px;
+}
+.aura-invert-pill:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.dark .aura-invert-pill {
+  color: var(--color-surface-950);
+  background: var(--color-accent-text);
 }

@@ -30,7 +30,7 @@ export function IndustryMarquee() {
           {[...industries, ...industries].map((industry, i) => (
             <span
               key={`${industry}-${i}`}
-              className="bagh-chip whitespace-nowrap !px-5 !py-1.5 text-sm"
+              className="aura-chip"
             >
               {industry}
             </span>
