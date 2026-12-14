@@ -6,7 +6,7 @@
  "date": "2026-09-24",
  "dateLabel": "September 2026",
  "faqHeading": "Häufige Fragen zu diesen Bereichen",
- "readingMinutes": 3,
+ "readingMinutes": 4,
  "blocks": [
   {
    "kind": "p",
@@ -74,7 +74,7 @@
   },
   {
    "kind": "p",
-   "text": "Auf der [Projektbörse](/projects) beschreiben Auftraggeber Arbeit und Freelancer geben Angebote ab. Dieselbe Regel gilt: Projekte werden geprüft, beide Seiten sind verifiziert."
+   "text": "Auf der [Projektbörse](/projects) beschreiben Auftraggeber Arbeit und Freelancer geben Angebote ab. Projekte werden geprüft, bevor sie erscheinen, und ein Angebot zu senden braucht eine Identitätsprüfung — ein Projekt auszuschreiben nicht."
   },
   {
    "kind": "p",
@@ -86,7 +86,7 @@
   },
   {
    "kind": "p",
-   "text": "Alle vier teilen zwei Dinge: **Prüfung vor Veröffentlichung** und **Verifizierung vor Teilnahme**."
+   "text": "Alle vier teilen zwei Dinge: **Prüfung vor Veröffentlichung** und eine **Identitätsprüfung für jeden, der verkauft, eine Stelle ausschreibt oder ein Angebot abgibt**."
   },
   {
    "kind": "p",
@@ -127,11 +127,11 @@
   },
   {
    "kind": "h3",
-   "text": "Warum muss ich meine Identität bestätigen?"
+   "text": "Wann muss ich meine Identität bestätigen?"
   },
   {
    "kind": "p",
-   "text": "Damit die andere Seite weiß, mit wem sie es zu tun hat. Die Regel gilt für alle gleich."
+   "text": "Nur wenn Sie verkaufen: einen Laden eröffnen, ein Buch oder Produkt einstellen, eine Stelle ausschreiben oder ein Angebot abgeben. Sich bewerben, ein Projekt auszuschreiben und Kaufen verlangen nichts — die Prüfung schützt Käufer, und Käufer werden nie geprüft."
   },
   {
    "kind": "h3",
@@ -160,8 +160,8 @@
    "answer": "Weil sie zuerst geprüft wird. Genau das macht die übrigen Anzeigen lesenswert."
   },
   {
-   "question": "Warum muss ich meine Identität bestätigen?",
-   "answer": "Damit die andere Seite weiß, mit wem sie es zu tun hat. Die Regel gilt für alle gleich."
+   "question": "Wann muss ich meine Identität bestätigen?",
+   "answer": "Nur wenn Sie verkaufen: einen Laden eröffnen, ein Buch oder Produkt einstellen, eine Stelle ausschreiben oder ein Angebot abgeben. Sich bewerben, ein Projekt auszuschreiben und Kaufen verlangen nichts — die Prüfung schützt Käufer, und Käufer werden nie geprüft."
   },
   {
    "question": "Wie läuft eine Beratungsanfrage?",

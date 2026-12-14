@@ -10,13 +10,18 @@ import { isValidNationalId, normalizeIranMobile } from '../utils/persian.js';
 import { removeFile, storeFiles, type IncomingFile } from './attachment.service.js';
 
 /**
- * Knowing who somebody is, before they can trade on the marketplace.
+ * Knowing who somebody is, before they are allowed to sell.
  *
- * Nobody posts a job, posts a project, applies or bids until a person on this
- * side has looked at their documents and said yes. That is the whole point of
- * the module: a board where anyone can post anything is worth nothing to the
- * people reading it, and the cost of the check falls on us once per account
- * rather than on every reader every time.
+ * Verification gates exactly one thing: putting something up for sale.
+ * Opening a shop, listing a product, a service or a book offer, posting a
+ * job vacancy, bidding on work and selling consulting all require an admin
+ * to have looked at the documents and said yes — those are the acts a buyer
+ * has to be able to trust.
+ *
+ * Everything else is free of it and must stay free of it: buying, applying
+ * for a job, posting a project, signing an NDA, browsing the directory.
+ * Those never prompt, nag or interrupt on verification, and no caller may
+ * add this check back for them.
  *
  * One row per account. Identity is not per-listing — verifying the same person
  * twice tells a reviewer nothing new and doubles the queue.
@@ -181,11 +186,15 @@ export async function getOwnVerification(userId: string) {
 }
 
 /**
- * The gate every marketplace action runs through.
+ * The gate every selling action runs through — and only those.
+ *
+ * Callers on the buying, applying, project-posting or NDA side must not use
+ * it: identity is asked of sellers, job posters and bidders, never of the
+ * people on the other side of a transaction.
  *
  * Thrown rather than returned as a boolean so a caller cannot forget to check
  * it, and phrased so the answer tells somebody what to do next rather than
- * simply refusing.
+ * simply refusing — and names the acts it actually unlocks.
  */
 export async function assertVerified(userId: string): Promise<void> {
   const [record, user] = await Promise.all([
@@ -200,10 +209,10 @@ export async function assertVerified(userId: string): Promise<void> {
 
   const message =
     record?.status === 'PENDING'
-      ? 'حساب شما در حال بررسی است. پس از تأیید می‌توانید آگهی ثبت کنید یا پیشنهاد بدهید.'
+      ? 'حساب شما در حال بررسی است. پس از تأیید می‌توانید بفروشید، آگهی شغلی ثبت کنید یا پیشنهاد بدهید.'
       : record?.status === 'REJECTED'
         ? 'احراز هویت شما تأیید نشد. لطفاً از پروفایل خود دوباره اقدام کنید.'
-        : 'برای این کار ابتدا باید احراز هویت خود را از پروفایل تکمیل کنید.';
+        : 'برای فروش، ثبت آگهی شغلی یا پیشنهاد دادن، ابتدا باید احراز هویت خود را از پروفایل تکمیل کنید.';
 
   throw new AppError(message, 403);
 }

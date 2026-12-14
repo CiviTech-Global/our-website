@@ -38,9 +38,10 @@ export const openApiDocument = {
     {
       name: 'Marketplace',
       description:
-        'The public job and freelance boards. Approved, open listings only; posting, ' +
-        'applying and bidding all require a session and an approved verification, and are ' +
-        'therefore not part of this document.',
+        'The public job and freelance boards. Approved, open listings only; every path ' +
+        'here reads. Writes need a session, and identity verification only for selling ' +
+        'acts (posting a job, bidding) — never for applying or posting a project — so ' +
+        'they are not part of this document.',
     },
   ],
   paths: {
@@ -141,7 +142,8 @@ export const openApiDocument = {
         summary: 'A public profile, by username',
         description:
           'What an account that chose a username shows the world: handle, headline, ' +
-          'verification state, reputation, public listings and received reviews. No email, ' +
+          'verification state (a trust badge only — verification never gates reading, ' +
+          'applying or buying), reputation, public listings and received reviews. No email, ' +
           'phone or real name, and paused accounts are not here. 404 otherwise. ' +
           'Cache-Control: public, max-age=120, stale-while-revalidate=600.',
         parameters: [

@@ -679,7 +679,7 @@ export interface OrderInput {
 
 /** A buyer asks for a package. The seller answers; nothing is charged. */
 export async function placeOrder(buyerId: string, serviceId: string, input: OrderInput) {
-  await assertVerified(buyerId);
+  // Buying is not selling: no identity check here, only the staff pause.
   await assertMarketplaceAllowed(buyerId);
 
   const service = await prisma.service.findFirst({

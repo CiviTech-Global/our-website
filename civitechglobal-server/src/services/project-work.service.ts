@@ -4,7 +4,7 @@ import { AppError } from '../middleware/errorHandler.js';
 import { toPage } from '../utils/page.js';
 import { PUBLIC_LISTING_WHERE } from './moderation.js';
 import { notifySafely } from './notifications.service.js';
-import { assertMarketplaceAllowed, assertVerified } from './verification.service.js';
+import { assertMarketplaceAllowed } from './verification.service.js';
 import { authorProfileSummary, authorProfileSummaries } from './profile.service.js';
 import { skillMatch } from './job-seeker.service.js';
 import { workCategoryScope } from './work-taxonomy.service.js';
@@ -141,7 +141,7 @@ export async function signNda(userId: string, projectId: string, signedName: str
   if (!project.nda) throw new AppError('این پروژه توافق‌نامهٔ عدم افشا ندارد.', 400);
   if (project.authorId === userId) throw new AppError('نیازی به امضای پروژهٔ خودتان نیست.', 400);
 
-  await assertVerified(userId);
+  // Signing an NDA is part of taking work on, not selling anything.
   return prisma.projectNdaSignature.upsert({
     where: { projectId_userId: { projectId, userId } },
     create: { projectId, userId, signedName },

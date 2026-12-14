@@ -1016,7 +1016,7 @@
     ],
     [
      "Başvurun",
-     "CV göndermek için giriş yapın ve kimlik doğrulamasını tamamlayın; başvuru doğrudan işverene ulaşır."
+     "CV göndermek için giriş yapmanız yeterli; başvurmak için kimlik doğrulaması gerekmez ve başvuru doğrudan işverene ulaşır."
     ]
    ],
    "points": [
@@ -1057,8 +1057,8 @@
      "Giriş yapın, kimlik doğrulamasını tamamlayın, panelinizde İlanlarım altında bir ilan oluşturup incelemeye gönderin."
     ],
     [
-     "Başvurmak için neden kimlik doğrulamam gerekiyor?",
-     "İşverenin gerçek bir kişiyle muhatap olduğunu bilmesi için; işverenlerin doğrulanmasıyla aynı neden."
+     "Başvurmak için kimlik doğrulamam gerekiyor mu?",
+     "Hayır. Başvurmak herkese açık; kimlik doğrulaması ilan veren işverenlerden istenir."
     ],
     [
      "Bunun CV gönderin sayfasından farkı nedir?",
@@ -1086,8 +1086,8 @@
      "“Bu pozisyona ne kadar uygunsunuz?” bölümü sahip olduğunuz ve öğrenmeye değer becerileri gösterir."
     ],
     [
-     "Giriş yapın ve doğrulayın",
-     "Başvuru formu, giriş yaptığınızda ve kimliğiniz doğrulandığında açılır."
+     "Giriş yapın ve başvurun",
+     "Başvuru formu giriş yaptığınızda açılır; kimlik doğrulaması gerekmez."
     ],
     [
      "CV’nizi gönderin",
@@ -1122,7 +1122,7 @@
     "jobs": "Tüm ilanlara dönün.",
     "companies": "İlanın arkasındaki şirketin sayfası.",
     "my-applications": "Gönderdiğiniz başvuruları izleyin.",
-    "verification": "Başvurmadan önce gereken kimlik doğrulaması."
+    "verification": "İlan vermeden önce işverenlerin gereksinimi olan kimlik doğrulaması."
    }
   },
   "companies": {
@@ -1146,7 +1146,7 @@
    "faqs": [
     [
      "Nasıl şirket sayfası oluştururum?",
-     "Panelinizde Şirket sayfası bölümüne gidin. Önce kimliğiniz doğrulanmış olmalıdır."
+     "Panelinizde Şirket sayfası bölümüne gidin; form doğrudan açılır."
     ],
     [
      "Bir şirket sayfası neden gizlendi?",
@@ -1160,8 +1160,8 @@
   },
   "projects": {
    "title": "Serbest projeler",
-   "summary": "Doğrulanmış işverenlerden sabit fiyatlı ve saatlik projeler: bir proje bulun, teklif gönderin ve işi yürütün.",
-   "intro": "İşverenler burada proje yayınlar, serbest çalışanlar teklif gönderir. Her proje yayımlanmadan önce incelenir ve sabit fiyatlı ya da saatlik olabilir. Projelere herkes göz atabilir; ancak proje yayınlamak veya teklif göndermek için giriş yapmanız ve kimlik doğrulamasını tamamlamanız gerekir. Ödeme site üzerinden yapılmaz; işveren ve serbest çalışan bunu doğrudan kendi aralarında ayarlar.",
+   "summary": "İşverenlerden sabit fiyatlı ve saatlik projeler: bir proje bulun, teklif gönderin ve işi yürütün.",
+   "intro": "İşverenler burada proje yayınlar, serbest çalışanlar teklif gönderir. Her proje yayımlanmadan önce incelenir ve sabit fiyatlı ya da saatlik olabilir. Projelere herkes göz atabilir; proje yayınlamak için yalnızca hesap yeterlidir, teklif göndermek için ayrıca kimlik doğrulaması gerekir. Ödeme site üzerinden yapılmaz; işveren ve serbest çalışan bunu doğrudan kendi aralarında ayarlar.",
    "steps": [
     [
      "Bir proje bulun",
@@ -1211,7 +1211,7 @@
     ],
     [
      "Neden doğrulama gerekiyor?",
-     "Proje yayınlamak, teklif göndermek veya NDA imzalamak için. İki taraf da gerçek bir kişiyle muhatap olduğunu bilir."
+     "Teklif göndermek için: teklif işinizi sunar ve işveren kimin teklif verdiğini bilmelidir. Projeye göz atmak, proje yayınlamak veya NDA imzalamak asla istemez."
     ],
     [
      "Projem ne zaman yayımlanır?",
@@ -1293,7 +1293,7 @@
     ],
     [
      "Sipariş verin",
-     "Giriş yapıp doğrulandıktan sonra siparişi ihtiyacınızı anlatarak gönderin."
+     "Giriş yaptıktan sonra siparişi ihtiyacınızı anlatarak gönderin; satın almak için kimlik doğrulaması gerekmez."
     ],
     [
      "Satıcıyı bekleyin",
@@ -1373,7 +1373,7 @@
     ],
     [
      "Satın alma talebi gönderin",
-     "Teslim yöntemini seçin ve isterseniz fiyat önerin; giriş yapmış ve doğrulanmış olmanız gerekir."
+     "Teslim yöntemini seçin ve isterseniz fiyat önerin; giriş yapmış olmanız yeterlidir, satın almak için kimlik doğrulaması gerekmez."
     ],
     [
      "Teslimatı ayarlayın",
@@ -1406,8 +1406,8 @@
      "Hayır. Site üzerinden ödeme yapılmaz; talebiniz kabul edildikten sonra ödemeyi ve teslimatı doğrudan satıcıyla ayarlarsınız."
     ],
     [
-     "Satın almak için neden kimlik doğrulamam gerekiyor?",
-     "Satıcının gerçek bir kişiyle muhatap olduğunu bilmesi için; aynı kural satıcılar için de geçerlidir."
+     "Satın almak için kimlik doğrulamam gerekiyor mu?",
+     "Hayır. Kimlik doğrulaması satıcılardan istenir; satın alanlar yalnızca hesaba ihtiyaç duyar."
     ],
     [
      "Nasıl kitap satarım?",
@@ -1421,7 +1421,7 @@
    "related": {
     "my-books": "Panelinizden kitap satma ve alımları izleme.",
     "messages": "Alıcı veya satıcıyla konuşma.",
-    "verification": "Alım ve satım için gerekir."
+    "verification": "Yalnızca satış için gerekir."
    }
   },
   "marketplace": {
@@ -1556,7 +1556,7 @@
   "register": {
    "title": "Kayıt ol",
    "summary": "İlan ve proje yayınlamak, teklif göndermek, kitap satmak ve takip kodlarınızı tek yerde tutmak için hesap oluşturun.",
-   "intro": "Proje, sigorta veya danışmanlık talebi, CV gönderme ya da bize ulaşmak için hesap gerekmez. Hesap, kimliğinizin önemli olduğu işler içindir: iş ilanı veya proje yayınlamak, teklif göndermek, işe başvurmak, kitap alıp satmak ve dükkân eklemek. Takip kodlarınız da Taleplerim altında bir arada kalır.",
+   "intro": "Proje, sigorta veya danışmanlık talebi, CV gönderme ya da bize ulaşmak için hesap gerekmez. Hesap, kimliğinizin önemli olduğu işler içindir: iş ilanı vermek, teklif göndermek, kitap alıp satmak ve dükkân eklemek. İşe başvurmak ve proje yayınlamak için yalnızca hesap yeterlidir. Takip kodlarınız da Taleplerim altında bir arada kalır.",
    "steps": [
     [
      "Temel bilgiler",
@@ -1568,7 +1568,7 @@
     ],
     [
      "Doğrulamayı tamamlayın",
-     "Pazar yeri etkinlikleri için kimliğinizi panelinizden doğrulayın."
+     "Satmak, iş ilanı vermek veya teklif vermek için kimliğinizi panelinizden doğrulayın."
     ]
    ],
    "faqs": [
@@ -1578,7 +1578,7 @@
     ],
     [
      "Kaydolduktan sonra neden kimliğimi de doğrulamam gerekiyor?",
-     "Kayıt bir hesap oluşturur; doğrulama hesabın arkasında gerçek bir kişi olduğunu onaylar. Alım satım, işe alım ve projeler için gerekir."
+     "Kayıt bir hesap oluşturur; doğrulama hesabın arkasında gerçek bir kişi olduğunu onaylar. Yalnızca satış, iş ilanı ve teklif için gerekir — işe başvurmak, satın almak veya proje yayınlamak için asla."
     ],
     [
      "Parola kuralları nelerdir?",
@@ -1641,7 +1641,7 @@
    "related": {
     "register": "Hesap oluşturma.",
     "login": "Giriş yapma.",
-    "verification": "Pazar yeri etkinlikleri için kimlik doğrulaması."
+    "verification": "Satış, iş ilanı ve teklifler için kimlik doğrulaması."
    }
   }
  }

@@ -1016,7 +1016,7 @@
     ],
     [
      "Postulez",
-     "Connectez-vous et terminez la vérification d’identité pour envoyer votre CV ; la candidature va directement à l’employeur."
+     "Connectez-vous et envoyez votre CV ; aucune vérification d’identité n’est requise pour postuler, et la candidature va directement à l’employeur."
     ]
    ],
    "points": [
@@ -1057,8 +1057,8 @@
      "Connectez-vous, terminez la vérification d’identité, créez une annonce dans Mes annonces de votre tableau de bord et envoyez-la pour vérification."
     ],
     [
-     "Pourquoi vérifier mon identité pour postuler ?",
-     "Pour que l’employeur sache qu’il a affaire à une vraie personne — la même raison pour laquelle les employeurs sont vérifiés."
+     "Faut-il vérifier son identité pour postuler ?",
+     "Non. Postuler est libre pour tous ; la vérification est demandée aux employeurs, qui publient les offres."
     ],
     [
      "Quelle différence avec « Envoyer votre CV » ?",
@@ -1086,8 +1086,8 @@
      "La section « Dans quelle mesure correspondez-vous ? » montre les compétences que vous avez et celles qui valent la peine d’être apprises."
     ],
     [
-     "Connectez-vous et faites-vous vérifier",
-     "Le formulaire de candidature s’ouvre une fois connecté et vérifié."
+     "Connectez-vous et postulez",
+     "Le formulaire de candidature s’ouvre une fois connecté ; aucune vérification n’est requise."
     ],
     [
      "Envoyez votre CV",
@@ -1122,7 +1122,7 @@
     "jobs": "Retour à toutes les annonces.",
     "companies": "La page de l’entreprise derrière l’annonce.",
     "my-applications": "Suivre vos candidatures envoyées.",
-    "verification": "La vérification d’identité requise avant de postuler."
+    "verification": "La vérification d’identité exigée des employeurs avant publication."
    }
   },
   "companies": {
@@ -1140,13 +1140,13 @@
     ],
     [
      "Vous êtes employeur ?",
-     "Une fois vérifié, créez votre page entreprise depuis votre tableau de bord ; chaque offre publiée y renvoie."
+     "Créez votre page entreprise depuis votre tableau de bord ; chaque offre publiée y renvoie. Aucune vérification n’est requise."
     ]
    ],
    "faqs": [
     [
      "Comment créer une page entreprise ?",
-     "Allez dans Page entreprise de votre tableau de bord. Votre identité doit d’abord être vérifiée."
+     "Allez dans Page entreprise de votre tableau de bord ; le formulaire s’ouvre directement."
     ],
     [
      "Pourquoi une page entreprise a-t-elle été masquée ?",
@@ -1160,8 +1160,8 @@
   },
   "projects": {
    "title": "Projets freelance",
-   "summary": "Projets au forfait et à l’heure de clients vérifiés : trouvez un projet, envoyez une proposition et menez le travail.",
-   "intro": "Les clients publient ici des projets et les freelances leur envoient des propositions. Chaque projet est vérifié avant publication et peut être au forfait ou à l’heure. Tout le monde peut consulter les projets, mais pour publier un projet ou envoyer une proposition, il faut être connecté et avoir vérifié son identité. Le paiement ne passe pas par le site ; client et freelance l’organisent directement entre eux.",
+   "summary": "Projets au forfait et à l’heure de clients : trouvez un projet, envoyez une proposition et menez le travail.",
+   "intro": "Les clients publient ici des projets et les freelances leur envoient des propositions. Chaque projet est vérifié avant publication et peut être au forfait ou à l’heure. Tout le monde peut consulter les projets ; publier un projet demande seulement un compte, envoyer une proposition demande aussi la vérification d’identité. Le paiement ne passe pas par le site ; client et freelance l’organisent directement entre eux.",
    "steps": [
     [
      "Trouvez un projet",
@@ -1211,7 +1211,7 @@
     ],
     [
      "Pourquoi la vérification est-elle requise ?",
-     "Pour publier un projet, envoyer une proposition ou signer un NDA. Chaque partie sait qu’elle a affaire à une vraie personne."
+     "Pour envoyer une proposition : elle présente votre travail et le client doit savoir qui est derrière. Consulter, publier un projet ou signer un NDA ne la demandent jamais."
     ],
     [
      "Quand mon projet sera-t-il publié ?",
@@ -1293,7 +1293,7 @@
     ],
     [
      "Commandez",
-     "Une fois connecté et vérifié, envoyez la commande en décrivant votre besoin."
+     "Une fois connecté, envoyez la commande en décrivant votre besoin ; acheter ne demande aucune vérification."
     ],
     [
      "Attendez le vendeur",
@@ -1373,7 +1373,7 @@
     ],
     [
      "Envoyez une demande d’achat",
-     "Choisissez le mode de remise et, si vous le souhaitez, proposez un prix ; vous devez être connecté et vérifié."
+     "Choisissez le mode de remise et, si vous le souhaitez, proposez un prix ; vous devez seulement être connecté, acheter ne demande aucune vérification."
     ],
     [
      "Organisez la remise",
@@ -1406,8 +1406,8 @@
      "Non. Aucun paiement ne passe par le site ; une fois votre demande acceptée, vous organisez paiement et remise directement avec le vendeur."
     ],
     [
-     "Pourquoi vérifier mon identité pour acheter ?",
-     "Pour que le vendeur sache qu’il a affaire à une vraie personne ; la même règle vaut pour les vendeurs."
+     "Faut-il vérifier son identité pour acheter ?",
+     "Non. La vérification est demandée aux vendeurs ; les acheteurs ont seulement besoin d’un compte."
     ],
     [
      "Comment vendre un livre ?",
@@ -1421,7 +1421,7 @@
    "related": {
     "my-books": "Vendre des livres et suivre vos achats depuis le tableau de bord.",
     "messages": "Échanger avec l’acheteur ou le vendeur.",
-    "verification": "Requise pour acheter et vendre."
+    "verification": "Requise seulement pour vendre."
    }
   },
   "marketplace": {
@@ -1556,7 +1556,7 @@
   "register": {
    "title": "Inscription",
    "summary": "Créez un compte pour publier annonces et projets, envoyer des propositions, vendre des livres et regrouper vos codes de suivi.",
-   "intro": "Aucun compte n’est nécessaire pour demander un projet, une assurance ou un conseil, envoyer un CV ou nous contacter. Un compte sert à ce qui engage votre identité : publier une offre ou un projet, envoyer des propositions, postuler, acheter et vendre des livres et inscrire une boutique. Vos codes de suivi restent aussi réunis dans Mes demandes.",
+   "intro": "Aucun compte n’est nécessaire pour demander un projet, une assurance ou un conseil, envoyer un CV ou nous contacter. Un compte sert à ce qui engage votre identité : publier une offre, envoyer des propositions, acheter et vendre des livres et inscrire une boutique. Postuler et publier un projet demandent seulement un compte. Vos codes de suivi restent aussi réunis dans Mes demandes.",
    "steps": [
     [
      "L’essentiel",
@@ -1568,7 +1568,7 @@
     ],
     [
      "Terminez la vérification",
-     "Pour la place de marché, confirmez votre identité depuis votre tableau de bord."
+     "Pour vendre, publier une offre d’emploi ou faire une proposition, confirmez votre identité depuis votre tableau de bord."
     ]
    ],
    "faqs": [
@@ -1578,7 +1578,7 @@
     ],
     [
      "Pourquoi vérifier aussi mon identité après l’inscription ?",
-     "L’inscription crée un compte ; la vérification confirme qu’une vraie personne est derrière. Elle est nécessaire pour acheter et vendre, recruter et les projets."
+     "L’inscription crée un compte ; la vérification confirme qu’une vraie personne est derrière. Elle est nécessaire seulement pour vendre, publier une offre d’emploi et faire une proposition — jamais pour postuler, acheter ou publier un projet."
     ],
     [
      "Quelles sont les règles du mot de passe ?",
@@ -1641,7 +1641,7 @@
    "related": {
     "register": "Créer un compte.",
     "login": "Se connecter.",
-    "verification": "La vérification d’identité pour la place de marché."
+    "verification": "La vérification d’identité pour vendre, publier des emplois et faire des propositions."
    }
   }
  }

@@ -1301,7 +1301,10 @@ model ResumeSubmission {
 //   Jobs       An employer posts a role; users apply.
 //   Freelance  A client posts a piece of work; freelancers bid, and so can we.
 //
-//   Verification  Nobody posts or bids until an admin has seen who they are.
+//   Verification  Nobody sells — opens a shop, lists a product or service,
+//                 posts a job, bids — until an admin has seen who they are.
+//                 Applying for a job, posting a project and buying are never
+//                 gated on it.
 //   Moderation    Every post and every bid is reviewed before it reaches the
 //                 other side. Approval is not a formality here: it is the
 //                 product, because it is what makes a listing worth reading.
@@ -1311,7 +1314,7 @@ model ResumeSubmission {
 //
 // Deliberately NOT folded into ProjectRequest. That model is an account-less
 // stranger asking OUR company to build something, answered by one proposal
-// from us. This is a registered, verified user publishing to a market that
+// from us. This is a registered user publishing to a market that
 // many parties bid into. Same words, different actors, different lifecycle,
 // different visibility — merging them would mean one model where half the
 // columns are null in each direction.
@@ -2588,7 +2591,8 @@ model Business {
 
   /// The staff member who opened the shop from the market desk, when it was
   /// not opened by its owner. Such a shop's owner was vouched for by the desk,
-  /// so the identity-verification gate on listing products does not apply.
+  /// so the identity-verification gate on listing products — a selling act,
+  /// the only kind of act verification gates — does not apply.
   openedById String? @map("opened_by_id")
   openedBy   User?   @relation("BusinessOpener", fields: [openedById], references: [id], onDelete: SetNull)
 

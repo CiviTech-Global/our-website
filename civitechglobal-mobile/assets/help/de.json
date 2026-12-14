@@ -1016,7 +1016,7 @@
     ],
     [
      "Bewerben",
-     "Melden Sie sich an und schließen Sie die Identitätsprüfung ab, um Ihren Lebenslauf zu senden; die Bewerbung geht direkt an den Arbeitgeber."
+     "Melden Sie sich an und senden Sie Ihren Lebenslauf — für eine Bewerbung ist keine Identitätsprüfung nötig; sie geht direkt an den Arbeitgeber."
     ]
    ],
    "points": [
@@ -1057,8 +1057,8 @@
      "Melden Sie sich an, schließen Sie die Identitätsprüfung ab, legen Sie unter Meine Anzeigen in Ihrem Dashboard eine Anzeige an und senden Sie sie zur Prüfung."
     ],
     [
-     "Warum muss ich mich für eine Bewerbung verifizieren?",
-     "Damit der Arbeitgeber weiß, dass er es mit einer echten Person zu tun hat – aus demselben Grund werden Arbeitgeber verifiziert."
+     "Muss ich mich für eine Bewerbung verifizieren?",
+     "Nein. Bewerben ist frei; die Identitätsprüfung verlangen wir von Arbeitgebern, weil sie die Anzeigen aufgeben."
     ],
     [
      "Was unterscheidet das von „Lebenslauf senden“?",
@@ -1086,8 +1086,8 @@
      "Der Abschnitt „Wie gut passen Sie?“ zeigt die Fähigkeiten, die Sie haben, und die, die sich zu lernen lohnen."
     ],
     [
-     "Anmelden und verifizieren",
-     "Das Bewerbungsformular öffnet sich, sobald Sie angemeldet und verifiziert sind."
+     "Anmelden und bewerben",
+     "Das Bewerbungsformular öffnet sich, sobald Sie angemeldet sind; eine Identitätsprüfung ist nicht nötig."
     ],
     [
      "Lebenslauf senden",
@@ -1122,7 +1122,7 @@
     "jobs": "Zurück zu allen Anzeigen.",
     "companies": "Die Seite des Unternehmens hinter der Anzeige.",
     "my-applications": "Ihre gesendeten Bewerbungen verfolgen.",
-    "verification": "Die Identitätsprüfung, die vor einer Bewerbung nötig ist."
+    "verification": "Die Identitätsprüfung, die Arbeitgeber vor einer Anzeige brauchen."
    }
   },
   "companies": {
@@ -1146,7 +1146,7 @@
    "faqs": [
     [
      "Wie lege ich eine Unternehmensseite an?",
-     "Gehen Sie in Ihrem Dashboard zu Unternehmensseite. Zuvor muss Ihre Identität verifiziert sein."
+     "Gehen Sie in Ihrem Dashboard zu Unternehmensseite; das Formular öffnet sich sofort."
     ],
     [
      "Warum wurde eine Unternehmensseite ausgeblendet?",
@@ -1160,8 +1160,8 @@
   },
   "projects": {
    "title": "Freelance-Projekte",
-   "summary": "Festpreis- und Stundenprojekte verifizierter Auftraggeber: ein Projekt finden, ein Angebot senden und die Arbeit durchführen.",
-   "intro": "Auftraggeber schreiben hier Projekte aus, und Freelancer senden Angebote dafür. Jedes Projekt wird vor der Veröffentlichung geprüft und kann Festpreis oder stundenbasiert sein. Jeder kann die Projekte ansehen, aber um ein Projekt auszuschreiben oder ein Angebot zu senden, müssen Sie angemeldet und verifiziert sein. Die Bezahlung läuft nicht über die Website; Auftraggeber und Freelancer vereinbaren sie direkt miteinander.",
+   "summary": "Festpreis- und Stundenprojekte von Auftraggebern: ein Projekt finden, ein Angebot senden und die Arbeit durchführen.",
+   "intro": "Auftraggeber schreiben hier Projekte aus, und Freelancer senden Angebote dafür. Jedes Projekt wird vor der Veröffentlichung geprüft und kann Festpreis oder stundenbasiert sein. Jeder kann die Projekte ansehen; ein Projekt auszuschreiben braucht nur ein Konto, ein Angebot zu senden zusätzlich die Identitätsprüfung. Die Bezahlung läuft nicht über die Website; Auftraggeber und Freelancer vereinbaren sie direkt miteinander.",
    "steps": [
     [
      "Ein Projekt finden",
@@ -1293,7 +1293,7 @@
     ],
     [
      "Bestellen",
-     "Angemeldet und verifiziert senden Sie die Bestellung mit einer Beschreibung Ihres Bedarfs."
+     "Angemeldet senden Sie die Bestellung mit einer Beschreibung Ihres Bedarfs; für den Kauf ist keine Identitätsprüfung nötig."
     ],
     [
      "Auf den Anbieter warten",
@@ -1373,7 +1373,7 @@
     ],
     [
      "Kaufanfrage senden",
-     "Wählen Sie die Lieferart und schlagen Sie bei Wunsch einen Preis vor; Sie müssen angemeldet und verifiziert sein."
+     "Wählen Sie die Lieferart und schlagen Sie bei Wunsch einen Preis vor; Sie müssen nur angemeldet sein, eine Identitätsprüfung ist nicht nötig."
     ],
     [
      "Lieferung abstimmen",
@@ -1406,8 +1406,8 @@
      "Nein. Über die Website wird nichts bezahlt; nach Annahme Ihrer Anfrage vereinbaren Sie Bezahlung und Lieferung direkt mit dem Verkäufer."
     ],
     [
-     "Warum muss ich mich zum Kaufen verifizieren?",
-     "Damit der Verkäufer weiß, dass er es mit einer echten Person zu tun hat; dieselbe Regel gilt für Verkäufer."
+     "Muss ich mich zum Kaufen verifizieren?",
+     "Nein. Die Identitätsprüfung verlangen wir von Verkäufern; Käufer brauchen nur ein Konto."
     ],
     [
      "Wie verkaufe ich ein Buch?",
@@ -1421,7 +1421,7 @@
    "related": {
     "my-books": "Bücher verkaufen und Käufe verfolgen im Dashboard.",
     "messages": "Gespräch mit Käufer oder Verkäufer.",
-    "verification": "Für Kauf und Verkauf nötig."
+    "verification": "Nur für den Verkauf nötig."
    }
   },
   "marketplace": {
@@ -1556,7 +1556,7 @@
   "register": {
    "title": "Registrieren",
    "summary": "Legen Sie ein Konto an, um Anzeigen und Projekte auszuschreiben, Angebote zu senden, Bücher zu verkaufen und Ihre Vorgangscodes zu bündeln.",
-   "intro": "Für eine Projekt-, Versicherungs- oder Beratungsanfrage, einen Lebenslauf oder eine Nachricht an uns brauchen Sie kein Konto. Ein Konto ist für alles, wobei Ihre Identität zählt: eine Stelle oder ein Projekt ausschreiben, Angebote senden, sich bewerben, Bücher kaufen und verkaufen und ein Geschäft eintragen. Außerdem bleiben Ihre Vorgangscodes unter Meine Anfragen zusammen.",
+   "intro": "Für eine Projekt-, Versicherungs- oder Beratungsanfrage, einen Lebenslauf oder eine Nachricht an uns brauchen Sie kein Konto. Ein Konto ist für alles, wobei Ihre Identität zählt: eine Stelle ausschreiben, Angebote senden, Bücher kaufen und verkaufen und ein Geschäft eintragen. Sich bewerben und ein Projekt ausschreiben brauchen nur ein Konto. Außerdem bleiben Ihre Vorgangscodes unter Meine Anfragen zusammen.",
    "steps": [
     [
      "Grunddaten",
@@ -1568,7 +1568,7 @@
     ],
     [
      "Verifizierung abschließen",
-     "Für Marktplatz-Aktivitäten bestätigen Sie Ihre Identität im Dashboard."
+     "Zum Verkaufen, Stellenanzeigen und Bieten bestätigen Sie Ihre Identität im Dashboard."
     ]
    ],
    "faqs": [
@@ -1578,7 +1578,7 @@
     ],
     [
      "Warum muss ich nach der Registrierung auch meine Identität verifizieren?",
-     "Die Registrierung legt ein Konto an; die Verifizierung bestätigt, dass eine echte Person dahintersteht. Sie ist für Kauf und Verkauf, Einstellungen und Projekte nötig."
+     "Die Registrierung legt ein Konto an; die Verifizierung bestätigt, dass eine echte Person dahintersteht. Sie ist nur zum Verkaufen, Stellenanzeigen und Bieten nötig — nie zum Bewerben, Kaufen oder Projekteausschreiben."
     ],
     [
      "Welche Regeln gelten für das Passwort?",
@@ -1641,7 +1641,7 @@
    "related": {
     "register": "Ein Konto anlegen.",
     "login": "Anmelden.",
-    "verification": "Identitätsprüfung für Marktplatz-Aktivitäten."
+    "verification": "Identitätsprüfung für Verkauf, Stellenanzeigen und Gebote."
    }
   }
  }

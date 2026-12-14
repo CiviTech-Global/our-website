@@ -4,7 +4,7 @@ import { prisma } from '../config/database.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { toPage } from '../utils/page.js';
 import { IMAGE_EXTENSIONS, removeFile, storeFiles, type IncomingFile } from './attachment.service.js';
-import { assertMarketplaceAllowed, assertVerified } from './verification.service.js';
+import { assertMarketplaceAllowed } from './verification.service.js';
 import { PUBLIC_LISTING_WHERE } from './moderation.js';
 import { slugify } from './trademaster-common.js';
 import { JOB_CARD_SELECT, presentJobCards } from './job-cards.service.js';
@@ -12,10 +12,10 @@ import { JOB_CARD_SELECT, presentJobCards } from './job-cards.service.js';
 /**
  * Company pages: who an employer is, and every role they have open.
  *
- * One per account, created by the employer and shown only while the account
- * behind it is verified, not paused, and the page is not hidden by staff. The
- * verification is the point — the page vouches for the postings on it, and an
- * unverified one would vouch for nothing.
+ * One per account, created by the employer and shown while the account
+ * behind it is alive and not paused, and the page is not hidden by staff.
+ * Identity verification does not decide this: a company page is not a sale,
+ * so an unverified owner's page is shown like anybody else's.
  *
  * Postings link to the page at write time (and all of an owner's postings are
  * linked when the page is first made), so a company renaming itself renames
@@ -46,8 +46,8 @@ export const PUBLIC_COMPANY_WHERE: Prisma.CompanyWhereInput = {
   owner: {
     deletedAt: null,
     marketplacePaused: false,
-    // Verified by documents, or opened by staff who met the company.
-    OR: [{ verification: { status: 'APPROVED' } }, { staffVouchedAt: { not: null } }],
+    // No identity condition here: a company page is not a sale, so the
+    // owner's verification status never hides it from the directory.
   },
 };
 
@@ -98,7 +98,7 @@ export async function getOwnCompany(userId: string) {
  * renames: links people shared should keep working.
  */
 export async function saveOwnCompany(userId: string, input: CompanyInput, images: CompanyImages) {
-  await assertVerified(userId);
+  // A company page is not a sale: no identity check here, only the staff pause.
   await assertMarketplaceAllowed(userId);
 
   const existing = await prisma.company.findUnique({

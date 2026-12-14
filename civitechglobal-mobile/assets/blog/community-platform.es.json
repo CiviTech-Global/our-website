@@ -74,7 +74,7 @@
   },
   {
    "kind": "p",
-   "text": "En el [tablón de proyectos](/projects), los clientes describen un trabajo y los autónomos presentan sus ofertas. Rige la misma norma: los proyectos se revisan y ambas partes están verificadas."
+   "text": "En el [tablón de proyectos](/projects), los clientes describen un trabajo y los autónomos presentan sus ofertas. Los proyectos se revisan antes de aparecer, y enviar una oferta exige verificar la identidad; publicar un proyecto, no."
   },
   {
    "kind": "p",
@@ -86,7 +86,7 @@
   },
   {
    "kind": "p",
-   "text": "Las cuatro comparten dos cosas: **revisión antes de publicar** y **verificación antes de participar**."
+   "text": "Las cuatro comparten dos cosas: **revisión antes de publicar** y una **verificación de identidad para quien vende, publica un empleo o presenta una oferta**."
   },
   {
    "kind": "p",
@@ -127,11 +127,11 @@
   },
   {
    "kind": "h3",
-   "text": "¿Por qué tengo que verificar mi identidad?"
+   "text": "¿Cuándo tengo que verificar mi identidad?"
   },
   {
    "kind": "p",
-   "text": "Para que quien trate con usted sepa con quién está tratando. La norma es la misma para todos."
+   "text": "Solo cuando vende: abrir una tienda, publicar un libro o un producto, ofrecer un empleo o pujar. Postularse, publicar un proyecto y comprar no piden nada — la verificación protege a los compradores, y los compradores nunca son los verificados."
   },
   {
    "kind": "h3",
@@ -160,8 +160,8 @@
    "answer": "Porque primero se revisa. Eso es justamente lo que hace que los demás anuncios merezcan leerse."
   },
   {
-   "question": "¿Por qué tengo que verificar mi identidad?",
-   "answer": "Para que quien trate con usted sepa con quién está tratando. La norma es la misma para todos."
+   "question": "¿Cuándo tengo que verificar mi identidad?",
+   "answer": "Solo cuando vende: abrir una tienda, publicar un libro o un producto, ofrecer un empleo o pujar. Postularse, publicar un proyecto y comprar no piden nada — la verificación protege a los compradores, y los compradores nunca son los verificados."
   },
   {
    "question": "¿Cómo funciona una solicitud de consulta?",

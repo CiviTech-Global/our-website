@@ -40,7 +40,8 @@ import {
 /**
  * The freelance board.
  *
- * A verified client posts a piece of work; verified freelancers bid on it, and
+ * A client posts a piece of work without any identity check — posting is
+ * free, only selling is gated — and verified freelancers bid on it, and
  * so can this company. Bids are sealed — a bidder sees only their own — because
  * open bidding turns a marketplace into a race to the bottom and drives the
  * serious bidders out of going first.
@@ -99,7 +100,7 @@ export async function createProject(
   { postAsBusinessId, ...input }: ProjectInput & { postAsBusinessId?: string },
   attachments: IncomingFile[],
 ) {
-  await assertVerified(userId);
+  // Posting a project is free — identity is asked of sellers and bidders, not project authors.
   await assertMarketplaceAllowed(userId);
   if (input.workCategoryId) await assertWorkCategoryUsable(input.workCategoryId);
 
@@ -158,7 +159,6 @@ export async function updateProject(userId: string, projectId: string, input: Pa
 export async function submitProject(userId: string, projectId: string) {
   const project = await requireOwnProject(userId, projectId);
   assertSubmittable(project.moderationStatus);
-  await assertVerified(userId);
   await chargePost('project', projectId);
 
   return prisma.freelanceProject.update({

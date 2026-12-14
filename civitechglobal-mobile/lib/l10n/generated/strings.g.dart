@@ -1811,9 +1811,7 @@ class StringsApp extends L10nNode {
   String get setupProgress => string("setupProgress");
   String get setupPhone => string("setupPhone");
   String get setupEmail => string("setupEmail");
-  String get setupIdentity => string("setupIdentity");
   String get setupDone => string("setupDone");
-  String get setupPending => string("setupPending");
   String get setupAction => string("setupAction");
   String get accountTitle => string("accountTitle");
   StringsAppMemberDescriptions get memberDescriptions => StringsAppMemberDescriptions(node("memberDescriptions"));
@@ -2791,7 +2789,6 @@ class StringsJobs extends L10nNode {
   String get companySaved => string("companySaved");
   String get viewPublicPage => string("viewPublicPage");
   String get companyHiddenNotice => string("companyHiddenNotice");
-  String get companyNeedsVerification => string("companyNeedsVerification");
   String get savedJobsTitle => string("savedJobsTitle");
   String get savedEmpty => string("savedEmpty");
   String get closedBadge => string("closedBadge");

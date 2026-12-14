@@ -74,7 +74,7 @@
   },
   {
    "kind": "p",
-   "text": "Sur le [tableau des projets](/projects), des clients décrivent un travail et des indépendants proposent leurs services. Même règle : les projets sont relus et les deux parties vérifiées."
+   "text": "Sur le [tableau des projets](/projects), des clients décrivent un travail et des indépendants proposent leurs services. Les projets sont relus avant d’apparaître, et envoyer une proposition demande une vérification d’identité ; en publier un, non."
   },
   {
    "kind": "p",
@@ -86,7 +86,7 @@
   },
   {
    "kind": "p",
-   "text": "Ces quatre rubriques partagent deux principes : **relecture avant publication** et **vérification avant participation**."
+   "text": "Ces quatre rubriques partagent deux principes : **relecture avant publication** et une **vérification d’identité pour qui vend, publie une offre d’emploi ou fait une proposition**."
   },
   {
    "kind": "p",
@@ -127,11 +127,11 @@
   },
   {
    "kind": "h3",
-   "text": "Pourquoi dois-je vérifier mon identité ?"
+   "text": "Quand dois-je vérifier mon identité ?"
   },
   {
    "kind": "p",
-   "text": "Pour que la personne qui traite avec vous sache à qui elle a affaire. La règle est la même pour tous."
+   "text": "Seulement quand vous vendez : ouvrir une boutique, mettre en vente un livre ou un produit, publier une offre d’emploi ou faire une proposition. Postuler, publier un projet et acheter ne demandent rien — la vérification protège les acheteurs, et ce ne sont jamais eux qui sont vérifiés."
   },
   {
    "kind": "h3",
@@ -160,8 +160,8 @@
    "answer": "Parce qu'elle est d'abord relue. C'est précisément ce qui rend les autres annonces dignes d'être lues."
   },
   {
-   "question": "Pourquoi dois-je vérifier mon identité ?",
-   "answer": "Pour que la personne qui traite avec vous sache à qui elle a affaire. La règle est la même pour tous."
+   "question": "Quand dois-je vérifier mon identité ?",
+   "answer": "Seulement quand vous vendez : ouvrir une boutique, mettre en vente un livre ou un produit, publier une offre d’emploi ou faire une proposition. Postuler, publier un projet et acheter ne demandent rien — la vérification protège les acheteurs, et ce ne sont jamais eux qui sont vérifiés."
   },
   {
    "question": "Comment fonctionne une demande de consultation ?",

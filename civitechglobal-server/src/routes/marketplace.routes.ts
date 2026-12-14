@@ -63,13 +63,15 @@ const trackSchema = z.object({
 
 /**
  * The marketplace: a job board and a freelance board over a shared
- * verification gate and a shared moderation queue.
+ * moderation queue, and a verification gate that covers selling only.
  *
  * Three route groups, and the split matters:
  *
  *   /market/...        Public reading. Approved, open listings only.
- *   /market/me/...     An account acting for itself. Requires a session, and
- *                      for anything that creates something, verification.
+ *   /market/me/...     An account acting for itself. Requires a session.
+ *                      Identity verification is required only to sell —
+ *                      posting a job, bidding, listing a service — and never
+ *                      to apply for a job, post a project or buy.
  *   /market/admin/...  The queues. Gated per module, so a super admin can put
  *                      verification, jobs and freelance on three desks.
  */

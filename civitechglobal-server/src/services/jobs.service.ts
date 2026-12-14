@@ -584,7 +584,7 @@ export async function apply(
   input: { coverLetter?: string; expectedSalary?: bigint },
   cv: IncomingFile | null,
 ) {
-  await assertVerified(userId);
+  // Applying is free — identity is asked of sellers and job posters, not applicants.
   await assertMarketplaceAllowed(userId);
 
   const job = await prisma.jobPost.findFirst({

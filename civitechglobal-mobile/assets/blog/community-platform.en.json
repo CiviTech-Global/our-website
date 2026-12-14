@@ -74,7 +74,7 @@
   },
   {
    "kind": "p",
-   "text": "The [project board](/projects) is where clients describe work and freelancers bid. The same rule holds: projects are reviewed, and both sides are verified."
+   "text": "The [project board](/projects) is where clients describe work and freelancers bid. Projects are reviewed before they appear, and a bid needs an identity check — posting one does not."
   },
   {
    "kind": "p",
@@ -86,7 +86,7 @@
   },
   {
    "kind": "p",
-   "text": "All four share two things: **review before publication**, and **verification before participation**."
+   "text": "All four share two things: **review before publication**, and an **identity check for anyone who sells, posts a job or bids**."
   },
   {
    "kind": "p",
@@ -127,11 +127,11 @@
   },
   {
    "kind": "h3",
-   "text": "Why do I have to verify my identity to post?"
+   "text": "When do I have to verify my identity?"
   },
   {
    "kind": "p",
-   "text": "So that whoever deals with you knows who you are. The rule is the same for everybody."
+   "text": "Only when you are selling: opening a shop, listing a book or a product, posting a job or bidding. Applying for a job, posting a project and buying ask nothing of you — the check protects buyers, and buyers are never the ones checked."
   },
   {
    "kind": "h3",
@@ -160,8 +160,8 @@
    "answer": "Because it is reviewed first. That is exactly what makes the other listings worth reading."
   },
   {
-   "question": "Why do I have to verify my identity to post?",
-   "answer": "So that whoever deals with you knows who you are. The rule is the same for everybody."
+   "question": "When do I have to verify my identity?",
+   "answer": "Only when you are selling: opening a shop, listing a book or a product, posting a job or bidding. Applying for a job, posting a project and buying ask nothing of you — the check protects buyers, and buyers are never the ones checked."
   },
   {
    "question": "How does a consultation request work?",

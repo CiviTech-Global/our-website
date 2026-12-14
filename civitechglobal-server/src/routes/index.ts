@@ -89,7 +89,8 @@ router.use('/track', trackRoutes);
 // listings. Served by nginx at /sitemap-extras.xml.
 router.use('/sitemap', sitemapRoutes);
 
-// The job and freelance boards, their verification gate, and their queues.
+// The job and freelance boards, their selling-only verification gate, and
+// their queues.
 router.use('/market', marketplaceRoutes);
 
 // TradeMaster: shops and their catalogues. Every route inside answers 404

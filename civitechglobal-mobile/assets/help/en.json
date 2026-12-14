@@ -1020,7 +1020,7 @@
     ],
     [
      "Apply",
-     "Sign in and complete identity verification to send your CV; the application goes straight to the employer."
+     "Sign in and send your CV — no identity check is needed to apply; the application goes straight to the employer."
     ]
    ],
    "points": [
@@ -1061,8 +1061,8 @@
      "Sign in, complete identity verification, and create a listing under My postings in your dashboard, then send it for review."
     ],
     [
-     "Why do I need to verify my identity to apply?",
-     "So the employer knows they are dealing with a real person — the same reason employers are verified."
+     "Do I need to verify my identity to apply?",
+     "No. Applying is free for everyone; verification is asked of employers, because they are the ones posting."
     ],
     [
      "How is this different from Send your CV?",
@@ -1090,8 +1090,8 @@
      "The \"How well do you fit?\" section shows the skills you have and those worth learning."
     ],
     [
-     "Sign in and verify",
-     "The application form opens once you are signed in and your identity is verified."
+     "Sign in and apply",
+     "The application form opens once you are signed in; no identity check is involved."
     ],
     [
      "Send your CV",
@@ -1126,7 +1126,7 @@
     "jobs": "Back to all listings.",
     "companies": "The page of the company behind the listing.",
     "my-applications": "Follow the applications you have sent.",
-    "verification": "Identity verification, which you need before applying."
+    "verification": "Identity verification, which employers need before posting."
    }
   },
   "companies": {
@@ -1144,13 +1144,13 @@
     ],
     [
      "Are you an employer?",
-     "Once verified, create your company page from your dashboard; every vacancy you post links to it."
+     "Create your company page from your dashboard; every vacancy you post links to it. No identity check is involved."
     ]
    ],
    "faqs": [
     [
      "How do I create a company page?",
-     "Go to Company page in your dashboard. Your identity must be verified first."
+     "Go to Company page in your dashboard; the form opens straight away."
     ],
     [
      "Why has a company page been hidden?",
@@ -1164,8 +1164,8 @@
   },
   "projects": {
    "title": "Freelance projects",
-   "summary": "Fixed-price and hourly projects from verified clients: find one, send a proposal and carry the work through.",
-   "intro": "Clients post projects here and freelancers send proposals for them. Every project is reviewed before it is published, and can be fixed-price or hourly. Anyone can browse the projects, but to post a project or send a proposal you need to sign in and complete identity verification. Payment does not go through the site; client and freelancer arrange it directly with each other.",
+   "summary": "Fixed-price and hourly projects from clients: find one, send a proposal and carry the work through.",
+   "intro": "Clients post projects here and freelancers send proposals for them. Every project is reviewed before it is published, and can be fixed-price or hourly. Anyone can browse the projects; posting a project needs only an account, while sending a proposal also needs identity verification. Payment does not go through the site; client and freelancer arrange it directly with each other.",
    "steps": [
     [
      "Find a project",
@@ -1215,7 +1215,7 @@
     ],
     [
      "Why is verification required?",
-     "To post a project, send a proposal or sign an NDA. Both sides know they are dealing with a real person."
+     "To send a proposal — a bid offers your work, so the client knows who is behind it. Reading, posting a project and signing an NDA never ask for it."
     ],
     [
      "When will my project be published?",
@@ -1297,7 +1297,7 @@
     ],
     [
      "Place an order",
-     "Once signed in and verified, send the order with a description of what you need."
+     "Once signed in, send the order with a description of what you need; buying needs no identity check."
     ],
     [
      "Wait for the seller",
@@ -1377,7 +1377,7 @@
     ],
     [
      "Send a request to buy",
-     "Choose how to receive it and, if you like, offer a price; you need to be signed in and verified."
+     "Choose how to receive it and, if you like, offer a price; you need to be signed in — buying needs no identity check."
     ],
     [
      "Arrange delivery",
@@ -1410,8 +1410,8 @@
      "No. No payment goes through the site; once your request is accepted, you arrange payment and delivery directly with the seller."
     ],
     [
-     "Why do I need to verify my identity to buy?",
-     "So the seller knows they are dealing with a real person; the same rule applies to sellers."
+     "Do I need to verify my identity to buy?",
+     "No. Verification is asked of sellers; buyers only need an account."
     ],
     [
      "How do I sell a book?",
@@ -1425,7 +1425,7 @@
    "related": {
     "my-books": "Selling books and following purchases from your dashboard.",
     "messages": "Talking to the buyer or seller.",
-    "verification": "Required for buying and selling."
+    "verification": "Required only for selling."
    }
   },
   "marketplace": {
@@ -1560,7 +1560,7 @@
   "register": {
    "title": "Sign up",
    "summary": "Create an account to post listings and projects, send proposals, sell books and keep your tracking codes in one place.",
-   "intro": "You do not need an account to request a project, insurance or a consultation, send a CV or contact us. An account is for things where your identity matters: posting a vacancy or a project, sending proposals, applying for jobs, buying and selling books and listing a shop. Your tracking codes also stay together under My requests.",
+   "intro": "You do not need an account to request a project, insurance or a consultation, send a CV or contact us. An account is for things where your identity matters: posting a vacancy, sending proposals, buying and selling books and listing a shop. Applying for a job and posting a project need only an account. Your tracking codes also stay together under My requests.",
    "steps": [
     [
      "The basics",
@@ -1572,7 +1572,7 @@
     ],
     [
      "Complete verification",
-     "For marketplace activity, confirm your identity from your dashboard."
+     "To sell, post a job or bid, confirm your identity from your dashboard."
     ]
    ],
    "faqs": [
@@ -1582,7 +1582,7 @@
     ],
     [
      "Why do I also need to verify my identity after signing up?",
-     "Signing up creates an account; verification confirms there is a real person behind it. It is needed for buying and selling, hiring and projects."
+     "Signing up creates an account; verification confirms there is a real person behind it. It is needed to sell, post a job or bid — never to apply, buy or post a project."
     ],
     [
      "What are the password rules?",
@@ -1645,17 +1645,17 @@
    "related": {
     "register": "Creating an account.",
     "login": "Signing in.",
-    "verification": "Identity verification for marketplace activity."
+    "verification": "Identity verification for selling, job posts and bids."
    }
   },
   "dashboard": {
    "title": "Dashboard overview",
    "summary": "Your marketplace activity and what is left to complete your account, at a glance.",
-   "intro": "The dashboard is home to everything you do on this site. On the overview, the Complete your account bar shows what remains (adding a phone number, confirming your email, verifying your identity), alongside a summary of your activity in listings, projects and collaborations and shortcuts to the sections you use most. The side menu groups every section into three: your account, the marketplace and messages.",
+   "intro": "The dashboard is home to everything you do on this site. On the overview, the Complete your account bar shows what remains (adding a phone number and confirming your email), alongside a summary of your activity in listings, projects and collaborations and shortcuts to the sections you use most. The side menu groups every section into three: your account, the marketplace and messages.",
    "steps": [
     [
      "Complete your account",
-     "Work through the Complete your account bar; identity verification is required for most marketplace activity."
+     "Work through the Complete your account bar; identity verification is required only to sell, post a job or bid."
     ],
     [
      "Pick a section from the side menu",
@@ -1692,7 +1692,7 @@
    ],
    "related": {
     "profile": "Name, contact details, public profile and security.",
-    "verification": "Required for posting listings, sending proposals and buying and selling.",
+    "verification": "Required only to sell, post a job or bid.",
     "my-requests": "All your tracking codes in one list.",
     "notifications": "What has happened to your listings, proposals and collaborations."
    }
@@ -1751,8 +1751,8 @@
   },
   "verification": {
    "title": "Identity verification",
-   "summary": "Verify yourself or your company to post listings, send proposals and buy and sell.",
-   "intro": "Verification shows there is a real person or company behind the account. It is needed to post a vacancy or apply for a job, post a project or send a proposal, offer or order a service, buy or sell books, create a company page and list a shop. You can verify as an individual (with your national ID number and a picture of your national ID card) or as a company (with its registration details, your role, and pictures of your national ID card and the company registration notice). Our specialists review the documents.",
+   "summary": "Verify yourself or your company — required only to sell, post a job or bid.",
+   "intro": "Verification shows there is a real person or company behind the account. It is needed to sell — list a shop, list a product, a service or a book — to post a vacancy and to bid on a project. It is never needed to apply for a job, post a project, sign an NDA, buy anything or read the marketplace. You can verify as an individual (with your national ID number and a picture of your national ID card) or as a company (with its registration details, your role, and pictures of your national ID card and the company registration notice). Our specialists review the documents.",
    "steps": [
     [
      "Choose the type",
@@ -1788,13 +1788,13 @@
     ],
     [
      "What can I do without verification?",
-     "View and search every listing, project, book and shop, save listings, set alerts, and use every service that does not need an account."
+     "Almost everything: view and search every listing, project, book and shop, save listings, set alerts, apply for jobs, post projects, sign an NDA, buy books and services, and use every service that does not need an account."
     ]
    ],
    "related": {
     "profile": "Account details and public profile.",
     "my-jobs": "Posting vacancies once verified.",
-    "client-projects": "Posting projects once verified.",
+    "client-projects": "Posting projects — no verification needed.",
     "my-books": "Selling books once verified."
    }
   },
@@ -1900,7 +1900,7 @@
    "steps": [
     [
      "Verify your identity",
-     "Posting vacancies and a company page need verification."
+     "Posting vacancies needs verification; your company page does not."
     ],
     [
      "Build your company page",
@@ -1942,7 +1942,7 @@
    "related": {
     "jobs": "Your listing as job seekers see it.",
     "companies": "The public list of companies.",
-    "verification": "Required before posting.",
+    "verification": "Required before posting a vacancy.",
     "messages": "Talking to applicants."
    }
   },
@@ -2034,7 +2034,7 @@
    "related": {
     "projects": "Your project as freelancers see it.",
     "freelancers": "Finding and inviting freelancers.",
-    "verification": "Required before posting a project.",
+    "verification": "Not needed to post a project; needed to send a proposal.",
     "messages": "Talking to freelancers."
    }
   },
@@ -2168,7 +2168,7 @@
    "related": {
     "books": "Your copy as buyers see it.",
     "messages": "Conversations about purchase requests.",
-    "verification": "Required for buying and selling."
+    "verification": "Required only for selling books."
    }
   },
   "my-shops": {

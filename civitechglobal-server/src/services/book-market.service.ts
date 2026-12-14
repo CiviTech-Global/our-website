@@ -837,7 +837,7 @@ export interface RequestInput {
 }
 
 export async function createRequest(buyerId: string, offerId: string, input: RequestInput) {
-  await assertVerified(buyerId);
+  // Buying is not selling: no identity check here, only the staff pause.
   await assertMarketplaceAllowed(buyerId);
 
   const offer = await prisma.bookListing.findFirst({

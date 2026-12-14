@@ -1016,7 +1016,7 @@
     ],
     [
      "Postúlese",
-     "Inicie sesión y complete la verificación de identidad para enviar su CV; la candidatura llega directamente al empleador."
+     "Inicie sesión y envíe su CV; para postularse no hace falta verificar la identidad, y la candidatura llega directamente al empleador."
     ]
    ],
    "points": [
@@ -1057,8 +1057,8 @@
      "Inicie sesión, complete la verificación de identidad, cree un anuncio en Mis anuncios de su panel y envíelo a revisión."
     ],
     [
-     "¿Por qué debo verificar mi identidad para postularme?",
-     "Para que el empleador sepa que trata con una persona real; es la misma razón por la que se verifica a los empleadores."
+     "¿Debo verificar mi identidad para postularme?",
+     "No. Postularse es libre para todos; la verificación se pide a los empleadores, que son quienes publican."
     ],
     [
      "¿En qué se diferencia de «Enviar tu CV»?",
@@ -1086,8 +1086,8 @@
      "La sección «¿Cuánto encajas?» muestra las habilidades que tiene y las que vale la pena aprender."
     ],
     [
-     "Inicie sesión y verifíquese",
-     "El formulario de candidatura se abre con la sesión iniciada y la identidad verificada."
+     "Inicie sesión y postúlese",
+     "El formulario de candidatura se abre con la sesión iniciada; no hace falta verificar la identidad."
     ],
     [
      "Envíe su CV",
@@ -1122,7 +1122,7 @@
     "jobs": "Volver a todos los anuncios.",
     "companies": "La página de la empresa detrás del anuncio.",
     "my-applications": "Seguir las candidaturas enviadas.",
-    "verification": "La verificación de identidad necesaria antes de postularse."
+    "verification": "La verificación de identidad que exigen los empleadores antes de publicar."
    }
   },
   "companies": {
@@ -1140,13 +1140,13 @@
     ],
     [
      "¿Es usted empleador?",
-     "Una vez verificado, cree la página de su empresa desde su panel; cada oferta que publique enlaza con ella."
+     "Cree la página de su empresa desde su panel; cada oferta que publique enlaza con ella. No hace falta verificar la identidad."
     ]
    ],
    "faqs": [
     [
      "¿Cómo creo una página de empresa?",
-     "Vaya a Página de la empresa en su panel. Antes, su identidad debe estar verificada."
+     "Vaya a Página de la empresa en su panel; el formulario se abre directamente."
     ],
     [
      "¿Por qué se ha ocultado una página de empresa?",
@@ -1160,8 +1160,8 @@
   },
   "projects": {
    "title": "Proyectos freelance",
-   "summary": "Proyectos a precio fijo y por horas de clientes verificados: encuentre uno, envíe una propuesta y lleve el trabajo adelante.",
-   "intro": "Aquí los clientes publican proyectos y los freelancers les envían propuestas. Cada proyecto se revisa antes de publicarse y puede ser a precio fijo o por horas. Cualquiera puede ver los proyectos, pero para publicar uno o enviar una propuesta debe iniciar sesión y completar la verificación de identidad. El pago no pasa por el sitio; cliente y freelancer lo acuerdan directamente.",
+   "summary": "Proyectos a precio fijo y por horas de clientes: encuentre uno, envíe una propuesta y lleve el trabajo adelante.",
+   "intro": "Aquí los clientes publican proyectos y los freelancers les envían propuestas. Cada proyecto se revisa antes de publicarse y puede ser a precio fijo o por horas. Cualquiera puede ver los proyectos; para publicar uno basta con iniciar sesión, mientras que enviar una propuesta exige además la verificación de identidad. El pago no pasa por el sitio; cliente y freelancer lo acuerdan directamente.",
    "steps": [
     [
      "Encuentre un proyecto",
@@ -1211,7 +1211,7 @@
     ],
     [
      "¿Por qué se exige verificación?",
-     "Para publicar un proyecto, enviar una propuesta o firmar un NDA. Ambas partes saben que tratan con una persona real."
+     "Para enviar una propuesta: una oferta presenta su trabajo y el cliente debe saber quién está detrás. Leer proyectos, publicarlos y firmar un NDA nunca la piden."
     ],
     [
      "¿Cuándo se publicará mi proyecto?",
@@ -1293,7 +1293,7 @@
     ],
     [
      "Haga el pedido",
-     "Con la sesión iniciada y verificado, envíe el pedido describiendo lo que necesita."
+     "Con la sesión iniciada, envíe el pedido describiendo lo que necesita; comprar no exige verificar la identidad."
     ],
     [
      "Espere al vendedor",
@@ -1373,7 +1373,7 @@
     ],
     [
      "Envíe una solicitud de compra",
-     "Elija la forma de entrega y, si quiere, proponga un precio; debe tener la sesión iniciada y estar verificado."
+     "Elija la forma de entrega y, si quiere, proponga un precio; solo debe tener la sesión iniciada, comprar no exige verificar la identidad."
     ],
     [
      "Acuerde la entrega",
@@ -1406,8 +1406,8 @@
      "No. No se paga nada a través del sitio; cuando aceptan su solicitud, acuerda el pago y la entrega directamente con el vendedor."
     ],
     [
-     "¿Por qué debo verificar mi identidad para comprar?",
-     "Para que el vendedor sepa que trata con una persona real; la misma norma rige para los vendedores."
+     "¿Debo verificar mi identidad para comprar?",
+     "No. La verificación se pide a los vendedores; los compradores solo necesitan una cuenta."
     ],
     [
      "¿Cómo vendo un libro?",
@@ -1421,7 +1421,7 @@
    "related": {
     "my-books": "Vender libros y seguir sus compras desde el panel.",
     "messages": "Hablar con el comprador o el vendedor.",
-    "verification": "Necesaria para comprar y vender."
+    "verification": "Necesaria solo para vender."
    }
   },
   "marketplace": {
@@ -1556,7 +1556,7 @@
   "register": {
    "title": "Registrarse",
    "summary": "Cree una cuenta para publicar anuncios y proyectos, enviar propuestas, vender libros y reunir sus códigos de seguimiento.",
-   "intro": "No necesita cuenta para solicitar un proyecto, un seguro o una consulta, enviar un CV o contactarnos. La cuenta sirve para lo que implica su identidad: publicar una oferta o un proyecto, enviar propuestas, postularse, comprar y vender libros y registrar una tienda. Además, sus códigos de seguimiento quedan juntos en Mis solicitudes.",
+   "intro": "No necesita cuenta para solicitar un proyecto, un seguro o una consulta, enviar un CV o contactarnos. La cuenta sirve para lo que implica su identidad: publicar una oferta, enviar propuestas, comprar y vender libros y registrar una tienda. Postularse y publicar un proyecto solo necesitan una cuenta. Además, sus códigos de seguimiento quedan juntos en Mis solicitudes.",
    "steps": [
     [
      "Lo básico",
@@ -1568,7 +1568,7 @@
     ],
     [
      "Complete la verificación",
-     "Para la actividad en el mercado, confirme su identidad desde su panel."
+     "Para vender, publicar un empleo o pujar, confirme su identidad desde su panel."
     ]
    ],
    "faqs": [
@@ -1578,7 +1578,7 @@
     ],
     [
      "¿Por qué también debo verificar mi identidad tras registrarme?",
-     "El registro crea una cuenta; la verificación confirma que detrás hay una persona real. Es necesaria para comprar y vender, contratar y los proyectos."
+     "El registro crea una cuenta; la verificación confirma que detrás hay una persona real. Es necesaria solo para vender, publicar un empleo y pujar; nunca para postularse, comprar o publicar un proyecto."
     ],
     [
      "¿Qué reglas tiene la contraseña?",
@@ -1641,7 +1641,7 @@
    "related": {
     "register": "Crear una cuenta.",
     "login": "Iniciar sesión.",
-    "verification": "La verificación de identidad para el mercado."
+    "verification": "La verificación de identidad para vender, publicar empleos y pujar."
    }
   }
  }

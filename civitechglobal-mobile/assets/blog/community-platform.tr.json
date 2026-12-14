@@ -74,7 +74,7 @@
   },
   {
    "kind": "p",
-   "text": "[Proje panosunda](/projects) işverenler işi tanımlar, serbest çalışanlar teklif verir. Aynı kural geçerli: projeler incelenir, iki taraf da doğrulanır."
+   "text": "[Proje panosunda](/projects) işverenler işi tanımlar, serbest çalışanlar teklif verir. Projeler yayımlanmadan önce incelenir ve teklif vermek kimlik doğrulaması ister — proje yayınlamak istemez."
   },
   {
    "kind": "p",
@@ -86,7 +86,7 @@
   },
   {
    "kind": "p",
-   "text": "Dördünün ortak iki yanı var: **yayımdan önce inceleme** ve **katılımdan önce doğrulama**."
+   "text": "Dördünün ortak iki yanı var: **yayımdan önce inceleme** ve **satılan, iş ilanı verilen veya teklif verilen herkes için kimlik doğrulaması**."
   },
   {
    "kind": "p",
@@ -127,11 +127,11 @@
   },
   {
    "kind": "h3",
-   "text": "İlan vermek için neden kimlik doğrulaması gerekiyor?"
+   "text": "Kimlik doğrulaması ne zaman gerekir?"
   },
   {
    "kind": "p",
-   "text": "Sizinle muhatap olan kişinin kiminle iş yaptığını bilmesi için. Kural herkes için aynıdır."
+   "text": "Yalnızca satışta: dükkân açmak, kitap veya ürün satmak, iş ilanı vermek veya teklif vermek. Başvurmak, proje yayınlamak ve satın almak hiçbir şey istemez — bu kontrol alıcıları korur ve alıcılar asla doğrulanmaz."
   },
   {
    "kind": "h3",
@@ -160,8 +160,8 @@
    "answer": "Çünkü önce inceleniyor. Diğer ilanları okumaya değer kılan da tam olarak budur."
   },
   {
-   "question": "İlan vermek için neden kimlik doğrulaması gerekiyor?",
-   "answer": "Sizinle muhatap olan kişinin kiminle iş yaptığını bilmesi için. Kural herkes için aynıdır."
+   "question": "Kimlik doğrulaması ne zaman gerekir?",
+   "answer": "Yalnızca satışta: dükkân açmak, kitap veya ürün satmak, iş ilanı vermek veya teklif vermek. Başvurmak, proje yayınlamak ve satın almak hiçbir şey istemez — bu kontrol alıcıları korur ve alıcılar asla doğrulanmaz."
   },
   {
    "question": "Danışmanlık talebi nasıl işler?",
