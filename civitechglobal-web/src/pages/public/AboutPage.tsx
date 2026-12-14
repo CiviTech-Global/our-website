@@ -7,6 +7,7 @@ import { breadcrumbSchema } from '@/lib/structuredData';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
 import { BandCta } from '@/components/marketing/BandCta';
 import { CompanyStats } from '@/components/marketing/CompanyStats';
+import { PageHeader } from '@/components/ui/PageHeader';
 
 export default function AboutPage() {
   const { t, locale } = useLocale();
@@ -41,13 +42,7 @@ export default function AboutPage() {
   return (
     <div className="page-frame !pt-0">
       <AnimatedSection className="hero-canvas bagh-ground -mx-4 mb-12 px-4 pb-14 pt-12 text-center sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-        <p className="eyebrow justify-center">{t.nav.about}</p>
-        <h1 className="mx-auto mt-4 max-w-3xl text-4xl font-bold leading-snug text-text-primary sm:text-5xl">
-          {t.about.title}
-        </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-lg leading-loose text-text-secondary">
-          {t.about.subtitle}
-        </p>
+        <PageHeader size="hero" eyebrow={t.nav.about} title={t.about.title} subtitle={t.about.subtitle} className="mb-0" />
         <p className="mx-auto mt-3 max-w-xl text-xs text-text-muted">{t.about.legalNote}</p>
       </AnimatedSection>
 

@@ -70,8 +70,8 @@ export default function OrganizationsPage({ kind }: { kind: OrganizationKind }) 
         ) : (
           <Handshake className="mx-auto mb-3 size-10 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
         )}
-        <h1 className="text-3xl font-bold text-text-primary sm:text-4xl">{title}</h1>
-        <p className="mx-auto mt-3 max-w-2xl text-text-secondary">
+        <h1 className="page-title">{title}</h1>
+        <p className="page-lede mt-3 mx-auto max-w-2xl">
           {isCustomer ? t.showcase.customersSubtitle : t.showcase.partnersSubtitle}
         </p>
       </header>

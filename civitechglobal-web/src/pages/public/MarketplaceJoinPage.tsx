@@ -6,6 +6,7 @@ import { useLocale } from '@/i18n/LocaleProvider';
 import { useDocumentTitle } from '@/lib/documentTitle';
 import { Spinner } from '@/components/ui/Spinner';
 import { MarketplaceNav } from '@/components/trademaster/MarketplaceUi';
+import { PageHeader } from '@/components/ui/PageHeader';
 
 /**
  * How a shop gets into the catalogue — and the button that takes the next step.
@@ -39,10 +40,7 @@ export default function MarketplaceJoinPage() {
     <div className="page-frame">
       <MarketplaceNav className="mb-8" />
 
-      <header className="mb-10 max-w-3xl">
-        <h1 className="text-3xl font-bold text-text-primary">{hub.joinTitle}</h1>
-        <p className="mt-3 text-lg text-text-secondary">{hub.joinSubtitle}</p>
-      </header>
+      <PageHeader className="max-w-3xl" title={hub.joinTitle} subtitle={hub.joinSubtitle} />
 
       <ol className="mb-10 grid gap-4 sm:grid-cols-2">
         {steps.map(({ icon: Icon, title, body }, index) => (

@@ -29,6 +29,7 @@ import {
 } from '@/components/trademaster/MarketplaceUi';
 import { SHOP_GRID, categoryForKind, formatCount, formatKm, type KindFilter } from '@/lib/marketFormat';
 import type { PublicShopSummary, ShopSort } from '@/types/trademaster';
+import { PageHeader } from '@/components/ui/PageHeader';
 
 // Lazy: around 45 KB gzipped, and it is only drawn once somebody asks where
 // the shops are.
@@ -127,10 +128,7 @@ export default function ShopsPage() {
 
   return (
     <div className="page-frame">
-      <header className="mb-6">
-        <h1 className="text-3xl font-bold text-text-primary">{t.trademaster.shops}</h1>
-        <p className="mt-2 text-text-secondary">{t.trademaster.subtitle}</p>
-      </header>
+      <PageHeader title={t.trademaster.shops} subtitle={t.trademaster.subtitle} />
 
       <MarketplaceNav className="mb-6" />
 

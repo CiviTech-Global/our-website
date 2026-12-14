@@ -18,6 +18,7 @@ import { CountrySelect } from '@/components/jobs/GeoFields';
 import { TalentCard, WorkCategorySelect } from '@/components/work/WorkUi';
 import { InviteModal } from '@/components/work/InviteModal';
 import { AVAILABILITY, FREELANCER_LEVELS, WORK_LANGUAGES } from '@/types/work';
+import { PageHeader } from '@/components/ui/PageHeader';
 
 /**
  * The talent directory: Upwork's "Browse talent" and Freelancer.com's "Hire
@@ -135,10 +136,7 @@ export default function TalentPage() {
 
   return (
     <div className="page-frame">
-      <header className="mb-6">
-        <h1 className="text-3xl font-bold text-text-primary">{t.work.talentTitle}</h1>
-        <p className="mt-2 text-text-secondary">{t.work.talentSubtitle}</p>
-      </header>
+      <PageHeader title={t.work.talentTitle} subtitle={t.work.talentSubtitle} />
 
       <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-border-default bg-surface-default p-3 shadow-sm sm:flex-row">
         <div className="relative flex-1">

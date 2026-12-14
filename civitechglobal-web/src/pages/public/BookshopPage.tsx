@@ -220,8 +220,8 @@ export default function BookshopPage() {
     <div className="page-frame">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-text-primary">{fixedShelf ? shelfLabel : t.bookshop.title}</h1>
-          <p className="mt-2 max-w-2xl text-text-secondary">{t.bookshop.subtitle}</p>
+          <h1 className="page-title">{fixedShelf ? shelfLabel : t.bookshop.title}</h1>
+          <p className="page-lede mt-3 max-w-2xl">{t.bookshop.subtitle}</p>
         </div>
         <Link to="/dashboard/books/sell">
           <Button>

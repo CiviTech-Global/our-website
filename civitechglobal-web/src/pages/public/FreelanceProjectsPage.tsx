@@ -16,6 +16,7 @@ import { Select } from '@/components/ui/Select';
 import { Spinner } from '@/components/ui/Spinner';
 import { RatingStars } from '@/components/marketplace/RatingStars';
 import { VerifiedBadge } from '@/components/marketplace/VerifiedBadge';
+import { PageHeader } from '@/components/ui/PageHeader';
 
 const PAGE_SIZE = 20;
 
@@ -62,10 +63,7 @@ export default function FreelanceProjectsPage() {
 
   return (
     <div className="page-frame">
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold text-text-primary">{t.market.projectsTitle}</h1>
-        <p className="mt-2 text-text-secondary">{t.market.projectsSubtitle}</p>
-      </header>
+      <PageHeader title={t.market.projectsTitle} subtitle={t.market.projectsSubtitle} />
 
       <ListToolbar
         className="mb-3"

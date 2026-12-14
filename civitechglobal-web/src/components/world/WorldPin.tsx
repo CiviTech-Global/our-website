@@ -29,17 +29,34 @@ export function WorldPin({ pin, point, below, open, onOpen }: WorldPinProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const interactive = Boolean(pin.place);
 
-  // Hover opens the card for a mouse (the card is inside the wrapper, so
-  // moving onto it keeps it open); Escape closes it and returns focus to the
-  // pin. Native listeners: the wrapper is a layout box, not a control.
+  // A click (or tap, or Enter) pins the card open until the next click, an
+  // outside tap or Escape. Hover only previews it: leaving closes it after a
+  // grace period, so the pointer can travel from the pin onto the card and
+  // its link. Native listeners: the wrapper is a layout box, not a control.
+  const pinnedRef = useRef(false);
+  const closeTimer = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (!open) pinnedRef.current = false;
+  }, [open]);
   useEffect(() => {
     const el = wrapRef.current;
     if (!el || !interactive) return;
-    const enter = (e: PointerEvent) => e.pointerType === 'mouse' && onOpen(pin.id);
-    const leave = (e: PointerEvent) => e.pointerType === 'mouse' && onOpen(null);
+    const enter = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      window.clearTimeout(closeTimer.current);
+      onOpen(pin.id);
+    };
+    const leave = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || pinnedRef.current) return;
+      window.clearTimeout(closeTimer.current);
+      closeTimer.current = window.setTimeout(() => {
+        if (!pinnedRef.current) onOpen(null);
+      }, 450);
+    };
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || !el.hasAttribute('data-open')) return;
       e.stopPropagation();
+      pinnedRef.current = false;
       onOpen(null);
       el.querySelector('button')?.focus();
     };
@@ -47,11 +64,23 @@ export function WorldPin({ pin, point, below, open, onOpen }: WorldPinProps) {
     el.addEventListener('pointerleave', leave);
     el.addEventListener('keydown', key);
     return () => {
+      window.clearTimeout(closeTimer.current);
       el.removeEventListener('pointerenter', enter);
       el.removeEventListener('pointerleave', leave);
       el.removeEventListener('keydown', key);
     };
   }, [interactive, onOpen, pin.id]);
+
+  const toggle = () => {
+    window.clearTimeout(closeTimer.current);
+    // Opened by hover and now clicked: the click pins it rather than closing.
+    if (open && !pinnedRef.current) {
+      pinnedRef.current = true;
+      return;
+    }
+    pinnedRef.current = !open;
+    onOpen(open ? null : pin.id);
+  };
   const color = PIN_COLORS[pin.color];
   const style = {
     left: `${point.x * 100}%`,
@@ -84,7 +113,7 @@ export function WorldPin({ pin, point, below, open, onOpen }: WorldPinProps) {
         aria-expanded={open}
         aria-controls={cardId}
         aria-label={copy.title}
-        onClick={() => onOpen(open ? null : pin.id)}
+        onClick={toggle}
       >
         <Icon className="world-pin__icon" aria-hidden="true" />
       </button>

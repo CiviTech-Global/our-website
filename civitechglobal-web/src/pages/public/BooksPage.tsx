@@ -15,6 +15,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { CompanyBadge } from '@/components/marketplace/CompanyBadge';
 import { VerifiedBadge } from '@/components/marketplace/VerifiedBadge';
 import type { BookCondition, PublicBookSummary } from '@/types/marketplace';
+import { PageHeader } from '@/components/ui/PageHeader';
 
 const PAGE_SIZE = 24;
 const CONDITIONS: BookCondition[] = ['NEW', 'USED'];
@@ -49,10 +50,7 @@ export default function BooksPage() {
 
   return (
     <div className="page-frame">
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold text-text-primary">{t.books.title}</h1>
-        <p className="mt-2 text-text-secondary">{t.books.subtitle}</p>
-      </header>
+      <PageHeader title={t.books.title} subtitle={t.books.subtitle} />
 
       <ListToolbar
         className="mb-6"

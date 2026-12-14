@@ -48,8 +48,8 @@ export default function BlogIndexPage() {
   return (
     <div className="page-frame page-frame-reading">
       <AnimatedSection className="mb-10">
-        <h1 className="text-3xl font-bold text-text-primary sm:text-4xl">{t.blog.title}</h1>
-        <p className="mt-3 max-w-2xl text-text-secondary">{t.blog.subtitle}</p>
+        <h1 className="page-title">{t.blog.title}</h1>
+        <p className="page-lede mt-3 max-w-2xl">{t.blog.subtitle}</p>
       </AnimatedSection>
 
       <ListToolbar

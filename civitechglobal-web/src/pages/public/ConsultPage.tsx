@@ -22,6 +22,7 @@ import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { TextArea } from '@/components/ui/TextArea';
+import { PageHeader } from '@/components/ui/PageHeader';
 
 const TOPICS: ConsultationTopic[] = ['CAREER', 'TECHNICAL', 'STARTING_OUT', 'HIRING', 'OTHER'];
 const MODES: ConsultationMode[] = ['ONLINE', 'PHONE', 'IN_PERSON'];
@@ -156,10 +157,7 @@ export default function ConsultPage() {
 
   return (
     <div className="page-frame page-frame-reading">
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold text-text-primary">{t.consult.title}</h1>
-        <p className="mt-2 text-text-secondary">{t.consult.subtitle}</p>
-      </header>
+      <PageHeader title={t.consult.title} subtitle={t.consult.subtitle} />
 
       <Card className="mb-8">
         <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-text-primary">

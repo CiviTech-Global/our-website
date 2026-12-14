@@ -16,6 +16,7 @@ import { ListToolbar } from '@/components/ui/ListToolbar';
 import { Pagination } from '@/components/ui/Pagination';
 import { Select } from '@/components/ui/Select';
 import { Spinner } from '@/components/ui/Spinner';
+import { PageHeader } from '@/components/ui/PageHeader';
 
 const PAGE_SIZE = 12;
 
@@ -56,10 +57,7 @@ export default function ExpertsPage() {
 
   return (
     <div className="page-frame">
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold text-text-primary">{t.experts.title}</h1>
-        <p className="mt-2 text-text-secondary">{t.experts.subtitle}</p>
-      </header>
+      <PageHeader title={t.experts.title} subtitle={t.experts.subtitle} />
 
       {(experts?.length ?? 0) > 0 && (
         <ListToolbar

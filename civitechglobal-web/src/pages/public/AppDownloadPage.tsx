@@ -52,8 +52,8 @@ export default function AppDownloadPage() {
         >
           <Smartphone className="size-7" />
         </div>
-        <h1 className="text-3xl font-bold text-text-primary">{d.title}</h1>
-        <p className="mt-3 text-lg text-text-secondary">{d.subtitle}</p>
+        <h1 className="page-title">{d.title}</h1>
+        <p className="page-lede mt-3">{d.subtitle}</p>
         <p className="mt-2 text-sm text-text-tertiary">{d.androidOnly}</p>
       </header>
 

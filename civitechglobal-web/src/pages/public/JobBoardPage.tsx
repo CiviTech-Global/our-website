@@ -30,6 +30,7 @@ import { CountrySelect, CurrencySelect } from '@/components/jobs/GeoFields';
 import { COUNTRY_CODES, DEFAULT_CURRENCY, POPULAR_COUNTRIES, countryName } from '@/lib/geo';
 import { JOB_BENEFITS, SENIORITY_LEVELS, type AlertQuery } from '@/types/jobs';
 import type { JobEmploymentType, JobWorkArrangement } from '@/types/marketplace';
+import { PageHeader } from '@/components/ui/PageHeader';
 
 const PAGE_SIZE = 20;
 const PAGE_SIZES = [10, 20, 40, 60];
@@ -362,10 +363,7 @@ export default function JobBoardPage() {
 
   return (
     <div className="page-frame">
-      <header className="mb-6">
-        <h1 className="text-3xl font-bold text-text-primary">{title}</h1>
-        <p className="mt-2 text-text-secondary">{subtitle}</p>
-      </header>
+      <PageHeader title={title} subtitle={subtitle} />
 
       <PageTip guide="jobs" tip={0} className="mb-6" />
 

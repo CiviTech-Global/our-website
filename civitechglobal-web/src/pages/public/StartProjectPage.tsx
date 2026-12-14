@@ -25,6 +25,7 @@ import type {
   ProjectType,
   ProjectUrgency,
 } from '@/types/project';
+import { PageHeader } from '@/components/ui/PageHeader';
 
 const MAX_FILES = 8;
 const MAX_FILE_MB = 10;
@@ -313,9 +314,7 @@ export default function StartProjectPage() {
   return (
     <div className="page-frame page-frame-reading">
       <AnimatedSection className="mb-8">
-        <p className="eyebrow">{t.nav.startProject}</p>
-        <h1 className="mt-3 text-4xl font-bold text-text-primary sm:text-5xl">{t.project.title}</h1>
-        <p className="mt-4 text-lg leading-loose text-text-secondary">{t.project.subtitle}</p>
+        <PageHeader size="hero" eyebrow={t.nav.startProject} title={t.project.title} subtitle={t.project.subtitle} className="mb-0" />
         {preset && (
           <p className="bagh-chip mt-5">
             {t.home[preset.titleKey]} — {t.home[preset.metaKey]}

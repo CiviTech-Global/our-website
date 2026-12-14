@@ -187,8 +187,8 @@ export default function ServiceCatalogPage() {
     <div className="page-frame">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-text-primary">{t.work.servicesTitle}</h1>
-          <p className="mt-2 text-text-secondary">{t.work.servicesSubtitle}</p>
+          <h1 className="page-title">{t.work.servicesTitle}</h1>
+          <p className="page-lede mt-3">{t.work.servicesSubtitle}</p>
         </div>
         <div className="flex gap-2">
           <Link to="/projects">

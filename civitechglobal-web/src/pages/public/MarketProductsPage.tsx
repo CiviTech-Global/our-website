@@ -24,6 +24,7 @@ import {
 } from '@/components/trademaster/MarketplaceUi';
 import { PRODUCT_GRID, categoryForKind, formatKm, type KindFilter } from '@/lib/marketFormat';
 import type { ProductSort, PublicProductSummary } from '@/types/trademaster';
+import { PageHeader } from '@/components/ui/PageHeader';
 
 /** Divisible by the grid's 2, 3 and 5 columns. */
 const PAGE_SIZE = 30;
@@ -115,10 +116,7 @@ export default function MarketProductsPage() {
 
   return (
     <div className="page-frame">
-      <header className="mb-6">
-        <h1 className="text-3xl font-bold text-text-primary">{hub.listingsTitle}</h1>
-        <p className="mt-2 text-text-secondary">{hub.listingsSubtitle}</p>
-      </header>
+      <PageHeader title={hub.listingsTitle} subtitle={hub.listingsSubtitle} />
 
       <MarketplaceNav className="mb-6" />
 

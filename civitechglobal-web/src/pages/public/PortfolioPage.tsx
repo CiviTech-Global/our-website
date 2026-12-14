@@ -24,6 +24,7 @@ import { Pagination } from '@/components/ui/Pagination';
 import { Select } from '@/components/ui/Select';
 import { Spinner } from '@/components/ui/Spinner';
 import { cn } from '@/lib/utils';
+import { PageHeader } from '@/components/ui/PageHeader';
 
 const FILTERS: ProjectFilter[] = ['all', 'current', 'completed'];
 
@@ -96,13 +97,7 @@ export default function PortfolioPage() {
     <div className="page-frame !pt-0">
       <header className="hero-canvas bagh-ground -mx-4 mb-10 px-4 pb-14 pt-12 text-center sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         <AnimatedSection>
-          <p className="eyebrow justify-center">{t.home.workEyebrow}</p>
-          <h1 className="mt-4 text-4xl font-bold text-text-primary sm:text-5xl">
-            {t.showcase.projectsTitle}
-          </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg leading-loose text-text-secondary">
-            {t.showcase.projectsSubtitle}
-          </p>
+          <PageHeader size="hero" eyebrow={t.home.workEyebrow} title={t.showcase.projectsTitle} subtitle={t.showcase.projectsSubtitle} className="mb-0" />
         </AnimatedSection>
       </header>
 

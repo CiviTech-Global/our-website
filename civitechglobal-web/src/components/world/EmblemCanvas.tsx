@@ -13,7 +13,7 @@ import type { FrameKey } from './worldPins';
  * (`setViewOffset`), so the live emblem lands on the same pixels the rendered
  * layers left for it — no re-framing, no drift between WebGL and the images.
  *
- * Motion: a light sweep crosses the face, the emblem breathes and leans a
+ * Motion: a faint light crosses the face now and then, and the emblem leans a
  * little toward the pointer. The loop follows the site's rules (see
  * BaghNoorCanvas): it stops when the tab is hidden, when the hero is
  * offscreen and under the footer's pause control; reduced motion renders one
@@ -59,23 +59,41 @@ const FACE_VERTEX = /* glsl */ `
   }
 `;
 
-// The face carries the logo's own gradient: saffron gold on the globe,
-// turning to lapis blue on the griffin. A soft band of light sweeps across it.
+// The face carries the gradient logo's own colours, left to right: earth
+// brown on the globe, through slate, to the griffin's deep sea blue. The
+// stops are the logo file's colours as the lit sculpture shows them in the
+// rendered scene, so the live emblem and the rendered still are one object.
+// A faint band of light now and then crosses it, like a passing reflection.
+const EMBLEM_STOPS: readonly (readonly [number, string])[] = [
+  [0.0, '#95633b'],
+  [0.2, '#896f63'],
+  [0.36, '#7a7f8b'],
+  [0.52, '#5784a7'],
+  [1.0, '#5e9ec6'],
+];
 const FACE_FRAGMENT = /* glsl */ `
   uniform float uTime;
-  uniform vec3 uGold;
-  uniform vec3 uBlue;
+  uniform vec3 uStops[5];
+  uniform float uAt[5];
   varying vec2 vUv;
   varying vec3 vNormal;
   varying vec3 vView;
+  vec3 gradient(float x) {
+    vec3 c = uStops[0];
+    for (int i = 1; i < 5; i++) {
+      c = mix(c, uStops[i], smoothstep(uAt[i - 1], uAt[i], x));
+    }
+    return c;
+  }
   void main() {
-    vec3 c = mix(uGold, uBlue, smoothstep(0.22, 0.58, vUv.x));
-    float band = vUv.x * 0.85 - vUv.y * 0.45 - (mod(uTime * 0.11, 2.2) - 0.6);
-    float sweep = exp(-band * band * 70.0);
-    float breathe = 0.92 + 0.08 * sin(uTime * 1.3);
+    vec3 c = gradient(vUv.x);
+    float band = vUv.x * 0.85 - vUv.y * 0.45 - (mod(uTime * 0.07, 3.0) - 0.6);
+    float sweep = exp(-band * band * 90.0);
     float rim = pow(1.0 - max(dot(normalize(vNormal), normalize(vView)), 0.0), 3.0);
-    c = c * breathe + vec3(1.0) * sweep * 0.55 + c * rim * 0.4;
+    c = c + vec3(1.0) * sweep * 0.18 + c * rim * 0.25;
     gl_FragColor = vec4(c, 1.0);
+    // uniforms arrive linear; write the canvas's sRGB like the stills
+    #include <colorspace_fragment>
   }
 `;
 
@@ -110,13 +128,19 @@ export default function EmblemCanvas({ frame, region, yfov, pointer, onReady }: 
       fragmentShader: FACE_FRAGMENT,
       uniforms: {
         uTime: { value: 0 },
-        uGold: { value: new THREE.Color('#ff9a2e') },
-        uBlue: { value: new THREE.Color('#2f8dff') },
+        uStops: { value: EMBLEM_STOPS.map(([, hex]) => new THREE.Color(hex)) },
+        uAt: { value: EMBLEM_STOPS.map(([at]) => at) },
         uMin: { value: new THREE.Vector3(-1, -1, -1) },
         uMax: { value: new THREE.Vector3(1, 1, 1) },
       },
     });
-    const bodyMaterial = new THREE.MeshStandardMaterial({ color: 0x10141c, metalness: 0.55, roughness: 0.38 });
+    const bodyMaterial = new THREE.MeshStandardMaterial({
+      // The logo's pale outline: satin aluminium edges.
+      color: 0x9aa6b2,
+      metalness: 0.6,
+      roughness: 0.45,
+      emissive: 0x2a3542,
+    });
 
     let camera: THREE.PerspectiveCamera | null = null;
     const pivot = new THREE.Group();

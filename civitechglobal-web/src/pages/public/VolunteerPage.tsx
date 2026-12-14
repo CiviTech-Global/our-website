@@ -36,6 +36,7 @@ import {
   type TalentDiscipline,
   type WorkArrangement,
 } from '@/types/resume';
+import { PageHeader } from '@/components/ui/PageHeader';
 
 const ACCEPT = '.pdf,.docx,.tex';
 const MAX_MB = 10;
@@ -281,9 +282,7 @@ export default function VolunteerPage() {
       {/* The eyebrow + display heading is the shared page-head pattern the
           start-project form uses. */}
       <AnimatedSection className="mb-8">
-        <p className="eyebrow">{t.nav.volunteer}</p>
-        <h1 className="mt-3 text-4xl font-bold text-text-primary sm:text-5xl">{t.volunteer.title}</h1>
-        <p className="mt-3 text-text-secondary">{t.volunteer.subtitle}</p>
+        <PageHeader size="hero" eyebrow={t.nav.volunteer} title={t.volunteer.title} subtitle={t.volunteer.subtitle} className="mb-0" />
       </AnimatedSection>
 
       <AnimatedSection delay={0.05} className="mb-8 grid gap-4 sm:grid-cols-2">

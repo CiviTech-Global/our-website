@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/Input';
 import { TextArea } from '@/components/ui/TextArea';
 import { normalizePersianDigits } from '@/lib/persian';
 import type { ResumeAllowance, ResumePayload } from '@/types/resume';
+import { PageHeader } from '@/components/ui/PageHeader';
 
 const ACCEPT = '.pdf,.docx,.tex';
 const MAX_MB = 10;
@@ -198,9 +199,7 @@ export default function JoinUsPage() {
         {/* The invitation the home page ends with; "send your CV" stays the
             button and the dashboard shortcut. The eyebrow + display heading
             is the shared page-head pattern the start-project form uses. */}
-        <p className="eyebrow">{t.nav.joinUs}</p>
-        <h1 className="mt-3 text-4xl font-bold text-text-primary sm:text-5xl">{t.join.homeTitle}</h1>
-        <p className="mt-3 text-text-secondary">{t.join.subtitle}</p>
+        <PageHeader size="hero" eyebrow={t.nav.joinUs} title={t.join.homeTitle} subtitle={t.join.subtitle} className="mb-0" />
       </AnimatedSection>
 
       <AnimatedSection delay={0.05} className="mb-8">

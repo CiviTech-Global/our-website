@@ -103,7 +103,7 @@ export default function CartPage() {
 
   return (
     <div className="page-frame">
-      <h1 className="text-3xl font-bold text-text-primary">{t.trademaster.cart}</h1>
+      <h1 className="page-title">{t.trademaster.cart}</h1>
 
       {cart.byShop.length > 1 && (
         <p className="mt-3 flex items-start gap-2 rounded-lg border border-border-default bg-surface-muted p-3 text-sm text-text-secondary">

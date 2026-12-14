@@ -61,8 +61,8 @@ export default function ThirdPartyLandingPage() {
       </AnimatedSection>
 
       <AnimatedSection className="mb-10">
-        <h1 className="text-3xl font-bold leading-tight text-text-primary sm:text-4xl">{copy.title}</h1>
-        <p className="mt-4 text-lg leading-8 text-text-secondary">{copy.intro}</p>
+        <h1 className="page-title">{copy.title}</h1>
+        <p className="page-lede mt-3">{copy.intro}</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link to="/insurance">
             <Button size="lg">

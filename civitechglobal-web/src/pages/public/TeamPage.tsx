@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Spinner } from '@/components/ui/Spinner';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
 import { BandCta } from '@/components/marketing/BandCta';
+import { PageHeader } from '@/components/ui/PageHeader';
 
 /**
  * The people behind the company.
@@ -32,11 +33,7 @@ export default function TeamPage() {
       {/* The same garden-lit stage every core page opens with. */}
       <header className="hero-canvas bagh-ground -mx-4 mb-10 px-4 pb-14 pt-12 text-center sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         <AnimatedSection>
-          <p className="eyebrow justify-center">{t.nav.team}</p>
-          <h1 className="mt-4 text-4xl font-bold text-text-primary sm:text-5xl">{t.team.title}</h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg leading-loose text-text-secondary">
-            {t.team.subtitle}
-          </p>
+          <PageHeader size="hero" eyebrow={t.nav.team} title={t.team.title} subtitle={t.team.subtitle} className="mb-0" />
         </AnimatedSection>
       </header>
 

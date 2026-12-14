@@ -119,22 +119,8 @@ export const PINS: PinDef[] = [
   { id: 'Web_Sky_R', color: 'green', place: 'insurance' },
   { id: 'Web_Col_L', color: 'red', place: 'freelance' },
   { id: 'Web_Col_R', color: 'orange', place: 'consult' },
-  { id: 'Web_Crystal', color: 'teal', place: 'experts' },
-  // The rest of the city's pins glow without a card.
-  { id: 'Plaza_Pin_1', color: 'green' },
-  { id: 'Plaza_Pin_2', color: 'purple' },
-  { id: 'Shop_Engineer_pin', color: 'green' },
-  { id: 'Shop_Cafe_pin', color: 'gold' },
-  { id: 'Sky_Pin_0', color: 'gold' },
-  { id: 'Sky_Pin_1', color: 'green' },
-  { id: 'Sky_Pin_2', color: 'red' },
-  { id: 'Sky_Pin_3', color: 'orange' },
-  { id: 'Sky_Pin_5', color: 'blue' },
-  { id: 'Sky_Pin_7', color: 'gold' },
-  { id: 'Sky_Pin_8', color: 'teal' },
-  { id: 'Sky_Pin_9', color: 'orange' },
-  { id: 'Sky_Pin_10', color: 'blue' },
-  { id: 'Sky_Pin_11', color: 'purple' },
+  { id: 'Web_Tower', color: 'teal', place: 'experts' },
+  // Only pins that lead somewhere are drawn: the city itself stays clean.
 ];
 
 /** Parallax depth bands, nearest last. Pins ride the band of the layer they stand in. */

@@ -147,9 +147,8 @@ export default function MarketplaceHomePage() {
   return (
     <div className="page-frame">
       <header className="mb-6">
-        <h1 className="text-3xl font-extrabold text-text-primary">{hub.exploreTitle}</h1>
-        <p className="mt-2 max-w-3xl text-text-secondary">{hub.exploreSubtitle}</p>
-        <hr className="neon-line mt-4 w-32 [mask-image:none]" aria-hidden="true" />
+        <h1 className="page-title">{hub.exploreTitle}</h1>
+        <p className="page-lede mt-3 max-w-3xl">{hub.exploreSubtitle}</p>
       </header>
 
       <MarketplaceNav className="mb-5" />

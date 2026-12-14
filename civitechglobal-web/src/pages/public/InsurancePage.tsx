@@ -45,8 +45,8 @@ export default function InsurancePage() {
   return (
     <div className="page-frame">
       <AnimatedSection className="mb-8 text-center sm:mb-10">
-        <h1 className="text-3xl font-bold text-text-primary sm:text-4xl">{t.insurance.title}</h1>
-        <p className="mx-auto mt-3 max-w-2xl text-text-secondary">{t.insurance.subtitle}</p>
+        <h1 className="page-title">{t.insurance.title}</h1>
+        <p className="page-lede mt-3 mx-auto max-w-2xl">{t.insurance.subtitle}</p>
       </AnimatedSection>
 
       <AnimatedSection className="mb-8">

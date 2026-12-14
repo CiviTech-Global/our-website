@@ -734,10 +734,12 @@ p {
    Derived mixes (55% of the brand step over the default border) clear
    3:1 against the card in both themes: 3.2:1 by day, 3.4:1 at night. */
 .card-edge {
-  border: 1px solid color-mix(in oklch, var(--color-brand-lapis-400) 55%, var(--color-border-default));
+  border: 1px solid var(--color-border-default);
+  background: var(--color-surface-50);
+  box-shadow: 0 1px 2px oklch(24% 0.012 260 / 0.04), 0 18px 40px -22px oklch(24% 0.012 260 / 0.28);
 }
 .dark .card-edge {
-  border-color: color-mix(in oklch, var(--color-accent-text) 55%, var(--color-border-default));
+  box-shadow: 0 1px 2px oklch(0% 0 0 / 0.4), 0 18px 40px -22px oklch(0% 0 0 / 0.7);
 }
 
 /* The primary action in pill form: the 10% accent as a fill — Luminous Blue
@@ -816,34 +818,36 @@ p {
   }
 }
 
-/* An eyebrow label above a headline. Persian keeps letter-spacing 0 (the
-   global :lang(fa) rule already enforces it); Latin gets the tracked,
-   uppercase label. */
+/* An eyebrow label above a headline: a small hairline pill on a white
+   chip with a soft drop, the section label of the design samples. Quiet by
+   design: muted text, so the headline under it does the talking. Persian
+   keeps letter-spacing 0 (the global :lang(fa) rule enforces it). */
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--color-accent-text);
+  gap: 0.45rem;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+  background: var(--color-surface-50);
+  border: 1px solid var(--color-border-default);
+  box-shadow: 0 1px 2px oklch(24% 0.012 260 / 0.06), 0 4px 10px -6px oklch(24% 0.012 260 / 0.18);
   text-transform: none;
 }
-.eyebrow:dir(ltr) {
-  text-transform: uppercase;
-  letter-spacing: 0.28em;
-}
-.eyebrow::before {
-  content: '';
-  width: 1.75rem;
-  height: 1px;
-  /* currentColor so the band override below carries the rule too. */
-  background: linear-gradient(90deg, transparent, currentcolor);
+.dark .eyebrow {
+  box-shadow: 0 1px 2px oklch(0% 0 0 / 0.4);
 }
 
 /* On the deep lapis band the day accent would vanish into the band itself;
    there the eyebrow carries saffron instead — 7.9:1 on the band. Band-only. */
 .bg-band .eyebrow {
-  color: var(--color-brand-amber-300);
+  color: #fff;
+  background: oklch(100% 0 0 / 0.08);
+  border-color: oklch(100% 0 0 / 0.28);
+  box-shadow: none;
 }
 
 /* An edge-masked infinite marquee for the trust bar. The track carries two
@@ -876,17 +880,28 @@ p {
   }
 }
 
-/* The hero atmosphere: one soft turquoise breath over the plaster, nothing
-   more — pure CSS depth, no image budget, minimal edition. */
+/* The hero ground: the design samples' halftone dot field — a fine grid of
+   dots on the page ground, fading out toward the edges so it reads as paper
+   texture, not a pattern. Pure CSS, no image budget; text over it keeps its
+   contrast (the dots are under 15% ink). */
 .hero-canvas {
-  background:
-    radial-gradient(52rem 30rem at 72% 8%, color-mix(in oklch, var(--color-brand-green-400) 10%, transparent), transparent 60%),
-    var(--color-ground);
+  position: relative;
+  isolation: isolate;
+  background: var(--color-ground);
 }
-.dark .hero-canvas {
-  background:
-    radial-gradient(52rem 30rem at 72% 8%, color-mix(in oklch, var(--color-brand-green-400) 12%, transparent), transparent 60%),
-    var(--color-ground);
+.hero-canvas::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(circle, color-mix(in oklch, var(--color-surface-950) 13%, transparent) 0.8px, transparent 1.1px);
+  background-size: 8px 8px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 85% at 50% 40%, #000 30%, transparent 85%);
+  mask-image: radial-gradient(ellipse 75% 85% at 50% 40%, #000 30%, transparent 85%);
+}
+.dark .hero-canvas::before {
+  background-image: radial-gradient(circle, oklch(100% 0 0 / 0.12) 0.8px, transparent 1.1px);
 }
 
 /* The hero's bottom edge dissolves into the next section: stacked blur
@@ -2150,7 +2165,7 @@ html[data-motion='paused'] .page-turn {
 }
 @media (min-width: 768px) and (min-aspect-ratio: 1/1) {
   .world-frame {
-    --shift: 14cqw;
+    --shift: 7cqw;
   }
 }
 
@@ -2185,7 +2200,6 @@ html[data-motion='paused'] .page-turn {
 }
 .world-emblem__live {
   opacity: 0;
-  filter: drop-shadow(0 0 8px rgb(255 170 80 / 0.35)) drop-shadow(0 0 28px rgb(60 150 255 / 0.45));
 }
 .world-emblem__live.is-ready {
   opacity: 1;
@@ -2247,8 +2261,8 @@ html[data-motion='paused'] .page-turn {
     color-mix(in oklch, var(--pin) 55%, black) 100%
   );
   box-shadow:
-    0 0 16px color-mix(in oklch, var(--pin) 75%, transparent),
-    0 0 44px color-mix(in oklch, var(--pin) 45%, transparent),
+    0 4px 14px rgb(0 0 0 / 0.45),
+    0 0 12px color-mix(in oklch, var(--pin) 45%, transparent),
     inset 0 0 0 1.5px rgb(255 255 255 / 0.4);
   animation: world-float 5.5s ease-in-out infinite;
   transition: scale 0.25s ease;
@@ -2361,6 +2375,19 @@ button.world-pin__bulb:focus-visible {
 .world-card--below {
   bottom: auto;
   top: calc(100% + 0.9rem);
+}
+/* An invisible bridge over the gap between pin and card, so the pointer
+   never leaves the pin on its way to the card. */
+.world-card::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  height: 1.2rem;
+}
+.world-card--below::before {
+  top: auto;
+  bottom: 100%;
 }
 .world-card__chip {
   display: inline-grid;
@@ -2558,4 +2585,58 @@ button.world-pin__bulb:focus-visible {
   .world-cue {
     display: none;
   }
+}
+
+/* ---- The page header (components/ui/PageHeader) -------------------------
+   One head for every public page, after the design samples: an optional
+   pill label, a tight headline whose optional second line is set in grey,
+   a short lede and the page's actions. The hero size sits centred on the
+   halftone ground; the list size is the compact head of a directory page. */
+.page-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+  margin-bottom: 2.25rem;
+}
+.page-header--center {
+  align-items: center;
+  text-align: center;
+}
+.page-title {
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+  text-wrap: balance;
+}
+.page-title--hero {
+  font-size: clamp(2.3rem, 1.5rem + 3.2vw, 4.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+:lang(fa) .page-title {
+  line-height: 1.35;
+}
+.page-title__soft {
+  display: block;
+  color: var(--color-text-muted);
+}
+.page-lede {
+  max-width: 40rem;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: var(--color-text-secondary);
+  text-wrap: pretty;
+}
+.page-header--center .page-lede {
+  margin-inline: auto;
+}
+.page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
 }

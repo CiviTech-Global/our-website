@@ -18,6 +18,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { RatingStars } from '@/components/marketplace/RatingStars';
 import { VerifiedBadge } from '@/components/marketplace/VerifiedBadge';
 import type { JobEmploymentType, JobWorkArrangement } from '@/types/marketplace';
+import { PageHeader } from '@/components/ui/PageHeader';
 
 const PAGE_SIZE = 20;
 const PAGE_SIZES = [10, 20, 40, 60];
@@ -86,10 +87,7 @@ export default function JobsPage() {
 
   return (
     <div className="page-frame">
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold text-text-primary">{t.market.jobsTitle}</h1>
-        <p className="mt-2 text-text-secondary">{t.market.jobsSubtitle}</p>
-      </header>
+      <PageHeader title={t.market.jobsTitle} subtitle={t.market.jobsSubtitle} />
 
       <ListToolbar
         className="mb-6"

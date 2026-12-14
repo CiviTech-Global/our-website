@@ -14,6 +14,7 @@ import { Select } from '@/components/ui/Select';
 import { Spinner } from '@/components/ui/Spinner';
 import { CompanyLogo } from '@/components/jobs/JobUi';
 import { COMPANY_INDUSTRIES } from '@/types/jobs';
+import { PageHeader } from '@/components/ui/PageHeader';
 
 const PAGE_SIZE = 24;
 const PAGE_SIZES = [12, 24, 48, 60];
@@ -47,10 +48,7 @@ export default function CompaniesPage() {
 
   return (
     <div className="page-frame">
-      <header className="mb-6">
-        <h1 className="text-3xl font-bold text-text-primary">{t.jobs.companiesTitle}</h1>
-        <p className="mt-2 text-text-secondary">{t.jobs.companiesSubtitle}</p>
-      </header>
+      <PageHeader title={t.jobs.companiesTitle} subtitle={t.jobs.companiesSubtitle} />
 
       <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-border-default bg-surface-default p-3 sm:flex-row">
         <div className="relative flex-1">

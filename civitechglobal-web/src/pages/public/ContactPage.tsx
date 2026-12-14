@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
 import { BandCta } from '@/components/marketing/BandCta';
+import { PageHeader } from '@/components/ui/PageHeader';
 
 const contactSchema = z.object({
   name: z.string().min(1, 'auth.required'),
@@ -91,11 +92,7 @@ export default function ContactPage() {
   return (
     <div className="page-frame !pt-0">
       <AnimatedSection className="hero-canvas bagh-ground -mx-4 mb-10 px-4 pb-14 pt-12 text-center sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-        <p className="eyebrow justify-center">{t.nav.contact}</p>
-        <h1 className="mt-4 text-4xl font-bold text-text-primary sm:text-5xl">{t.contact.title}</h1>
-        <p className="mx-auto mt-4 max-w-xl text-lg leading-loose text-text-secondary">
-          {t.contact.subtitle}
-        </p>
+        <PageHeader size="hero" eyebrow={t.nav.contact} title={t.contact.title} subtitle={t.contact.subtitle} className="mb-0" />
       </AnimatedSection>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">

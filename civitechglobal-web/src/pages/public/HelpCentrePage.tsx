@@ -70,8 +70,8 @@ export default function HelpCentrePage() {
   return (
     <div className="page-frame">
       <AnimatedSection className="mb-10 text-center">
-        <h1 className="text-3xl font-bold text-text-primary sm:text-4xl">{t.help.centreTitle}</h1>
-        <p className="mx-auto mt-3 max-w-2xl leading-loose text-text-secondary">{t.help.centreSubtitle}</p>
+        <h1 className="page-title">{t.help.centreTitle}</h1>
+        <p className="page-lede mt-3 mx-auto max-w-2xl">{t.help.centreSubtitle}</p>
         <label className="relative mx-auto mt-6 block max-w-xl">
           <span className="sr-only">{t.help.searchPlaceholder}</span>
           <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-text-muted" aria-hidden="true" />
