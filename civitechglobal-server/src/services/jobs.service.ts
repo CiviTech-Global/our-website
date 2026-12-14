@@ -12,7 +12,7 @@ import {
   reviewPatch,
   type ReviewDecision,
 } from './moderation.js';
-import { assertMarketplaceAllowed, assertVerified } from './verification.service.js';
+import { assertMarketplaceAllowed } from './verification.service.js';
 import { notifySafely } from './notifications.service.js';
 import { authorProfileSummary, authorProfileSummaries } from './profile.service.js';
 import { RESUME_EXTENSIONS, removeFile, storeFiles, type IncomingFile } from './attachment.service.js';
@@ -99,7 +99,8 @@ async function companyNameFor(userId: string): Promise<string | null> {
 }
 
 export async function createJob(userId: string, { postAsBusinessId, ...input }: JobInput & { postAsBusinessId?: string }) {
-  await assertVerified(userId);
+  // Hiring is not selling: a vacancy needs no identity check. Every post
+  // still goes through moderation before anyone sees it.
   await assertMarketplaceAllowed(userId);
   if (input.jobCategoryId) await assertJobCategoryUsable(input.jobCategoryId);
 
@@ -195,7 +196,6 @@ export async function updateJob(userId: string, jobId: string, input: JobUpdate)
 export async function submitJob(userId: string, jobId: string) {
   const job = await requireOwnJob(userId, jobId);
   assertSubmittable(job.moderationStatus);
-  await assertVerified(userId);
   // Counted at submission, not at draft: drafts are always free. A
   // resubmission after changes were asked for is the same post, not a new one.
   await chargePost('job', jobId);

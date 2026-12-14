@@ -13,13 +13,15 @@ import { removeFile, storeFiles, type IncomingFile } from './attachment.service.
  * Knowing who somebody is, before they are allowed to sell.
  *
  * Verification gates exactly one thing: putting something up for sale.
- * Opening a shop, listing a product, a service or a book offer, posting a
- * job vacancy, bidding on work and selling consulting all require an admin
- * to have looked at the documents and said yes — those are the acts a buyer
- * has to be able to trust.
+ * Opening a shop, listing a product, a service or a book offer, bidding on
+ * paid work and selling consulting all require an admin to have looked at
+ * the documents and said yes — those are the acts a buyer has to be able to
+ * trust.
  *
- * Everything else is free of it and must stay free of it: buying, applying
- * for a job, posting a project, signing an NDA, browsing the directory.
+ * Everything else is free of it and must stay free of it: buying, hiring
+ * (posting a job vacancy), applying for a job, posting a project, signing an
+ * NDA, browsing the directory. Staff accounts are never asked: the company
+ * already knows who they are.
  * Those never prompt, nag or interrupt on verification, and no caller may
  * add this check back for them.
  *
@@ -27,17 +29,49 @@ import { removeFile, storeFiles, type IncomingFile } from './attachment.service.
  * twice tells a reviewer nothing new and doubles the queue.
  */
 
-/** What each document kind is for, and which account kinds must supply it. */
-const REQUIRED_DOCUMENTS: Record<'INDIVIDUAL' | 'COMPANY', VerificationDocumentKind[]> = {
-  // A photograph of the national card, or a passport for somebody without one.
-  INDIVIDUAL: ['NATIONAL_ID_CARD'],
+/**
+ * The photo identity documents a person may prove who they are with.
+ *
+ * Any one is enough. The form suggests the easiest one for the person's
+ * situation (a citizen with the smart card, one waiting for it, a foreign
+ * resident, somebody abroad) and offers the rest as alternatives, because a
+ * check that only accepts one document turns away everybody who does not
+ * happen to hold it today.
+ */
+export const IDENTITY_DOCUMENTS: VerificationDocumentKind[] = [
+  'NATIONAL_ID_CARD',
+  'PASSPORT',
+  'DRIVING_LICENCE',
+  'BIRTH_CERTIFICATE',
+  'RESIDENCE_PERMIT',
+];
+
+/** What is missing from a submission, by account kind; empty when complete. */
+export function missingDocuments(
+  kind: 'INDIVIDUAL' | 'COMPANY',
+  supplied: Iterable<VerificationDocumentKind>,
+): string[] {
+  const have = new Set(supplied);
+  const missing: string[] = [];
+  if (!IDENTITY_DOCUMENTS.some((document) => have.has(document))) missing.push('IDENTITY_DOCUMENT');
   // A company still needs the operator's own identity: a company cannot be
   // held to anything, and the person acting for it can.
-  COMPANY: ['NATIONAL_ID_CARD', 'COMPANY_REGISTRATION'],
-};
+  if (kind === 'COMPANY' && !have.has('COMPANY_REGISTRATION')) missing.push('COMPANY_REGISTRATION');
+  return missing;
+}
+
+/** A phone the person can be reached on: an Iranian mobile, or abroad any international number. */
+function normalizePhone(value: string, residency: VerificationResidency): string | null {
+  if (residency !== 'ABROAD') return normalizeIranMobile(value);
+  const digits = value.replace(/[\s()-]/g, '');
+  return /^\+?\d{8,15}$/.test(digits) ? (digits.startsWith('+') ? digits : `+${digits}`) : null;
+}
+
+export type VerificationResidency = 'IR_CITIZEN' | 'IR_RESIDENT' | 'ABROAD';
 
 export interface VerificationInput {
   kind: 'INDIVIDUAL' | 'COMPANY';
+  residency?: VerificationResidency;
   legalFirstName: string;
   legalLastName: string;
   nationalId: string;
@@ -70,14 +104,15 @@ export async function submitVerification(
   input: VerificationInput,
   documents: IncomingDocument[],
 ): Promise<{ id: string; status: string }> {
-  if (!isValidNationalId(input.nationalId)) {
+  const residency = input.residency ?? 'IR_CITIZEN';
+  if (residency === 'IR_CITIZEN' && !isValidNationalId(input.nationalId)) {
     // Checked here as well as in the validator so no path can store one that
     // fails the check digit — a reviewer's queue is not the place to discover
     // a typo a computer can catch.
     throw new AppError('کد ملی معتبر نیست.', 400);
   }
 
-  const phone = normalizeIranMobile(input.phone);
+  const phone = normalizePhone(input.phone, residency);
   if (!phone) throw new AppError('شمارهٔ تماس معتبر نیست.', 400);
 
   const existing = await prisma.userVerification.findUnique({
@@ -92,11 +127,13 @@ export async function submitVerification(
     throw new AppError('درخواست شما در حال بررسی است.', 409);
   }
 
-  const required = REQUIRED_DOCUMENTS[input.kind];
-  const supplied = new Set(documents.map((document) => document.kind));
-  const missing = required.filter((kind) => !supplied.has(kind));
+  const missing = missingDocuments(
+    input.kind,
+    documents.map((document) => document.kind),
+  );
   if (missing.length > 0) {
-    throw new AppError(`مدارک الزامی ارسال نشده است: ${missing.join('، ')}`, 400);
+    const names: Record<string, string> = { IDENTITY_DOCUMENT: 'یک مدرک شناسایی عکس‌دار', COMPANY_REGISTRATION: 'آگهی تأسیس یا ثبت شرکت' };
+    throw new AppError(`مدارک الزامی ارسال نشده است: ${missing.map((item) => names[item] ?? item).join('، ')}`, 400);
   }
 
   // Written before the transaction, because Postgres cannot roll back a file
@@ -110,7 +147,12 @@ export async function submitVerification(
         status: 'PENDING' as const,
         legalFirstName: input.legalFirstName,
         legalLastName: input.legalLastName,
-        nationalId: input.nationalId.replace(/\D/g, ''),
+        residency,
+        // A citizen's code is digits only; other identifiers keep their letters.
+        nationalId:
+          residency === 'IR_CITIZEN'
+            ? input.nationalId.replace(/\D/g, '')
+            : input.nationalId.replace(/\s/g, '').toUpperCase(),
         phone,
         birthDate: input.birthDate,
         province: input.province,
@@ -171,6 +213,7 @@ export async function getOwnVerification(userId: string) {
     select: {
       status: true,
       kind: true,
+      residency: true,
       legalFirstName: true,
       legalLastName: true,
       companyName: true,
@@ -188,9 +231,9 @@ export async function getOwnVerification(userId: string) {
 /**
  * The gate every selling action runs through — and only those.
  *
- * Callers on the buying, applying, project-posting or NDA side must not use
- * it: identity is asked of sellers, job posters and bidders, never of the
- * people on the other side of a transaction.
+ * Callers on the buying, hiring, applying, project-posting or NDA side must
+ * not use it: identity is asked of sellers and bidders, never of the people
+ * on the other side of a transaction.
  *
  * Thrown rather than returned as a boolean so a caller cannot forget to check
  * it, and phrased so the answer tells somebody what to do next rather than
@@ -199,20 +242,23 @@ export async function getOwnVerification(userId: string) {
 export async function assertVerified(userId: string): Promise<void> {
   const [record, user] = await Promise.all([
     prisma.userVerification.findUnique({ where: { userId }, select: { status: true } }),
-    prisma.user.findUnique({ where: { id: userId }, select: { staffVouchedAt: true } }),
+    prisma.user.findUnique({ where: { id: userId }, select: { staffVouchedAt: true, role: true } }),
   ]);
 
   if (record?.status === 'APPROVED') return;
+  // Staff are known to the company; asking them for an identity card would
+  // only stand between an administrator and the screen they came to use.
+  if (user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN') return;
   // An account staff opened for somebody they met — an expert, a company — and
   // handed the credentials to. The desk is the check, as for a staff-opened shop.
   if (user?.staffVouchedAt) return;
 
   const message =
     record?.status === 'PENDING'
-      ? 'حساب شما در حال بررسی است. پس از تأیید می‌توانید بفروشید، آگهی شغلی ثبت کنید یا پیشنهاد بدهید.'
+      ? 'حساب شما در حال بررسی است. پس از تأیید می‌توانید بفروشید یا پیشنهاد بدهید.'
       : record?.status === 'REJECTED'
         ? 'احراز هویت شما تأیید نشد. لطفاً از پروفایل خود دوباره اقدام کنید.'
-        : 'برای فروش، ثبت آگهی شغلی یا پیشنهاد دادن، ابتدا باید احراز هویت خود را از پروفایل تکمیل کنید.';
+        : 'برای فروش یا پیشنهاد دادن، ابتدا احراز هویت را از پیشخوان تکمیل کنید؛ ساده‌ترین مدرک در دسترس شما پیشنهاد می‌شود.';
 
   throw new AppError(message, 403);
 }

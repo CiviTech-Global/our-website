@@ -50,6 +50,11 @@ export interface NavModule {
   label: string;
   icon: ReactNode;
   sections: NavSection[];
+  /**
+   * Something the whole module needs said once, above its sections: the Sell
+   * area's seller status, rather than a prompt repeated on every screen.
+   */
+  banner?: ReactNode;
 }
 
 export interface ActiveLocation {

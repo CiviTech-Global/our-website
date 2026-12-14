@@ -5,8 +5,8 @@ import { AppError } from '../middleware/errorHandler.js';
  * The boundary itself, pinned from both sides.
  *
  * Identity verification is asked of selling — opening a shop, listing a
- * product, a service or a book, bidding, posting a vacancy, saving a
- * consulting profile — and of nothing else. Buying, applying for a job,
+ * product, a service or a book, bidding, saving a consulting profile — and
+ * of nothing else. Buying, hiring (posting a vacancy), applying for a job,
  * posting a project, signing an NDA and creating a company page must never
  * meet the gate.
  *
@@ -192,18 +192,6 @@ describe('still required: these are the selling acts', () => {
     expect(mocks.assertVerified).toHaveBeenCalledWith('u1');
   });
 
-  it('posts a job vacancy', async () => {
-    await expect(createJob('u1', {} as Parameters<typeof createJob>[1])).rejects.toMatchObject({ statusCode: 403 });
-    expect(mocks.assertVerified).toHaveBeenCalledWith('u1');
-  });
-
-  it('submits a job for review', async () => {
-    mocks.prisma.jobPost.findUnique.mockResolvedValue({ id: 'j1', authorId: 'u1', moderationStatus: 'DRAFT' });
-
-    await expect(submitJob('u1', 'j1')).rejects.toMatchObject({ statusCode: 403 });
-    expect(mocks.assertVerified).toHaveBeenCalledWith('u1');
-  });
-
   it('saves a consultant profile', async () => {
     await expect(saveOwnExpert('u1', {} as Parameters<typeof saveOwnExpert>[1], null)).rejects.toMatchObject({ statusCode: 403 });
     expect(mocks.assertVerified).toHaveBeenCalledWith('u1');
@@ -211,6 +199,21 @@ describe('still required: these are the selling acts', () => {
 });
 
 describe('no longer required: buying, applying, posting and signing', () => {
+  it('posts a job vacancy', async () => {
+    // Hiring is not selling. The post may still fail on the empty input here;
+    // what matters is that the identity gate is never asked.
+    await createJob('u1', {} as Parameters<typeof createJob>[1]).catch(() => undefined);
+    expect(mocks.assertVerified).not.toHaveBeenCalled();
+    expect(mocks.assertMarketplaceAllowed).toHaveBeenCalledWith('u1');
+  });
+
+  it('submits a job for review', async () => {
+    mocks.prisma.jobPost.findUnique.mockResolvedValue({ id: 'j1', authorId: 'u1', moderationStatus: 'DRAFT' });
+
+    await submitJob('u1', 'j1').catch(() => undefined);
+    expect(mocks.assertVerified).not.toHaveBeenCalled();
+  });
+
   it('orders a service', async () => {
     // The request reaches the listing lookup — a plain 404 for a service that
     // is not there — rather than the identity gate that used to run first.

@@ -62,10 +62,10 @@ export function AppRail({
                 aria-label={waiting > 0 ? `${module.label} (${formatCount(waiting, localize)})` : module.label}
                 className={cn(
                   'relative flex size-10 items-center justify-center rounded-xl transition-[background-color,color] duration-(--dur-feedback) ease-(--ease) [&_svg]:size-[19px]',
-                  // The turquoise bar on the inner edge marks the module in use.
-                  'before:absolute before:-end-3 before:top-2 before:bottom-2 before:w-[3px] before:rounded-s-full before:bg-brand-green-400 before:opacity-0 before:transition-opacity',
+                  // The accent bar on the inner edge marks the module in use.
+                  'before:absolute before:-end-3 before:top-2 before:bottom-2 before:w-[3px] before:rounded-s-full before:bg-night-accent before:opacity-0 before:transition-opacity',
                   active
-                    ? 'bg-brand-green-400/15 text-brand-green-200 before:opacity-100'
+                    ? 'bg-white/[0.12] text-white before:opacity-100'
                     : 'text-white/65 hover:bg-white/[0.08] hover:text-white active:bg-white/[0.12]'
                 )}
               >

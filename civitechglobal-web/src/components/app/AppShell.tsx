@@ -5,6 +5,8 @@ import { useLocale } from '@/i18n/LocaleProvider';
 import { NotificationBell } from '@/components/account/NotificationBell';
 import { SurfaceContext } from '@/components/ui/surface';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/contexts/AuthProvider';
+import { isStaffRole } from './SellerStatus';
 import { AppRail } from './AppRail';
 import { AppSidebar } from './AppSidebar';
 import { itemMatches, moduleHome, resolveActive, visibleModules, type NavModule } from './navigation';
@@ -52,6 +54,8 @@ export function AppShell({ panel, modules, children, notificationsLink }: AppShe
   const shown = useMemo(() => visibleModules(modules), [modules]);
   const active = resolveActive(pathname, shown);
   const panelTitle = panel === 'admin' ? t.app.adminPanel : t.app.userPanel;
+  const { user } = useAuth();
+  const staff = isStaffRole(user?.role);
   const homeTo = (shown[0] && moduleHome(shown[0])) ?? (panel === 'admin' ? '/admin' : '/dashboard');
 
   // A navigation closes the drawer, whether it came from a link inside it or
@@ -212,6 +216,29 @@ export function AppShell({ panel, modules, children, notificationsLink }: AppShe
                   })}
                 </ol>
               </nav>
+
+              {/* Staff move between their own account and the admin panel in
+                  one click: both are theirs to use, and neither asks them
+                  to verify anything. */}
+              {staff && (
+                <nav aria-label={t.app.switchPanel} className="hidden shrink-0 items-center rounded-lg border border-app-border bg-app-subtle p-0.5 sm:flex">
+                  {(['user', 'admin'] as const).map((target) => (
+                    <Link
+                      key={target}
+                      to={target === 'admin' ? '/admin' : '/dashboard'}
+                      aria-current={panel === target ? 'page' : undefined}
+                      className={cn(
+                        'rounded-md px-2.5 py-1 text-label font-medium transition-colors duration-(--dur-feedback)',
+                        panel === target
+                          ? 'bg-app-panel text-app-text shadow-app-raised'
+                          : 'text-app-text-3 hover:text-app-text'
+                      )}
+                    >
+                      {target === 'admin' ? t.app.adminPanel : t.app.userPanel}
+                    </Link>
+                  ))}
+                </nav>
+              )}
 
               <div className="flex shrink-0 items-center gap-0.5">
                 <HelpButton variant="app" />

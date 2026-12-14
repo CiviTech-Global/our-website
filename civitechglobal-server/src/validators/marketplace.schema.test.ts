@@ -17,6 +17,33 @@ const valid = {
   phone: '09121234567',
 };
 
+describe('verificationSchema residency', () => {
+  it('defaults to an Iranian citizen and checks the national code', () => {
+    expect(verificationSchema.safeParse(valid).success).toBe(true);
+    expect(verificationSchema.safeParse({ ...valid, nationalId: '0084575949' }).success).toBe(false);
+  });
+
+  it('takes a foreign-national code from a resident without the Iranian check digit', () => {
+    const result = verificationSchema.safeParse({ ...valid, residency: 'IR_RESIDENT', nationalId: '123456789012' });
+    expect(result.success).toBe(true);
+  });
+
+  it('takes a passport number from somebody abroad', () => {
+    const result = verificationSchema.safeParse({ ...valid, residency: 'ABROAD', nationalId: 'X1234567', phone: '+49 151 2345678' });
+    expect(result.success).toBe(true);
+  });
+
+  it('refuses a residency it does not know', () => {
+    expect(verificationSchema.safeParse({ ...valid, residency: 'MARS' }).success).toBe(false);
+  });
+});
+
+describe('documentKindsSchema accepts the alternative identity documents', () => {
+  it.each(['DRIVING_LICENCE', 'BIRTH_CERTIFICATE', 'NATIONAL_ID_RECEIPT', 'RESIDENCE_PERMIT'])('%s', (kind) => {
+    expect(documentKindsSchema.safeParse([kind]).success).toBe(true);
+  });
+});
+
 describe('documentKindsSchema', () => {
   /**
    * These arrive as a JSON string in a form field, so they never pass through
@@ -26,7 +53,7 @@ describe('documentKindsSchema', () => {
    * something we do not recognise.
    */
   it('refuses a kind the enum does not have', () => {
-    const result = documentKindsSchema.safeParse(['NATIONAL_ID_CARD', 'BIRTH_CERTIFICATE']);
+    const result = documentKindsSchema.safeParse(['NATIONAL_ID_CARD', 'SELFIE']);
 
     expect(result.success).toBe(false);
     if (!result.success) {

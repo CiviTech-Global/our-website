@@ -81,6 +81,7 @@ export function AppSidebar({
       </div>
 
       <nav aria-label={t.app.sectionNavigation} className="min-h-0 flex-1 overflow-y-auto px-2 py-3">
+        {module?.banner && <div className="mb-3 px-1">{module.banner}</div>}
         {module && sections.map((section, index) => {
           const key = `${module.id}:${section.id}`;
           // The section holding the page on screen is never folded away: the

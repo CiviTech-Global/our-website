@@ -121,54 +121,54 @@ check('L app-primary #203C7F on primary-soft #EFF3FC', '#203C7F', '#EFF3FC', 4.5
 check('L white on app-primary #203C7F', '#FFFFFF', '#203C7F', 4.5);
 check('L status-neutral #3D4551 on white', '#3D4551', '#FFFFFF', 4.5);
 /* ---- DARK: text ------------------------------------------------------- */
-const D_PANEL = '#2C3E50', D_RAISED = '#34495E', D_BLACK = '#000000';
+const D_PANEL = '#121826', D_RAISED = '#182033', D_BLACK = '#0B0F19';
 for (const [name, fg] of [['primary #ECF0F1', '#ECF0F1'], ['secondary #C9D3DC', '#C9D3DC'], ['muted #ACB9C5', '#ACB9C5']]) {
   check(`D text-${name} on black`, fg, D_BLACK, name.startsWith('primary') ? 7 : 4.5);
   check(`D text-${name} on panel`, fg, D_PANEL, name.startsWith('primary') ? 7 : 4.5);
   check(`D text-${name} on raised`, fg, D_RAISED, name.startsWith('primary') ? 7 : 4.5);
 }
-check('D text-inverse #2C3E50 on surface-inverse #ECF0F1', D_PANEL, '#ECF0F1', 4.5);
+check('D text-inverse #121826 on surface-inverse #EDF1F7', D_PANEL, '#EDF1F7', 4.5);
 /* ---- DARK: accent ----------------------------------------------------- */
-check('D black on cta-bg #1ABC9C', '#000000', '#1ABC9C', 4.5, 'spec 8.7');
-check('D black on pressed #16A085', '#000000', '#16A085', 4.5, 'spec 6.4');
-check('D black on cta hover #2ECFB0', '#000000', '#2ECFB0', 4.5);
-check('D accent-text #2ECFB0 on black', '#2ECFB0', D_BLACK, 4.5);
-check('D accent-text on panel', '#2ECFB0', D_PANEL, 4.5);
-check('D accent-text on raised', '#2ECFB0', D_RAISED, 4.5, 'bare #1ABC9C fails here');
-check('D white on #1ABC9C (spec forbids)', '#FFFFFF', '#1ABC9C', 1, 'spec forbids — informational only, black label used instead');
+check('D ground on cta-bg #8BA6FF', '#0B0F19', '#8BA6FF', 4.5, 'spec 8.7');
+check('D ground on pressed #5F7CD9', '#0B0F19', '#5F7CD9', 4.5, 'spec 6.4');
+check('D ground on cta hover #A6BBFF', '#0B0F19', '#A6BBFF', 4.5);
+check('D accent-text #8BA6FF on ground', '#8BA6FF', D_BLACK, 4.5);
+check('D accent-text on panel', '#8BA6FF', D_PANEL, 4.5);
+check('D accent-text on raised', '#8BA6FF', D_RAISED, 4.5, 'bare #8BA6FF fails here');
+check('D white on #8BA6FF (spec forbids)', '#FFFFFF', '#8BA6FF', 1, 'spec forbids — informational only, ground label used instead');
 /* ---- DARK: app -------------------------------------------------------- */
-const softDark = '#1D3B37';
-check('D app-primary #1ABC9C on app-primary-soft', '#1ABC9C', softDark, 4.5);
-check('D app-primary on panel', '#1ABC9C', D_PANEL, 4.5);
-check('D app-primary-hover #2ECFB0 on panel', '#2ECFB0', D_PANEL, 4.5);
-check('D black on app-key-primary face #1ABC9C', '#000000', '#1ABC9C', 4.5);
-check('D app-text #ECF0F1 on app-key face #34495E', '#ECF0F1', D_RAISED, 7);
-check('D app-text-2 #D5DDE5 on panel', '#D5DDE5', D_PANEL, 4.5);
-check('D app-text-3 #CBD5DF on panel', '#CBD5DF', D_PANEL, 4.5);
-check('D app-text-3 on app-fill #34495E', '#CBD5DF', D_RAISED, 4.5);
-check('D .app-label #D5DDE5 on faceplate #31445A (AAA)', '#D5DDE5', '#31445A', 7, '12px semibold caption');
-check('D app-text-3 #CBD5DF on faceplate #31445A', '#CBD5DF', '#31445A', 4.5, 'AA; AAA target missed by 0.3');
-check('D app-text-4 #B9C4D0 on panel', '#B9C4D0', D_PANEL, 4.5);
-check('D app-text-4 on app-fill #34495E', '#B9C4D0', D_RAISED, 4.5);
-check('D app-text-4 on app-hover #3A5169', '#B9C4D0', '#3A5169', 4.5);
-check('D app-text-4 on faceplate #31445A', '#B9C4D0', '#31445A', 4.5);
-check('D app-icon #CBD5DF on panel', '#CBD5DF', D_PANEL, 3);
-check('D app-on-primary black on #1ABC9C', '#000000', '#1ABC9C', 4.5);
+const softDark = '#1B2546';
+check('D app-primary #8BA6FF on app-primary-soft', '#8BA6FF', softDark, 4.5);
+check('D app-primary on panel', '#8BA6FF', D_PANEL, 4.5);
+check('D app-primary-hover #A6BBFF on panel', '#A6BBFF', D_PANEL, 4.5);
+check('D ground on app-key-primary face #8BA6FF', '#0B0F19', '#8BA6FF', 4.5);
+check('D app-text #EDF1F7 on app-key face #182033', '#EDF1F7', D_RAISED, 7);
+check('D app-text-2 #D3D9E5 on panel', '#D3D9E5', D_PANEL, 4.5);
+check('D app-text-3 #B6BFD0 on panel', '#B6BFD0', D_PANEL, 4.5);
+check('D app-text-3 on app-fill #182033', '#B6BFD0', D_RAISED, 4.5);
+check('D .app-label #D3D9E5 on faceplate #151C2C (AAA)', '#D3D9E5', '#151C2C', 7, '12px semibold caption');
+check('D app-text-3 #B6BFD0 on faceplate #151C2C', '#B6BFD0', '#151C2C', 4.5, 'AA; AAA target missed by 0.3');
+check('D app-text-4 #9AA5BB on panel', '#9AA5BB', D_PANEL, 4.5);
+check('D app-text-4 on app-fill #182033', '#9AA5BB', D_RAISED, 4.5);
+check('D app-text-4 on app-hover #1C2539', '#9AA5BB', '#1C2539', 4.5);
+check('D app-text-4 on faceplate #151C2C', '#9AA5BB', '#151C2C', 4.5);
+check('D app-icon #B6BFD0 on panel', '#B6BFD0', D_PANEL, 3);
+check('D app-on-primary ground on #8BA6FF', '#0B0F19', '#8BA6FF', 4.5);
 /* ---- DARK: interactive boundaries ------------------------------------- */
-check('D border-strong #94A5B6 vs black', '#94A5B6', D_BLACK, 3);
-check('D border-strong vs panel', '#94A5B6', D_PANEL, 3);
-check('D border-strong vs raised', '#94A5B6', D_RAISED, 3);
-check('D app-border-strong vs app-well #0C1219', '#94A5B6', '#0C1219', 3);
-check('D app-key hover border #B9C4D0 vs face', '#B9C4D0', D_RAISED, 3);
-check('D card-edge mix vs panel', '#3B9D96', D_PANEL, 3, 'derived 55% #2ECFB0 + 45% #4A6076 (sRGB approx)');
-check('D glow-border hover (accent) vs panel', '#2ECFB0', D_PANEL, 3);
+check('D border-strong #6B7893 vs ground', '#6B7893', D_BLACK, 3);
+check('D border-strong vs panel', '#6B7893', D_PANEL, 3);
+check('D border-strong vs raised', '#6B7893', D_RAISED, 3);
+check('D app-border-strong vs app-well #0A0E17', '#6B7893', '#0A0E17', 3);
+check('D app-key hover border #9AA5BB vs face', '#9AA5BB', D_RAISED, 3);
+check('D card-edge mix vs panel', '#3B9D96', D_PANEL, 3, 'derived 55% #8BA6FF + 45% #2A3550 (sRGB approx)');
+check('D glow-border hover (accent) vs panel', '#A6BBFF', D_PANEL, 3);
 check('D focus ring ' + A400 + ' vs panel', A400, D_PANEL, 3);
 /* ---- DARK: status ----------------------------------------------------- */
 const sOk = over('#66D0B2', 0.12, D_PANEL);
 const sBorder = over('#66D0B2', 0.32, D_PANEL);
 const iOk = over('#2447C9', 0.12, D_PANEL);
 const iBorder = over('#2447C9', 0.32, D_PANEL);
-const nOk = over('#9DB0C0', 0.12, D_PANEL);
+const nOk = over('#8390AB', 0.12, D_PANEL);
 const wOk = over(A400, 0.12, D_PANEL);
 const eOk = over(oklch2hex(0.72, 0.174, 25), 0.12, D_PANEL);
 check('D status-success #8BE0CB on its bg', '#8BE0CB', sOk, 4.5);
@@ -178,7 +178,7 @@ check('D status-info #94ABEA on its bg', '#94ABEA', iOk, 4.5);
 check('D status-info on panel', '#94ABEA', D_PANEL, 4.5);
 check('D status-warning ' + A300 + ' on its bg', A300, wOk, 4.5);
 check('D status-error ' + oklch2hex(0.82, 0.101, 25) + ' on its bg', oklch2hex(0.82, 0.101, 25), eOk, 4.5);
-check('D status-neutral #DDE3E9 on its bg', '#DDE3E9', nOk, 4.5);
+check('D status-neutral #DCE2EC on its bg', '#DCE2EC', nOk, 4.5);
 check('D success border vs panel', sBorder, D_PANEL, 1, 'decorative tint — text+bg carry the meaning');
 check('D info border vs panel', iBorder, D_PANEL, 1, 'decorative tint — text+bg carry the meaning');
 /* ---- DARK: brand steps used as text on slate -------------------------- */
@@ -188,26 +188,26 @@ check('D green-300 #8BE0CB on panel', '#8BE0CB', D_PANEL, 4.5);
 check('D lapis-300 #94ABEA on panel', '#94ABEA', D_PANEL, 4.5);
 check('D luminous #2447C9 on panel (decorative ring/aurora)', '#2447C9', D_PANEL, 1, 'decorative only — not an interactive edge');
 check('D green-500/10 bg vs green-400 text', '#66D0B2', over('#55C6A9', 0.1, D_PANEL), 4.5);
-check('D band-fg #ECF0F1 on band #0D1729', '#ECF0F1', '#0D1729', 7);
-check('D band-fg/70 on band', over('#ECF0F1', 0.7, '#0D1729'), '#0D1729', 4.5);
-check('D rail text white on rail #111C2E', '#FFFFFF', '#111C2E', 4.5);
-check('D rail active text #B0EBDF on rail tint', '#B0EBDF', over('#66D0B2', 0.15, '#111C2E'), 4.5);
+check('D band-fg #EDF1F7 on band #0D1426', '#EDF1F7', '#0D1426', 7);
+check('D band-fg/70 on band', over('#EDF1F7', 0.7, '#0D1426'), '#0D1426', 4.5);
+check('D rail text white on rail #0E1424', '#FFFFFF', '#0E1424', 4.5);
+check('D rail active text #B0EBDF on rail tint', '#B0EBDF', over('#66D0B2', 0.15, '#0E1424'), 4.5);
 /* ---- LIGHT rail ------------------------------------------------------- */
 check('L rail text white on rail #14254D', '#FFFFFF', '#14254D', 4.5);
 check('L rail active text #B0EBDF on rail tint', '#B0EBDF', over('#66D0B2', 0.15, '#14254D'), 4.5);
 /* ---- misc derived ----------------------------------------------------- */
 check('L map route #1B7D6B on white tiles', '#1B7D6B', '#FFFFFF', 3);
 check('L DateField selected black on #55C6A9', '#000000', '#55C6A9', 4.5);
-check('D DateField selected black on #55C6A9', '#000000', '#55C6A9', 4.5);
+check('D DateField selected ground on #55C6A9', '#0B0F19', '#55C6A9', 4.5);
 check('L ErrorBoundary white on green-600 hover', '#FFFFFF', '#1B7D6B', 4.5);
 check('L Navbar dark CTA black on green-400', '#000000', '#66D0B2', 4.5);
-check('D danger button black on red-400 ' + oklch2hex(0.72, 0.174, 25), '#000000', oklch2hex(0.72, 0.174, 25), 4.5);
+check('D danger button ground on red-400 ' + oklch2hex(0.72, 0.174, 25), '#0B0F19', oklch2hex(0.72, 0.174, 25), 4.5);
 check('D app-key-danger label on red-400', oklch2hex(0.17, 0.02, 262), oklch2hex(0.72, 0.174, 25), 4.5);
 check('L DateField today green-700 on hover #E7ECF3', '#166B5C', '#E7ECF3', 4.5);
-check('D DateField today green-300 on hover #3F566B', '#8BE0CB', '#3F566B', 4.5);
+check('D DateField today green-300 on hover #1F2940', '#8BE0CB', '#1F2940', 4.5);
 check('D DateField today green-300 on panel', '#8BE0CB', D_PANEL, 4.5);
 check('L SocialRail hover green-600 on hover #F1F4F9', '#1B7D6B', '#F1F4F9', 4.5);
-check('D SocialRail hover green-400 on hover #34495E', '#66D0B2', '#34495E', 4.5);
+check('D SocialRail hover green-400 on hover #182033', '#66D0B2', '#182033', 4.5);
 
 // ---- Night (the world hero): text on the copy panel and the place cards.
 // The panel is night-glass at 58-50% over the scene; its darkest likely
@@ -224,7 +224,7 @@ check('N night-text on night ground', '#DCE3ED', N_GROUND, 4.5);
 
 // ---- The selected state (menus, pickers, palette): accent ink on accent-soft.
 check('L selected row: accent #203C7F on lapis-50', '#203C7F', '#EFF3FC', 4.5);
-check('D selected row: accent #2ECFB0 on 9% tint over panel', '#2ECFB0', over('#2ECFB0', 0.09, D_PANEL), 4.5);
+check('D selected row: accent #8BA6FF on 9% tint over panel', '#8BA6FF', over('#8BA6FF', 0.09, D_PANEL), 4.5);
 check('L rail dot border-strong #7E8AA0 on white pill', '#7E8AA0', '#FFFFFF', 3);
 check('N night capsule link #DCE3ED on night glass', '#DCE3ED', over('#101E3E', 0.55, '#2A3550'), 4.5);
 

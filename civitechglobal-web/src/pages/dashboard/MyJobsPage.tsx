@@ -9,7 +9,6 @@ import {
   useUpdateJob,
   useJobApplications,
   useOwnJobs,
-  useOwnVerification,
   useSetApplicationOutcome,
   useSubmitJob,
   reviewFileUrls,
@@ -107,7 +106,6 @@ export default function MyJobsPage() {
   useDocumentTitle(t.market.myJobs);
   const { showToast } = useToast();
 
-  const { data: verification } = useOwnVerification();
   const { data: jobs, isLoading } = useOwnJobs();
 
   const controls = useListControls({ pageSize: PAGE_SIZE, filters: { status: '' } });
@@ -134,7 +132,6 @@ export default function MyJobsPage() {
   const [postAs, setPostAs] = useState('');
   const [openApplicants, setOpenApplicants] = useState<string | null>(null);
 
-  const isVerified = verification?.status === 'APPROVED';
   const num = (value: number) => (locale === 'fa' ? toPersianDigits(value) : String(value));
 
   const [draft, setDraft] = useState(EMPTY_DRAFT);
@@ -264,23 +261,12 @@ export default function MyJobsPage() {
         description={t.app.memberDescriptions.myJobs}
         className="mb-2"
         actions={
-          isVerified && (
-            <Button onClick={() => openForm('new')}>
-              <Plus className="size-4" aria-hidden="true" />
-              {t.market.newJob}
-            </Button>
-          )
+          <Button onClick={() => openForm('new')}>
+            <Plus className="size-4" aria-hidden="true" />
+            {t.market.newJob}
+          </Button>
         }
       />
-
-      {!isVerified && (
-        <Card>
-          <p className="text-body text-app-text-3">{t.market.verificationRequired}</p>
-          <Link to="/dashboard/verification" className="mt-3 inline-block">
-            <Button variant="outline">{t.market.goToVerification}</Button>
-          </Link>
-        </Card>
-      )}
 
       {(jobs?.length ?? 0) > 0 && (
         <ListToolbar
@@ -316,7 +302,7 @@ export default function MyJobsPage() {
         <EmptyState title={t.list.noResults} description={t.list.noResultsBody} />
       ) : null}
 
-      {!isLoading && controls.activeCount === 0 && isVerified && jobs?.length === 0 && (
+      {!isLoading && controls.activeCount === 0 && jobs?.length === 0 && (
         <EmptyState
           title={t.market.noJobs}
           description={t.dashNav.emptyJobs}

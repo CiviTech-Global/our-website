@@ -75,15 +75,15 @@ const flagParam = z
 export const verificationSchema = z
   .object({
     kind: z.enum(['INDIVIDUAL', 'COMPANY']),
+    /** Where the person lives: decides which identity number and phone fit. */
+    residency: z.enum(['IR_CITIZEN', 'IR_RESIDENT', 'ABROAD']).default('IR_CITIZEN'),
 
     legalFirstName: required(2, 80, 'نام الزامی است'),
     legalLastName: required(2, 80, 'نام خانوادگی الزامی است'),
-    /** Rejected here as well as in the service — a reviewer's queue is not the
-     *  place to discover a typo the check digit already catches. */
-    nationalId: z
-      .string()
-      .trim()
-      .refine(isValidNationalId, 'کد ملی معتبر نیست'),
+    /** The Iranian national code for a citizen (check digit enforced below),
+     *  the foreign-national code for a resident, or a passport or ID number
+     *  for somebody abroad. */
+    nationalId: z.string().trim().min(5, 'شمارهٔ شناسایی الزامی است').max(30),
     phone: required(8, 20, 'شمارهٔ تماس الزامی است'),
     birthDate: isoDate.optional(),
     province: trimmed(80).optional(),
@@ -104,6 +104,12 @@ export const verificationSchema = z
   .strict()
   // A company that has not said which company it is cannot be checked against
   // anything, so the requirement belongs here rather than in a reviewer's head.
+  // Rejected here as well as in the service: a reviewer's queue is not the
+  // place to discover a typo the check digit already catches.
+  .refine((data) => data.residency !== 'IR_CITIZEN' || isValidNationalId(data.nationalId), {
+    message: 'کد ملی معتبر نیست',
+    path: ['nationalId'],
+  })
   .refine((data) => data.kind !== 'COMPANY' || Boolean(data.companyName?.trim()), {
     message: 'نام شرکت الزامی است',
     path: ['companyName'],
@@ -164,7 +170,19 @@ export const profileSchema = z.object({
 });
 
 export const documentKindsSchema = z
-  .array(z.enum(['NATIONAL_ID_CARD', 'PASSPORT', 'COMPANY_REGISTRATION', 'AUTHORITY_LETTER', 'OTHER']))
+  .array(
+    z.enum([
+      'NATIONAL_ID_CARD',
+      'PASSPORT',
+      'DRIVING_LICENCE',
+      'BIRTH_CERTIFICATE',
+      'NATIONAL_ID_RECEIPT',
+      'RESIDENCE_PERMIT',
+      'COMPANY_REGISTRATION',
+      'AUTHORITY_LETTER',
+      'OTHER',
+    ]),
+  )
   .max(MAX_DOCUMENTS, 'تعداد مدارک بیش از حد مجاز است');
 
 export const verificationReviewSchema = z.object({

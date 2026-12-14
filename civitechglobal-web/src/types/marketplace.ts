@@ -37,9 +37,16 @@ export type OfferOutcome = 'PENDING' | 'SHORTLISTED' | 'INTERVIEW' | 'ACCEPTED' 
 export type VerificationDocumentKind =
   | 'NATIONAL_ID_CARD'
   | 'PASSPORT'
+  | 'DRIVING_LICENCE'
+  | 'BIRTH_CERTIFICATE'
+  | 'NATIONAL_ID_RECEIPT'
+  | 'RESIDENCE_PERMIT'
   | 'COMPANY_REGISTRATION'
   | 'AUTHORITY_LETTER'
   | 'OTHER';
+
+/** Where the person lives: decides which identity number and phone fit. */
+export type VerificationResidency = 'IR_CITIZEN' | 'IR_RESIDENT' | 'ABROAD';
 
 export type ReviewDecision = 'APPROVED' | 'REJECTED' | 'CHANGES_REQUESTED';
 
@@ -265,6 +272,7 @@ export interface ProfilePayload {
 /** Field for field what the server's verificationSchema accepts. */
 export interface VerificationPayload {
   kind: AccountKind;
+  residency?: VerificationResidency;
   legalFirstName: string;
   legalLastName: string;
   nationalId: string;
@@ -283,6 +291,7 @@ export interface VerificationPayload {
 export interface OwnVerification {
   status: VerificationStatus;
   kind?: AccountKind;
+  residency?: VerificationResidency;
   legalFirstName?: string;
   legalLastName?: string;
   companyName?: string | null;

@@ -15,6 +15,8 @@ import {
   useUpdateShop,
 } from '@/api/trademaster';
 import { useOwnVerification } from '@/api/marketplace';
+import { useAuth } from '@/contexts/AuthProvider';
+import { isStaffRole } from '@/components/app/SellerStatus';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { useToast } from '@/contexts/ToastContext';
 import { useDocumentTitle } from '@/lib/documentTitle';
@@ -81,10 +83,9 @@ function draftFrom(shop: OwnShopDetail): ShopDraft {
  * the moderation state is visible to the person it concerns, with the
  * reviewer's note when one came back.
  *
- * Verification is required of everyone here including staff: a shop is a
- * trading identity rather than a listing attributed to the company, so there
- * is no case where somebody should be able to open one without having proved
- * who they are.
+ * Opening a shop is selling, so a member needs an approved identity check
+ * first; staff are known to the company and are not asked (the server
+ * exempts them too). The page itself is always open to look at.
  *
  * THE FORM. An existing shop is loaded whole before the form opens — it used
  * to be filled from the list row, which lacks the description, address, phone,
@@ -130,7 +131,8 @@ export default function MyShopsPage() {
   const editingId = editing && editing !== 'new' ? editing.id : undefined;
   const existing = useOwnShop(editingId);
 
-  const canPost = verification?.status === 'APPROVED';
+  const { user } = useAuth();
+  const canPost = isStaffRole(user?.role) || verification?.status === 'APPROVED';
   const number = (value: number) => (locale === 'fa' ? toPersianDigits(value) : String(value));
   // Stable, because the form's location effect depends on it.
   const set = useCallback(

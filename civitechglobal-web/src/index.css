@@ -24,9 +24,9 @@
      let components ask for a role, not a colour; the theme decides.
 
    Every value is checked against WCAG 2.2 AA: text 4.5:1 (body text targets
-   7:1), control edges and focus 3:1, in light and dark. The dark theme is a
-   black page with Midnight/Wet Asphalt cards, Clouds text, and Turquoise
-   fills carrying BLACK lettering.
+   7:1), control edges and focus 3:1, in light and dark. The dark theme is
+   "Night": a blue-cast near-black ground, surfaces that rise by lightness,
+   and the brand blue lifted for dark, with ground-coloured lettering.
    ======================================================================== */
 
 /* Vazirmatn, the maintained successor of Vazir: one variable file (111 kB)
@@ -202,8 +202,11 @@
      one navy instead of six hand-picked ones. */
   --color-night-ground: #060918;
   --color-night-glass: var(--color-brand-lapis-900);
-  --color-night-text: var(--color-surface-300);
-  --color-night-text-soft: var(--color-surface-400);
+  /* Literal, not borrowed from the surface scale: the hero is night in both
+     themes, and the surface scale flips in dark mode, which turned this text
+     dark navy on the night ground. */
+  --color-night-text: #dce3ed;
+  --color-night-text-soft: #c3cbd9;
   --color-night-accent: var(--color-brand-lapis-200);
   --color-night-hairline: var(--color-brand-lapis-300);
 
@@ -380,44 +383,46 @@
   }
 }
 
-/* Dark: black ground, Midnight panels, Clouds text. The ramp inverts —
-   surface-50 becomes the base card (#2C3E50), surface-100 the raised/hover
-   step (#34495E) — and every text step is derived to clear 4.5:1 against
-   black, #2C3E50 and #34495E alike. */
+/* Dark, "Night": a blue-cast near-black ground (never pure black, which
+   smears white text and makes the first panel jump), surfaces that rise by
+   lightness rather than shadow, text that stops short of pure white, and
+   one accent, the brand blue lifted for dark. Every text step clears 4.5:1
+   on the ground and on every surface step. See
+   guides/dark-theme-and-dashboard-access-2026-12-14.md. */
 .dark {
-  --color-ground: #000000;
-  --color-surface-50: #2c3e50;
-  --color-surface-100: #34495e;
-  --color-surface-200: #3f566b;
-  --color-surface-300: #4a6076;
-  --color-surface-400: #667c92;
-  /* border-strong: ≥3:1 against black, #2C3E50 and #34495E. */
-  --color-surface-500: #94a5b6;
-  --color-surface-600: #9db0c0;
-  /* muted: 9.5:1 on black, 5.5:1 on #2C3E50, 4.6:1 on #34495E. */
-  --color-surface-700: #acb9c5;
-  --color-surface-800: #c9d3dc;
-  --color-surface-900: #dde3e9;
-  --color-surface-950: #ecf0f1;
+  --color-ground: #0b0f19;
+  --color-surface-50: #121826;
+  --color-surface-100: #182033;
+  --color-surface-200: #1f2940;
+  --color-surface-300: #2a3550;
+  --color-surface-400: #3b4866;
+    /* border-strong: ≥3:1 on the ground and every surface step. */
+  --color-surface-500: #6b7893;
+  --color-surface-600: #8390ab;
+    /* muted: ≥5.8:1 on the ground and every surface step. */
+  --color-surface-700: #9aa5bb;
+  --color-surface-800: #c3cbdb;
+  --color-surface-900: #dce2ec;
+  --color-surface-950: #edf1f7;
 
   --color-text-primary: var(--color-surface-950);
   --color-text-secondary: var(--color-surface-800);
   --color-text-muted: var(--color-surface-700);
   --color-text-inverse: var(--color-surface-50);
 
-  /* The night band: deeper than the black canvas only by its blue cast. */
-  --color-band: #0d1729;
+  /* The night band: a shade deeper and bluer than the ground. */
+  --color-band: #0d1426;
   --color-band-fg: var(--color-surface-950);
 
-  /* Night roles: Turquoise fills with BLACK lettering (8.7:1); pressed and
-     secondary fills are Green Sea; accent-as-text is the lighter tint that
-     clears 4.5:1 on black, #2C3E50 and #34495E. */
-  --color-cta-bg: #1abc9c;
-  --color-cta-bg-hover: #2ecfb0;
-  --color-cta-fg: #000000;
-  --color-cta-edge: #16a085;
-  --color-accent-text: #2ecfb0;
-  --color-accent-soft: color-mix(in oklch, #2ecfb0 9%, transparent);
+  /* Night roles: one accent, the brand blue lifted for a dark ground. Fills
+     carry ground-coloured lettering (8.2:1); the same hue is the accent text
+     (≥6.2:1 on every surface step). */
+  --color-cta-bg: #8ba6ff;
+  --color-cta-bg-hover: #a6bbff;
+  --color-cta-fg: #0b0f19;
+  --color-cta-edge: #5f7cd9;
+  --color-accent-text: #8ba6ff;
+  --color-accent-soft: color-mix(in oklch, #8ba6ff 12%, transparent);
 
   --color-surface-default: var(--color-surface-50);
   --color-surface-raised: var(--color-surface-50);
@@ -431,39 +436,39 @@
 
   --color-app-canvas: var(--color-ground);
   --color-app-panel: var(--color-surface-50);
-  --color-app-subtle: #31445a;
-  --color-app-fill: #34495e;
-  --color-app-hover: #3a5169;
-  --color-app-border: #4a6076;
-  --color-app-border-light: #41576c;
-  --color-app-border-strong: #94a5b6;
-  --color-app-text: #ecf0f1;
-  --color-app-text-2: #d5dde5;
-  --color-app-text-3: #cbd5df;
-  --color-app-text-4: #b9c4d0;
-  --color-app-icon: #cbd5df;
-  --color-app-primary: #1abc9c;
-  --color-app-primary-hover: #2ecfb0;
-  /* A soft tint inverts too: darker than the panel, so the bright accent
-     text on it keeps 5:1 instead of washing out. */
-  --color-app-primary-soft: #1d3b37;
-  --color-app-on-primary: #000000;
+  --color-app-subtle: #151c2c;
+  --color-app-fill: #182033;
+  --color-app-hover: #1c2539;
+  --color-app-border: #2a3550;
+  --color-app-border-light: #222b40;
+  --color-app-border-strong: #6b7893;
+  --color-app-text: #edf1f7;
+  --color-app-text-2: #d3d9e5;
+  --color-app-text-3: #b6bfd0;
+  --color-app-text-4: #9aa5bb;
+  --color-app-icon: #b6bfd0;
+  --color-app-primary: #8ba6ff;
+  --color-app-primary-hover: #a6bbff;
+  /* The soft tint sits darker than the panel, so accent text on it keeps
+     its contrast instead of washing out. */
+  --color-app-primary-soft: #1b2546;
+  --color-app-on-primary: #0b0f19;
   --color-app-accent: var(--color-brand-amber-400);
   --color-app-accent-soft: oklch(72% 0.153 72 / 0.14);
-  --color-app-rail: #111c2e;
-  --color-app-rail-2: #0a1220;
+  --color-app-rail: #0e1424;
+  --color-app-rail-2: #0a0f1b;
 
-  --color-app-key-top: #34495e;
-  --color-app-key-bottom: #34495e;
-  --color-app-key-edge: #0a1220;
-  --color-app-key-primary-top: #1abc9c;
-  --color-app-key-primary-bottom: #1abc9c;
-  --color-app-key-primary-edge: #16a085;
+  --color-app-key-top: #182033;
+  --color-app-key-bottom: #182033;
+  --color-app-key-edge: #0a0f1b;
+  --color-app-key-primary-top: #8ba6ff;
+  --color-app-key-primary-bottom: #8ba6ff;
+  --color-app-key-primary-edge: #5f7cd9;
   --color-app-key-danger-top: var(--color-brand-red-400);
   --color-app-key-danger-bottom: var(--color-brand-red-400);
   --color-app-key-danger-edge: var(--color-brand-red-900);
-  --color-app-well: #0c1219;
-  --color-app-readout: #0c1219;
+  --color-app-well: #0a0e17;
+  --color-app-readout: #0a0e17;
   --color-app-readout-text: var(--color-brand-amber-300);
   --color-app-led-on: var(--color-brand-green-400);
   --color-app-led-wait: var(--color-brand-amber-400);
@@ -770,8 +775,8 @@ p {
 }
 
 /* The primary action in pill form: the 10% accent as a fill — Luminous Blue
-   with white lettering by day (10.4:1), Turquoise with black lettering by
-   night (8.7:1) — the tile-lip press the marketing buttons already use. A
+   with white lettering by day (10.4:1), the lifted brand blue with ground-coloured
+   lettering by night (8.2:1) — the tile-lip press the marketing buttons already use. A
    real @utility (not a plain class) so display composes with `hidden` and
    responsive variants like any other utility. */
 @utility primary-pill {
@@ -2594,7 +2599,7 @@ button.world-pin__bulb:focus-visible {
   margin-inline-start: auto;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--color-surface-200);
+  color: var(--color-night-text);
   border-radius: 999px;
 }
 .world-cue:hover .world-cue__ring {

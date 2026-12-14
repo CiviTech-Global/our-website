@@ -34,16 +34,20 @@ import { useMemberAreas } from '@/api/workspace';
 import { AppShell } from '@/components/app/AppShell';
 import type { NavItem, NavModule } from '@/components/app/navigation';
 import { features } from '@/lib/features';
+import { SellerStatus } from '@/components/app/SellerStatus';
 
 /**
- * The account holder's panel.
+ * The account holder's panel, arranged by what somebody came to do.
  *
- * Four areas on the rail, each answering one question:
- *   - Home: what is waiting for me — the overview and the inbox.
- *   - Work: jobs and projects, from either side — hiring, job search, the
- *     projects I post, and freelancing.
- *   - Buy & sell: shops, books, and what I bought.
- *   - Account: who I am here, and my plan.
+ *   - Home: what is waiting for me: the overview, agreed work, the inbox.
+ *   - Buy & hire: what I bought, the people I hire, the projects I post.
+ *   - Find work: jobs I applied to and projects I might take.
+ *   - Sell: shops, books, proposals, service packages and consulting.
+ *   - Account: who I am here, my plan and my requests.
+ *
+ * Verification is asked only before something goes up for sale, so it is
+ * mentioned in one place: the seller status at the top of Sell. Every other
+ * area, and every Sell screen itself, stays open to look around in.
  *
  * A member is usually one or two of the people the marketplace serves, so the
  * sections they do not use wait under "More" (see `splitSections`). Which ones
@@ -66,7 +70,12 @@ export function UserLayout() {
       sections: [
         {
           id: 'main',
-          items: [{ to: '/dashboard', label: t.dashboard.overview, icon: <LayoutDashboard />, end: true }],
+          items: [
+            { to: '/dashboard', label: t.dashboard.overview, icon: <LayoutDashboard />, end: true },
+            // Agreed work belongs to both sides of a deal, so it sits here
+            // rather than under buying or selling.
+            { to: '/dashboard/awards', label: n.agreedWork, icon: <Handshake />, hint: n.hintAwards },
+          ],
         },
         {
           id: 'inbox',
@@ -79,10 +88,31 @@ export function UserLayout() {
       ],
     },
     {
-      id: 'work',
-      label: n.work,
-      icon: <BriefcaseBusiness />,
+      id: 'buy',
+      label: n.buyHire,
+      icon: <ShoppingCart />,
       sections: [
+        {
+          id: 'buying',
+          label: n.buying,
+          hint: n.buyingHint,
+          inUse: uses('buying'),
+          items: [
+            ...only(features.tradeMaster && features.tradeMasterOrders, {
+              to: '/dashboard/orders',
+              label: t.trademaster.myOrders,
+              icon: <Package />,
+            }),
+            ...only(features.booksV2, { to: '/dashboard/book-purchases', label: t.bookshop.navPurchases, icon: <ShoppingCart /> }),
+          ],
+        },
+        {
+          id: 'client',
+          label: n.client,
+          hint: n.clientHint,
+          inUse: areas ? areas.client || areas.collaborations : undefined,
+          items: [{ to: '/dashboard/projects', label: t.market.myProjects, icon: <FolderKanban /> }],
+        },
         {
           id: 'hiring',
           label: n.hiring,
@@ -93,6 +123,13 @@ export function UserLayout() {
             ...only(features.jobsV2, { to: '/dashboard/company', label: t.jobs.navCompany, icon: <Building2 />, hint: n.hintCompany }),
           ],
         },
+      ],
+    },
+    {
+      id: 'work',
+      label: n.findWork,
+      icon: <BriefcaseBusiness />,
+      sections: [
         {
           id: 'job-search',
           label: n.jobSearch,
@@ -108,40 +145,24 @@ export function UserLayout() {
           ],
         },
         {
-          id: 'client',
-          label: n.client,
-          hint: n.clientHint,
-          // Agreed work lives here for both sides, so somebody doing work
-          // they were awarded finds it too.
-          inUse: areas ? areas.client || areas.collaborations : undefined,
-          items: [
-            { to: '/dashboard/projects', label: t.market.myProjects, icon: <FolderKanban /> },
-            { to: '/dashboard/awards', label: t.market.myAwards, icon: <Handshake />, hint: n.hintAwards },
-          ],
-        },
-        {
-          id: 'freelance',
-          label: n.freelance,
-          hint: n.freelanceHint,
+          id: 'find-projects',
+          label: n.findProjects,
+          hint: n.findProjectsHint,
           inUse: uses('freelance'),
-          items: [
-            { to: '/dashboard/bids', label: features.projectsV2 ? t.work.navProposals : t.market.myBids, icon: <Gavel /> },
-            ...only(
-              features.projectsV2,
-              { to: '/dashboard/invites', label: t.work.navInvites, icon: <MailPlus />, hint: n.hintInvites },
-              { to: '/dashboard/saved-projects', label: t.work.navSavedProjects, icon: <BookmarkPlus /> },
-              { to: '/dashboard/project-alerts', label: t.work.navProjectAlerts, icon: <BellPlus />, hint: n.hintAlerts },
-              { to: '/dashboard/services', label: t.work.navMyServices, icon: <Layers /> },
-              { to: '/dashboard/service-orders', label: t.work.navOrders, icon: <ReceiptText />, hint: n.hintServiceOrders },
-            ),
-          ],
+          items: only(
+            features.projectsV2,
+            { to: '/dashboard/invites', label: t.work.navInvites, icon: <MailPlus />, hint: n.hintInvites },
+            { to: '/dashboard/saved-projects', label: t.work.navSavedProjects, icon: <BookmarkPlus /> },
+            { to: '/dashboard/project-alerts', label: t.work.navProjectAlerts, icon: <BellPlus />, hint: n.hintAlerts },
+          ),
         },
       ],
     },
     {
-      id: 'market',
-      label: n.market,
+      id: 'sell',
+      label: n.sell,
       icon: <Store />,
+      banner: <SellerStatus />,
       sections: [
         {
           id: 'shops',
@@ -151,6 +172,20 @@ export function UserLayout() {
           items: only(features.tradeMaster, { to: '/dashboard/shops', label: t.trademaster.myShops, icon: <ShoppingBag /> }),
         },
         {
+          id: 'selling',
+          label: n.selling,
+          hint: n.sellingHint,
+          inUse: uses('freelance'),
+          items: [
+            { to: '/dashboard/bids', label: features.projectsV2 ? t.work.navProposals : t.market.myBids, icon: <Gavel /> },
+            ...only(
+              features.projectsV2,
+              { to: '/dashboard/services', label: t.work.navMyServices, icon: <Layers /> },
+              { to: '/dashboard/service-orders', label: t.work.navOrders, icon: <ReceiptText />, hint: n.hintServiceOrders },
+            ),
+          ],
+        },
+        {
           id: 'books',
           label: n.books,
           hint: n.booksHint,
@@ -158,18 +193,10 @@ export function UserLayout() {
           items: [{ to: '/dashboard/books', label: features.booksV2 ? t.bookshop.navMyBooks : t.books.myBooks, icon: <BookOpen /> }],
         },
         {
-          id: 'buying',
-          label: n.buying,
-          hint: n.buyingHint,
-          inUse: uses('buying'),
-          items: [
-            ...only(features.booksV2, { to: '/dashboard/book-purchases', label: t.bookshop.navPurchases, icon: <ShoppingCart /> }),
-            ...only(features.tradeMaster && features.tradeMasterOrders, {
-              to: '/dashboard/orders',
-              label: t.trademaster.myOrders,
-              icon: <Package />,
-            }),
-          ],
+          id: 'consulting',
+          label: n.consulting,
+          hint: n.consultingHint,
+          items: [{ to: '/dashboard/expert', label: t.plans.navExpert, icon: <Presentation />, hint: n.hintExpert }],
         },
       ],
     },
@@ -193,7 +220,6 @@ export function UserLayout() {
           hint: n.planServicesHint,
           items: [
             { to: '/dashboard/billing', label: t.plans.navBilling, icon: <CreditCard />, hint: n.hintBilling },
-            { to: '/dashboard/expert', label: t.plans.navExpert, icon: <Presentation />, hint: n.hintExpert },
             { to: '/dashboard/requests', label: t.workspace.navRequests, icon: <ClipboardList />, hint: n.hintRequests },
           ],
         },

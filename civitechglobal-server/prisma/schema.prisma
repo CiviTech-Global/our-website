@@ -1330,6 +1330,17 @@ enum AccountKind {
   COMPANY
 }
 
+/// Where the person stands, which decides the identity number and phone the
+/// form accepts and the documents it suggests.
+enum VerificationResidency {
+  /// An Iranian citizen: Iranian national code and mobile.
+  IR_CITIZEN
+  /// A foreign national living in Iran: foreign-national code, Iranian mobile.
+  IR_RESIDENT
+  /// Somebody living outside Iran: passport or ID number, international phone.
+  ABROAD
+}
+
 enum VerificationStatus {
   /// Never submitted. The state every account starts in.
   UNVERIFIED
@@ -1395,6 +1406,15 @@ enum OfferOutcome {
 enum VerificationDocumentKind {
   NATIONAL_ID_CARD
   PASSPORT
+  /// The smart driving licence: carries a photograph and the national code.
+  DRIVING_LICENCE
+  /// The new-style birth certificate (with a photograph).
+  BIRTH_CERTIFICATE
+  /// The receipt given while a smart national card is being issued; paired
+  /// with a birth certificate.
+  NATIONAL_ID_RECEIPT
+  /// A foreign national's residence card in Iran (Amayesh, FIDA).
+  RESIDENCE_PERMIT
   /// A company's registration certificate — «آگهی تأسیس» or equivalent.
   COMPANY_REGISTRATION
   /// Proof the operator may act for the company.
@@ -1447,6 +1467,7 @@ model UserVerification {
   legalLastName  String    @map("legal_last_name")
   /// Iranian national id. Validated by utils/persian.ts before it is stored,
   /// so a check-digit failure never reaches a reviewer's queue.
+  residency      VerificationResidency @default(IR_CITIZEN)
   nationalId     String    @map("national_id")
   birthDate      DateTime? @map("birth_date")
   phone          String
