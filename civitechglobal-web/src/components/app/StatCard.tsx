@@ -24,9 +24,9 @@ export interface StatCardProps {
 /* The icon's tile, in the tone of the figure: Luminous Blue by default,
    saffron for what is waiting, pomegranate for what has gone wrong. */
 const TILE_TONES: Record<StatTone, string> = {
-  neutral: 'bg-app-primary-soft text-app-primary ring-brand-lapis-200 dark:ring-brand-lapis-400/25',
+  neutral: 'bg-app-primary-soft text-app-primary ring-brand-lapis-200 dark:ring-brand-luminous/25',
   attention: 'bg-app-accent-soft text-status-warning ring-brand-amber-200 dark:ring-brand-amber-400/25',
-  positive: 'bg-app-primary-soft text-status-success ring-brand-lapis-200 dark:ring-brand-lapis-400/25',
+  positive: 'bg-app-primary-soft text-status-success ring-brand-lapis-200 dark:ring-brand-luminous/25',
   critical: 'bg-status-error-bg text-status-error ring-brand-red-200 dark:ring-brand-red-400/25',
 };
 

@@ -10,6 +10,11 @@ import { cn } from '@/lib/utils';
  * are actually on the page get a dot, so a missing one (the work showcase
  * renders nothing until projects load) never leaves a dead link.
  *
+ * It stays out of the way over the night hero (the hero has its own way
+ * down) and slides in once the first light section arrives. The current
+ * section's dot stretches into a short accent bar; hovering or focusing a
+ * dot shows its name on a small floating label.
+ *
  * Desktop only. Below the breakpoint the navbar is the way around the page.
  */
 export function HomeSectionRail() {
@@ -26,7 +31,26 @@ export function HomeSectionRail() {
     { id: 'faq', label: t.home.faqEyebrow },
   ];
   const [active, setActive] = useState('');
+  // Away until the hero has mostly scrolled by; a page without the hero
+  // never hides it.
+  const [away, setAway] = useState(
+    () => typeof document === 'undefined' || document.getElementById('top') !== null
+  );
   const presentKey = sections.map((s) => s.id).join();
+
+  // Hidden while the hero still fills most of the screen.
+  useEffect(() => {
+    const hero = document.getElementById('top');
+    if (!hero) return;
+    const update = () => setAway(hero.getBoundingClientRect().bottom > window.innerHeight * 0.35);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return;
@@ -49,32 +73,24 @@ export function HomeSectionRail() {
   return (
     <nav
       aria-label={t.home.sectionNav}
-      className="fixed start-4 top-1/2 z-30 hidden -translate-y-1/2 2xl:block"
+      aria-hidden={away || undefined}
+      className={cn('section-rail fixed start-5 top-1/2 z-30 hidden -translate-y-1/2 2xl:block', away && 'is-away')}
     >
-      <ul className="flex flex-col items-center gap-3 rounded-full border border-border-default bg-surface-50/80 px-2 py-4 shadow-soft backdrop-blur-xl dark:bg-surface-100/70">
+      <ul className="flex flex-col items-center gap-1 rounded-full border border-border-default bg-surface-50/85 p-1.5 shadow-soft backdrop-blur-xl">
         {sections.map((section) => {
           const isActive = active === section.id;
           return (
-            <li key={section.id} className="group relative">
+            <li key={section.id} className="relative">
               <a
                 href={`#${section.id}`}
                 aria-label={section.label}
                 aria-current={isActive ? 'true' : undefined}
-                className="flex size-5 items-center justify-center"
+                tabIndex={away ? -1 : undefined}
+                className="flex size-7 items-center justify-center"
               >
-                <span
-                  className={cn(
-                    'block size-2.5 rounded-full transition-all duration-(--dur-feedback)',
-                    isActive
-                      ? 'scale-125 bg-brand-green-500 dark:bg-brand-green-300'
-                      : 'bg-surface-400 group-hover:bg-brand-green-400'
-                  )}
-                />
+                <span className="section-rail__dot" />
               </a>
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute start-full top-1/2 ms-3 -translate-y-1/2 whitespace-nowrap rounded-full bg-surface-950 px-3 py-1 text-xs font-semibold text-surface-50 opacity-0 transition-opacity duration-(--dur-feedback) group-hover:opacity-100 dark:bg-surface-50 dark:text-surface-950"
-              >
+              <span aria-hidden="true" className="section-rail__label">
                 {section.label}
               </span>
             </li>

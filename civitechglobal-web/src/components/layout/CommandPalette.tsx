@@ -247,14 +247,14 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="absolute inset-0 bg-[rgb(10_10_10/0.45)]"
+        className="absolute inset-0 bg-night-ground/50 backdrop-blur-sm"
       />
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={c.title}
-        className="liquid-glass relative w-full max-w-xl rounded-2xl border border-border-default bg-surface-50 shadow-soft-lg"
+        className="menu-panel relative w-full max-w-xl overflow-hidden"
       >
         {/* The field. */}
         <div className="flex items-center gap-3 border-b border-border-subtle px-4">
@@ -307,11 +307,7 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
                               if (item.id !== 'theme') onClose();
                             }}
                             onPointerMove={() => setActiveIndex(index)}
-                            className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-start text-sm ${
-                              selected
-                                ? 'bg-brand-green-500/10 text-brand-green-700 dark:text-brand-green-300'
-                                : 'text-text-secondary hover:bg-surface-200/70 hover:text-text-primary'
-                            }`}
+                            className="menu-row w-full justify-between text-start"
                           >
                             <span className="font-medium">{item.label}</span>
                             {item.hint && <span className="text-xs text-text-muted">{item.hint}</span>}

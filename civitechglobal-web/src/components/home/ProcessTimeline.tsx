@@ -32,7 +32,7 @@ export function ProcessTimeline() {
           <li key={step.title} className="relative">
             <AnimatedSection delay={i * 0.06} className="h-full">
               <div className="aura-card flex h-full flex-col items-center px-6 pb-7 pt-6 text-center">
-                <span className="aura-tile font-display text-base font-bold tabular-nums">{digits(i + 1)}</span>
+                <span className="aura-tile font-display text-base font-bold">{digits(i + 1)}</span>
                 <h3 className="mt-5 text-lg font-semibold text-text-primary">{step.title}</h3>
                 <p className="mt-2 text-sm leading-7 text-text-secondary">{step.desc}</p>
               </div>

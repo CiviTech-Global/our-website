@@ -1,6 +1,38 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router';
-import { ArrowUpRight, LayoutDashboard, List, LogOut, Moon, ShieldCheck, Sun, UserRound, X } from 'lucide-react';
+import type { ComponentType } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BadgeInfo,
+  BookOpen,
+  Briefcase,
+  ClipboardList,
+  FolderKanban,
+  Handshake,
+  HeartHandshake,
+  Layers,
+  LayoutDashboard,
+  List,
+  LogOut,
+  Mail,
+  MessagesSquare,
+  Moon,
+  Newspaper,
+  Rocket,
+  ShieldCheck,
+  ShoppingCart,
+  Sparkles,
+  Store,
+  Sun,
+  Tags,
+  UserRound,
+  UserRoundSearch,
+  Users,
+  UsersRound,
+  Wrench,
+  X,
+} from 'lucide-react';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { useTheme } from '@/contexts/ThemeProvider';
 import { useAuth } from '@/contexts/AuthProvider';
@@ -17,6 +49,33 @@ const LINKS = [
   { to: '/about', key: 'about' },
   { to: '/blog', key: 'blog' },
 ] as const;
+
+/** One icon per menu destination; a key without one gets the generic mark. */
+const MENU_ICONS: Partial<Record<NavLinkItem['key'], ComponentType<{ className?: string }>>> = {
+  services: Layers,
+  startProject: Rocket,
+  portfolio: FolderKanban,
+  pricing: Tags,
+  about: BadgeInfo,
+  team: Users,
+  experts: UserRoundSearch,
+  customers: HeartHandshake,
+  partners: Handshake,
+  contact: Mail,
+  blog: Newspaper,
+  track: ClipboardList,
+  jobs: Briefcase,
+  freelance: Wrench,
+  freelanceServices: Sparkles,
+  freelancers: UsersRound,
+  books: BookOpen,
+  localMarket: Store,
+  cart: ShoppingCart,
+  insurance: ShieldCheck,
+  consult: MessagesSquare,
+  joinUs: UsersRound,
+  volunteer: HeartHandshake,
+};
 
 /** display:none chrome (sheet-only or panel-only controls) cannot take focus. */
 function isVisible(el: HTMLElement) {
@@ -37,15 +96,34 @@ function isVisible(el: HTMLElement) {
  * shared navbar's own lists, so both bars always offer the same site.
  */
 export function HomeNavbar({ overlay = false }: { overlay?: boolean }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const ArrowIcon = locale === 'fa' ? ArrowLeft : ArrowRight;
   const { theme, toggleTheme } = useTheme();
   const { user, isAuthenticated, logout } = useAuth();
   const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN';
   const homeUrl = isAdmin ? '/admin' : '/dashboard';
   const [open, setOpen] = useState(false);
+  // Over the night hero the capsule is night glass; past it, day glass.
+  const [overHero, setOverHero] = useState(overlay);
   const panelId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!overlay) return;
+    const hero = document.getElementById('top');
+    const update = () => {
+      const bottom = hero ? hero.getBoundingClientRect().bottom : window.innerHeight;
+      setOverHero(bottom > 72);
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [overlay]);
 
   useEffect(() => {
     if (!open) return;
@@ -123,7 +201,7 @@ export function HomeNavbar({ overlay = false }: { overlay?: boolean }) {
   return (
     <header
       className={cn(
-        'z-40 px-4 sm:px-6 lg:px-8',
+        'site-header z-40 px-4 sm:px-6 lg:px-8',
         // On the home route the navbar floats over the hero, which runs to
         // the top of the viewport behind it; elsewhere it holds its own row.
         overlay ? 'fixed inset-x-0 top-0 pt-3 sm:pt-4' : 'sticky top-3 sm:top-4'
@@ -131,7 +209,10 @@ export function HomeNavbar({ overlay = false }: { overlay?: boolean }) {
     >
       <nav
         aria-label={t.common.brand}
-        className="liquid-glass mx-auto flex max-w-[76rem] items-center justify-between gap-3 rounded-full py-2 ps-4 pe-2 shadow-soft"
+        className={cn(
+          'liquid-glass nav-capsule mx-auto flex max-w-[76rem] items-center justify-between gap-3 rounded-full py-2 ps-4 pe-2 shadow-soft',
+          overlay && overHero && !open && 'is-night',
+        )}
       >
         <Link to="/" aria-label={t.common.brand} className="flex shrink-0 items-center gap-2.5 font-semibold text-text-primary">
           <BrandMark className="size-9 object-contain" />
@@ -146,8 +227,8 @@ export function HomeNavbar({ overlay = false }: { overlay?: boolean }) {
                   cn(
                     'whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition-colors duration-(--dur-feedback)',
                     isActive
-                      ? 'bg-brand-green-500/10 text-brand-green-700 dark:text-brand-green-300'
-                      : 'text-text-secondary hover:bg-surface-200/70 hover:text-text-primary'
+                      ? 'bg-accent-soft text-accent-text'
+                      : 'text-text-secondary hover:bg-surface-200/70 hover:text-text-primary',
                   )
                 }
               >
@@ -247,70 +328,93 @@ export function HomeNavbar({ overlay = false }: { overlay?: boolean }) {
           )}
         >
           <div className="mx-auto w-full max-w-[76rem]">
-            <div className="px-5 pb-10 pt-5 sm:px-8 xl:ms-auto xl:max-h-[70dvh] xl:w-full xl:max-w-[40rem] xl:overflow-y-auto xl:rounded-2xl xl:border xl:border-border-subtle xl:bg-surface-50 xl:p-5 xl:shadow-soft-lg xl:dark:bg-surface-900">
-              {/* Sheet-only chrome: the panel on desktop is dismissed by the
+            {/* Desktop: the card is the frame and its inner layer scrolls, inset
+                from the rounded corners so the scrollbar never runs into them. */}
+            <div className="menu-panel-xl xl:ms-auto xl:w-full xl:max-w-[46rem] xl:overflow-hidden xl:p-2">
+              <div className="menu-scroll px-5 pb-10 pt-5 sm:px-8 xl:max-h-[min(76dvh,44rem)] xl:overflow-y-auto xl:px-4 xl:py-4">
+                {/* Sheet-only chrome: the panel on desktop is dismissed by the
                   trigger, Escape, or a press outside it. */}
-              <div className="flex items-center justify-between xl:hidden">
-                <Link to="/" onClick={close} aria-label={t.common.brand} className="flex items-center gap-2 font-semibold">
-                  <BrandMark className="size-9 object-contain" />
-                </Link>
-                <button
-                  type="button"
-                  onClick={close}
-                  aria-label={t.common.close}
-                  className="glass-pill !min-h-10 !px-4 text-sm"
-                >
-                  <X className="size-4" aria-hidden="true" />
-                  {t.common.close}
-                </button>
-              </div>
-
-              <div className="mt-8 grid gap-8 xl:mt-0 xl:grid-cols-2 xl:gap-6">
-                <MenuGroup
-                  title={t.nav.groupMain}
-                  links={MAIN_LINKS}
-                  onNavigate={close}
-                  titleId={`${panelId}-title`}
-                />
-                <MenuGroup
-                  title={t.nav.groupEcosystem}
-                  links={ECOSYSTEM_LINKS}
-                  onNavigate={close}
-                />
-              </div>
-
-              <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-border-subtle pt-5">
-                <LocalePicker variant="inline" />
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  className="glass-pill md:hidden"
-                >
-                  {theme === 'dark' ? <Sun className="size-4" aria-hidden="true" /> : <Moon className="size-4" aria-hidden="true" />}
-                  {theme === 'dark' ? t.theme.light : t.theme.dark}
-                </button>
-                {isAuthenticated ? (
-                  <>
-                    <Link to={homeUrl} onClick={close} className="glass-pill">
-                      {isAdmin ? t.nav.admin : t.nav.dashboard}
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        close();
-                        logout();
-                      }}
-                      className="glass-pill"
-                    >
-                      <LogOut className="size-4" aria-hidden="true" />
-                      {t.nav.logout}
-                    </button>
-                  </>
-                ) : (
-                  <Link to="/login" onClick={close} className="glass-pill">
-                    {t.nav.login}
+                <div className="flex items-center justify-between xl:hidden">
+                  <Link
+                    to="/"
+                    onClick={close}
+                    aria-label={t.common.brand}
+                    className="flex items-center gap-2 font-semibold"
+                  >
+                    <BrandMark className="size-9 object-contain" />
                   </Link>
-                )}
+                  <button
+                    type="button"
+                    onClick={close}
+                    aria-label={t.common.close}
+                    className="glass-pill !min-h-10 !px-4 text-sm"
+                  >
+                    <X className="size-4" aria-hidden="true" />
+                    {t.common.close}
+                  </button>
+                </div>
+
+                <div className="mt-8 grid gap-8 xl:mt-0 xl:grid-cols-2 xl:gap-x-6 xl:gap-y-4">
+                  <MenuGroup
+                    title={t.nav.groupMain}
+                    links={MAIN_LINKS}
+                    onNavigate={close}
+                    titleId={`${panelId}-title`}
+                  />
+                  <MenuGroup title={t.nav.groupEcosystem} links={ECOSYSTEM_LINKS} onNavigate={close} />
+                </div>
+
+                {/* The one ask, as the featured card of the menu. */}
+                <Link
+                  to="/start-project"
+                  onClick={close}
+                  className="aura-featured group mt-6 flex items-center justify-between gap-4 rounded-[1.25rem] px-5 py-4"
+                >
+                  <span className="flex items-center gap-3">
+                    <span className="inline-grid size-9 place-items-center rounded-xl bg-white/15">
+                      <Rocket className="size-4" aria-hidden="true" />
+                    </span>
+                    <span className="font-semibold">{t.nav.startProject}</span>
+                  </span>
+                  <ArrowIcon
+                    className="size-4 transition-transform duration-(--dur-feedback) group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1"
+                    aria-hidden="true"
+                  />
+                </Link>
+
+                <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-border-subtle pt-5">
+                  <LocalePicker variant="inline" />
+                  <button type="button" onClick={toggleTheme} className="glass-pill md:hidden">
+                    {theme === 'dark' ? (
+                      <Sun className="size-4" aria-hidden="true" />
+                    ) : (
+                      <Moon className="size-4" aria-hidden="true" />
+                    )}
+                    {theme === 'dark' ? t.theme.light : t.theme.dark}
+                  </button>
+                  {isAuthenticated ? (
+                    <>
+                      <Link to={homeUrl} onClick={close} className="glass-pill">
+                        {isAdmin ? t.nav.admin : t.nav.dashboard}
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          close();
+                          logout();
+                        }}
+                        className="glass-pill"
+                      >
+                        <LogOut className="size-4" aria-hidden="true" />
+                        {t.nav.logout}
+                      </button>
+                    </>
+                  ) : (
+                    <Link to="/login" onClick={close} className="glass-pill">
+                      {t.nav.login}
+                    </Link>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -337,29 +441,24 @@ function MenuGroup({
       <p id={titleId} className="eyebrow">
         {title}
       </p>
-      <ul className="mt-3 flex flex-col">
-        {links.map((item) => (
-          <li key={item.to}>
-            <NavLink
-              to={item.to}
-              onClick={onNavigate}
-              className={({ isActive }) =>
-                cn(
-                  'group flex min-h-10 items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm transition-colors duration-(--dur-feedback)',
-                  isActive
-                    ? 'bg-brand-green-500/10 text-brand-green-700 dark:text-brand-green-300'
-                    : 'text-text-secondary hover:bg-surface-200/70 hover:text-text-primary'
-                )
-              }
-            >
-              {t.nav[item.key]}
-              <ArrowUpRight
-                aria-hidden="true"
-                className="size-4 shrink-0 opacity-0 transition-opacity duration-(--dur-feedback) group-hover:opacity-100 motion-reduce:transition-none rtl:-scale-x-100"
-              />
-            </NavLink>
-          </li>
-        ))}
+      <ul className="mt-3 grid gap-0.5">
+        {links.map((item) => {
+          const Icon = MENU_ICONS[item.key] ?? Layers;
+          return (
+            <li key={item.to}>
+              <NavLink
+                to={item.to}
+                onClick={onNavigate}
+                className={({ isActive }) => cn('menu-row', isActive && 'is-active')}
+              >
+                <span className="menu-row__tile">
+                  <Icon aria-hidden="true" />
+                </span>
+                {t.nav[item.key]}
+              </NavLink>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

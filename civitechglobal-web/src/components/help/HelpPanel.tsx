@@ -99,7 +99,7 @@ export function HelpPanel({
         )}
       >
         <header className="flex items-start gap-3 border-b border-border-default px-5 py-4">
-          <BookOpenText className="mt-1 size-5 shrink-0 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
+          <BookOpenText className="mt-1 size-5 shrink-0 text-accent-text" aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <p className="text-xs font-medium text-text-muted">{collection?.title ?? t.help.panelTitle}</p>
             <h2 id="help-panel-title" className="text-lg font-semibold text-text-primary">
@@ -148,7 +148,7 @@ export function HelpPanel({
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border-default px-5 py-3 text-sm">
           <Link
             to={article && entry ? `/help/${entry.id}` : '/help'}
-            className="inline-flex items-center gap-1 font-medium text-brand-green-600 hover:underline dark:text-brand-green-400"
+            className="inline-flex items-center gap-1 font-medium text-accent-text hover:underline"
           >
             {article ? t.help.openInCentre : t.help.centreTitle}
             <ArrowIcon className="size-3.5" aria-hidden="true" />

@@ -62,10 +62,10 @@ export function LocalePicker({
             onClick={() => setLocale(option)}
             aria-current={option === locale ? 'true' : undefined}
             className={cn(
-              'rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors',
+              'rounded-full border px-3 py-1.5 text-sm font-medium transition-colors',
               option === locale
-                ? 'bg-brand-green-500/15 text-brand-green-600 dark:text-brand-green-400'
-                : 'text-text-secondary hover:bg-surface-raised hover:text-text-primary'
+                ? 'border-transparent bg-accent-soft text-accent-text'
+                : 'border-border-subtle text-text-secondary hover:bg-surface-200/70 hover:text-text-primary'
             )}
           >
             {LOCALE_NAMES[option]}
@@ -87,7 +87,7 @@ export function LocalePicker({
         // what it does and where it currently stands.
         aria-label={`Language: ${LOCALE_NAMES[locale]}`}
         className={cn(
-          'inline-flex size-9 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-surface-raised hover:text-text-primary',
+          'inline-flex size-10 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-200/70 hover:text-text-primary',
           triggerClassName
         )}
       >
@@ -98,7 +98,7 @@ export function LocalePicker({
         <div
           id={id}
           role="menu"
-          className="glass absolute end-0 top-full z-50 mt-2 min-w-40 rounded-xl p-1.5 shadow-soft"
+          className="menu-panel absolute end-0 top-full z-50 mt-3 min-w-44 !rounded-2xl p-1.5"
         >
           {LOCALES.map((option) => (
             <button
@@ -111,12 +111,7 @@ export function LocalePicker({
                 setLocale(option);
                 setOpen(false);
               }}
-              className={cn(
-                'flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-start text-sm transition-colors',
-                option === locale
-                  ? 'text-brand-green-600 dark:text-brand-green-400'
-                  : 'text-text-secondary hover:bg-surface-raised hover:text-text-primary'
-              )}
+              className="menu-row w-full justify-between text-start"
             >
               {LOCALE_NAMES[option]}
               {option === locale && <Check className="size-4 shrink-0" aria-hidden="true" />}

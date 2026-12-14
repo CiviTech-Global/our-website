@@ -61,14 +61,14 @@ export function HelpArticleView({
       {text.steps && text.steps.length > 0 && (
         <section>
           <Heading className={sectionTitle}>
-            <ListChecks className="size-5 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
+            <ListChecks className="size-5 text-accent-text" aria-hidden="true" />
             {t.help.stepsTitle}
           </Heading>
           <ol className="flex flex-col gap-3">
             {text.steps.map(([title, detail], index) => (
               <li key={title} className="flex gap-3">
                 <span
-                  className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-green-500/10 text-sm font-semibold text-brand-green-600 dark:text-brand-green-300"
+                  className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-accent-text"
                   aria-hidden="true"
                 >
                   {number(index + 1)}
@@ -122,7 +122,7 @@ export function HelpArticleView({
       {text.faqs.length > 0 && (
         <section>
           <Heading className={sectionTitle}>
-            <HelpCircle className="size-5 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
+            <HelpCircle className="size-5 text-accent-text" aria-hidden="true" />
             {text.faqTitle ?? t.help.faqTitle}
           </Heading>
           <div className="flex flex-col divide-y divide-border-default rounded-xl border border-border-default px-4">
@@ -141,7 +141,7 @@ export function HelpArticleView({
       {related.length > 0 && (
         <section>
           <Heading className={sectionTitle}>
-            <BookOpen className="size-5 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
+            <BookOpen className="size-5 text-accent-text" aria-hidden="true" />
             {t.help.relatedTitle}
           </Heading>
           <ul className="flex flex-col gap-2">
@@ -155,7 +155,7 @@ export function HelpArticleView({
                     {home && (
                       <Link
                         to={home}
-                        className="inline-flex items-center gap-1 font-medium text-brand-green-600 hover:underline dark:text-brand-green-400"
+                        className="inline-flex items-center gap-1 font-medium text-accent-text hover:underline"
                       >
                         {t.help.openPage}
                         <ArrowIcon className="size-3.5" aria-hidden="true" />

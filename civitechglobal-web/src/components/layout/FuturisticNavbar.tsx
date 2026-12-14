@@ -284,7 +284,7 @@ export function FuturisticNavbar() {
                     cn(
                       'relative whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition-colors duration-(--dur-feedback)',
                       isActive
-                        ? 'text-brand-green-700 dark:text-brand-green-300'
+                        ? 'text-accent-text'
                         : 'text-text-secondary hover:bg-surface-200/70 hover:text-text-primary'
                     )
                   }
@@ -358,7 +358,7 @@ export function FuturisticNavbar() {
               aria-label={t.nav.all}
               aria-controls="nav-overlay"
               aria-expanded={isOpen}
-              className="ms-1 inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-surface-950 px-3.5 text-sm font-bold text-surface-50 transition-colors duration-(--dur-feedback) hover:bg-brand-green-700 dark:bg-brand-green-400 dark:text-black dark:hover:bg-brand-green-300"
+              className="ms-1 inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-surface-950 px-3.5 text-sm font-bold text-surface-50 transition-colors duration-(--dur-feedback) hover:bg-brand-lapis-600 dark:bg-accent-text dark:text-black dark:hover:bg-brand-green-300"
             >
               {isOpen ? <X className="size-4" /> : <Menu className="size-4" />}
               <span className="hidden sm:inline">{t.nav.all}</span>
@@ -488,7 +488,7 @@ function MenuGroup({
                 cn(
                   'group flex min-h-10 items-center justify-between gap-3 rounded-lg px-3 py-2 text-base transition-colors duration-(--dur-feedback) lg:text-sm',
                   isActive
-                    ? 'bg-brand-green-500/10 text-brand-green-700 dark:text-brand-green-300'
+                    ? 'bg-accent-soft text-accent-text'
                     : 'text-text-secondary hover:bg-surface-200/70 hover:text-text-primary'
                 )
               }

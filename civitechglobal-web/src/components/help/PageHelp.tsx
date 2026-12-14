@@ -79,11 +79,11 @@ export function PageHelp() {
       <AnimatedSection>
         <section
           aria-labelledby="page-help-title"
-          className="rounded-[var(--radius-feature)] border border-border-default bg-surface-50/70 p-6 sm:p-8"
+          className="aura-card p-6 sm:p-8"
         >
           <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="mb-1 flex items-center gap-1.5 text-xs font-medium text-brand-green-600 dark:text-brand-green-400">
+              <p className="eyebrow mb-3">
                 <BookOpenText className="size-4" aria-hidden="true" />
                 {t.help.inPageEyebrow}
               </p>
@@ -95,7 +95,7 @@ export function PageHelp() {
             <button
               type="button"
               onClick={() => open()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border-default px-3 py-1.5 text-sm text-text-secondary transition-colors hover:border-brand-green-600 dark:hover:border-brand-green-400 hover:text-text-primary"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border-default px-3 py-1.5 text-sm text-text-secondary transition-colors hover:border-accent-text hover:text-text-primary"
             >
               <CircleHelp className="size-4" aria-hidden="true" />
               {t.help.openGuideLabel}

@@ -38,18 +38,18 @@ export function WorldHero() {
       <section id="top" className="world-hero">
         <WorldStage avoidRef={copyRef} />
 
-        <div className="world-copy-wrap relative z-10 mx-auto flex h-full w-full max-w-[88rem] flex-col justify-end px-4 pb-28 pt-24 sm:px-6 lg:px-8 [@media(min-width:768px)_and_(min-aspect-ratio:1/1)]:justify-center [@media(min-width:768px)_and_(min-aspect-ratio:1/1)]:pb-24">
+        <div className="world-copy-wrap relative z-10 mx-auto flex h-full w-full max-w-[88rem] flex-col justify-end px-4 pb-28 pt-24 sm:px-6 lg:px-8 [@media(min-width:768px)_and_(min-aspect-ratio:1/1)]:justify-center [@media(min-width:768px)_and_(min-aspect-ratio:1/1)]:pb-20 [@media(min-width:768px)_and_(min-aspect-ratio:1/1)]:pt-32">
           <div ref={copyRef} className="world-copy">
             <p className="world-copy__brand">
               <span className="world-copy__dot" aria-hidden="true" />
               {t.common.brand}
             </p>
-            <p className="mt-3 text-sm font-semibold text-[#9ccdf5]">{t.home.heroEyebrow}</p>
+            <p className="mt-3 text-sm font-semibold text-night-accent">{t.home.heroEyebrow}</p>
             <KineticWords
               text={t.home.heroTitle}
               className={cn('mt-3 font-display font-bold text-white', displayHeroClass(locale))}
             />
-            <p className={cn('mt-4 text-[0.95rem] text-[#dbe4f0]', bodyClass(locale))}>{t.home.heroSubtitle}</p>
+            <p className={cn('mt-4 text-[0.95rem] text-night-text', bodyClass(locale))}>{t.home.heroSubtitle}</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Magnetic>
                 <Link to="/start-project" className="primary-pill">

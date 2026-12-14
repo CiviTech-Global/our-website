@@ -87,7 +87,7 @@ check('L lapis-600 on white', '#203C7F', '#FFFFFF', 4.5);
 check('L lapis-600 on lapis-50 #EFF3FC', '#203C7F', '#EFF3FC', 4.5);
 check('L lapis-700 (status-info) on white', '#1A3168', '#FFFFFF', 4.5);
 check('L status-info on info-bg', '#1A3168', '#EFF3FC', 4.5);
-check('L lapis-400 #2447C9 on white (icons/tiles)', '#2447C9', '#FFFFFF', 3);
+check('L luminous #2447C9 on white (icons/tiles)', '#2447C9', '#FFFFFF', 3);
 /* ---- LIGHT: amber / red (unchanged ramps) ----------------------------- */
 check('L status-warning ' + A800 + ' on white', A800, '#FFFFFF', 4.5);
 check('L status-warning on amber-50 ' + oklch2hex(0.975, 0.017, 72), A800, oklch2hex(0.975, 0.017, 72), 4.5);
@@ -186,7 +186,7 @@ check('D green-400 #66D0B2 on panel', '#66D0B2', D_PANEL, 4.5);
 check('D green-400 on raised', '#66D0B2', D_RAISED, 4.5);
 check('D green-300 #8BE0CB on panel', '#8BE0CB', D_PANEL, 4.5);
 check('D lapis-300 #94ABEA on panel', '#94ABEA', D_PANEL, 4.5);
-check('D lapis-400 #2447C9 on panel (decorative ring/aurora)', '#2447C9', D_PANEL, 1, 'decorative only — not an interactive edge');
+check('D luminous #2447C9 on panel (decorative ring/aurora)', '#2447C9', D_PANEL, 1, 'decorative only — not an interactive edge');
 check('D green-500/10 bg vs green-400 text', '#66D0B2', over('#55C6A9', 0.1, D_PANEL), 4.5);
 check('D band-fg #ECF0F1 on band #0D1729', '#ECF0F1', '#0D1729', 7);
 check('D band-fg/70 on band', over('#ECF0F1', 0.7, '#0D1729'), '#0D1729', 4.5);
@@ -208,6 +208,25 @@ check('D DateField today green-300 on hover #3F566B', '#8BE0CB', '#3F566B', 4.5)
 check('D DateField today green-300 on panel', '#8BE0CB', D_PANEL, 4.5);
 check('L SocialRail hover green-600 on hover #F1F4F9', '#1B7D6B', '#F1F4F9', 4.5);
 check('D SocialRail hover green-400 on hover #34495E', '#66D0B2', '#34495E', 4.5);
+
+// ---- Night (the world hero): text on the copy panel and the place cards.
+// The panel is night-glass at 58-50% over the scene; its darkest likely
+// backdrop is the night ground, its lightest a lit tower face, so the panel
+// colour is taken over a mid-dark city tone as the realistic worst case.
+const N_GROUND = '#060918';
+const N_PANEL = over('#101E3E', 0.55, '#2A3550');
+check('N night-text #DCE3ED on night panel', '#DCE3ED', N_PANEL, 4.5);
+check('N night-text-soft #C3CBD9 on night panel', '#C3CBD9', N_PANEL, 4.5);
+check('N night-accent #BFD0F3 on night panel', '#BFD0F3', N_PANEL, 4.5);
+check('N saffron-300 hint icon on night panel', '#F6B664', N_PANEL, 3);
+check('N white on luminous promise tile', '#FFFFFF', '#2447C9', 3);
+check('N night-text on night ground', '#DCE3ED', N_GROUND, 4.5);
+
+// ---- The selected state (menus, pickers, palette): accent ink on accent-soft.
+check('L selected row: accent #203C7F on lapis-50', '#203C7F', '#EFF3FC', 4.5);
+check('D selected row: accent #2ECFB0 on 9% tint over panel', '#2ECFB0', over('#2ECFB0', 0.09, D_PANEL), 4.5);
+check('L rail dot border-strong #7E8AA0 on white pill', '#7E8AA0', '#FFFFFF', 3);
+check('N night capsule link #DCE3ED on night glass', '#DCE3ED', over('#101E3E', 0.55, '#2A3550'), 4.5);
 
 let fail = 0;
 for (const r of rows) {

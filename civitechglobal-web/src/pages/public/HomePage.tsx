@@ -175,7 +175,7 @@ function Ecosystem() {
   // 3:1 against the glass tile in both themes.
   const tiles = [
     { icon: Store, title: t.nav.localMarket, to: '/marketplace', accent: 'var(--color-brand-green-600)' },
-    { icon: ShieldCheck, title: t.nav.insurance, to: '/insurance', accent: 'var(--color-brand-lapis-400)' },
+    { icon: ShieldCheck, title: t.nav.insurance, to: '/insurance', accent: 'var(--color-brand-luminous)' },
     { icon: Briefcase, title: t.nav.jobs, to: '/jobs', accent: 'var(--color-brand-amber-700)' },
     { icon: FolderKanban, title: t.nav.freelance, to: '/projects', accent: 'var(--color-brand-red-600)' },
   ];

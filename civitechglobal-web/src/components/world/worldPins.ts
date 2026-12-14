@@ -49,19 +49,19 @@ export interface FrameLayout {
 export const FRAMES = layout.frames as Record<FrameKey, FrameLayout>;
 
 /**
- * Pin colours: the brand's own inks only — the emblem's copper and sea
- * blue, and Biscay green — so the pins belong to the same picture as the
- * logo. The names stay as the scene's, grouped onto the three inks.
+ * Pin colours: three theme tokens — saffron, Luminous Blue's mid step and
+ * Biscay green — so the pins draw from the same palette as the rest of the
+ * site. The names stay as the scene's, grouped onto the three.
  */
-const COPPER = '#d9822b';
-const SEA = '#3a8fe0';
-const BISCAY = '#55c6a9';
+const SAFFRON = 'var(--color-brand-amber-400)';
+const BLUE = 'var(--color-brand-lapis-400)';
+const BISCAY = 'var(--color-brand-green-500)';
 export const PIN_COLORS = {
-  orange: COPPER,
-  gold: COPPER,
-  red: COPPER,
-  blue: SEA,
-  purple: SEA,
+  orange: SAFFRON,
+  gold: SAFFRON,
+  red: SAFFRON,
+  blue: BLUE,
+  purple: BLUE,
   green: BISCAY,
   teal: BISCAY,
 } as const;

@@ -61,7 +61,7 @@ function TipCard({
           <button
             type="button"
             onClick={onMore}
-            className="mt-2 text-sm font-medium text-brand-green-600 hover:underline dark:text-brand-green-400"
+            className="mt-2 text-sm font-medium text-accent-text hover:underline"
           >
             {t.help.openGuideLabel}
           </button>
