@@ -60,7 +60,7 @@ export default function CompanyPage() {
     return (
       <div className="page-frame page-frame-reading text-center">
         <p className="text-text-secondary">{t.errors.notFoundBody}</p>
-        <Link to="/companies" className="mt-4 inline-block text-brand-green-600 hover:underline">
+        <Link to="/companies" className="mt-4 inline-block text-brand-green-600 dark:text-brand-green-400 hover:underline">
           {t.jobs.companiesTitle}
         </Link>
       </div>
@@ -134,7 +134,7 @@ export default function CompanyPage() {
               href={company.website}
               target="_blank"
               rel="noopener noreferrer nofollow"
-              className="inline-flex w-fit items-center gap-1.5 text-sm text-brand-green-600 hover:underline"
+              className="inline-flex w-fit items-center gap-1.5 text-sm text-brand-green-600 dark:text-brand-green-400 hover:underline"
             >
               <Globe className="size-4" aria-hidden="true" />
               <span className="ltr">{company.website.replace(/^https?:\/\//, '')}</span>

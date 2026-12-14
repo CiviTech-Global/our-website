@@ -220,7 +220,7 @@ export default function VolunteerPage() {
       <div className="page-frame page-frame-reading">
         <AnimatedSection>
           <Card className="text-center">
-            <CheckCircle2 className="mx-auto mb-4 size-12 text-brand-green-500" aria-hidden="true" />
+            <CheckCircle2 className="mx-auto mb-4 size-12 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
             <h1 className="text-2xl font-bold text-text-primary">{t.volunteer.successTitle}</h1>
             <p className="mx-auto mt-3 max-w-md text-text-secondary">{t.volunteer.successBody}</p>
 
@@ -289,7 +289,7 @@ export default function VolunteerPage() {
       <AnimatedSection delay={0.05} className="mb-8 grid gap-4 sm:grid-cols-2">
         <Card>
           <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-text-primary">
-            <GraduationCap className="size-4 text-brand-green-500" aria-hidden="true" />
+            <GraduationCap className="size-4 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
             {t.volunteer.forWhomTitle}
           </h2>
           <ul className="flex list-disc flex-col gap-1.5 ps-5 text-sm text-text-secondary">
@@ -300,7 +300,7 @@ export default function VolunteerPage() {
         </Card>
         <Card>
           <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-text-primary">
-            <Sparkles className="size-4 text-brand-green-500" aria-hidden="true" />
+            <Sparkles className="size-4 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
             {t.volunteer.offerTitle}
           </h2>
           <ul className="flex list-disc flex-col gap-1.5 ps-5 text-sm text-text-secondary">
@@ -340,15 +340,15 @@ export default function VolunteerPage() {
                 className={cn(
                   'flex flex-col gap-1 rounded-xl border p-4 text-start transition-colors',
                   track === value
-                    ? 'border-brand-green-500 bg-brand-green-500/5'
-                    : 'border-border-default hover:border-brand-green-500/50'
+                    ? 'border-brand-green-600 dark:border-brand-green-400 bg-brand-green-500/5'
+                    : 'border-border-default hover:border-brand-green-600 dark:hover:border-brand-green-400'
                 )}
               >
                 <span className="flex items-center gap-2 font-medium text-text-primary">
                   {value === 'INTERNSHIP' ? (
-                    <GraduationCap className="size-4 text-brand-green-500" aria-hidden="true" />
+                    <GraduationCap className="size-4 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
                   ) : (
-                    <HeartHandshake className="size-4 text-brand-green-500" aria-hidden="true" />
+                    <HeartHandshake className="size-4 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
                   )}
                   {t.volunteer.tracks[value]}
                 </span>
@@ -506,9 +506,9 @@ export default function VolunteerPage() {
         <Section title={t.join.sectionResume} hint={t.join.resumeHint}>
           <label
             htmlFor="resume"
-            className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-border-default p-6 text-center transition-colors hover:border-brand-green-500/50"
+            className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-border-default p-6 text-center transition-colors hover:border-brand-green-600 dark:hover:border-brand-green-400"
           >
-            <FileUp className="size-6 text-brand-green-500" aria-hidden="true" />
+            <FileUp className="size-6 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
             <span className="text-sm font-medium text-text-primary">{t.join.chooseFile}</span>
             <span className="text-xs text-text-muted">{t.join.fileRules}</span>
             <input

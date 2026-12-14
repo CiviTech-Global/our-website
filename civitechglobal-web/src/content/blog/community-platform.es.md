@@ -41,13 +41,13 @@ Para quien busca trabajo, eso significa un anuncio que no le hará perder el tie
 
 ## 4. Proyectos freelance
 
-En el [tablón de proyectos](/projects), los clientes describen un trabajo y los autónomos presentan sus ofertas. Rige la misma norma: los proyectos se revisan y ambas partes están verificadas.
+En el [tablón de proyectos](/projects), los clientes describen un trabajo y los autónomos presentan sus ofertas. Los proyectos se revisan antes de aparecer, y enviar una oferta exige verificar la identidad; publicar un proyecto, no.
 
 Si trabaja por cuenta propia, también hemos escrito una [guía de ingresos freelance](/blog/freelance-income-guide).
 
 ## El hilo común
 
-Las cuatro comparten dos cosas: **revisión antes de publicar** y **verificación antes de participar**.
+Las cuatro comparten dos cosas: **revisión antes de publicar** y una **verificación de identidad para quien vende, publica un empleo o presenta una oferta**.
 
 Eso ralentiza y nos cuesta algo. Pero la alternativa — una plataforma donde aparece todo — ya la hemos visto todos, y sabemos adónde lleva.
 
@@ -68,9 +68,9 @@ No. Publicar un libro, una oferta o un proyecto es gratuito.
 
 Porque primero se revisa. Eso es justamente lo que hace que los demás anuncios merezcan leerse.
 
-### ¿Por qué tengo que verificar mi identidad?
+### ¿Cuándo tengo que verificar mi identidad?
 
-Para que quien trate con usted sepa con quién está tratando. La norma es la misma para todos.
+Solo cuando vende: abrir una tienda, publicar un libro o un producto, ofrecer un empleo o pujar. Postularse, publicar un proyecto y comprar no piden nada — la verificación protege a los compradores, y los compradores nunca son los verificados.
 
 ### ¿Cómo funciona una solicitud de consulta?
 

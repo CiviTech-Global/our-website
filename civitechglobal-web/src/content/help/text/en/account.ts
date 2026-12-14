@@ -27,15 +27,15 @@ const account: Record<string, HelpArticleText> = {
     title: 'Sign up',
     summary: 'Create an account to post listings and projects, send proposals, sell books and keep your tracking codes in one place.',
     intro:
-      'You do not need an account to request a project, insurance or a consultation, send a CV or contact us. An account is for things where your identity matters: posting a vacancy or a project, sending proposals, applying for jobs, buying and selling books and listing a shop. Your tracking codes also stay together under My requests.',
+      'You do not need an account to request a project, insurance or a consultation, send a CV or contact us. An account is for things where your identity matters: posting a vacancy, sending proposals, buying and selling books and listing a shop. Applying for a job and posting a project need only an account. Your tracking codes also stay together under My requests.',
     steps: [
       ['The basics', 'Enter your first name, last name, email and a password.'],
       ['Into your dashboard', 'After signing up you are signed in straight away.'],
-      ['Complete verification', 'For marketplace activity, confirm your identity from your dashboard.'],
+      ['Complete verification', 'To sell, post a job or bid, confirm your identity from your dashboard.'],
     ],
     faqs: [
       ['Does signing up cost anything?', 'No.'],
-      ['Why do I also need to verify my identity after signing up?', 'Signing up creates an account; verification confirms there is a real person behind it. It is needed for buying and selling, hiring and projects.'],
+      ['Why do I also need to verify my identity after signing up?', 'Signing up creates an account; verification confirms there is a real person behind it. It is needed to sell, post a job or bid — never to apply, buy or post a project.'],
       ['What are the password rules?', 'They are shown under the password field; choose a long, unique password.'],
     ],
     related: {
@@ -77,7 +77,7 @@ const account: Record<string, HelpArticleText> = {
     related: {
       register: 'Creating an account.',
       login: 'Signing in.',
-      verification: 'Identity verification for marketplace activity.',
+      verification: 'Identity verification for selling, job posts and bids.',
     },
   },
 };

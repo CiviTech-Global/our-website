@@ -83,7 +83,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
           key={key}
           href={href}
           {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-          className="text-brand-green-600 underline decoration-brand-green-500/40 underline-offset-4 hover:decoration-brand-green-500 dark:text-brand-green-400"
+          className="text-brand-green-600 underline decoration-brand-green-500/40 underline-offset-4 hover:decoration-brand-green-600 dark:text-brand-green-400"
         >
           {renderInline(link[1], `${key}-l`)}
         </a>
@@ -263,7 +263,7 @@ export function Markdown({ blocks }: { blocks: MarkdownBlock[] }) {
             return (
               <blockquote
                 key={index}
-                className="rounded-r-xl border-r-4 border-brand-green-500/60 bg-surface-50 px-4 py-3 text-sm leading-7 text-text-secondary"
+                className="rounded-r-xl border-r-4 border-brand-green-600 dark:border-brand-green-400/60 bg-surface-50 px-4 py-3 text-sm leading-7 text-text-secondary"
               >
                 {renderInline(block.text, `q-${index}`)}
               </blockquote>

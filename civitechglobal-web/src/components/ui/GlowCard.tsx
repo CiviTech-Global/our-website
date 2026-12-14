@@ -10,15 +10,19 @@ export interface GlowCardProps {
 }
 
 /* A drop on the overhead light, tinted by the tile it belongs to, and an
-   edge in the same colour. No glow: a glow has no light source. */
+   edge in the same colour. No glow: a glow has no light source. The neutral
+   drop is the cool near-black of the ramp; the Biscay drop is the deep teal
+   of green-800. */
 const GLOW_SHADOW: Record<GlowColor, string> = {
-  green: '0 18px 36px -20px oklch(35% 0.064 182 / 0.55)',
+  green: '0 18px 36px -20px rgb(17 87 75 / 0.55)',
   red: '0 18px 36px -20px oklch(35% 0.143 25 / 0.5)',
   amber: '0 18px 36px -20px oklch(35% 0.076 72 / 0.5)',
-  default: '0 18px 36px -20px oklch(22% 0.03 75 / 0.4)',
+  default: '0 18px 36px -20px rgb(10 10 10 / 0.4)',
 };
 const GLOW_EDGE: Record<GlowColor, string> = {
-  green: 'var(--color-brand-green-400)',
+  /* accent-as-text: Luminous Blue by day, turquoise by night — 3:1 or
+     better against the page in both themes. */
+  green: 'var(--color-accent-text)',
   red: 'var(--color-brand-red-300)',
   amber: 'var(--color-brand-amber-300)',
   default: 'var(--color-border-strong)',

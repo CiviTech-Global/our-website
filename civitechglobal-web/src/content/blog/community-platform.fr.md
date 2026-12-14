@@ -41,13 +41,13 @@ Pour qui cherche un poste, cela veut dire une annonce qui ne fera pas perdre son
 
 ## 4. Les projets freelance
 
-Sur le [tableau des projets](/projects), des clients décrivent un travail et des indépendants proposent leurs services. Même règle : les projets sont relus et les deux parties vérifiées.
+Sur le [tableau des projets](/projects), des clients décrivent un travail et des indépendants proposent leurs services. Les projets sont relus avant d’apparaître, et envoyer une proposition demande une vérification d’identité ; en publier un, non.
 
 Si vous travaillez en freelance, nous avons aussi écrit un [guide du revenu freelance](/blog/freelance-income-guide).
 
 ## Le fil commun
 
-Ces quatre rubriques partagent deux principes : **relecture avant publication** et **vérification avant participation**.
+Ces quatre rubriques partagent deux principes : **relecture avant publication** et une **vérification d’identité pour qui vend, publie une offre d’emploi ou fait une proposition**.
 
 Cela ralentit les choses et nous coûte quelque chose. Mais l'autre voie — une plateforme où tout paraît — nous l'avons tous déjà vue, et nous savons où elle mène.
 
@@ -68,9 +68,9 @@ Non. Déposer un livre, une offre ou un projet est gratuit.
 
 Parce qu'elle est d'abord relue. C'est précisément ce qui rend les autres annonces dignes d'être lues.
 
-### Pourquoi dois-je vérifier mon identité ?
+### Quand dois-je vérifier mon identité ?
 
-Pour que la personne qui traite avec vous sache à qui elle a affaire. La règle est la même pour tous.
+Seulement quand vous vendez : ouvrir une boutique, mettre en vente un livre ou un produit, publier une offre d’emploi ou faire une proposition. Postuler, publier un projet et acheter ne demandent rien — la vérification protège les acheteurs, et ce ne sont jamais eux qui sont vérifiés.
 
 ### Comment fonctionne une demande de consultation ?
 

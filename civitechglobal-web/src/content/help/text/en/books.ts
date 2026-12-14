@@ -9,7 +9,7 @@ const books: Record<string, HelpArticleText> = {
     steps: [
       ['Find the book', 'Search or browse the shelves; filter by condition, price, free shipping or below the cover price.'],
       ['Choose a copy', 'On the book’s page, compare copies by condition, photos, price and delivery method.'],
-      ['Send a request to buy', 'Choose how to receive it and, if you like, offer a price; you need to be signed in and verified.'],
+      ['Send a request to buy', 'Choose how to receive it and, if you like, offer a price; you need to be signed in — buying needs no identity check.'],
       ['Arrange delivery', 'When the seller accepts, arrange payment and delivery in that request’s conversation.'],
     ],
     points: [
@@ -22,14 +22,14 @@ const books: Record<string, HelpArticleText> = {
     ],
     faqs: [
       ['Do I pay the site?', 'No. No payment goes through the site; once your request is accepted, you arrange payment and delivery directly with the seller.'],
-      ['Why do I need to verify my identity to buy?', 'So the seller knows they are dealing with a real person; the same rule applies to sellers.'],
+      ['Do I need to verify my identity to buy?', 'No. Verification is asked of sellers; buyers only need an account.'],
       ['How do I sell a book?', 'Under My books for sale in your dashboard, list your copy with its ISBN, photos, condition and price, and send it for review.'],
       ['The seller declined my request.', 'You can request another copy of the same book from a different seller.'],
     ],
     related: {
       'my-books': 'Selling books and following purchases from your dashboard.',
       messages: 'Talking to the buyer or seller.',
-      verification: 'Required for buying and selling.',
+      verification: 'Required only for selling.',
     },
   },
 };

@@ -27,15 +27,15 @@ const account: Record<string, HelpArticleText> = {
     title: 'Registrarse',
     summary: 'Cree una cuenta para publicar anuncios y proyectos, enviar propuestas, vender libros y reunir sus códigos de seguimiento.',
     intro:
-      'No necesita cuenta para solicitar un proyecto, un seguro o una consulta, enviar un CV o contactarnos. La cuenta sirve para lo que implica su identidad: publicar una oferta o un proyecto, enviar propuestas, postularse, comprar y vender libros y registrar una tienda. Además, sus códigos de seguimiento quedan juntos en Mis solicitudes.',
+      'No necesita cuenta para solicitar un proyecto, un seguro o una consulta, enviar un CV o contactarnos. La cuenta sirve para lo que implica su identidad: publicar una oferta, enviar propuestas, comprar y vender libros y registrar una tienda. Postularse y publicar un proyecto solo necesitan una cuenta. Además, sus códigos de seguimiento quedan juntos en Mis solicitudes.',
     steps: [
       ['Lo básico', 'Introduzca nombre, apellidos, correo y una contraseña.'],
       ['A su panel', 'Tras registrarse, su sesión queda iniciada de inmediato.'],
-      ['Complete la verificación', 'Para la actividad en el mercado, confirme su identidad desde su panel.'],
+      ['Complete la verificación', 'Para vender, publicar un empleo o pujar, confirme su identidad desde su panel.'],
     ],
     faqs: [
       ['¿Registrarse tiene coste?', 'No.'],
-      ['¿Por qué también debo verificar mi identidad tras registrarme?', 'El registro crea una cuenta; la verificación confirma que detrás hay una persona real. Es necesaria para comprar y vender, contratar y los proyectos.'],
+      ['¿Por qué también debo verificar mi identidad tras registrarme?', 'El registro crea una cuenta; la verificación confirma que detrás hay una persona real. Es necesaria solo para vender, publicar un empleo y pujar; nunca para postularse, comprar o publicar un proyecto.'],
       ['¿Qué reglas tiene la contraseña?', 'Se indican bajo el campo de contraseña; elija una larga y única.'],
     ],
     related: {
@@ -77,7 +77,7 @@ const account: Record<string, HelpArticleText> = {
     related: {
       register: 'Crear una cuenta.',
       login: 'Iniciar sesión.',
-      verification: 'La verificación de identidad para el mercado.',
+      verification: 'La verificación de identidad para vender, publicar empleos y pujar.',
     },
   },
 };

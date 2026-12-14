@@ -143,7 +143,7 @@ export default function InsurancePage() {
                             <span className="inline-flex items-center gap-1.5 text-xs text-text-muted">
                               {product.intakeMode === 'SELF_SERVE' ? (
                                 <>
-                                  <Zap className="size-3.5 text-brand-green-500" aria-hidden="true" />
+                                  <Zap className="size-3.5 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
                                   {t.insurance.selfServeBadge}
                                 </>
                               ) : (

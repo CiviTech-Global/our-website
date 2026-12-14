@@ -10,7 +10,7 @@ const jobs: Record<string, HelpArticleText> = {
       ['Suchen und filtern', 'Suchen Sie nach Jobtitel, Fähigkeit oder Unternehmen und filtern Sie nach Kategorie, Provinz, Land, Remote oder Mindestgehalt.'],
       ['Eine Anzeige öffnen', 'Jede Anzeige zeigt Anforderungen, Gehalt und Leistungen, Fähigkeiten und Angaben zum Unternehmen.'],
       ['Merken oder benachrichtigen lassen', 'Merken Sie interessante Anzeigen; mit „Benachrichtigung für diese Suche“ erfahren Sie von neuen.'],
-      ['Bewerben', 'Melden Sie sich an und schließen Sie die Identitätsprüfung ab, um Ihren Lebenslauf zu senden; die Bewerbung geht direkt an den Arbeitgeber.'],
+      ['Bewerben', 'Melden Sie sich an und senden Sie Ihren Lebenslauf — für eine Bewerbung ist keine Identitätsprüfung nötig; sie geht direkt an den Arbeitgeber.'],
     ],
     points: [
       ['Verifizierte Arbeitgeber', 'Die Identität jedes Arbeitgebers ist geprüft, und jede Anzeige wird gelesen, bevor sie online geht.'],
@@ -25,7 +25,7 @@ const jobs: Record<string, HelpArticleText> = {
       ['Kostet eine Bewerbung etwas?', 'Nein. Suchen, Merken, Benachrichtigungen und Bewerben sind für Jobsuchende kostenlos.'],
       ['Wer kann hier Anzeigen aufgeben?', 'Nur Arbeitgeber, deren Identität unser Team verifiziert hat, und jede Anzeige wird vor der Veröffentlichung geprüft.'],
       ['Wie gebe ich eine Stellenanzeige auf?', 'Melden Sie sich an, schließen Sie die Identitätsprüfung ab, legen Sie unter Meine Anzeigen in Ihrem Dashboard eine Anzeige an und senden Sie sie zur Prüfung.'],
-      ['Warum muss ich mich für eine Bewerbung verifizieren?', 'Damit der Arbeitgeber weiß, dass er es mit einer echten Person zu tun hat – aus demselben Grund werden Arbeitgeber verifiziert.'],
+      ['Muss ich mich für eine Bewerbung verifizieren?', 'Nein. Bewerben ist frei; die Identitätsprüfung verlangen wir von Arbeitgebern, weil sie die Anzeigen aufgeben.'],
       ['Was unterscheidet das von „Lebenslauf senden“?', '„Lebenslauf senden“ ist für die Arbeit bei Rayan Tamaddon Jahan Gostar selbst; dieser Bereich ist für konkrete Stellen, von uns oder anderen Unternehmen.'],
     ],
     related: {
@@ -44,7 +44,7 @@ const jobs: Record<string, HelpArticleText> = {
     steps: [
       ['Anzeige lesen', 'Prüfen Sie Anforderungen, Gehalt und Art der Stelle; antwortet der Arbeitgeber in der Regel, wird auch seine Antwortquote angezeigt.'],
       ['Ihre Passung sehen', 'Der Abschnitt „Wie gut passen Sie?“ zeigt die Fähigkeiten, die Sie haben, und die, die sich zu lernen lohnen.'],
-      ['Anmelden und verifizieren', 'Das Bewerbungsformular öffnet sich, sobald Sie angemeldet und verifiziert sind.'],
+      ['Anmelden und bewerben', 'Das Bewerbungsformular öffnet sich, sobald Sie angemeldet sind; eine Identitätsprüfung ist nicht nötig.'],
       ['Lebenslauf senden', 'Senden Sie die Bewerbung und verfolgen Sie den Stand unter Meine Bewerbungen.'],
     ],
     tips: [
@@ -60,7 +60,7 @@ const jobs: Record<string, HelpArticleText> = {
       jobs: 'Zurück zu allen Anzeigen.',
       companies: 'Die Seite des Unternehmens hinter der Anzeige.',
       'my-applications': 'Ihre gesendeten Bewerbungen verfolgen.',
-      verification: 'Die Identitätsprüfung, die vor einer Bewerbung nötig ist.',
+      verification: 'Die Identitätsprüfung, die Arbeitgeber vor einer Anzeige brauchen.',
     },
   },
 
@@ -75,7 +75,7 @@ const jobs: Record<string, HelpArticleText> = {
       ['Sie sind Arbeitgeber?', 'Nach der Verifizierung legen Sie Ihre Unternehmensseite im Dashboard an; jede Ihrer Anzeigen verlinkt darauf.'],
     ],
     faqs: [
-      ['Wie lege ich eine Unternehmensseite an?', 'Gehen Sie in Ihrem Dashboard zu Unternehmensseite. Zuvor muss Ihre Identität verifiziert sein.'],
+      ['Wie lege ich eine Unternehmensseite an?', 'Gehen Sie in Ihrem Dashboard zu Unternehmensseite; das Formular öffnet sich sofort.'],
       ['Warum wurde eine Unternehmensseite ausgeblendet?', 'Verstößt eine Seite gegen die Regeln der Website, blenden unsere Mitarbeitenden sie aus; die Inhaber können beim Support nach dem Grund fragen.'],
     ],
     related: {

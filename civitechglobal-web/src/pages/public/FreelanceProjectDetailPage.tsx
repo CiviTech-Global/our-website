@@ -63,7 +63,7 @@ export default function FreelanceProjectDetailPage() {
     return (
       <div className="page-frame page-frame-reading text-center">
         <p className="text-text-secondary">{t.errors.notFoundBody}</p>
-        <Link to="/projects" className="mt-4 inline-block text-brand-green-600 hover:underline">
+        <Link to="/projects" className="mt-4 inline-block text-brand-green-600 dark:text-brand-green-400 hover:underline">
           {t.market.backToProjects}
         </Link>
       </div>
@@ -215,7 +215,7 @@ export default function FreelanceProjectDetailPage() {
         )}
 
         {user && isVerified && done && (
-          <p className="text-sm text-brand-green-600">{t.market.bidPlaced}</p>
+          <p className="text-sm text-brand-green-600 dark:text-brand-green-400">{t.market.bidPlaced}</p>
         )}
 
         {user && isVerified && !done && (

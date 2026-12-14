@@ -34,7 +34,7 @@ const fr: typeof fa = {
   nextGo: 'Y aller',
   nextProgress: '{done} étapes du compte sur {total} terminées',
 
-  hintVerification: 'Votre identité doit être confirmée avant de publier des offres ou des projets, ou de faire une proposition.',
+  hintVerification: 'Seuls la vente, la publication d’un emploi et le dépôt d’une offre le demandent — postuler ou acheter, jamais.',
   hintBilling: 'Votre abonnement actuel, votre utilisation, et l’achat ou le renouvellement.',
   hintExpert: 'Votre profil dans le club des experts, pour accepter des consultations.',
   hintRequests: 'Les demandes que vous nous avez envoyées (projets, assurance, consultations) avec leurs codes de suivi.',

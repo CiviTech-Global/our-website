@@ -58,7 +58,7 @@ export function SmsPasswordReset() {
   if (step === 'done') {
     return (
       <div className="flex flex-col items-center gap-4 text-center">
-        <CheckCircle2 className="size-12 text-brand-green-500" aria-hidden="true" />
+        <CheckCircle2 className="size-12 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
         <p className="text-sm text-text-primary">{s.resetDone}</p>
         <Link to="/login" className="w-full">
           <Button className="w-full">{t.auth.backToLogin}</Button>

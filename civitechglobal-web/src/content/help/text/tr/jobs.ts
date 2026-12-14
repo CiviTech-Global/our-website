@@ -10,7 +10,7 @@ const jobs: Record<string, HelpArticleText> = {
       ['Arayın ve süzün', 'İş unvanı, beceri veya şirket adıyla arayın; kategori, il, ülke, uzaktan çalışma veya asgari maaşa göre süzün.'],
       ['Bir ilanı açın', 'Her ilanda gereksinimler, maaş ve yan haklar, beceriler ve şirket bilgisi yer alır.'],
       ['Kaydedin veya bildirim alın', 'İlginç ilanları kaydedin; yeni ilanlardan haberdar olmak için Bu arama için bildirim al’a basın.'],
-      ['Başvurun', 'CV göndermek için giriş yapın ve kimlik doğrulamasını tamamlayın; başvuru doğrudan işverene ulaşır.'],
+      ['Başvurun', 'CV göndermek için giriş yapmanız yeterli; başvurmak için kimlik doğrulaması gerekmez ve başvuru doğrudan işverene ulaşır.'],
     ],
     points: [
       ['Doğrulanmış işverenler', 'Her işverenin kimliği kontrol edilmiştir ve her ilan yayına girmeden önce okunur.'],
@@ -25,7 +25,7 @@ const jobs: Record<string, HelpArticleText> = {
       ['Başvurmak ücretli mi?', 'Hayır. Arama, ilan kaydetme, bildirimler ve başvuru iş arayanlar için ücretsizdir.'],
       ['Burada kimler ilan verebilir?', 'Yalnızca kimliğini ekibimizin doğruladığı işverenler; her ilan yayımlanmadan önce incelenir.'],
       ['Nasıl ilan veririm?', 'Giriş yapın, kimlik doğrulamasını tamamlayın, panelinizde İlanlarım altında bir ilan oluşturup incelemeye gönderin.'],
-      ['Başvurmak için neden kimlik doğrulamam gerekiyor?', 'İşverenin gerçek bir kişiyle muhatap olduğunu bilmesi için; işverenlerin doğrulanmasıyla aynı neden.'],
+      ['Başvurmak için kimlik doğrulamam gerekiyor mu?', 'Hayır. Başvurmak herkese açık; kimlik doğrulaması ilan veren işverenlerden istenir.'],
       ['Bunun CV gönderin sayfasından farkı nedir?', 'CV gönderin, doğrudan Rayan Tamaddon Jahan Gostar ile çalışmak içindir; bu bölüm bizden veya başka şirketlerden belirli ilanlar içindir.'],
     ],
     related: {
@@ -44,7 +44,7 @@ const jobs: Record<string, HelpArticleText> = {
     steps: [
       ['İlanı okuyun', 'Gereksinimleri, maaşı ve çalışma türünü inceleyin; işveren genellikle yanıt veriyorsa yanıt oranı da gösterilir.'],
       ['Uyumunuzu görün', '“Bu pozisyona ne kadar uygunsunuz?” bölümü sahip olduğunuz ve öğrenmeye değer becerileri gösterir.'],
-      ['Giriş yapın ve doğrulayın', 'Başvuru formu, giriş yaptığınızda ve kimliğiniz doğrulandığında açılır.'],
+      ['Giriş yapın ve başvurun', 'Başvuru formu giriş yaptığınızda açılır; kimlik doğrulaması gerekmez.'],
       ['CV’nizi gönderin', 'Başvuruyu gönderin ve durumunu Başvurularım altında izleyin.'],
     ],
     tips: [
@@ -60,7 +60,7 @@ const jobs: Record<string, HelpArticleText> = {
       jobs: 'Tüm ilanlara dönün.',
       companies: 'İlanın arkasındaki şirketin sayfası.',
       'my-applications': 'Gönderdiğiniz başvuruları izleyin.',
-      verification: 'Başvurmadan önce gereken kimlik doğrulaması.',
+      verification: 'İlan vermeden önce işverenlerin gereksinimi olan kimlik doğrulaması.',
     },
   },
 
@@ -75,7 +75,7 @@ const jobs: Record<string, HelpArticleText> = {
       ['İşveren misiniz?', 'Doğrulandıktan sonra şirket sayfanızı panelinizden oluşturun; verdiğiniz her ilan ona bağlanır.'],
     ],
     faqs: [
-      ['Nasıl şirket sayfası oluştururum?', 'Panelinizde Şirket sayfası bölümüne gidin. Önce kimliğiniz doğrulanmış olmalıdır.'],
+      ['Nasıl şirket sayfası oluştururum?', 'Panelinizde Şirket sayfası bölümüne gidin; form doğrudan açılır.'],
       ['Bir şirket sayfası neden gizlendi?', 'Bir sayfa sitenin kurallarına aykırıysa personelimiz onu gizler; sayfa sahibi nedenini destekten sorabilir.'],
     ],
     related: {

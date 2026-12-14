@@ -262,7 +262,7 @@ export default function StartProjectPage() {
       <div className="page-frame page-frame-reading">
         <AnimatedSection>
           <Card className="text-center">
-            <CheckCircle2 className="mx-auto mb-4 size-12 text-brand-green-500 dark:text-brand-green-400" aria-hidden="true" />
+            <CheckCircle2 className="mx-auto mb-4 size-12 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
             <h1 className="text-2xl font-bold text-text-primary">{t.project.successTitle}</h1>
             <p className="mx-auto mt-3 max-w-md text-text-secondary">{t.project.successBody}</p>
 
@@ -327,9 +327,9 @@ export default function StartProjectPage() {
           gets filled in properly: people answer more carefully when they know
           the answer comes back as a costed proposal rather than a sales call. */}
       <AnimatedSection delay={0.05} className="mb-8">
-        <Card className="border-brand-green-500/30 bg-brand-green-500/5">
+        <Card className="border-brand-green-600 dark:border-brand-green-400/30 bg-brand-green-500/5">
           <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold text-text-primary">
-            <Info className="size-4 text-brand-green-500 dark:text-brand-green-400" aria-hidden="true" />
+            <Info className="size-4 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
             {t.project.processTitle}
           </h2>
           <ol className="flex flex-col gap-1.5 text-sm text-text-secondary">
@@ -482,8 +482,8 @@ export default function StartProjectPage() {
                     onClick={() => togglePlatform(platform)}
                     className={
                       active
-                        ? 'rounded-full border border-brand-green-500 bg-brand-green-500/10 px-4 py-1.5 text-sm text-brand-green-700 dark:text-brand-green-300'
-                        : 'rounded-full border border-border-default px-4 py-1.5 text-sm text-text-secondary hover:border-brand-green-500/40'
+                        ? 'rounded-full border border-brand-green-600 dark:border-brand-green-400 bg-brand-green-500/10 px-4 py-1.5 text-sm text-brand-green-700 dark:text-brand-green-300'
+                        : 'rounded-full border border-border-default px-4 py-1.5 text-sm text-text-secondary hover:border-brand-green-600 dark:border-brand-green-400/40'
                     }
                   >
                     {t.project.platformNames[platform]}
@@ -617,9 +617,9 @@ export default function StartProjectPage() {
         <Section title={t.project.sectionFiles} hint={t.project.filesHint}>
           <label
             htmlFor="files"
-            className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-border-default p-6 text-center transition-colors hover:border-brand-green-500/50"
+            className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-border-default p-6 text-center transition-colors hover:border-brand-green-600 dark:hover:border-brand-green-400"
           >
-            <FileUp className="size-6 text-brand-green-500 dark:text-brand-green-400" aria-hidden="true" />
+            <FileUp className="size-6 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
             <span className="text-sm font-medium text-text-primary">{t.project.chooseFiles}</span>
             <span className="text-xs text-text-muted">{t.project.fileRules}</span>
             <input

@@ -352,7 +352,7 @@ export default function SellBookPage() {
                         {hit.title}
                         {hit.verified && (
                           <BadgeCheck
-                            className="size-3.5 text-brand-green-600"
+                            className="size-3.5 text-brand-green-600 dark:text-brand-green-400"
                             aria-label={t.bookshop.verifiedBook}
                           />
                         )}
@@ -636,7 +636,7 @@ export default function SellBookPage() {
                   className={cn(
                     "flex flex-col gap-1 rounded-xl border p-3 text-start",
                     grade === value
-                      ? "border-brand-green-600 bg-brand-green-50 ring-1 ring-brand-green-600 dark:bg-brand-green-900/20"
+                      ? "border-brand-green-600 dark:border-brand-green-400 bg-brand-green-50 ring-1 ring-brand-green-600 dark:ring-brand-green-400 dark:bg-brand-green-900/20"
                       : "border-border-default hover:border-border-strong",
                   )}
                 >

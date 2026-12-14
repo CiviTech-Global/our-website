@@ -189,7 +189,7 @@ const staff: Record<string, HelpArticleText> = {
     title: 'Verification queue',
     summary: 'Reviewing identity documents for individuals and companies, and approving or rejecting with a note.',
     intro:
-      'Identity verification requests arrive here for individuals (national ID number and card) and companies (registration details, the applicant’s role, national ID card and the company registration notice). After checking the documents you approve, or reject with a clear note; the applicant sees the note and tries again. Verification is required for most marketplace activity.',
+      'Identity verification requests arrive here for individuals (national ID number and card) and companies (registration details, the applicant’s role, national ID card and the company registration notice). After checking the documents you approve, or reject with a clear note; the applicant sees the note and tries again. Verification is required only to sell, post a job or bid — never to apply, buy or post a project.',
     steps: [
       ['Open the request', 'Match the entered details against the documents.'],
       ['Decide', 'Approve, or reject with a note that says exactly what must be fixed.'],
@@ -199,7 +199,7 @@ const staff: Record<string, HelpArticleText> = {
     ],
     faqs: [
       ['Where are documents kept?', 'They are visible only to reviewing staff and never made public.'],
-      ['What happens after approval?', 'A Verified badge appears next to the user’s name and marketplace activity opens to them.'],
+      ['What happens after approval?', 'A Verified badge appears next to the user’s name, and selling, posting jobs and bidding open to them.'],
     ],
     related: {
       verification: 'The verification form as users see it.',

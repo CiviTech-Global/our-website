@@ -10,7 +10,7 @@ const jobs: Record<string, HelpArticleText> = {
       ['Search and filter', 'Search by job title, skill or company, and filter by category, province, country, remote or minimum salary.'],
       ['Open a listing', 'Each listing shows the requirements, pay and benefits, skills and information about the company.'],
       ['Save it or set an alert', 'Save interesting listings; press Get alerts for this search to hear about new ones.'],
-      ['Apply', 'Sign in and complete identity verification to send your CV; the application goes straight to the employer.'],
+      ['Apply', 'Sign in and send your CV — no identity check is needed to apply; the application goes straight to the employer.'],
     ],
     points: [
       ['Verified employers', 'Every employer’s identity has been checked, and every listing is read before it goes live.'],
@@ -25,7 +25,7 @@ const jobs: Record<string, HelpArticleText> = {
       ['Does applying cost anything?', 'No. Searching, saving listings, alerts and applying are free for job seekers.'],
       ['Who can post here?', 'Only employers whose identity our team has verified, and every listing is reviewed before publication.'],
       ['How do I post a vacancy?', 'Sign in, complete identity verification, and create a listing under My postings in your dashboard, then send it for review.'],
-      ['Why do I need to verify my identity to apply?', 'So the employer knows they are dealing with a real person — the same reason employers are verified.'],
+      ['Do I need to verify my identity to apply?', 'No. Applying is free for everyone; verification is asked of employers, because they are the ones posting.'],
       ['How is this different from Send your CV?', 'Send your CV is for working with Rayan Tamaddon Jahan Gostar itself; this section is for specific vacancies, from us or from other companies.'],
     ],
     related: {
@@ -44,7 +44,7 @@ const jobs: Record<string, HelpArticleText> = {
     steps: [
       ['Read the listing', 'Check the requirements, pay and type of work; if the employer usually replies, their response rate is shown too.'],
       ['See your fit', 'The "How well do you fit?" section shows the skills you have and those worth learning.'],
-      ['Sign in and verify', 'The application form opens once you are signed in and your identity is verified.'],
+      ['Sign in and apply', 'The application form opens once you are signed in; no identity check is involved.'],
       ['Send your CV', 'Send the application and follow its status under My applications.'],
     ],
     tips: [
@@ -60,7 +60,7 @@ const jobs: Record<string, HelpArticleText> = {
       jobs: 'Back to all listings.',
       companies: 'The page of the company behind the listing.',
       'my-applications': 'Follow the applications you have sent.',
-      verification: 'Identity verification, which you need before applying.',
+      verification: 'Identity verification, which employers need before posting.',
     },
   },
 
@@ -72,10 +72,10 @@ const jobs: Record<string, HelpArticleText> = {
     steps: [
       ['Find the company', 'Search by name or browse by organisation size.'],
       ['Read the page', 'See the company’s introduction and its open vacancies.'],
-      ['Are you an employer?', 'Once verified, create your company page from your dashboard; every vacancy you post links to it.'],
+      ['Are you an employer?', 'Create your company page from your dashboard; every vacancy you post links to it. No identity check is involved.'],
     ],
     faqs: [
-      ['How do I create a company page?', 'Go to Company page in your dashboard. Your identity must be verified first.'],
+      ['How do I create a company page?', 'Go to Company page in your dashboard; the form opens straight away.'],
       ['Why has a company page been hidden?', 'If a page breaks the site’s rules, our staff hide it; the owner can ask support for the reason.'],
     ],
     related: {

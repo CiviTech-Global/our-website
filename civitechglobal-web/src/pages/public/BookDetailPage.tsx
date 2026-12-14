@@ -70,7 +70,7 @@ export default function BookDetailPage() {
     return (
       <div className="page-frame page-frame-reading text-center">
         <p className="text-text-secondary">{t.books.notFound}</p>
-        <Link to="/books" className="mt-4 inline-block text-brand-green-600 hover:underline">
+        <Link to="/books" className="mt-4 inline-block text-brand-green-600 dark:text-brand-green-400 hover:underline">
           {t.books.backToMarket}
         </Link>
       </div>

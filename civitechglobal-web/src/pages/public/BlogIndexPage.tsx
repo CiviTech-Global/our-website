@@ -93,7 +93,7 @@ export default function BlogIndexPage() {
       <div className="flex flex-col gap-6">
         {list.items.map((post, index) => (
           <AnimatedSection key={post.slug} delay={index * 0.05}>
-            <article className="rounded-2xl border border-border-default bg-surface-50 p-6 transition-colors hover:border-brand-green-500/40">
+            <article className="rounded-2xl border border-border-default bg-surface-50 p-6 transition-colors hover:border-brand-green-600 dark:border-brand-green-400/40">
               <h2 className="text-xl font-semibold text-text-primary">
                 <Link to={`/blog/${post.slug}`} className="hover:text-brand-green-600 dark:hover:text-brand-green-400">
                   {post.title}

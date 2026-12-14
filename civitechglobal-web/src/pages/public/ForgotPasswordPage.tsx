@@ -101,7 +101,7 @@ export default function ForgotPasswordPage() {
   if (sent) {
     return (
       <AuthCard title={t.auth.forgotSentTitle} subtitle={t.auth.forgotSentBody}>
-        <MailCheck className="mx-auto size-12 text-brand-green-500" aria-hidden="true" />
+        <MailCheck className="mx-auto size-12 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
         <p className="mt-6 text-center text-sm text-text-secondary">{t.auth.forgotSentHint}</p>
         <Link to="/login" className="mt-6 block">
           <Button variant="secondary" className="w-full">

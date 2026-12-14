@@ -178,7 +178,7 @@ function BookCard({ book }: { book: PublicBookSummary }) {
     <li>
       <Link
         to={`/books/${book.code}`}
-        className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface transition hover:border-brand-green-500/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green-500/40"
+        className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface transition hover:border-brand-green-600 dark:hover:border-brand-green-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green-500/40"
       >
         {/* A fixed aspect box, so a grid of covers lines up whatever shape each
             photograph is. */}

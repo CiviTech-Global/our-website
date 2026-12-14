@@ -34,7 +34,7 @@ const es: typeof fa = {
   nextGo: 'Ir',
   nextProgress: '{done} de {total} pasos de la cuenta hechos',
 
-  hintVerification: 'Debe confirmar su identidad antes de publicar empleos o proyectos, o de proponer.',
+  hintVerification: 'Solo vender, publicar un empleo y pujar lo piden — solicitar empleo o comprar, nunca.',
   hintBilling: 'Su plan actual, su uso y la compra o renovación de un plan.',
   hintExpert: 'Su perfil en el club de expertos, para aceptar consultas.',
   hintRequests: 'Solicitudes que nos envió (proyectos, seguros, consultas) con su código de seguimiento.',

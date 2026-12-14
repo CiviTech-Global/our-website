@@ -156,7 +156,7 @@ export function BookTile({ book, className }: { book: BookCardData; className?: 
                 {t.bookshop.freeShipping}
               </span>
             )}
-            {book.verified && <BadgeCheck className="size-3.5 text-brand-green-600" aria-label={t.bookshop.verifiedBook} />}
+            {book.verified && <BadgeCheck className="size-3.5 text-brand-green-600 dark:text-brand-green-400" aria-label={t.bookshop.verifiedBook} />}
           </p>
         </div>
       </article>

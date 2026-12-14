@@ -149,7 +149,7 @@ export default function ProjectBoardPage() {
     return (
       <div className="page-frame page-frame-reading text-center">
         <p className="text-text-secondary">{t.errors.notFoundBody}</p>
-        <Link to="/projects" className="mt-4 inline-block text-brand-green-600 hover:underline">
+        <Link to="/projects" className="mt-4 inline-block text-brand-green-600 dark:text-brand-green-400 hover:underline">
           {t.work.boardTitle}
         </Link>
       </div>
@@ -503,10 +503,10 @@ function RecommendedStrip({ query }: { query: ReturnType<typeof useRecommendedPr
     return (
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-border-default p-4">
         <p className="flex items-center gap-2 text-sm text-text-secondary">
-          <Sparkles className="size-4 text-brand-green-600" aria-hidden="true" />
+          <Sparkles className="size-4 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
           {t.work.addSkillsPrompt}
         </p>
-        <Link to="/dashboard/profile" className="text-sm font-medium text-brand-green-600 hover:underline">
+        <Link to="/dashboard/profile" className="text-sm font-medium text-brand-green-600 dark:text-brand-green-400 hover:underline">
           {t.jobs.editProfile}
         </Link>
       </div>
@@ -517,7 +517,7 @@ function RecommendedStrip({ query }: { query: ReturnType<typeof useRecommendedPr
     <section className="mb-8" aria-labelledby="recommended-projects">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="recommended-projects" className="flex items-center gap-2 text-lg font-semibold text-text-primary">
-          <Sparkles className="size-4 text-brand-green-600" aria-hidden="true" />
+          <Sparkles className="size-4 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
           {t.work.recommendedTitle}
         </h2>
         <p className="text-xs text-text-tertiary">

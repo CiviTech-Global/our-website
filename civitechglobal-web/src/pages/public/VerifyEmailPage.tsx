@@ -63,7 +63,7 @@ export default function VerifyEmailPage() {
   if (state === 'ok') {
     return (
       <AuthCard title={t.auth.verifyDoneTitle} subtitle={t.auth.verifyDoneBody}>
-        <CheckCircle2 className="mx-auto size-12 text-brand-green-500" aria-hidden="true" />
+        <CheckCircle2 className="mx-auto size-12 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
         <Link to={isAuthenticated ? '/dashboard' : '/login'} className="mt-6 block">
           <Button className="w-full">
             {isAuthenticated ? t.nav.dashboard : t.auth.backToLogin}

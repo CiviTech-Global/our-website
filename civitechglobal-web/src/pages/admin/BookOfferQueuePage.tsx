@@ -124,7 +124,7 @@ function OfferCard({ row }: { row: StaffOfferRow }) {
                   type="button"
                   aria-pressed={enlarged === photo.id}
                   onClick={() => setEnlarged(photo.id)}
-                  className="h-12 w-9 overflow-hidden rounded border border-border-default aria-pressed:ring-2 aria-pressed:ring-brand-green-600"
+                  className="h-12 w-9 overflow-hidden rounded border border-border-default aria-pressed:ring-2 aria-pressed:ring-brand-green-600 dark:ring-brand-green-400"
                 >
                   <StaffImage path={offerPhotoPath(photo.id, 'staff')} alt={photo.originalName} className="size-full object-cover" fallback={null} />
                 </button>
@@ -163,7 +163,7 @@ function OfferCard({ row }: { row: StaffOfferRow }) {
               <div className="min-w-0 text-sm">
                 <p className="flex items-center gap-1 font-medium text-text-primary">
                   {book.title}
-                  {book.verified && <BadgeCheck className="size-3.5 text-brand-green-600" aria-label={t.bookshop.verifiedBook} />}
+                  {book.verified && <BadgeCheck className="size-3.5 text-brand-green-600 dark:text-brand-green-400" aria-label={t.bookshop.verifiedBook} />}
                 </p>
                 <p className="text-text-secondary">{namesText(book.authors, locale)}</p>
                 <p className="text-xs text-text-tertiary">

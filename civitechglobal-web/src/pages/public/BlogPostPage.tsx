@@ -132,7 +132,7 @@ export default function BlogPostPage() {
       <AnimatedSection delay={0.08} className="mt-12">
         <Card glass className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-4">
-            <ShieldCheck className="mt-0.5 size-6 shrink-0 text-brand-green-500" aria-hidden="true" />
+            <ShieldCheck className="mt-0.5 size-6 shrink-0 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
             <div>
               <h2 className="text-lg font-semibold text-text-primary">{t.blog.ctaTitle}</h2>
               <p className="mt-1 max-w-xl text-sm text-text-secondary">{t.blog.ctaBody}</p>

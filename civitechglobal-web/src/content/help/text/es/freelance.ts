@@ -3,9 +3,9 @@ import type { HelpArticleText } from '../../types';
 const freelance: Record<string, HelpArticleText> = {
   projects: {
     title: 'Proyectos freelance',
-    summary: 'Proyectos a precio fijo y por horas de clientes verificados: encuentre uno, envíe una propuesta y lleve el trabajo adelante.',
+    summary: 'Proyectos a precio fijo y por horas de clientes: encuentre uno, envíe una propuesta y lleve el trabajo adelante.',
     intro:
-      'Aquí los clientes publican proyectos y los freelancers les envían propuestas. Cada proyecto se revisa antes de publicarse y puede ser a precio fijo o por horas. Cualquiera puede ver los proyectos, pero para publicar uno o enviar una propuesta debe iniciar sesión y completar la verificación de identidad. El pago no pasa por el sitio; cliente y freelancer lo acuerdan directamente.',
+      'Aquí los clientes publican proyectos y los freelancers les envían propuestas. Cada proyecto se revisa antes de publicarse y puede ser a precio fijo o por horas. Cualquiera puede ver los proyectos; para publicar uno basta con iniciar sesión, mientras que enviar una propuesta exige además la verificación de identidad. El pago no pasa por el sitio; cliente y freelancer lo acuerdan directamente.',
     steps: [
       ['Encuentre un proyecto', 'Busque en títulos, descripciones o habilidades; ordene y filtre por categoría, tipo de precio, nivel de experiencia o menos propuestas.'],
       ['Lea el proyecto', 'Vea el presupuesto, la duración, las habilidades y el historial del cliente (verificado, tasa de contratación y valoración).'],
@@ -23,7 +23,7 @@ const freelance: Record<string, HelpArticleText> = {
     ],
     faqs: [
       ['¿El sitio guarda el dinero o gestiona el pago?', 'No. El pago no pasa por el sitio; cliente y freelancer acuerdan el importe y el medio directamente. El plan por hitos ayuda a que el acuerdo quede claro.'],
-      ['¿Por qué se exige verificación?', 'Para publicar un proyecto, enviar una propuesta o firmar un NDA. Ambas partes saben que tratan con una persona real.'],
+      ['¿Por qué se exige verificación?', 'Para enviar una propuesta: una oferta presenta su trabajo y el cliente debe saber quién está detrás. Leer proyectos, publicarlos y firmar un NDA nunca la piden.'],
       ['¿Cuándo se publicará mi proyecto?', 'Tras enviarlo a revisión, normalmente en pocas horas.'],
       ['¿Cuántas propuestas puedo enviar?', 'Una por proyecto; puede retirarla antes de que el cliente decida.'],
     ],
@@ -70,7 +70,7 @@ const freelance: Record<string, HelpArticleText> = {
     steps: [
       ['Encuentre un servicio', 'Busque y ordene por categoría, precio o valoración.'],
       ['Elija un paquete', 'Compare qué incluye cada paquete y cuánto tarda la entrega.'],
-      ['Haga el pedido', 'Con la sesión iniciada y verificado, envíe el pedido describiendo lo que necesita.'],
+      ['Haga el pedido', 'Con la sesión iniciada, envíe el pedido describiendo lo que necesita; comprar no exige verificar la identidad.'],
       ['Espere al vendedor', 'El vendedor acepta o rechaza el pedido; siga su estado en Pedidos de su panel.'],
     ],
     faqs: [

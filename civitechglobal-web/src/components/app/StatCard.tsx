@@ -21,12 +21,12 @@ export interface StatCardProps {
   loading?: boolean;
 }
 
-/* The icon's tile, in the tone of the figure: turquoise by default, saffron
-   for what is waiting, pomegranate for what has gone wrong. */
+/* The icon's tile, in the tone of the figure: Luminous Blue by default,
+   saffron for what is waiting, pomegranate for what has gone wrong. */
 const TILE_TONES: Record<StatTone, string> = {
-  neutral: 'bg-app-primary-soft text-app-primary ring-brand-green-200 dark:ring-brand-green-400/25',
+  neutral: 'bg-app-primary-soft text-app-primary ring-brand-lapis-200 dark:ring-brand-lapis-400/25',
   attention: 'bg-app-accent-soft text-status-warning ring-brand-amber-200 dark:ring-brand-amber-400/25',
-  positive: 'bg-app-primary-soft text-status-success ring-brand-green-200 dark:ring-brand-green-400/25',
+  positive: 'bg-app-primary-soft text-status-success ring-brand-lapis-200 dark:ring-brand-lapis-400/25',
   critical: 'bg-status-error-bg text-status-error ring-brand-red-200 dark:ring-brand-red-400/25',
 };
 
@@ -77,7 +77,7 @@ export function StatCard({ label, value, icon: Icon, hint, tone = 'neutral', to,
       to={to}
       className={cn(
         frame,
-        'transition-[transform,border-color,box-shadow] duration-(--dur-enter) ease-(--ease) hover:-translate-y-0.5 hover:border-app-primary hover:shadow-[0_14px_28px_-18px_oklch(35%_0.064_182/0.5)] active:translate-y-0'
+        'transition-[transform,border-color,box-shadow] duration-(--dur-enter) ease-(--ease) hover:-translate-y-0.5 hover:border-app-primary hover:shadow-[0_14px_28px_-18px_rgb(32_60_127/0.5)] active:translate-y-0'
       )}
     >
       {body}

@@ -62,7 +62,7 @@ function Figures({ items }: { items: Array<{ label: string; value: number; to: s
 export interface SetupStep {
   id: string;
   label: string;
-  state: 'done' | 'pending' | 'todo';
+  state: 'done' | 'todo';
   to?: string;
   /** For a step finished in place, such as resending a verification email. */
   onAction?: () => void;
@@ -120,7 +120,6 @@ export function NextStepsPanel({ data, setup }: { data: Workspace; setup: SetupS
   for (const step of setup) {
     if (step.state === 'todo') items.push({ id: step.id, icon: <ShieldCheck />, label: step.label, to: step.to, onAction: step.onAction });
   }
-  const pending = setup.filter((step) => step.state === 'pending');
   const done = setup.filter((step) => step.state === 'done').length;
   const [first, ...rest] = items;
 
@@ -136,7 +135,7 @@ export function NextStepsPanel({ data, setup }: { data: Workspace; setup: SetupS
       }
       flush
     >
-      {!first && pending.length === 0 && <p className="px-4 py-4 text-body text-app-text-3">{t.workspace.allClear}</p>}
+      {!first && <p className="px-4 py-4 text-body text-app-text-3">{t.workspace.allClear}</p>}
       {first && (
         <div className="flex flex-wrap items-center gap-3 border-b border-app-border-light bg-app-primary-soft px-4 py-4">
           <span className="text-app-primary [&_svg]:size-5">{first.icon}</span>
@@ -161,7 +160,7 @@ export function NextStepsPanel({ data, setup }: { data: Workspace; setup: SetupS
           )}
         </div>
       )}
-      {(rest.length > 0 || pending.length > 0) && (
+      {rest.length > 0 && (
         <ul className="divide-y divide-app-border-light">
           {rest.map((item) => (
             <li key={item.id}>
@@ -178,15 +177,6 @@ export function NextStepsPanel({ data, setup }: { data: Workspace; setup: SetupS
                   <ChevronRight className="size-4 text-app-text-4 rtl:rotate-180" aria-hidden="true" />
                 </button>
               )}
-            </li>
-          ))}
-          {pending.map((step) => (
-            <li key={step.id} className="flex items-center gap-3 px-4 py-3">
-              <span className="text-app-icon [&_svg]:size-4">
-                <ShieldCheck />
-              </span>
-              <span className="min-w-0 flex-1 text-body text-app-text-3">{step.label}</span>
-              <Badge variant="warning">{t.app.setupPending}</Badge>
             </li>
           ))}
         </ul>

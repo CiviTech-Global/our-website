@@ -10,7 +10,7 @@ const jobs: Record<string, HelpArticleText> = {
       ['Recherchez et filtrez', 'Cherchez par intitulé, compétence ou entreprise, et filtrez par catégorie, province, pays, télétravail ou salaire minimum.'],
       ['Ouvrez une annonce', 'Chaque annonce indique les exigences, la rémunération et les avantages, les compétences et l’entreprise.'],
       ['Enregistrez ou créez une alerte', 'Enregistrez les annonces intéressantes ; « Recevoir des alertes pour cette recherche » vous signale les nouvelles.'],
-      ['Postulez', 'Connectez-vous et terminez la vérification d’identité pour envoyer votre CV ; la candidature va directement à l’employeur.'],
+      ['Postulez', 'Connectez-vous et envoyez votre CV ; aucune vérification d’identité n’est requise pour postuler, et la candidature va directement à l’employeur.'],
     ],
     points: [
       ['Des employeurs vérifiés', 'L’identité de chaque employeur est contrôlée, et chaque annonce est lue avant sa mise en ligne.'],
@@ -25,7 +25,7 @@ const jobs: Record<string, HelpArticleText> = {
       ['Postuler est-il payant ?', 'Non. Recherche, annonces enregistrées, alertes et candidature sont gratuites pour les candidats.'],
       ['Qui peut publier ici ?', 'Seuls les employeurs dont notre équipe a vérifié l’identité, et chaque annonce est vérifiée avant publication.'],
       ['Comment publier une offre ?', 'Connectez-vous, terminez la vérification d’identité, créez une annonce dans Mes annonces de votre tableau de bord et envoyez-la pour vérification.'],
-      ['Pourquoi vérifier mon identité pour postuler ?', 'Pour que l’employeur sache qu’il a affaire à une vraie personne — la même raison pour laquelle les employeurs sont vérifiés.'],
+      ['Faut-il vérifier son identité pour postuler ?', 'Non. Postuler est libre pour tous ; la vérification est demandée aux employeurs, qui publient les offres.'],
       ['Quelle différence avec « Envoyer votre CV » ?', '« Envoyer votre CV » sert à travailler chez Rayan Tamaddon Jahan Gostar ; cette rubrique concerne des offres précises, de chez nous ou d’autres entreprises.'],
     ],
     related: {
@@ -44,7 +44,7 @@ const jobs: Record<string, HelpArticleText> = {
     steps: [
       ['Lisez l’annonce', 'Vérifiez les exigences, la rémunération et le type de poste ; si l’employeur répond habituellement, son taux de réponse est affiché.'],
       ['Voyez votre correspondance', 'La section « Dans quelle mesure correspondez-vous ? » montre les compétences que vous avez et celles qui valent la peine d’être apprises.'],
-      ['Connectez-vous et faites-vous vérifier', 'Le formulaire de candidature s’ouvre une fois connecté et vérifié.'],
+      ['Connectez-vous et postulez', 'Le formulaire de candidature s’ouvre une fois connecté ; aucune vérification n’est requise.'],
       ['Envoyez votre CV', 'Envoyez la candidature et suivez son état dans Mes candidatures.'],
     ],
     tips: [
@@ -60,7 +60,7 @@ const jobs: Record<string, HelpArticleText> = {
       jobs: 'Retour à toutes les annonces.',
       companies: 'La page de l’entreprise derrière l’annonce.',
       'my-applications': 'Suivre vos candidatures envoyées.',
-      verification: 'La vérification d’identité requise avant de postuler.',
+      verification: 'La vérification d’identité exigée des employeurs avant publication.',
     },
   },
 
@@ -72,10 +72,10 @@ const jobs: Record<string, HelpArticleText> = {
     steps: [
       ['Trouvez l’entreprise', 'Recherchez par nom ou parcourez par taille d’organisation.'],
       ['Lisez la page', 'Voyez la présentation de l’entreprise et ses postes ouverts.'],
-      ['Vous êtes employeur ?', 'Une fois vérifié, créez votre page entreprise depuis votre tableau de bord ; chaque offre publiée y renvoie.'],
+      ['Vous êtes employeur ?', 'Créez votre page entreprise depuis votre tableau de bord ; chaque offre publiée y renvoie. Aucune vérification n’est requise.'],
     ],
     faqs: [
-      ['Comment créer une page entreprise ?', 'Allez dans Page entreprise de votre tableau de bord. Votre identité doit d’abord être vérifiée.'],
+      ['Comment créer une page entreprise ?', 'Allez dans Page entreprise de votre tableau de bord ; le formulaire s’ouvre directement.'],
       ['Pourquoi une page entreprise a-t-elle été masquée ?', 'Si une page enfreint les règles du site, notre équipe la masque ; son propriétaire peut demander la raison au support.'],
     ],
     related: {

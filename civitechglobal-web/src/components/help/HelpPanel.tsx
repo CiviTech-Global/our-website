@@ -87,7 +87,7 @@ export function HelpPanel({
 
   return createPortal(
     <div className="fixed inset-0 z-[60]">
-      <div className="absolute inset-0 bg-[#0c111d]/40" onClick={onClose} aria-hidden="true" />
+      <div className="absolute inset-0 bg-[rgb(10_10_10/0.40)]" onClick={onClose} aria-hidden="true" />
       <div
         ref={panelRef}
         role="dialog"
@@ -99,7 +99,7 @@ export function HelpPanel({
         )}
       >
         <header className="flex items-start gap-3 border-b border-border-default px-5 py-4">
-          <BookOpenText className="mt-1 size-5 shrink-0 text-brand-green-500" aria-hidden="true" />
+          <BookOpenText className="mt-1 size-5 shrink-0 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <p className="text-xs font-medium text-text-muted">{collection?.title ?? t.help.panelTitle}</p>
             <h2 id="help-panel-title" className="text-lg font-semibold text-text-primary">

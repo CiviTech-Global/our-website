@@ -262,7 +262,7 @@ function BidRow({
       </div>
 
       <p className={cn('mt-3 whitespace-pre-line text-sm text-text-secondary', !expanded && 'line-clamp-3')}>{bid.message}</p>
-      <button type="button" className="mt-1 text-xs text-brand-green-600 hover:underline" onClick={() => setExpanded(!expanded)}>
+      <button type="button" className="mt-1 text-xs text-brand-green-600 dark:text-brand-green-400 hover:underline" onClick={() => setExpanded(!expanded)}>
         {expanded ? t.work.hideDetails : t.work.showDetails}
       </button>
 

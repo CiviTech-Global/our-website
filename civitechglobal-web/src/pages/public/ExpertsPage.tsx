@@ -221,7 +221,7 @@ function ProfileLink({ href, label, icon }: { href: string; label: string; icon:
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
-      className="flex size-8 items-center justify-center rounded-lg border border-border-default text-text-secondary transition-colors hover:border-brand-green-500/50 hover:text-brand-green-500 [&_svg]:size-4"
+      className="flex size-8 items-center justify-center rounded-lg border border-border-default text-text-secondary transition-colors hover:border-brand-green-600 hover:text-brand-green-600 dark:hover:border-brand-green-400 dark:hover:text-brand-green-400 [&_svg]:size-4"
     >
       {icon}
     </a>

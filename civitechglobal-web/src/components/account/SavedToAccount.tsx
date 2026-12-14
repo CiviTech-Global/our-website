@@ -28,7 +28,7 @@ export function SavedToAccount({ code }: { code: string }) {
 
   if (user) {
     return saved ? (
-      <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-brand-green-600">
+      <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-brand-green-600 dark:text-brand-green-400">
         <CheckCircle2 className="size-3.5" aria-hidden="true" />
         <Link to="/dashboard/requests" className="hover:underline">
           {t.workspace.savedToAccount}
@@ -39,7 +39,7 @@ export function SavedToAccount({ code }: { code: string }) {
 
   return (
     <p className="mt-3 text-xs text-text-muted">
-      <Link to="/login" className="text-brand-green-600 hover:underline">
+      <Link to="/login" className="text-brand-green-600 dark:text-brand-green-400 hover:underline">
         {t.workspace.signInToKeep}
       </Link>
     </p>

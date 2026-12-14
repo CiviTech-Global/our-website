@@ -101,7 +101,7 @@ export function SaveJobButton({ jobId, className, withLabel = false }: { jobId: 
   const label = saved ? t.jobs.unsave : t.jobs.save;
   const style = cn(
     'inline-flex items-center gap-1.5 rounded-lg p-2 text-sm transition hover:bg-surface-muted',
-    saved ? 'text-brand-green-600' : 'text-text-secondary',
+    saved ? 'text-brand-green-600 dark:text-brand-green-400' : 'text-text-secondary',
     className,
   );
 
@@ -353,7 +353,7 @@ export function JobRow({
                 <span className="truncate font-medium">{company}</span>
               )}
               {job.authorProfile?.verified && (
-                <span className="inline-flex items-center gap-0.5 text-brand-green-600" title={t.jobs.verifiedEmployer}>
+                <span className="inline-flex items-center gap-0.5 text-brand-green-600 dark:text-brand-green-400" title={t.jobs.verifiedEmployer}>
                   <ShieldCheck className="size-3.5" aria-hidden="true" />
                   <span className="sr-only">{t.jobs.verifiedEmployer}</span>
                 </span>

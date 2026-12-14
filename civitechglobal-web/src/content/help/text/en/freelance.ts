@@ -3,9 +3,9 @@ import type { HelpArticleText } from '../../types';
 const freelance: Record<string, HelpArticleText> = {
   projects: {
     title: 'Freelance projects',
-    summary: 'Fixed-price and hourly projects from verified clients: find one, send a proposal and carry the work through.',
+    summary: 'Fixed-price and hourly projects from clients: find one, send a proposal and carry the work through.',
     intro:
-      'Clients post projects here and freelancers send proposals for them. Every project is reviewed before it is published, and can be fixed-price or hourly. Anyone can browse the projects, but to post a project or send a proposal you need to sign in and complete identity verification. Payment does not go through the site; client and freelancer arrange it directly with each other.',
+      'Clients post projects here and freelancers send proposals for them. Every project is reviewed before it is published, and can be fixed-price or hourly. Anyone can browse the projects; posting a project needs only an account, while sending a proposal also needs identity verification. Payment does not go through the site; client and freelancer arrange it directly with each other.',
     steps: [
       ['Find a project', 'Search titles, descriptions or skills; sort and filter by category, pricing type, experience level or fewest proposals.'],
       ['Read the project', 'See the budget, duration, skills and the client’s record (verified, hire rate and rating).'],
@@ -23,7 +23,7 @@ const freelance: Record<string, HelpArticleText> = {
     ],
     faqs: [
       ['Does the site hold the money or handle payment?', 'No. Payment does not go through the site; client and freelancer agree the amount and method directly. The milestone plan helps keep that agreement clear.'],
-      ['Why is verification required?', 'To post a project, send a proposal or sign an NDA. Both sides know they are dealing with a real person.'],
+      ['Why is verification required?', 'To send a proposal — a bid offers your work, so the client knows who is behind it. Reading, posting a project and signing an NDA never ask for it.'],
       ['When will my project be published?', 'After you send it for review, usually within a few hours.'],
       ['How many proposals can I send?', 'One per project; you can withdraw it before the client decides.'],
     ],
@@ -70,7 +70,7 @@ const freelance: Record<string, HelpArticleText> = {
     steps: [
       ['Find a service', 'Search and sort by category, price or rating.'],
       ['Choose a package', 'Compare what each package includes and how long delivery takes.'],
-      ['Place an order', 'Once signed in and verified, send the order with a description of what you need.'],
+      ['Place an order', 'Once signed in, send the order with a description of what you need; buying needs no identity check.'],
       ['Wait for the seller', 'The seller accepts or declines the order; follow its status under Orders in your dashboard.'],
     ],
     faqs: [

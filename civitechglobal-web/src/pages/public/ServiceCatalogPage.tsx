@@ -213,7 +213,7 @@ export default function ServiceCatalogPage() {
               className={cn(
                 'shrink-0 rounded-full border px-3 py-1 text-sm',
                 filters.workCategoryId === category.id
-                  ? 'border-brand-green-600 bg-brand-green-50 text-brand-green-800 dark:bg-brand-green-900/30 dark:text-brand-green-300'
+                  ? 'border-brand-green-600 dark:border-brand-green-400 bg-brand-green-50 text-brand-green-800 dark:bg-brand-green-900/30 dark:text-brand-green-300'
                   : 'border-border-default text-text-secondary hover:border-border-strong',
               )}
             >

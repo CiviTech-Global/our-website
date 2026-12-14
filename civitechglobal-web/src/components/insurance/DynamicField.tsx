@@ -90,8 +90,8 @@ export function DynamicField({ field, value, error, onChange, onBlur }: DynamicF
                   className={cn(
                     'inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm transition-colors',
                     isSelected
-                      ? 'border-brand-green-500 bg-brand-green-500/10 text-text-primary'
-                      : 'border-border-default text-text-secondary hover:border-brand-green-500/40',
+                      ? 'border-brand-green-600 dark:border-brand-green-400 bg-brand-green-500/10 text-text-primary'
+                      : 'border-border-default text-text-secondary hover:border-brand-green-600 dark:border-brand-green-400/40',
                   )}
                 >
                   {isSelected && <Check className="size-3.5" aria-hidden="true" />}

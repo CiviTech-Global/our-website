@@ -5,9 +5,9 @@ const member: Record<string, HelpArticleText> = {
     title: 'Dashboard overview',
     summary: 'Your marketplace activity and what is left to complete your account, at a glance.',
     intro:
-      'The dashboard is home to everything you do on this site. On the overview, the Complete your account bar shows what remains (adding a phone number, confirming your email, verifying your identity), alongside a summary of your activity in listings, projects and collaborations and shortcuts to the sections you use most. The side menu groups every section into three: your account, the marketplace and messages.',
+      'The dashboard is home to everything you do on this site. On the overview, the Complete your account bar shows what remains (adding a phone number and confirming your email), alongside a summary of your activity in listings, projects and collaborations and shortcuts to the sections you use most. The side menu groups every section into three: your account, the marketplace and messages.',
     steps: [
-      ['Complete your account', 'Work through the Complete your account bar; identity verification is required for most marketplace activity.'],
+      ['Complete your account', 'Work through the Complete your account bar; identity verification is required only to sell, post a job or bid.'],
       ['Pick a section from the side menu', 'Listings, projects, books, shops, messages and notifications each have their own page.'],
       ['Open the guide on any page', 'The Guide button in each page’s top bar, or the ? key, explains that page.'],
     ],
@@ -22,7 +22,7 @@ const member: Record<string, HelpArticleText> = {
     ],
     related: {
       profile: 'Name, contact details, public profile and security.',
-      verification: 'Required for posting listings, sending proposals and buying and selling.',
+      verification: 'Required only to sell, post a job or bid.',
       'my-requests': 'All your tracking codes in one list.',
       notifications: 'What has happened to your listings, proposals and collaborations.',
     },
@@ -57,9 +57,9 @@ const member: Record<string, HelpArticleText> = {
 
   verification: {
     title: 'Identity verification',
-    summary: 'Verify yourself or your company to post listings, send proposals and buy and sell.',
+    summary: 'Verify yourself or your company — required only to sell, post a job or bid.',
     intro:
-      'Verification shows there is a real person or company behind the account. It is needed to post a vacancy or apply for a job, post a project or send a proposal, offer or order a service, buy or sell books, create a company page and list a shop. You can verify as an individual (with your national ID number and a picture of your national ID card) or as a company (with its registration details, your role, and pictures of your national ID card and the company registration notice). Our specialists review the documents.',
+      'Verification shows there is a real person or company behind the account. It is needed to sell — list a shop, list a product, a service or a book — to post a vacancy and to bid on a project. It is never needed to apply for a job, post a project, sign an NDA, buy anything or read the marketplace. You can verify as an individual (with your national ID number and a picture of your national ID card) or as a company (with its registration details, your role, and pictures of your national ID card and the company registration notice). Our specialists review the documents.',
     steps: [
       ['Choose the type', 'Individual or company.'],
       ['Enter the details', 'For an individual, the national ID number; for a company, its name, registration number, economic code, your role and website.'],
@@ -72,12 +72,12 @@ const member: Record<string, HelpArticleText> = {
     faqs: [
       ['Who sees my documents?', 'Only the reviewing specialists. Documents are never made public.'],
       ['My request was not approved.', 'The reviewer’s note is shown under the status; correct what it says and send it again.'],
-      ['What can I do without verification?', 'View and search every listing, project, book and shop, save listings, set alerts, and use every service that does not need an account.'],
+      ['What can I do without verification?', 'Almost everything: view and search every listing, project, book and shop, save listings, set alerts, apply for jobs, post projects, sign an NDA, buy books and services, and use every service that does not need an account.'],
     ],
     related: {
       profile: 'Account details and public profile.',
       'my-jobs': 'Posting vacancies once verified.',
-      'client-projects': 'Posting projects once verified.',
+      'client-projects': 'Posting projects — no verification needed.',
       'my-books': 'Selling books once verified.',
     },
   },
@@ -150,7 +150,7 @@ const member: Record<string, HelpArticleText> = {
     intro:
       'If you are hiring, you create and manage your vacancies here. Each listing is reviewed after you send it, then published. You move applications through stages — shortlist, interview, accept or decline — and keep private notes on each applicant. Your company page is your public introduction, and every vacancy you post links to it.',
     steps: [
-      ['Verify your identity', 'Posting vacancies and a company page need verification.'],
+      ['Verify your identity', 'Posting vacancies needs verification; your company page does not.'],
       ['Build your company page', 'Name, introduction, organisation size and pictures; applicants read it before applying.'],
       ['Create a listing and send it', 'Enter the role, requirements, pay and benefits, skills, and location or remote work, and send it for review.'],
       ['Move applications forward', 'Read CVs, see how well skills match and update each application’s stage; the applicant is told.'],
@@ -167,7 +167,7 @@ const member: Record<string, HelpArticleText> = {
     related: {
       jobs: 'Your listing as job seekers see it.',
       companies: 'The public list of companies.',
-      verification: 'Required before posting.',
+      verification: 'Required before posting a vacancy.',
       messages: 'Talking to applicants.',
     },
   },
@@ -218,7 +218,7 @@ const member: Record<string, HelpArticleText> = {
     related: {
       projects: 'Your project as freelancers see it.',
       freelancers: 'Finding and inviting freelancers.',
-      verification: 'Required before posting a project.',
+      verification: 'Not needed to post a project; needed to send a proposal.',
       messages: 'Talking to freelancers.',
     },
   },
@@ -295,7 +295,7 @@ const member: Record<string, HelpArticleText> = {
     related: {
       books: 'Your copy as buyers see it.',
       messages: 'Conversations about purchase requests.',
-      verification: 'Required for buying and selling.',
+      verification: 'Required only for selling books.',
     },
   },
 

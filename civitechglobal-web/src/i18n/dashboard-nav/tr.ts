@@ -34,7 +34,7 @@ const tr: typeof fa = {
   nextGo: 'Git',
   nextProgress: '{total} hesap adımından {done} tanesi tamam',
 
-  hintVerification: 'İlan veya proje yayımlamadan ya da teklif vermeden önce kimliğinizin doğrulanması gerekir.',
+  hintVerification: 'Yalnızca satış, iş ilanı ve teklif gerektirir — başvurmak veya satın almak asla.',
   hintBilling: 'Mevcut planınız, kullanımınız ve plan satın alma veya yenileme.',
   hintExpert: 'Danışmanlık vermek için uzmanlar kulübündeki profiliniz.',
   hintRequests: 'Bize gönderdiğiniz talepler (proje, sigorta, danışmanlık) ve takip kodları.',

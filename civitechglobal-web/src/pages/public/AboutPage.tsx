@@ -120,7 +120,7 @@ export default function AboutPage() {
             <li key={item.to}>
               <Link
                 to={item.to}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border-default px-4 py-2 text-sm text-text-secondary transition-colors duration-(--dur-feedback) hover:border-brand-green-500/60 hover:text-text-primary"
+                className="inline-flex items-center gap-1.5 rounded-full border border-border-default px-4 py-2 text-sm text-text-secondary transition-colors duration-(--dur-feedback) hover:border-brand-green-600 dark:border-brand-green-400/60 hover:text-text-primary"
               >
                 {item.label}
                 <ArrowIcon className="size-3.5 rtl:-scale-x-100" aria-hidden="true" />

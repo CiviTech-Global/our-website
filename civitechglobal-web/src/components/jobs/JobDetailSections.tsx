@@ -149,7 +149,7 @@ export function JobBenefits({ job }: { job: PublicJobDetail }) {
       <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {known.map((key) => (
           <li key={key} className="flex items-center gap-2 text-sm text-text-secondary">
-            <Check className="size-4 shrink-0 text-brand-green-600" aria-hidden="true" />
+            <Check className="size-4 shrink-0 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
             {t.jobs.benefitLabels[key]}
           </li>
         ))}
@@ -243,7 +243,7 @@ export function JobSkills({ job, match, signedIn }: { job: PublicJobDetail; matc
       {signedIn && match && (
         <div className="mb-3 rounded-xl border border-border-default p-3">
           <p className="flex items-center gap-2 text-sm font-medium text-text-primary">
-            <Sparkles className="size-4 text-brand-green-600" aria-hidden="true" />
+            <Sparkles className="size-4 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
             {match.hasProfileSkills
               ? fill(t.jobs.matchSummary, {
                   matched: formatNumber(match.matched.length, locale),
@@ -267,7 +267,7 @@ export function JobSkills({ job, match, signedIn }: { job: PublicJobDetail; matc
             </div>
           )}
           {!match.hasProfileSkills && (
-            <Link to="/dashboard/profile" className="mt-2 inline-block text-sm text-brand-green-600 hover:underline">
+            <Link to="/dashboard/profile" className="mt-2 inline-block text-sm text-brand-green-600 dark:text-brand-green-400 hover:underline">
               {t.jobs.editProfile}
             </Link>
           )}
@@ -281,7 +281,7 @@ export function JobSkills({ job, match, signedIn }: { job: PublicJobDetail; matc
           </Badge>
         ))}
         {job.skills.length > 16 && !expanded && (
-          <button type="button" className="text-sm text-brand-green-600 hover:underline" onClick={() => setExpanded(true)}>
+          <button type="button" className="text-sm text-brand-green-600 dark:text-brand-green-400 hover:underline" onClick={() => setExpanded(true)}>
             +{formatNumber(job.skills.length - 16, locale)}
           </button>
         )}

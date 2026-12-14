@@ -115,7 +115,7 @@ export default function ConsultPage() {
       <div className="page-frame page-frame-reading">
         <AnimatedSection>
           <Card className="text-center">
-            <CheckCircle2 className="mx-auto mb-4 size-12 text-brand-green-500" aria-hidden="true" />
+            <CheckCircle2 className="mx-auto mb-4 size-12 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
             <h1 className="text-2xl font-bold text-text-primary">{t.consult.doneTitle}</h1>
             <p className="mx-auto mt-3 max-w-md text-text-secondary">{t.consult.doneBody}</p>
 
@@ -163,7 +163,7 @@ export default function ConsultPage() {
 
       <Card className="mb-8">
         <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-text-primary">
-          <Sparkles className="size-4 text-brand-green-500" aria-hidden="true" />
+          <Sparkles className="size-4 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
           {t.consult.howTitle}
         </h2>
         <ol className="flex flex-col gap-2 text-sm text-text-secondary">
@@ -238,7 +238,7 @@ export default function ConsultPage() {
         <Card className="flex flex-col gap-4">
           <div>
             <h2 className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-              <CalendarClock className="size-4 text-brand-green-500" aria-hidden="true" />
+              <CalendarClock className="size-4 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
               {t.consult.availabilityTitle}
             </h2>
             <p className="mt-1 text-sm text-text-secondary">{t.consult.availabilityHint}</p>

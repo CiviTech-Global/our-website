@@ -33,7 +33,7 @@ export default function NotFoundPage() {
           <Link
             key={waypoint.to}
             to={waypoint.to}
-            className="rounded-full border border-border-default px-4 py-1.5 text-sm text-text-secondary transition-colors hover:border-brand-green-500/50 hover:text-text-primary"
+            className="rounded-full border border-border-default px-4 py-1.5 text-sm text-text-secondary transition-colors hover:border-brand-green-600 dark:hover:border-brand-green-400 hover:text-text-primary"
           >
             {waypoint.label}
           </Link>

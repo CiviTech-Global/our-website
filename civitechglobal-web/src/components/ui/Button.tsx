@@ -13,17 +13,18 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const MARKETING_VARIANTS: Record<ButtonVariant, string> = {
-  /* The 10% accent as a fill: lemon with indigo lettering by day, aqua with
-     navy lettering by night — the tokens flip, the classes do not. */
+  /* The primary fill: Luminous Blue with white lettering by day (10.4:1),
+     Turquoise with black lettering by night (8.7:1) — the tokens flip, the
+     classes do not. Hover is the bright step of the ramp, not a filter. */
   primary:
-    'bg-[var(--color-cta-bg)] text-[var(--color-cta-fg)] shadow-[0_2px_0_var(--color-cta-edge)] hover:brightness-105',
+    'bg-[var(--color-cta-bg)] text-[var(--color-cta-fg)] shadow-[0_2px_0_var(--color-cta-edge)] hover:bg-[var(--color-cta-bg-hover)]',
   secondary:
     'border border-border-default bg-surface-200 text-text-primary hover:border-border-strong hover:bg-surface-300',
   outline:
-    'border border-border-strong bg-transparent text-text-primary hover:border-brand-green-500 hover:bg-brand-green-50 hover:text-brand-green-700 dark:hover:border-brand-green-400 dark:hover:bg-brand-green-400/10 dark:hover:text-brand-green-300',
+    'border border-border-strong bg-transparent text-text-primary hover:border-brand-green-600 hover:bg-brand-green-50 hover:text-brand-green-700 dark:hover:border-brand-green-400 dark:hover:bg-brand-green-400/10 dark:hover:text-brand-green-300',
   ghost: 'bg-transparent text-text-primary hover:bg-surface-200 dark:hover:bg-surface-300',
   danger:
-    'bg-brand-red-500 text-white shadow-[0_2px_0_var(--color-brand-red-800)] hover:bg-brand-red-600 dark:bg-brand-red-400 dark:text-surface-50 dark:hover:bg-brand-red-300',
+    'bg-brand-red-500 text-white shadow-[0_2px_0_var(--color-brand-red-800)] hover:bg-brand-red-600 dark:bg-brand-red-400 dark:text-black dark:hover:bg-brand-red-300',
 };
 
 const MARKETING_SIZES: Record<ButtonSize, string> = {

@@ -149,6 +149,60 @@ const en: typeof fa = {
     heroCtaSecondary: 'Free consultation',
     heroSceneLabel:
       'Interactive 3D scene of the Rayan Tamaddon Jahan Gostar emblem: an eight-fold crystalline core above a living wave field, with luminous orbits around it',
+    // The world hero (components/world): the scene's label and its map pins.
+    world: {
+      sceneLabel:
+        'An illustrated night city where Persepolis columns stand among glass towers. The Rayan Tamaddon Jahan Gostar emblem glows at its heart, and map pins mark the places the platform connects.',
+      pinsLabel: 'Places on the map',
+      hint: 'Hover or tap a pin to explore the city',
+      explore: 'Explore',
+      places: {
+        market: {
+          title: 'Local Market',
+          body: 'Neighbourhood shops and services online: find them, order and pay in one place.',
+        },
+        join: {
+          title: 'Put your business on the map',
+          body: 'Be the first business in your neighbourhood to join the Local Market.',
+        },
+        startProject: {
+          title: 'Start a project',
+          body: 'Tell us what you need and get a free estimate and technical proposal.',
+        },
+        portfolio: {
+          title: 'Our projects',
+          body: 'Software we have designed and built for organisations and businesses.',
+        },
+        jobs: {
+          title: 'Jobs',
+          body: 'Open positions from companies across the country, and a home for your CV.',
+        },
+        insurance: {
+          title: 'Insurance',
+          body: 'Compare insurance plans, request cover and track your request online.',
+        },
+        freelance: {
+          title: 'Freelance projects',
+          body: 'Post a project or bid on one: clients and freelancers, matched.',
+        },
+        consult: {
+          title: 'Consultation',
+          body: 'Book a session with an expert for technical and business advice.',
+        },
+        books: {
+          title: 'Book market',
+          body: 'Buy and sell new and second-hand books.',
+        },
+        experts: {
+          title: 'Club of experts',
+          body: 'Verified engineers, designers and specialists, ready to work with you.',
+        },
+        app: {
+          title: 'Mobile app',
+          body: 'The whole map in your pocket: download the app.',
+        },
+      },
+    },
     trustEyebrow: 'Trusted by organisations',
     trustProjects: 'Projects delivered',
     trustCustomers: 'Client organisations',
@@ -1235,14 +1289,14 @@ const en: typeof fa = {
     // Verification
     verificationTitle: 'Identity verification',
     verificationIntro:
-      'Before posting a job or a project, or making an offer, your identity has to be verified.',
+      'Your identity is checked once, and only for selling — opening a shop, listing something, posting a job or bidding. Nothing else asks for it.',
     verificationStatus: 'Verification status',
     UNVERIFIED: 'Not started',
     PENDING: 'Under review',
     APPROVED: 'Verified',
     REJECTED: 'Not approved',
     verificationPendingHint: 'Your details have been sent and are waiting to be reviewed.',
-    verificationApprovedHint: 'You are verified and can use these sections.',
+    verificationApprovedHint: 'You are verified: selling, posting jobs and bidding are open to you.',
     verificationRejectedHint: 'Your details were not approved. Please read the note below and try again.',
     accountKind: 'Account type',
     INDIVIDUAL: 'Individual',
@@ -1341,7 +1395,7 @@ const en: typeof fa = {
     decline: 'Decline',
 
     // The gate
-    verificationRequired: 'You need to finish identity verification before doing this.',
+    verificationRequired: 'Selling, posting a job or bidding needs identity verification first.',
     goToVerification: 'Go to verification',
     loginToApply: 'Sign in to apply',
     loginToBid: 'Sign in to make an offer',
@@ -1483,7 +1537,6 @@ const en: typeof fa = {
     companySaved: 'Company page saved.',
     viewPublicPage: 'View public page',
     companyHiddenNotice: 'Our staff have hidden this page. Contact support to find out why.',
-    companyNeedsVerification: 'Verify your identity before creating a company page.',
     savedJobsTitle: 'Saved jobs',
     savedEmpty: 'Jobs you save appear here.',
     closedBadge: 'No longer open',
@@ -1695,7 +1748,7 @@ const en: typeof fa = {
     attentionBids: '{count} offers awaiting your decision',
     attentionChanges: '{count} listings need changes',
     attentionMessages: '{count} unread messages',
-    attentionVerify: 'Verify your identity to post, apply and bid',
+    attentionVerify: 'Verify your identity to sell, post a job or bid',
     allClear: 'Nothing needs you right now.',
     hiringTitle: 'Hiring',
     openPostings: 'Open postings',
@@ -1734,7 +1787,7 @@ const en: typeof fa = {
     viewAll: 'View all',
     getStartedTitle: 'More you can do here',
     startHiring: 'Hire someone',
-    startHiringBody: 'Post a role and receive applications from verified people.',
+    startHiringBody: 'Post a role and receive applications from candidates.',
     startJobSearch: 'Find a job',
     startJobSearchBody: 'Search roles from verified employers and apply in one step.',
     startFreelance: 'Offer your skills',
@@ -1786,7 +1839,7 @@ const en: typeof fa = {
     bids: 'Bids placed',
     wonAwards: 'Awards won',
     unreadMessages: 'Unread messages',
-    verificationNudge: 'Complete your identity verification to use the marketplace fully.',
+    verificationNudge: 'Complete identity verification to sell, post a job or bid on the marketplace.',
   },
   ops: {
     feature: 'Feature',
@@ -2584,14 +2637,12 @@ const en: typeof fa = {
     setupProgress: '{done} of {total} done',
     setupPhone: 'Add a phone number to your profile',
     setupEmail: 'Confirm your email address',
-    setupIdentity: 'Verify yourself or your company',
     setupDone: 'Done',
-    setupPending: 'Under review',
     setupAction: 'Start',
     accountTitle: 'Account',
     memberDescriptions: {
       profile: 'Your name, contact details, public profile and account security.',
-      verification: 'Verify yourself or your company to post listings, send offers and be awarded work.',
+      verification: 'Verify yourself or your company — needed only to sell, post a job or bid.',
       myJobs: 'Your job postings, and the applications they have received.',
       myApplications: 'The applications you have sent, and where each one stands.',
       myProjects: 'The freelance projects you have posted, and the offers they have drawn.',

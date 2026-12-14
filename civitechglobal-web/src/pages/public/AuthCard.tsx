@@ -19,7 +19,7 @@ export function AuthCard({
         className="pointer-events-none absolute inset-0 -z-10 opacity-60"
         style={{
           background:
-            'radial-gradient(600px circle at 20% 20%, rgba(16,185,129,0.12), transparent 60%), radial-gradient(600px circle at 80% 80%, rgba(245,158,11,0.1), transparent 60%)',
+            'radial-gradient(600px circle at 20% 20%, color-mix(in oklch, var(--color-brand-green-500) 12%, transparent), transparent 60%), radial-gradient(600px circle at 80% 80%, color-mix(in oklch, var(--color-brand-amber-500) 10%, transparent), transparent 60%)',
         }}
         aria-hidden="true"
       />
@@ -29,7 +29,7 @@ export function AuthCard({
         <Card glass className="shadow-soft-lg">
           <div className="mb-6 text-center">
             <Link to="/" className="mb-4 inline-flex items-center gap-2 font-semibold text-text-primary">
-              <span className="flex size-9 items-center justify-center rounded-lg bg-brand-green-500 text-white">
+              <span className="flex size-9 items-center justify-center rounded-lg bg-cta-bg text-cta-fg">
                 CT
               </span>
               <span className="gradient-text">{t.common.brand}</span>

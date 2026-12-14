@@ -247,7 +247,7 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="absolute inset-0 bg-[oklch(18%_0.035_264/0.45)]"
+        className="absolute inset-0 bg-[rgb(10_10_10/0.45)]"
       />
       <div
         ref={dialogRef}

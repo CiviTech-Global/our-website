@@ -27,15 +27,15 @@ const account: Record<string, HelpArticleText> = {
     title: 'Kayıt ol',
     summary: 'İlan ve proje yayınlamak, teklif göndermek, kitap satmak ve takip kodlarınızı tek yerde tutmak için hesap oluşturun.',
     intro:
-      'Proje, sigorta veya danışmanlık talebi, CV gönderme ya da bize ulaşmak için hesap gerekmez. Hesap, kimliğinizin önemli olduğu işler içindir: iş ilanı veya proje yayınlamak, teklif göndermek, işe başvurmak, kitap alıp satmak ve dükkân eklemek. Takip kodlarınız da Taleplerim altında bir arada kalır.',
+      'Proje, sigorta veya danışmanlık talebi, CV gönderme ya da bize ulaşmak için hesap gerekmez. Hesap, kimliğinizin önemli olduğu işler içindir: iş ilanı vermek, teklif göndermek, kitap alıp satmak ve dükkân eklemek. İşe başvurmak ve proje yayınlamak için yalnızca hesap yeterlidir. Takip kodlarınız da Taleplerim altında bir arada kalır.',
     steps: [
       ['Temel bilgiler', 'Adınızı, soyadınızı, e-postanızı ve bir parola girin.'],
       ['Panelinize geçin', 'Kaydolduktan sonra hemen giriş yapmış olursunuz.'],
-      ['Doğrulamayı tamamlayın', 'Pazar yeri etkinlikleri için kimliğinizi panelinizden doğrulayın.'],
+      ['Doğrulamayı tamamlayın', 'Satmak, iş ilanı vermek veya teklif vermek için kimliğinizi panelinizden doğrulayın.'],
     ],
     faqs: [
       ['Kayıt ücretli mi?', 'Hayır.'],
-      ['Kaydolduktan sonra neden kimliğimi de doğrulamam gerekiyor?', 'Kayıt bir hesap oluşturur; doğrulama hesabın arkasında gerçek bir kişi olduğunu onaylar. Alım satım, işe alım ve projeler için gerekir.'],
+      ['Kaydolduktan sonra neden kimliğimi de doğrulamam gerekiyor?', 'Kayıt bir hesap oluşturur; doğrulama hesabın arkasında gerçek bir kişi olduğunu onaylar. Yalnızca satış, iş ilanı ve teklif için gerekir — işe başvurmak, satın almak veya proje yayınlamak için asla.'],
       ['Parola kuralları nelerdir?', 'Parola alanının altında gösterilir; uzun ve benzersiz bir parola seçin.'],
     ],
     related: {
@@ -77,7 +77,7 @@ const account: Record<string, HelpArticleText> = {
     related: {
       register: 'Hesap oluşturma.',
       login: 'Giriş yapma.',
-      verification: 'Pazar yeri etkinlikleri için kimlik doğrulaması.',
+      verification: 'Satış, iş ilanı ve teklifler için kimlik doğrulaması.',
     },
   },
 };

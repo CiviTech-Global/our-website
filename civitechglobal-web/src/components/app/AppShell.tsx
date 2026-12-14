@@ -130,7 +130,7 @@ export function AppShell({ panel, modules, children, notificationsLink }: AppShe
           {/* Mobile drawer: the same two columns, off-canvas. */}
           {drawerOpen && (
             <div className="fixed inset-0 z-40 lg:hidden">
-              <div className="absolute inset-0 bg-[#0c111d]/45" onClick={closeDrawer} aria-hidden="true" />
+              <div className="absolute inset-0 bg-[rgb(10_10_10/0.45)]" onClick={closeDrawer} aria-hidden="true" />
               <div
                 role="dialog"
                 aria-modal="true"

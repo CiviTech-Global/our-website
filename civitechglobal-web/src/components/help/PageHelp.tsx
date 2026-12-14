@@ -95,7 +95,7 @@ export function PageHelp() {
             <button
               type="button"
               onClick={() => open()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border-default px-3 py-1.5 text-sm text-text-secondary transition-colors hover:border-brand-green-500/50 hover:text-text-primary"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border-default px-3 py-1.5 text-sm text-text-secondary transition-colors hover:border-brand-green-600 dark:hover:border-brand-green-400 hover:text-text-primary"
             >
               <CircleHelp className="size-4" aria-hidden="true" />
               {t.help.openGuideLabel}

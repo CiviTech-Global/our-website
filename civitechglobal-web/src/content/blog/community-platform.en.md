@@ -41,13 +41,13 @@ For someone looking for work, that means a listing that will not waste their tim
 
 ## 4. Freelance projects
 
-The [project board](/projects) is where clients describe work and freelancers bid. The same rule holds: projects are reviewed, and both sides are verified.
+The [project board](/projects) is where clients describe work and freelancers bid. Projects are reviewed before they appear, and a bid needs an identity check — posting one does not.
 
 If you work freelance, we have also written a [guide to freelance income](/blog/freelance-income-guide).
 
 ## The thread running through all four
 
-All four share two things: **review before publication**, and **verification before participation**.
+All four share two things: **review before publication**, and an **identity check for anyone who sells, posts a job or bids**.
 
 That slows things down and costs us something. But the alternative — a platform where anything appears — is one we have all seen before, and we know where it ends.
 
@@ -68,9 +68,9 @@ No. Listing a book, a job or a project is free.
 
 Because it is reviewed first. That is exactly what makes the other listings worth reading.
 
-### Why do I have to verify my identity to post?
+### When do I have to verify my identity?
 
-So that whoever deals with you knows who you are. The rule is the same for everybody.
+Only when you are selling: opening a shop, listing a book or a product, posting a job or bidding. Applying for a job, posting a project and buying ask nothing of you — the check protects buyers, and buyers are never the ones checked.
 
 ### How does a consultation request work?
 

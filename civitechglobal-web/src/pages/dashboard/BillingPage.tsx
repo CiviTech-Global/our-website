@@ -133,7 +133,7 @@ function UsageRow({ usage, name }: { usage: FeatureUsage; name: string }) {
     <li>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="text-body text-app-text">{name}</span>
-        <span className={cn('text-label', full ? 'text-red-600' : 'text-app-text-3')}>
+        <span className={cn('text-label', full ? 'text-status-error' : 'text-app-text-3')}>
           {usage.limit === null
             ? fill(p.usedUnlimited, { used: count(usage.used, locale) })
             : fill(p.used, { used: count(usage.used, locale), limit: count(usage.limit, locale) })}
@@ -151,7 +151,7 @@ function UsageRow({ usage, name }: { usage: FeatureUsage; name: string }) {
           aria-label={name}
         >
           <div
-            className={cn('h-full rounded-full', full ? 'bg-red-500' : 'bg-brand-green-500')}
+            className={cn('h-full rounded-full', full ? 'bg-status-error' : 'bg-status-success')}
             style={{ width: `${Math.round(ratio * 100)}%` }}
           />
         </div>
@@ -279,7 +279,7 @@ function BuyPlan({
                   onClick={() => setTier(value)}
                   className={cn(
                     'rounded-lg border px-4 py-2 text-start transition-colors disabled:opacity-50',
-                    tier === value ? 'border-brand-green-500 bg-brand-green-500/10' : 'border-app-border hover:border-brand-green-500/50',
+                    tier === value ? 'border-brand-green-600 bg-brand-green-500/10 dark:border-brand-green-400' : 'border-app-border hover:border-brand-green-600 dark:hover:border-brand-green-400',
                   )}
                 >
                   <span className="block font-medium text-app-text">{p.tiers[value]}</span>
@@ -325,7 +325,7 @@ function BuyPlan({
             <p className="text-lg font-semibold text-app-text">
               {quote.data ? `${toman(quote.data.total, locale)} ${p.toman}` : quote.isFetching ? '…' : '—'}
             </p>
-            {quote.error && <p className="text-label text-red-600">{apiMessage(quote.error, t.common.error)}</p>}
+            {quote.error && <p className="text-label text-status-error">{apiMessage(quote.error, t.common.error)}</p>}
           </div>
           <Button onClick={() => void pay()} isLoading={checkout.isPending} disabled={!quote.data}>
             <CreditCard aria-hidden="true" />

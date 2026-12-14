@@ -2,8 +2,8 @@ import { useUploadFeedback } from '@/lib/useUploadFeedback';
 import { UploadStatus } from '@/components/ui/UploadStatus';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
-import { ArrowLeft, Briefcase, MapPin, ShieldCheck } from 'lucide-react';
-import { useApply, useOwnApplications, useOwnJobs, useOwnVerification, usePublicJob } from '@/api/marketplace';
+import { ArrowLeft, Briefcase, MapPin } from 'lucide-react';
+import { useApply, useOwnApplications, useOwnJobs, usePublicJob } from '@/api/marketplace';
 import { useAuth } from '@/contexts/AuthProvider';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { useToast } from '@/contexts/ToastContext';
@@ -39,9 +39,10 @@ import {
 /**
  * One posting, and the form to answer it.
  *
- * The apply form is only reachable once two things are true — signed in, and
- * verified — and each is said plainly with the way out of it, rather than
- * letting somebody write a cover letter and then meet a 403.
+ * The apply form is only reachable once one thing is true — signed in — and
+ * that is said plainly with the way out of it. Identity verification is not
+ * part of applying: it is asked of sellers and job posters, never of the
+ * people answering them, so nobody meets a 403 here.
  */
 export default function JobDetailPage() {
   const { code } = useParams<{ code: string }>();
@@ -51,7 +52,6 @@ export default function JobDetailPage() {
 
   const { data: job, isLoading, isError } = usePublicJob(code);
   const location = useLocation();
-  const { data: verification } = useOwnVerification(Boolean(user));
   // What this reader already has to do with the posting. The public detail is
   // cached and identical for everybody, so "you applied" and "this is yours"
   // come from the reader's own lists rather than from it.
@@ -128,7 +128,7 @@ export default function JobDetailPage() {
     return (
       <div className="page-frame page-frame-reading text-center">
         <p className="text-text-secondary">{t.errors.notFoundBody}</p>
-        <Link to="/jobs" className="mt-4 inline-block text-brand-green-600 hover:underline">
+        <Link to="/jobs" className="mt-4 inline-block text-brand-green-600 dark:text-brand-green-400 hover:underline">
           {t.market.backToJobs}
         </Link>
       </div>
@@ -139,7 +139,6 @@ export default function JobDetailPage() {
     ? t.market.salaryUndisclosed
     : formatRange(job.salaryMin, job.salaryMax, locale, t);
   const where = [job.city, job.province].filter(Boolean).join('، ');
-  const isVerified = verification?.status === 'APPROVED';
   // A withdrawn application does not count: its owner may apply again.
   const myApplication = ownApplications?.find(
     (application) => application.job.code === job.code && application.outcome !== 'WITHDRAWN',
@@ -303,12 +302,12 @@ export default function JobDetailPage() {
         )}
 
         {/* Said before the form rather than after a failed submit: the server
-            refuses both, and finding that out by writing a cover letter first
+            refuses it, and finding that out by writing a cover letter first
             is the expensive way. */}
         {user && isOwn && (
           <p className="text-sm text-text-secondary">
             {t.jobs.ownPosting}{' '}
-            <Link to="/dashboard/jobs" className="text-brand-green-600 hover:underline">
+            <Link to="/dashboard/jobs" className="text-brand-green-600 dark:text-brand-green-400 hover:underline">
               {t.jobs.managePosting}
             </Link>
           </p>
@@ -317,29 +316,17 @@ export default function JobDetailPage() {
         {user && !isOwn && myApplication && !done && (
           <p className="text-sm text-text-secondary">
             {t.jobs.alreadyApplied.replace('{date}', formatDate(myApplication.createdAt, locale))}{' '}
-            <Link to="/dashboard/applications" className="text-brand-green-600 hover:underline">
+            <Link to="/dashboard/applications" className="text-brand-green-600 dark:text-brand-green-400 hover:underline">
               {t.jobs.trackApplication}
             </Link>
           </p>
         )}
 
-        {user && !isOwn && !myApplication && !isVerified && (
-          <div className="flex flex-col items-start gap-3">
-            <p className="flex items-start gap-2 text-sm text-text-secondary">
-              <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              {t.market.verificationRequired}
-            </p>
-            <Link to="/dashboard/verification">
-              <Button variant="outline">{t.market.goToVerification}</Button>
-            </Link>
-          </div>
+        {user && !isOwn && done && (
+          <p className="text-sm text-brand-green-600 dark:text-brand-green-400">{v2 ? t.jobs.appliedDirect : t.market.applied}</p>
         )}
 
-        {user && !isOwn && isVerified && done && (
-          <p className="text-sm text-brand-green-600">{v2 ? t.jobs.appliedDirect : t.market.applied}</p>
-        )}
-
-        {user && !isOwn && !myApplication && isVerified && !done && (
+        {user && !isOwn && !myApplication && !done && (
           <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
             <FormField label={t.market.coverLetter} htmlFor="coverLetter">
               <TextArea

@@ -98,7 +98,7 @@ export function Modal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
         className={cn(
-          'absolute inset-0 bg-[oklch(18%_0.035_264/0.55)]',
+          'absolute inset-0 bg-[rgb(10_10_10/0.55)]',
           state === 'entering' ? 'ct-fade-in' : 'ct-fade-out'
         )}
         onClick={dismissible ? onClose : undefined}

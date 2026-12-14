@@ -27,15 +27,15 @@ const account: Record<string, HelpArticleText> = {
     title: 'Registrieren',
     summary: 'Legen Sie ein Konto an, um Anzeigen und Projekte auszuschreiben, Angebote zu senden, Bücher zu verkaufen und Ihre Vorgangscodes zu bündeln.',
     intro:
-      'Für eine Projekt-, Versicherungs- oder Beratungsanfrage, einen Lebenslauf oder eine Nachricht an uns brauchen Sie kein Konto. Ein Konto ist für alles, wobei Ihre Identität zählt: eine Stelle oder ein Projekt ausschreiben, Angebote senden, sich bewerben, Bücher kaufen und verkaufen und ein Geschäft eintragen. Außerdem bleiben Ihre Vorgangscodes unter Meine Anfragen zusammen.',
+      'Für eine Projekt-, Versicherungs- oder Beratungsanfrage, einen Lebenslauf oder eine Nachricht an uns brauchen Sie kein Konto. Ein Konto ist für alles, wobei Ihre Identität zählt: eine Stelle ausschreiben, Angebote senden, Bücher kaufen und verkaufen und ein Geschäft eintragen. Sich bewerben und ein Projekt ausschreiben brauchen nur ein Konto. Außerdem bleiben Ihre Vorgangscodes unter Meine Anfragen zusammen.',
     steps: [
       ['Grunddaten', 'Geben Sie Vorname, Nachname, E-Mail und ein Passwort ein.'],
       ['Ins Dashboard', 'Nach der Registrierung sind Sie sofort angemeldet.'],
-      ['Verifizierung abschließen', 'Für Marktplatz-Aktivitäten bestätigen Sie Ihre Identität im Dashboard.'],
+      ['Verifizierung abschließen', 'Zum Verkaufen, Stellenanzeigen und Bieten bestätigen Sie Ihre Identität im Dashboard.'],
     ],
     faqs: [
       ['Kostet die Registrierung etwas?', 'Nein.'],
-      ['Warum muss ich nach der Registrierung auch meine Identität verifizieren?', 'Die Registrierung legt ein Konto an; die Verifizierung bestätigt, dass eine echte Person dahintersteht. Sie ist für Kauf und Verkauf, Einstellungen und Projekte nötig.'],
+      ['Warum muss ich nach der Registrierung auch meine Identität verifizieren?', 'Die Registrierung legt ein Konto an; die Verifizierung bestätigt, dass eine echte Person dahintersteht. Sie ist nur zum Verkaufen, Stellenanzeigen und Bieten nötig — nie zum Bewerben, Kaufen oder Projekteausschreiben.'],
       ['Welche Regeln gelten für das Passwort?', 'Sie stehen unter dem Passwortfeld; wählen Sie ein langes, einzigartiges Passwort.'],
     ],
     related: {
@@ -77,7 +77,7 @@ const account: Record<string, HelpArticleText> = {
     related: {
       register: 'Ein Konto anlegen.',
       login: 'Anmelden.',
-      verification: 'Identitätsprüfung für Marktplatz-Aktivitäten.',
+      verification: 'Identitätsprüfung für Verkauf, Stellenanzeigen und Gebote.',
     },
   },
 };

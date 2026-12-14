@@ -66,9 +66,9 @@ export default function OrganizationsPage({ kind }: { kind: OrganizationKind }) 
     <div className="page-frame">
       <header className="mb-12 text-center">
         {isCustomer ? (
-          <Building2 className="mx-auto mb-3 size-10 text-brand-green-500" aria-hidden="true" />
+          <Building2 className="mx-auto mb-3 size-10 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
         ) : (
-          <Handshake className="mx-auto mb-3 size-10 text-brand-green-500" aria-hidden="true" />
+          <Handshake className="mx-auto mb-3 size-10 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
         )}
         <h1 className="text-3xl font-bold text-text-primary sm:text-4xl">{title}</h1>
         <p className="mx-auto mt-3 max-w-2xl text-text-secondary">
@@ -156,7 +156,7 @@ export default function OrganizationsPage({ kind }: { kind: OrganizationKind }) 
             {testimonials.map((org) => (
               <li key={org.id}>
                 <Card className="h-full">
-                  <Quote className="size-6 text-brand-green-500 rtl:-scale-x-100" aria-hidden="true" />
+                  <Quote className="size-6 text-brand-green-600 dark:text-brand-green-400 rtl:-scale-x-100" aria-hidden="true" />
                   <blockquote className="mt-3 whitespace-pre-line text-text-primary">
                     {org.testimonialQuote}
                   </blockquote>
@@ -173,7 +173,7 @@ export default function OrganizationsPage({ kind }: { kind: OrganizationKind }) 
 
       {!isLoading && (
         <AnimatedSection className="mt-4">
-          <Card className="flex flex-col items-center gap-4 border-brand-green-500/30 bg-brand-green-500/5 py-10 text-center">
+          <Card className="flex flex-col items-center gap-4 border-brand-green-600 dark:border-brand-green-400/30 bg-brand-green-500/5 py-10 text-center">
             <h2 className="text-xl font-semibold text-text-primary">{t.showcase.ctaTitle}</h2>
             <p className="max-w-xl text-text-secondary">{t.showcase.ctaBody}</p>
             <Link to={isCustomer ? '/start-project' : '/contact'}>
@@ -241,7 +241,7 @@ function OrganizationCard({
   }
 
   return (
-    <Card className="flex h-full flex-col gap-4 transition hover:border-brand-green-500/50">
+    <Card className="flex h-full flex-col gap-4 transition hover:border-brand-green-600 dark:hover:border-brand-green-400">
       <div className="flex items-start gap-4">
         {logo}
         <div className="min-w-0 flex-1">

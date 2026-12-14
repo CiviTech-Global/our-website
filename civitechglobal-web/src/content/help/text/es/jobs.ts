@@ -10,7 +10,7 @@ const jobs: Record<string, HelpArticleText> = {
       ['Busque y filtre', 'Busque por puesto, habilidad o empresa, y filtre por categoría, provincia, país, remoto o salario mínimo.'],
       ['Abra un anuncio', 'Cada anuncio muestra los requisitos, el salario y los beneficios, las habilidades y los datos de la empresa.'],
       ['Guárdelo o cree una alerta', 'Guarde los anuncios interesantes; «Recibir alertas de esta búsqueda» le avisa de los nuevos.'],
-      ['Postúlese', 'Inicie sesión y complete la verificación de identidad para enviar su CV; la candidatura llega directamente al empleador.'],
+      ['Postúlese', 'Inicie sesión y envíe su CV; para postularse no hace falta verificar la identidad, y la candidatura llega directamente al empleador.'],
     ],
     points: [
       ['Empleadores verificados', 'La identidad de cada empleador está comprobada, y cada anuncio se lee antes de publicarse.'],
@@ -25,7 +25,7 @@ const jobs: Record<string, HelpArticleText> = {
       ['¿Postularse tiene coste?', 'No. Buscar, guardar anuncios, las alertas y postularse son gratis para quienes buscan empleo.'],
       ['¿Quién puede publicar aquí?', 'Solo los empleadores cuya identidad ha verificado nuestro equipo, y cada anuncio se revisa antes de publicarse.'],
       ['¿Cómo publico una oferta?', 'Inicie sesión, complete la verificación de identidad, cree un anuncio en Mis anuncios de su panel y envíelo a revisión.'],
-      ['¿Por qué debo verificar mi identidad para postularme?', 'Para que el empleador sepa que trata con una persona real; es la misma razón por la que se verifica a los empleadores.'],
+      ['¿Debo verificar mi identidad para postularme?', 'No. Postularse es libre para todos; la verificación se pide a los empleadores, que son quienes publican.'],
       ['¿En qué se diferencia de «Enviar tu CV»?', '«Enviar tu CV» es para trabajar en Rayan Tamaddon Jahan Gostar; esta sección es para ofertas concretas, nuestras o de otras empresas.'],
     ],
     related: {
@@ -44,7 +44,7 @@ const jobs: Record<string, HelpArticleText> = {
     steps: [
       ['Lea el anuncio', 'Revise los requisitos, el salario y el tipo de puesto; si el empleador suele responder, se muestra su tasa de respuesta.'],
       ['Vea cuánto encaja', 'La sección «¿Cuánto encajas?» muestra las habilidades que tiene y las que vale la pena aprender.'],
-      ['Inicie sesión y verifíquese', 'El formulario de candidatura se abre con la sesión iniciada y la identidad verificada.'],
+      ['Inicie sesión y postúlese', 'El formulario de candidatura se abre con la sesión iniciada; no hace falta verificar la identidad.'],
       ['Envíe su CV', 'Envíe la candidatura y siga su estado en Mis candidaturas.'],
     ],
     tips: [
@@ -60,7 +60,7 @@ const jobs: Record<string, HelpArticleText> = {
       jobs: 'Volver a todos los anuncios.',
       companies: 'La página de la empresa detrás del anuncio.',
       'my-applications': 'Seguir las candidaturas enviadas.',
-      verification: 'La verificación de identidad necesaria antes de postularse.',
+      verification: 'La verificación de identidad que exigen los empleadores antes de publicar.',
     },
   },
 
@@ -72,10 +72,10 @@ const jobs: Record<string, HelpArticleText> = {
     steps: [
       ['Encuentre la empresa', 'Busque por nombre o recorra por tamaño de organización.'],
       ['Lea la página', 'Vea la presentación de la empresa y sus puestos abiertos.'],
-      ['¿Es usted empleador?', 'Una vez verificado, cree la página de su empresa desde su panel; cada oferta que publique enlaza con ella.'],
+      ['¿Es usted empleador?', 'Cree la página de su empresa desde su panel; cada oferta que publique enlaza con ella. No hace falta verificar la identidad.'],
     ],
     faqs: [
-      ['¿Cómo creo una página de empresa?', 'Vaya a Página de la empresa en su panel. Antes, su identidad debe estar verificada.'],
+      ['¿Cómo creo una página de empresa?', 'Vaya a Página de la empresa en su panel; el formulario se abre directamente.'],
       ['¿Por qué se ha ocultado una página de empresa?', 'Si una página incumple las normas del sitio, nuestro equipo la oculta; su titular puede preguntar el motivo al soporte.'],
     ],
     related: {

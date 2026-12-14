@@ -3,9 +3,9 @@ import type { HelpArticleText } from '../../types';
 const freelance: Record<string, HelpArticleText> = {
   projects: {
     title: 'Freelance-Projekte',
-    summary: 'Festpreis- und Stundenprojekte verifizierter Auftraggeber: ein Projekt finden, ein Angebot senden und die Arbeit durchführen.',
+    summary: 'Festpreis- und Stundenprojekte von Auftraggebern: ein Projekt finden, ein Angebot senden und die Arbeit durchführen.',
     intro:
-      'Auftraggeber schreiben hier Projekte aus, und Freelancer senden Angebote dafür. Jedes Projekt wird vor der Veröffentlichung geprüft und kann Festpreis oder stundenbasiert sein. Jeder kann die Projekte ansehen, aber um ein Projekt auszuschreiben oder ein Angebot zu senden, müssen Sie angemeldet und verifiziert sein. Die Bezahlung läuft nicht über die Website; Auftraggeber und Freelancer vereinbaren sie direkt miteinander.',
+      'Auftraggeber schreiben hier Projekte aus, und Freelancer senden Angebote dafür. Jedes Projekt wird vor der Veröffentlichung geprüft und kann Festpreis oder stundenbasiert sein. Jeder kann die Projekte ansehen; ein Projekt auszuschreiben braucht nur ein Konto, ein Angebot zu senden zusätzlich die Identitätsprüfung. Die Bezahlung läuft nicht über die Website; Auftraggeber und Freelancer vereinbaren sie direkt miteinander.',
     steps: [
       ['Ein Projekt finden', 'Durchsuchen Sie Titel, Beschreibungen oder Fähigkeiten; sortieren und filtern Sie nach Kategorie, Preisart, Erfahrungsstufe oder wenigsten Angeboten.'],
       ['Das Projekt lesen', 'Sehen Sie Budget, Dauer, Fähigkeiten und die Bilanz des Auftraggebers (verifiziert, Einstellungsquote und Bewertung).'],
@@ -70,7 +70,7 @@ const freelance: Record<string, HelpArticleText> = {
     steps: [
       ['Eine Dienstleistung finden', 'Suchen und sortieren Sie nach Kategorie, Preis oder Bewertung.'],
       ['Ein Paket wählen', 'Vergleichen Sie, was jedes Paket enthält und wie lange die Lieferung dauert.'],
-      ['Bestellen', 'Angemeldet und verifiziert senden Sie die Bestellung mit einer Beschreibung Ihres Bedarfs.'],
+      ['Bestellen', 'Angemeldet senden Sie die Bestellung mit einer Beschreibung Ihres Bedarfs; für den Kauf ist keine Identitätsprüfung nötig.'],
       ['Auf den Anbieter warten', 'Der Anbieter nimmt die Bestellung an oder lehnt ab; den Stand sehen Sie unter Bestellungen in Ihrem Dashboard.'],
     ],
     faqs: [

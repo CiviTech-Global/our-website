@@ -175,7 +175,7 @@ export function SaveProjectButton({
   const label = saved ? t.work.savedProject : t.work.saveProject;
   const style = cn(
     'inline-flex items-center gap-1.5 rounded-lg p-2 text-sm transition hover:bg-surface-muted',
-    saved ? 'text-brand-green-600' : 'text-text-secondary',
+    saved ? 'text-brand-green-600 dark:text-brand-green-400' : 'text-text-secondary',
     className,
   );
 
@@ -445,7 +445,7 @@ export function ClientPanel({ client, companyName }: { client: ClientStats; comp
         <p className="mb-2 font-medium text-text-primary">{client.companyName ?? companyName}</p>
       )}
       <ul className="flex flex-col gap-2">
-        <Fact icon={<ShieldCheck className={client.verified ? 'text-brand-green-600' : undefined} />}>
+        <Fact icon={<ShieldCheck className={client.verified ? 'text-brand-green-600 dark:text-brand-green-400' : undefined} />}>
           {client.verified ? t.work.clientVerified : t.work.clientUnverified}
         </Fact>
         <Fact icon={<Star />}>
@@ -476,7 +476,7 @@ export function ClientPanel({ client, companyName }: { client: ClientStats; comp
         )}
       </ul>
       {client.username && (
-        <Link to={`/profiles/${client.username}`} className="mt-3 inline-block text-sm text-brand-green-600 hover:underline">
+        <Link to={`/profiles/${client.username}`} className="mt-3 inline-block text-sm text-brand-green-600 dark:text-brand-green-400 hover:underline">
           {t.work.viewProfile}
         </Link>
       )}
@@ -623,7 +623,7 @@ export function ServiceCard({ service, className }: { service: ServiceCardData; 
           <div className="flex flex-wrap items-center gap-1.5 text-xs text-text-secondary">
             {service.seller.username && <span className="font-medium text-text-primary">{service.seller.username}</span>}
             <LevelBadge level={service.seller.level} />
-            {service.seller.verified && <ShieldCheck className="size-3.5 text-brand-green-600" aria-label={t.work.clientVerified} />}
+            {service.seller.verified && <ShieldCheck className="size-3.5 text-brand-green-600 dark:text-brand-green-400" aria-label={t.work.clientVerified} />}
           </div>
           <h3 id={titleId} className="line-clamp-2 text-sm font-medium leading-snug text-text-primary">
             <Link
@@ -706,7 +706,7 @@ export function TalentCard({ row, onInvite }: { row: TalentRow; onInvite?: (user
         {row.serviceCount > 0 && (
           <Link
             to={`/freelance-services?sellerUsername=${encodeURIComponent(row.username)}`}
-            className="text-xs text-brand-green-600 hover:underline"
+            className="text-xs text-brand-green-600 dark:text-brand-green-400 hover:underline"
           >
             {fill(t.work.servicesCount, { count: formatNumber(row.serviceCount, locale) })}
           </Link>

@@ -3,9 +3,9 @@ import type { HelpArticleText } from '../../types';
 const freelance: Record<string, HelpArticleText> = {
   projects: {
     title: 'Serbest projeler',
-    summary: 'Doğrulanmış işverenlerden sabit fiyatlı ve saatlik projeler: bir proje bulun, teklif gönderin ve işi yürütün.',
+    summary: 'İşverenlerden sabit fiyatlı ve saatlik projeler: bir proje bulun, teklif gönderin ve işi yürütün.',
     intro:
-      'İşverenler burada proje yayınlar, serbest çalışanlar teklif gönderir. Her proje yayımlanmadan önce incelenir ve sabit fiyatlı ya da saatlik olabilir. Projelere herkes göz atabilir; ancak proje yayınlamak veya teklif göndermek için giriş yapmanız ve kimlik doğrulamasını tamamlamanız gerekir. Ödeme site üzerinden yapılmaz; işveren ve serbest çalışan bunu doğrudan kendi aralarında ayarlar.',
+      'İşverenler burada proje yayınlar, serbest çalışanlar teklif gönderir. Her proje yayımlanmadan önce incelenir ve sabit fiyatlı ya da saatlik olabilir. Projelere herkes göz atabilir; proje yayınlamak için yalnızca hesap yeterlidir, teklif göndermek için ayrıca kimlik doğrulaması gerekir. Ödeme site üzerinden yapılmaz; işveren ve serbest çalışan bunu doğrudan kendi aralarında ayarlar.',
     steps: [
       ['Bir proje bulun', 'Başlık, açıklama veya becerilerde arayın; kategoriye, fiyat türüne, deneyim düzeyine veya en az teklife göre sıralayın ve süzün.'],
       ['Projeyi okuyun', 'Bütçeyi, süreyi, becerileri ve işverenin geçmişini (doğrulanmış olup olmadığı, işe alım oranı ve puanı) görün.'],
@@ -23,7 +23,7 @@ const freelance: Record<string, HelpArticleText> = {
     ],
     faqs: [
       ['Site parayı tutuyor veya ödemeye aracılık ediyor mu?', 'Hayır. Ödeme site üzerinden yapılmaz; işveren ve serbest çalışan tutarı ve yöntemi doğrudan kararlaştırır. Aşamalı plan bu anlaşmayı net tutmaya yardım eder.'],
-      ['Neden doğrulama gerekiyor?', 'Proje yayınlamak, teklif göndermek veya NDA imzalamak için. İki taraf da gerçek bir kişiyle muhatap olduğunu bilir.'],
+      ['Neden doğrulama gerekiyor?', 'Teklif göndermek için: teklif işinizi sunar ve işveren kimin teklif verdiğini bilmelidir. Projeye göz atmak, proje yayınlamak veya NDA imzalamak asla istemez.'],
       ['Projem ne zaman yayımlanır?', 'İncelemeye gönderdikten sonra genellikle birkaç saat içinde.'],
       ['Kaç teklif gönderebilirim?', 'Her proje için bir teklif; işveren karar vermeden önce geri çekebilirsiniz.'],
     ],
@@ -70,7 +70,7 @@ const freelance: Record<string, HelpArticleText> = {
     steps: [
       ['Bir hizmet bulun', 'Kategoriye, fiyata veya puana göre arayın ve sıralayın.'],
       ['Bir paket seçin', 'Her paketin neleri kapsadığını ve teslimin ne kadar sürdüğünü karşılaştırın.'],
-      ['Sipariş verin', 'Giriş yapıp doğrulandıktan sonra siparişi ihtiyacınızı anlatarak gönderin.'],
+      ['Sipariş verin', 'Giriş yaptıktan sonra siparişi ihtiyacınızı anlatarak gönderin; satın almak için kimlik doğrulaması gerekmez.'],
       ['Satıcıyı bekleyin', 'Satıcı siparişi kabul eder veya reddeder; durumu panelinizde Siparişler altında izleyin.'],
     ],
     faqs: [

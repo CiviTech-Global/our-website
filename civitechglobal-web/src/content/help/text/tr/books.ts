@@ -9,7 +9,7 @@ const books: Record<string, HelpArticleText> = {
     steps: [
       ['Kitabı bulun', 'Arayın veya raflara göz atın; duruma, fiyata, ücretsiz kargoya veya kapak fiyatının altında olmaya göre süzün.'],
       ['Bir nüsha seçin', 'Kitabın sayfasında nüshaları durum, fotoğraf, fiyat ve teslim yöntemine göre karşılaştırın.'],
-      ['Satın alma talebi gönderin', 'Teslim yöntemini seçin ve isterseniz fiyat önerin; giriş yapmış ve doğrulanmış olmanız gerekir.'],
+      ['Satın alma talebi gönderin', 'Teslim yöntemini seçin ve isterseniz fiyat önerin; giriş yapmış olmanız yeterlidir, satın almak için kimlik doğrulaması gerekmez.'],
       ['Teslimatı ayarlayın', 'Satıcı kabul ettiğinde ödemeyi ve teslimatı o talebin görüşmesinde ayarlayın.'],
     ],
     points: [
@@ -22,14 +22,14 @@ const books: Record<string, HelpArticleText> = {
     ],
     faqs: [
       ['Siteye mi ödeme yapıyorum?', 'Hayır. Site üzerinden ödeme yapılmaz; talebiniz kabul edildikten sonra ödemeyi ve teslimatı doğrudan satıcıyla ayarlarsınız.'],
-      ['Satın almak için neden kimlik doğrulamam gerekiyor?', 'Satıcının gerçek bir kişiyle muhatap olduğunu bilmesi için; aynı kural satıcılar için de geçerlidir.'],
+      ['Satın almak için kimlik doğrulamam gerekiyor mu?', 'Hayır. Kimlik doğrulaması satıcılardan istenir; satın alanlar yalnızca hesaba ihtiyaç duyar.'],
       ['Nasıl kitap satarım?', 'Panelinizde Satıştaki kitaplarım altında nüshanızı fotoğraf, durum ve fiyatla listeleyip incelemeye gönderin.'],
       ['Satıcı talebimi reddetti.', 'Aynı kitabın başka bir nüshasını farklı bir satıcıdan isteyebilirsiniz.'],
     ],
     related: {
       'my-books': 'Panelinizden kitap satma ve alımları izleme.',
       messages: 'Alıcı veya satıcıyla konuşma.',
-      verification: 'Alım ve satım için gerekir.',
+      verification: 'Yalnızca satış için gerekir.',
     },
   },
 };

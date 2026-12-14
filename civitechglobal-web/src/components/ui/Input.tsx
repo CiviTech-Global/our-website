@@ -24,7 +24,7 @@ export function fieldClasses(app: boolean, invalid: boolean | undefined): string
       )
     : cn(
         'w-full rounded-xl border bg-surface-50 text-[15px] text-text-primary placeholder:text-text-muted',
-        'transition-colors duration-(--dur-feedback) hover:border-text-secondary focus-visible:border-brand-green-500',
+        'transition-colors duration-(--dur-feedback) hover:border-text-secondary focus-visible:border-brand-green-600 dark:border-brand-green-400 dark:focus-visible:border-brand-green-400',
         invalid ? 'border-brand-red-500' : 'border-border-strong',
         'disabled:cursor-not-allowed disabled:opacity-50'
       );

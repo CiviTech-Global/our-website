@@ -76,7 +76,7 @@ export function PhoneSettings() {
       {data.smsAvailable && verified && (
         <div className="flex flex-wrap items-center gap-3">
           <span className="flex items-center gap-2 text-body text-app-text" dir="ltr">
-            <CheckCircle2 className="size-4 text-brand-green-600" aria-hidden="true" />
+            <CheckCircle2 className="size-4 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
             {data.phone}
           </span>
           <Button size="sm" variant="outline" onClick={() => setEditing(true)}>

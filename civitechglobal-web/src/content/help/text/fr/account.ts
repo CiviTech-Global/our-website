@@ -27,15 +27,15 @@ const account: Record<string, HelpArticleText> = {
     title: 'Inscription',
     summary: 'Créez un compte pour publier annonces et projets, envoyer des propositions, vendre des livres et regrouper vos codes de suivi.',
     intro:
-      'Aucun compte n’est nécessaire pour demander un projet, une assurance ou un conseil, envoyer un CV ou nous contacter. Un compte sert à ce qui engage votre identité : publier une offre ou un projet, envoyer des propositions, postuler, acheter et vendre des livres et inscrire une boutique. Vos codes de suivi restent aussi réunis dans Mes demandes.',
+      'Aucun compte n’est nécessaire pour demander un projet, une assurance ou un conseil, envoyer un CV ou nous contacter. Un compte sert à ce qui engage votre identité : publier une offre, envoyer des propositions, acheter et vendre des livres et inscrire une boutique. Postuler et publier un projet demandent seulement un compte. Vos codes de suivi restent aussi réunis dans Mes demandes.',
     steps: [
       ['L’essentiel', 'Saisissez prénom, nom, e-mail et un mot de passe.'],
       ['Vers votre tableau de bord', 'Après l’inscription, vous êtes connecté immédiatement.'],
-      ['Terminez la vérification', 'Pour la place de marché, confirmez votre identité depuis votre tableau de bord.'],
+      ['Terminez la vérification', 'Pour vendre, publier une offre d’emploi ou faire une proposition, confirmez votre identité depuis votre tableau de bord.'],
     ],
     faqs: [
       ['L’inscription est-elle payante ?', 'Non.'],
-      ['Pourquoi vérifier aussi mon identité après l’inscription ?', 'L’inscription crée un compte ; la vérification confirme qu’une vraie personne est derrière. Elle est nécessaire pour acheter et vendre, recruter et les projets.'],
+      ['Pourquoi vérifier aussi mon identité après l’inscription ?', 'L’inscription crée un compte ; la vérification confirme qu’une vraie personne est derrière. Elle est nécessaire seulement pour vendre, publier une offre d’emploi et faire une proposition — jamais pour postuler, acheter ou publier un projet.'],
       ['Quelles sont les règles du mot de passe ?', 'Elles sont indiquées sous le champ ; choisissez un mot de passe long et unique.'],
     ],
     related: {
@@ -77,7 +77,7 @@ const account: Record<string, HelpArticleText> = {
     related: {
       register: 'Créer un compte.',
       login: 'Se connecter.',
-      verification: 'La vérification d’identité pour la place de marché.',
+      verification: 'La vérification d’identité pour vendre, publier des emplois et faire des propositions.',
     },
   },
 };

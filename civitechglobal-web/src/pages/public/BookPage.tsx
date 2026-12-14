@@ -50,7 +50,7 @@ export default function BookPage() {
     return (
       <div className="page-frame page-frame-reading text-center">
         <p className="text-text-secondary">{t.books.notFound}</p>
-        <Link to="/books" className="mt-4 inline-block text-brand-green-600 hover:underline">
+        <Link to="/books" className="mt-4 inline-block text-brand-green-600 dark:text-brand-green-400 hover:underline">
           {t.bookshop.title}
         </Link>
       </div>
@@ -287,7 +287,7 @@ function OfferRow({ offer, book, onRequest }: { offer: BookOffer; book: BookDeta
                     type="button"
                     onClick={() => setPhoto(index)}
                     aria-label={`${t.bookshop.photos} ${index + 1}`}
-                    className={cn('size-7 overflow-hidden rounded border', index === photo ? 'border-brand-green-600' : 'border-border-default')}
+                    className={cn('size-7 overflow-hidden rounded border', index === photo ? 'border-brand-green-600 dark:border-brand-green-400' : 'border-border-default')}
                   >
                     <img src={apiAssetSrc(offerPhotoPath(item.id))} alt="" className="size-full object-cover" loading="lazy" />
                   </button>
@@ -335,7 +335,7 @@ function OfferRow({ offer, book, onRequest }: { offer: BookOffer; book: BookDeta
         <div className="flex flex-wrap items-center gap-2 border-t border-border-default pt-2 text-sm">
           {offer.postedByCompany ? (
             <span className="flex items-center gap-1 font-medium text-text-primary">
-              <ShieldCheck className="size-4 text-brand-green-600" aria-hidden="true" />
+              <ShieldCheck className="size-4 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
               {t.bookshop.companySeller}
             </span>
           ) : offer.seller ? (
@@ -343,7 +343,7 @@ function OfferRow({ offer, book, onRequest }: { offer: BookOffer; book: BookDeta
               <Link to={`/profiles/${offer.seller.username}`} className="font-medium text-text-primary hover:underline">
                 @{offer.seller.username}
               </Link>
-              {offer.seller.verified && <ShieldCheck className="size-4 text-brand-green-600" aria-label={t.market.verifiedBadge} />}
+              {offer.seller.verified && <ShieldCheck className="size-4 text-brand-green-600 dark:text-brand-green-400" aria-label={t.market.verifiedBadge} />}
               {offer.seller.ratingCount > 0 && <RatingStars avg={offer.seller.ratingAvg} count={offer.seller.ratingCount} />}
             </>
           ) : null}

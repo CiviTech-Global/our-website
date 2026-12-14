@@ -3,9 +3,9 @@ import type { HelpArticleText } from '../../types';
 const freelance: Record<string, HelpArticleText> = {
   projects: {
     title: 'Projets freelance',
-    summary: 'Projets au forfait et à l’heure de clients vérifiés : trouvez un projet, envoyez une proposition et menez le travail.',
+    summary: 'Projets au forfait et à l’heure de clients : trouvez un projet, envoyez une proposition et menez le travail.',
     intro:
-      'Les clients publient ici des projets et les freelances leur envoient des propositions. Chaque projet est vérifié avant publication et peut être au forfait ou à l’heure. Tout le monde peut consulter les projets, mais pour publier un projet ou envoyer une proposition, il faut être connecté et avoir vérifié son identité. Le paiement ne passe pas par le site ; client et freelance l’organisent directement entre eux.',
+      'Les clients publient ici des projets et les freelances leur envoient des propositions. Chaque projet est vérifié avant publication et peut être au forfait ou à l’heure. Tout le monde peut consulter les projets ; publier un projet demande seulement un compte, envoyer une proposition demande aussi la vérification d’identité. Le paiement ne passe pas par le site ; client et freelance l’organisent directement entre eux.',
     steps: [
       ['Trouvez un projet', 'Cherchez dans les titres, descriptions ou compétences ; triez et filtrez par catégorie, type de tarification, niveau d’expérience ou moins de propositions.'],
       ['Lisez le projet', 'Voyez le budget, la durée, les compétences et le parcours du client (vérifié, taux d’embauche et note).'],
@@ -23,7 +23,7 @@ const freelance: Record<string, HelpArticleText> = {
     ],
     faqs: [
       ['Le site détient-il l’argent ou gère-t-il le paiement ?', 'Non. Le paiement ne passe pas par le site ; client et freelance conviennent directement du montant et du moyen. Le plan par jalons aide à garder cet accord clair.'],
-      ['Pourquoi la vérification est-elle requise ?', 'Pour publier un projet, envoyer une proposition ou signer un NDA. Chaque partie sait qu’elle a affaire à une vraie personne.'],
+      ['Pourquoi la vérification est-elle requise ?', 'Pour envoyer une proposition : elle présente votre travail et le client doit savoir qui est derrière. Consulter, publier un projet ou signer un NDA ne la demandent jamais.'],
       ['Quand mon projet sera-t-il publié ?', 'Après l’envoi en vérification, en général en quelques heures.'],
       ['Combien de propositions puis-je envoyer ?', 'Une par projet ; vous pouvez la retirer avant la décision du client.'],
     ],
@@ -70,7 +70,7 @@ const freelance: Record<string, HelpArticleText> = {
     steps: [
       ['Trouvez un service', 'Cherchez et triez par catégorie, prix ou note.'],
       ['Choisissez une formule', 'Comparez ce que comprend chaque formule et le délai de livraison.'],
-      ['Commandez', 'Une fois connecté et vérifié, envoyez la commande en décrivant votre besoin.'],
+      ['Commandez', 'Une fois connecté, envoyez la commande en décrivant votre besoin ; acheter ne demande aucune vérification.'],
       ['Attendez le vendeur', 'Le vendeur accepte ou refuse la commande ; suivez son état dans Commandes de votre tableau de bord.'],
     ],
     faqs: [

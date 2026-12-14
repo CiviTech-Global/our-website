@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 import { useSendVerificationEmail } from '@/api/accountRecovery';
 import { useCapabilities } from '@/api/capabilities';
-import { useOwnVerification } from '@/api/marketplace';
 import { useWorkspace } from '@/api/workspace';
 import {
   ActivityPanel,
@@ -70,7 +69,6 @@ export default function DashboardPage() {
   // One request for the whole home: which parts this member plays, and what
   // is waiting in each. See workspace.service on the server.
   const { data: workspace, isLoading: statsLoading } = useWorkspace(Boolean(user));
-  const { data: verification } = useOwnVerification(Boolean(user));
   // Only when the module exists. Asking every member for a shop list on a
   // deployment that has no marketplace is a request that can only ever answer
   // 404, once per visit to the home screen.
@@ -107,17 +105,6 @@ export default function DashboardPage() {
           },
         ]
       : []),
-    {
-      id: 'identity',
-      label: t.app.setupIdentity,
-      state:
-        verification?.status === 'APPROVED'
-          ? 'done'
-          : verification?.status === 'PENDING'
-            ? 'pending'
-            : 'todo',
-      to: '/dashboard/verification',
-    },
   ];
 
   const greeting = user

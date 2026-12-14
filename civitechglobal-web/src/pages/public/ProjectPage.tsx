@@ -103,7 +103,7 @@ export default function ProjectPage() {
             <Button>{t.nav.login}</Button>
           </Link>
         )}
-        <Link to="/projects" className="mt-4 block text-brand-green-600 hover:underline">
+        <Link to="/projects" className="mt-4 block text-brand-green-600 dark:text-brand-green-400 hover:underline">
           {t.work.boardTitle}
         </Link>
       </div>
@@ -423,7 +423,7 @@ function ActionBox({ project }: { project: ProjectDetail }) {
       {viewer.myBid ? (
         <div className="flex flex-col gap-1.5 text-sm">
           <p className="flex items-center gap-1.5 font-medium text-text-primary">
-            <CheckCircle2 className="size-4 text-brand-green-600" aria-hidden="true" />
+            <CheckCircle2 className="size-4 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
             {t.work.bidSentBadge} · {t.work.bidStage[viewer.myBid.outcome]}
           </p>
           <p className="text-text-secondary">
@@ -431,7 +431,7 @@ function ActionBox({ project }: { project: ProjectDetail }) {
             {viewer.myBid.deliveryDays && ` · ${fill(t.work.daysCount, { count: formatNumber(viewer.myBid.deliveryDays, locale) })}`}
           </p>
           <p className="text-xs text-text-tertiary">{viewer.myBid.clientSeenAt ? t.work.seenByClient : t.work.notSeenYet}</p>
-          <a href="#proposal" className="text-brand-green-600 hover:underline">
+          <a href="#proposal" className="text-brand-green-600 dark:text-brand-green-400 hover:underline">
             {t.work.editProposal}
           </a>
         </div>
@@ -835,7 +835,7 @@ function PriceGuidePanel({ guide, amount }: { guide: PriceGuide; amount: string 
           {hint.text}
         </p>
       )}
-      <Link to="/freelancers" className="inline-flex items-center gap-1 text-xs text-brand-green-600 hover:underline">
+      <Link to="/freelancers" className="inline-flex items-center gap-1 text-xs text-brand-green-600 dark:text-brand-green-400 hover:underline">
         {t.work.talentTitle}
         <ArrowRight className="size-3 rtl:rotate-180" aria-hidden="true" />
       </Link>

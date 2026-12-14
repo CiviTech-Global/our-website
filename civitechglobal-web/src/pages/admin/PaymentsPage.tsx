@@ -190,7 +190,7 @@ function IssueBillCard() {
           <p className="text-sm text-text-primary">{p.createdBill}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <Link2 className="size-4 text-text-muted" aria-hidden="true" />
-            <a href={issued.payUrl} className="ltr break-all text-sm text-brand-green-700 underline" target="_blank" rel="noreferrer">
+            <a href={issued.payUrl} className="ltr break-all text-sm text-brand-green-700 dark:text-brand-green-400 underline" target="_blank" rel="noreferrer">
               {issued.payUrl}
             </a>
             <Button variant="outline" size="sm" onClick={copyLink}>

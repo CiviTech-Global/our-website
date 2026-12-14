@@ -94,7 +94,7 @@ export default function JobAlertsPage() {
                 <div className="min-w-0">
                   <p className="flex items-center gap-2 font-medium text-app-text">
                     {alert.active ? (
-                      <BellRing className="size-4 text-brand-green-600" aria-hidden="true" />
+                      <BellRing className="size-4 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
                     ) : (
                       <BellOff className="size-4 text-app-text-4" aria-hidden="true" />
                     )}

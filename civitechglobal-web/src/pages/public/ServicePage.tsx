@@ -53,7 +53,7 @@ export default function ServicePage() {
     return (
       <div className="page-frame page-frame-reading text-center">
         <p className="text-text-secondary">{t.errors.notFoundBody}</p>
-        <Link to="/freelance-services" className="mt-4 inline-block text-brand-green-600 hover:underline">
+        <Link to="/freelance-services" className="mt-4 inline-block text-brand-green-600 dark:text-brand-green-400 hover:underline">
           {t.work.servicesTitle}
         </Link>
       </div>
@@ -136,7 +136,7 @@ function ServiceBody({ service }: { service: ServiceDetail }) {
                         key={row.id}
                         type="button"
                         onClick={() => setImage(index)}
-                        className={cn('shrink-0 overflow-hidden rounded-lg border-2', index === image ? 'border-brand-green-600' : 'border-transparent')}
+                        className={cn('shrink-0 overflow-hidden rounded-lg border-2', index === image ? 'border-brand-green-600 dark:border-brand-green-400' : 'border-transparent')}
                         aria-label={row.originalName}
                       >
                         <img src={apiAssetSrc(serviceImagePath(row.id))} alt="" className="h-14 w-20 object-cover" loading="lazy" />
@@ -195,7 +195,7 @@ function ServiceBody({ service }: { service: ServiceDetail }) {
                       {service.packages.map((row) => (
                         <td key={row.tier} className="border border-border-default p-3 text-center">
                           {row.features.includes(feature) ? (
-                            <Check className="mx-auto size-4 text-brand-green-600" aria-label={t.common.yes} />
+                            <Check className="mx-auto size-4 text-brand-green-600 dark:text-brand-green-400" aria-label={t.common.yes} />
                           ) : (
                             <span className="text-text-tertiary" aria-label={t.common.no}>—</span>
                           )}
@@ -258,7 +258,7 @@ function ServiceBody({ service }: { service: ServiceDetail }) {
               )}
               {seller.bio && <p className="whitespace-pre-line border-t border-border-default pt-3 text-sm text-text-secondary">{seller.bio}</p>}
               {seller.profile?.username && (
-                <Link to={`/profiles/${seller.profile.username}`} className="text-sm text-brand-green-600 hover:underline">
+                <Link to={`/profiles/${seller.profile.username}`} className="text-sm text-brand-green-600 dark:text-brand-green-400 hover:underline">
                   {t.work.viewProfile}
                 </Link>
               )}
@@ -376,7 +376,7 @@ function ServiceBody({ service }: { service: ServiceDetail }) {
                     className={cn(
                       'p-3 text-sm font-medium',
                       row.tier === tier
-                        ? 'border-b-2 border-brand-green-600 text-text-primary'
+                        ? 'border-b-2 border-brand-green-600 dark:border-brand-green-400 text-text-primary'
                         : 'text-text-tertiary hover:text-text-primary',
                     )}
                   >
@@ -406,7 +406,7 @@ function ServiceBody({ service }: { service: ServiceDetail }) {
                   <ul className="flex flex-col gap-1.5 text-sm text-text-secondary">
                     {pkg.features.map((feature) => (
                       <li key={feature} className="flex items-start gap-2">
-                        <Check className="mt-0.5 size-4 shrink-0 text-brand-green-600" aria-hidden="true" />
+                        <Check className="mt-0.5 size-4 shrink-0 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
                         {feature}
                       </li>
                     ))}

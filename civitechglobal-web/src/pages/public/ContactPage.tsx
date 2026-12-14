@@ -154,7 +154,7 @@ export default function ContactPage() {
                 more honest than an inbox nobody empties. */}
             <Card>
               <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold text-text-primary">
-                <Mail className="size-5 text-brand-green-500 dark:text-brand-green-400" aria-hidden="true" />
+                <Mail className="size-5 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
                 {t.contact.infoTitle}
               </h2>
               <p className="text-sm text-text-secondary">{t.contact.infoBody}</p>
@@ -204,9 +204,9 @@ function IssuedCodeCard({ code, onAnother }: { code: string; onAnother: () => vo
   const { showToast } = useToast();
 
   return (
-    <Card className="border-brand-green-500/40">
+    <Card className="border-brand-green-600 dark:border-brand-green-400/40">
       <div className="flex flex-col items-center gap-4 py-6 text-center">
-        <CheckCircle2 className="size-10 text-brand-green-500 dark:text-brand-green-400" aria-hidden="true" />
+        <CheckCircle2 className="size-10 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
         <h2 className="text-lg font-semibold text-text-primary">{t.contact.issuedTitle}</h2>
         <p className="max-w-sm text-sm text-text-secondary">{t.contact.issuedBody}</p>
 
@@ -274,7 +274,7 @@ function TrackTicket() {
   return (
     <Card>
       <h2 className="mb-1 flex items-center gap-2 text-lg font-semibold text-text-primary">
-        <MessageSquare className="size-5 text-brand-green-500 dark:text-brand-green-400" aria-hidden="true" />
+        <MessageSquare className="size-5 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
         {t.contact.trackTitle}
       </h2>
       <p className="mb-3 text-sm text-text-secondary">{t.contact.trackBody}</p>
@@ -327,7 +327,7 @@ function TrackTicket() {
             state.ticket.replies.map((r) => (
               <div
                 key={r.id}
-                className="rounded-lg border border-brand-green-500/40 bg-brand-green-50/40 p-3 dark:bg-brand-green-400/10"
+                className="rounded-lg border border-brand-green-600 dark:border-brand-green-400/40 bg-brand-green-50/40 p-3 dark:bg-brand-green-400/10"
               >
                 <p className="whitespace-pre-line text-sm text-text-primary">{r.body}</p>
                 <p className="mt-2 text-xs text-text-muted">

@@ -284,7 +284,7 @@ export default function PostProjectPage() {
       className={cn(
         'flex flex-col items-start gap-1 rounded-xl border p-3 text-start transition',
         current === value
-          ? 'border-brand-green-600 bg-brand-green-50 ring-1 ring-brand-green-600 dark:bg-brand-green-900/20'
+          ? 'border-brand-green-600 dark:border-brand-green-400 bg-brand-green-50 ring-1 ring-brand-green-600 dark:ring-brand-green-400 dark:bg-brand-green-900/20'
           : 'border-border-default hover:border-border-strong',
       )}
     >
@@ -327,7 +327,7 @@ export default function PostProjectPage() {
               className={cn(
                 'flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm',
                 name === step
-                  ? 'border-brand-green-600 bg-brand-green-50 text-brand-green-800 dark:bg-brand-green-900/30 dark:text-brand-green-300'
+                  ? 'border-brand-green-600 dark:border-brand-green-400 bg-brand-green-50 text-brand-green-800 dark:bg-brand-green-900/30 dark:text-brand-green-300'
                   : position < index
                     ? 'border-border-default text-text-secondary'
                     : 'border-border-default text-text-tertiary',

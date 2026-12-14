@@ -34,7 +34,7 @@ const en: typeof fa = {
   nextGo: 'Go',
   nextProgress: '{done} of {total} account steps done',
 
-  hintVerification: 'Your identity must be confirmed before you post jobs or projects, or bid.',
+  hintVerification: 'Only selling, posting a job and bidding need it — applying and buying never do.',
   hintBilling: 'Your current plan, what you have used, and buying or renewing a plan.',
   hintExpert: 'Your profile in the experts club, for taking consultations.',
   hintRequests: 'Requests you sent us (projects, insurance, consultations) with their tracking codes.',

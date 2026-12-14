@@ -11,7 +11,7 @@ const ICONS: Record<ToastVariant, typeof CheckCircle2> = {
 };
 
 const VARIANT_CLASSES: Record<ToastVariant, string> = {
-  success: 'border-brand-green-500/30 text-brand-green-700 dark:text-brand-green-300',
+  success: 'border-brand-green-600 dark:border-brand-green-400/30 text-brand-green-700 dark:text-brand-green-300',
   error: 'border-brand-red-500/30 text-brand-red-700 dark:text-brand-red-300',
   info: 'border-border-default text-text-primary',
 };

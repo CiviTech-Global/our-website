@@ -151,7 +151,7 @@ export default function FreelanceProjectsPage() {
 
           return (
             <li key={project.id}>
-              <Card className="transition hover:border-brand-green-500/50">
+              <Card className="transition hover:border-brand-green-600 dark:hover:border-brand-green-400">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -180,7 +180,7 @@ export default function FreelanceProjectsPage() {
                       <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm">
                         <Link
                           to={`/profiles/${project.authorProfile.username}`}
-                          className="font-medium text-brand-green-600 hover:underline"
+                          className="font-medium text-brand-green-600 dark:text-brand-green-400 hover:underline"
                         >
                           @{project.authorProfile.username}
                         </Link>

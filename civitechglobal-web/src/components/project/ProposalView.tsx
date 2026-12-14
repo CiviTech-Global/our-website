@@ -107,7 +107,7 @@ export function ProposalView({
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <List
-          icon={<ListChecks className="size-4 text-brand-green-500" />}
+          icon={<ListChecks className="size-4 text-brand-green-600 dark:text-brand-green-400" />}
           title={t.proposal.deliverables}
           items={proposal.deliverables}
           tone="ok"
@@ -136,7 +136,7 @@ export function ProposalView({
           letting a single number imply a precision that does not exist yet. */}
       <Card>
         <h3 className="mb-1 flex items-center gap-2 text-sm font-semibold text-text-primary">
-          <Scale className="size-4 text-brand-green-500" aria-hidden="true" />
+          <Scale className="size-4 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
           {t.proposal.estimate}
         </h3>
         <p className="mb-4 text-xs text-text-muted">{t.proposal.estimateHint}</p>
@@ -228,7 +228,7 @@ export function ProposalView({
 
       {decision || decided ? (
         <Card className="text-center">
-          <CheckCircle2 className="mx-auto mb-2 size-8 text-brand-green-500" aria-hidden="true" />
+          <CheckCircle2 className="mx-auto mb-2 size-8 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
           <p className="text-sm text-text-secondary">
             {(decision ?? proposal.status) === 'ACCEPTED'
               ? t.proposal.thanksAccepted
@@ -323,7 +323,7 @@ function List({
   const marker = tone === 'ok' ? '✓' : tone === 'bad' ? '×' : '•';
   const markerClass =
     tone === 'ok'
-      ? 'text-brand-green-500'
+      ? 'text-brand-green-600 dark:text-brand-green-400'
       : tone === 'bad'
         ? 'text-brand-red-500'
         : 'text-text-muted';

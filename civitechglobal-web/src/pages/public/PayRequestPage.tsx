@@ -59,7 +59,7 @@ export default function PayRequestPage() {
   return (
     <div className="page-frame page-frame-reading">
       <AnimatedSection className="mb-8 text-center">
-        <CreditCard className="mx-auto mb-3 size-10 text-brand-green-500" aria-hidden="true" />
+        <CreditCard className="mx-auto mb-3 size-10 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
         <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">{t.pay.title}</h1>
         <p className="mx-auto mt-3 max-w-md text-text-secondary">{t.pay.subtitle}</p>
       </AnimatedSection>
@@ -116,7 +116,7 @@ export default function PayRequestPage() {
 
             <div className="mt-6 border-t border-border-default pt-4">
               {request.paid ? (
-                <div className="flex items-center gap-2 text-sm text-brand-green-600">
+                <div className="flex items-center gap-2 text-sm text-brand-green-600 dark:text-brand-green-400">
                   <CheckCircle2 className="size-5" aria-hidden="true" />
                   {t.pay.paidBody}
                 </div>

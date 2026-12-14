@@ -49,7 +49,7 @@ export function ServicesBento() {
             >
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -end-4 -top-8 font-display text-[9rem] font-extrabold leading-none text-brand-green-500/[0.07] dark:text-brand-green-300/[0.08]"
+                className="pointer-events-none absolute -end-4 -top-8 font-display text-[9rem] font-extrabold leading-none text-brand-green-600/[0.07] dark:text-brand-green-300/[0.08]"
               >
                 {digits(i + 1)}
               </span>

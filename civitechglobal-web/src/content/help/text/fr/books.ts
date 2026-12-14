@@ -9,7 +9,7 @@ const books: Record<string, HelpArticleText> = {
     steps: [
       ['Trouvez le livre', 'Recherchez ou parcourez les rayons ; filtrez par état, prix, livraison gratuite ou sous le prix éditeur.'],
       ['Choisissez un exemplaire', 'Sur la page du livre, comparez les exemplaires par état, photos, prix et mode de remise.'],
-      ['Envoyez une demande d’achat', 'Choisissez le mode de remise et, si vous le souhaitez, proposez un prix ; vous devez être connecté et vérifié.'],
+      ['Envoyez une demande d’achat', 'Choisissez le mode de remise et, si vous le souhaitez, proposez un prix ; vous devez seulement être connecté, acheter ne demande aucune vérification.'],
       ['Organisez la remise', 'Quand le vendeur accepte, convenez du paiement et de la remise dans l’échange de cette demande.'],
     ],
     points: [
@@ -22,14 +22,14 @@ const books: Record<string, HelpArticleText> = {
     ],
     faqs: [
       ['Est-ce que je paie le site ?', 'Non. Aucun paiement ne passe par le site ; une fois votre demande acceptée, vous organisez paiement et remise directement avec le vendeur.'],
-      ['Pourquoi vérifier mon identité pour acheter ?', 'Pour que le vendeur sache qu’il a affaire à une vraie personne ; la même règle vaut pour les vendeurs.'],
+      ['Faut-il vérifier son identité pour acheter ?', 'Non. La vérification est demandée aux vendeurs ; les acheteurs ont seulement besoin d’un compte.'],
       ['Comment vendre un livre ?', 'Dans Mes livres en vente de votre tableau de bord, mettez votre exemplaire en vente avec photos, état et prix, et envoyez-le pour vérification.'],
       ['Le vendeur a refusé ma demande.', 'Vous pouvez demander un autre exemplaire du même livre à un autre vendeur.'],
     ],
     related: {
       'my-books': 'Vendre des livres et suivre vos achats depuis le tableau de bord.',
       messages: 'Échanger avec l’acheteur ou le vendeur.',
-      verification: 'Requise pour acheter et vendre.',
+      verification: 'Requise seulement pour vendre.',
     },
   },
 };

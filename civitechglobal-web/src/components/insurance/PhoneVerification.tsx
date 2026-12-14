@@ -47,8 +47,8 @@ export function PhoneVerification({ onVerified, verifiedPhone }: PhoneVerificati
 
   if (verifiedPhone) {
     return (
-      <div className="flex items-center gap-3 rounded-xl border border-brand-green-500/40 bg-brand-green-500/5 p-4">
-        <CheckCircle2 className="size-5 shrink-0 text-brand-green-500" aria-hidden="true" />
+      <div className="flex items-center gap-3 rounded-xl border border-brand-green-600 dark:border-brand-green-400/40 bg-brand-green-500/5 p-4">
+        <CheckCircle2 className="size-5 shrink-0 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
         <div>
           <p className="text-sm font-medium text-text-primary">{t.insurance.phoneVerified}</p>
           <p className="ltr text-start text-sm text-text-secondary">{verifiedPhone}</p>
@@ -120,7 +120,7 @@ export function PhoneVerification({ onVerified, verifiedPhone }: PhoneVerificati
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-border-default bg-surface-50 p-4">
       <div className="flex items-start gap-3">
-        <ShieldCheck className="mt-0.5 size-5 shrink-0 text-brand-green-500" aria-hidden="true" />
+        <ShieldCheck className="mt-0.5 size-5 shrink-0 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
         <div>
           <p className="text-sm font-medium text-text-primary">{t.insurance.verifyPhoneTitle}</p>
           <p className="mt-1 text-xs text-text-secondary">{t.insurance.verifyPhoneHint}</p>

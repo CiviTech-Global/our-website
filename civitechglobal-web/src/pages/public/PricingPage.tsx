@@ -83,7 +83,7 @@ export default function PricingPage() {
         </h2>
         <p className="mt-2 max-w-2xl text-text-secondary">{t.pricing.plansSubtitle}</p>
         <p className="mt-3 flex items-start gap-2 text-sm text-text-secondary">
-          <Check className="mt-0.5 size-4 shrink-0 text-brand-green-500 dark:text-brand-green-400" aria-hidden="true" />
+          <Check className="mt-0.5 size-4 shrink-0 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
           {p.alwaysFree}
         </p>
       </AnimatedSection>
@@ -99,8 +99,8 @@ export default function PricingPage() {
             className={cn(
               'rounded-full border px-4 py-1.5 text-sm transition-colors',
               subject === value
-                ? 'border-brand-green-500 bg-brand-green-500/10 text-text-primary'
-                : 'border-border-default text-text-secondary hover:border-brand-green-500/50',
+                ? 'border-brand-green-600 dark:border-brand-green-400 bg-brand-green-500/10 text-text-primary'
+                : 'border-border-default text-text-secondary hover:border-brand-green-600 dark:hover:border-brand-green-400',
             )}
           >
             {p.subjects[value]}

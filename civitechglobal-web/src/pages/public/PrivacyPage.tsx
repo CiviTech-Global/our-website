@@ -50,7 +50,7 @@ export default function PrivacyPage() {
       ))}
 
       <p>
-        <Link to="/contact" className="font-medium text-brand-green-500 hover:underline">
+        <Link to="/contact" className="font-medium text-brand-green-600 dark:text-brand-green-400 hover:underline">
           {t.nav.contact}
         </Link>
       </p>

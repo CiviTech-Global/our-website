@@ -233,7 +233,7 @@ function ProjectCard({ project }: { project: ShowcaseProject }) {
           className="hero-canvas flex aspect-video w-full items-center justify-center border-b border-border-default"
           aria-hidden="true"
         >
-          <Code2 className="size-10 text-brand-green-500/70 dark:text-brand-green-400/70" />
+          <Code2 className="size-10 text-brand-green-600/70 dark:text-brand-green-400/70" />
         </div>
       )}
 

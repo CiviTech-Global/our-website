@@ -110,7 +110,7 @@ function MemberCard({ member }: { member: TeamMember }) {
   const src = photoSrc(member.photoUrl);
 
   return (
-    <Card className="flex h-full flex-col items-center text-center transition hover:border-brand-green-500/50">
+    <Card className="flex h-full flex-col items-center text-center transition hover:border-brand-green-600 dark:hover:border-brand-green-400">
       {src ? (
         <img
           src={src}
@@ -130,7 +130,7 @@ function MemberCard({ member }: { member: TeamMember }) {
       )}
 
       <h3 className="mt-4 font-semibold text-text-primary">{member.name}</h3>
-      <p className="mt-0.5 text-sm text-brand-green-600">{member.title}</p>
+      <p className="mt-0.5 text-sm text-brand-green-600 dark:text-brand-green-400">{member.title}</p>
 
       {member.bio && (
         <p className="mt-3 whitespace-pre-line text-sm leading-6 text-text-secondary">{member.bio}</p>

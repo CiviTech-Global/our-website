@@ -9,7 +9,7 @@ const books: Record<string, HelpArticleText> = {
     steps: [
       ['Encuentre el libro', 'Busque o recorra las estanterías; filtre por estado, precio, envío gratuito o por debajo del precio de portada.'],
       ['Elija un ejemplar', 'En la página del libro, compare los ejemplares por estado, fotos, precio y forma de entrega.'],
-      ['Envíe una solicitud de compra', 'Elija la forma de entrega y, si quiere, proponga un precio; debe tener la sesión iniciada y estar verificado.'],
+      ['Envíe una solicitud de compra', 'Elija la forma de entrega y, si quiere, proponga un precio; solo debe tener la sesión iniciada, comprar no exige verificar la identidad.'],
       ['Acuerde la entrega', 'Cuando el vendedor acepte, acuerden pago y entrega en la conversación de esa solicitud.'],
     ],
     points: [
@@ -22,14 +22,14 @@ const books: Record<string, HelpArticleText> = {
     ],
     faqs: [
       ['¿Pago al sitio?', 'No. No se paga nada a través del sitio; cuando aceptan su solicitud, acuerda el pago y la entrega directamente con el vendedor.'],
-      ['¿Por qué debo verificar mi identidad para comprar?', 'Para que el vendedor sepa que trata con una persona real; la misma norma rige para los vendedores.'],
+      ['¿Debo verificar mi identidad para comprar?', 'No. La verificación se pide a los vendedores; los compradores solo necesitan una cuenta.'],
       ['¿Cómo vendo un libro?', 'En Mis libros en venta de su panel, ponga su ejemplar a la venta con fotos, estado y precio, y envíelo a revisión.'],
       ['El vendedor ha rechazado mi solicitud.', 'Puede pedir otro ejemplar del mismo libro a otro vendedor.'],
     ],
     related: {
       'my-books': 'Vender libros y seguir sus compras desde el panel.',
       messages: 'Hablar con el comprador o el vendedor.',
-      verification: 'Necesaria para comprar y vender.',
+      verification: 'Necesaria solo para vender.',
     },
   },
 };

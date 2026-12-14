@@ -44,7 +44,7 @@ describe('NextStepsPanel', () => {
   it('puts what is waiting first, then setup, each linking to where to act on it', () => {
     const setup: SetupStep[] = [
       { id: 'phone', label: 'Add your phone number', state: 'done', to: '/dashboard/profile' },
-      { id: 'identity', label: 'Verify your identity', state: 'todo', to: '/dashboard/verification' },
+      { id: 'email', label: 'Confirm your email address', state: 'todo' },
     ];
     renderEn(
       <NextStepsPanel
@@ -62,20 +62,11 @@ describe('NextStepsPanel', () => {
     expect(screen.getByRole('link', { name: /Go/ })).toHaveAttribute('href', '/dashboard/messages');
     expect(screen.getByRole('link', { name: /3 new applicants/ })).toHaveAttribute('href', '/dashboard/jobs');
     expect(screen.getByRole('link', { name: /2 offers awaiting/ })).toHaveAttribute('href', '/dashboard/projects');
-    expect(screen.getByRole('link', { name: /Verify your identity/ })).toHaveAttribute('href', '/dashboard/verification');
+    // Setup is asked of the reader once, in place — never as an identity gate
+    // in front of the actions themselves.
+    expect(screen.queryByRole('link', { name: /identity/i })).not.toBeInTheDocument();
     expect(screen.queryByText('Add your phone number')).not.toBeInTheDocument();
     expect(screen.getByText('1 of 2 account steps done')).toBeInTheDocument();
-  });
-
-  it('shows a step under review without asking for it again', () => {
-    renderEn(
-      <NextStepsPanel
-        data={workspace()}
-        setup={[{ id: 'identity', label: 'Verify your identity', state: 'pending', to: '/dashboard/verification' }]}
-      />,
-    );
-    expect(screen.queryByRole('link', { name: /Verify your identity/ })).not.toBeInTheDocument();
-    expect(screen.getByText('Verify your identity')).toBeInTheDocument();
   });
 });
 

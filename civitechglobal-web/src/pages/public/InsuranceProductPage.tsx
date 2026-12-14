@@ -37,7 +37,7 @@ function SubmittedPanel({ result }: { result: SubmitResult }) {
 
   return (
     <Card glass className="text-center">
-      <CheckCircle2 className="mx-auto mb-4 size-12 text-brand-green-500" aria-hidden="true" />
+      <CheckCircle2 className="mx-auto mb-4 size-12 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
       <h2 className="text-xl font-semibold text-text-primary">{t.insurance.submittedTitle}</h2>
       <p className="mx-auto mt-2 max-w-md text-sm text-text-secondary">
         {result.intakeMode === 'CALLBACK'
@@ -177,7 +177,7 @@ export default function InsuranceProductPage() {
         <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-border-default px-3 py-1.5 text-xs text-text-secondary">
           {product.intakeMode === 'SELF_SERVE' ? (
             <>
-              <Zap className="size-3.5 text-brand-green-500" aria-hidden="true" />
+              <Zap className="size-3.5 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
               {t.insurance.selfServeBadge}
             </>
           ) : (
@@ -210,14 +210,14 @@ export default function InsuranceProductPage() {
 
             <Card>
               <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-text-primary">
-                <ShieldCheck className="size-4 text-brand-green-500" aria-hidden="true" />
+                <ShieldCheck className="size-4 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
                 {t.insurance.coverages}
               </h2>
               <ul className="flex flex-col gap-2">
                 {product.coverages.map((coverage) => (
                   <li key={coverage} className="flex items-start gap-2 text-sm text-text-secondary">
                     <CheckCircle2
-                      className="mt-0.5 size-4 shrink-0 text-brand-green-500"
+                      className="mt-0.5 size-4 shrink-0 text-brand-green-600 dark:text-brand-green-400"
                       aria-hidden="true"
                     />
                     {coverage}
@@ -269,7 +269,7 @@ export default function InsuranceProductPage() {
             {product.claimSteps.length > 0 && (
               <Card>
                 <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-text-primary">
-                  <ListChecks className="size-4 text-brand-green-500" aria-hidden="true" />
+                  <ListChecks className="size-4 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
                   {t.insurance.claimSteps}
                 </h2>
                 <ol className="flex flex-col gap-3">
@@ -291,7 +291,7 @@ export default function InsuranceProductPage() {
             {product.requiredDocuments.length > 0 && (
               <Card>
                 <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-text-primary">
-                  <FileText className="size-4 text-brand-green-500" aria-hidden="true" />
+                  <FileText className="size-4 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
                   {t.insurance.requiredDocuments}
                 </h2>
                 <ul className="flex flex-col gap-2">
@@ -327,7 +327,7 @@ export default function InsuranceProductPage() {
             {product.faq.length > 0 && (
               <Card>
                 <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-text-primary">
-                  <HelpCircle className="size-4 text-brand-green-500" aria-hidden="true" />
+                  <HelpCircle className="size-4 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
                   {t.insurance.faq}
                 </h2>
                 <div className="flex flex-col divide-y divide-border-default">

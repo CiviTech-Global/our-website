@@ -56,23 +56,23 @@ export default function BillingReturnPage() {
           {confirm.isPending && <Spinner label={p.returnChecking} />}
           {status === 'SUCCEEDED' && (
             <p className="flex items-center gap-2 text-body text-app-text">
-              <CheckCircle2 className="size-5 text-brand-green-600" aria-hidden="true" />
+              <CheckCircle2 className="size-5 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
               {fill(p.returnSuccess, { code: result!.code })}
             </p>
           )}
           {(status === 'FAILED' || (!reference && !confirm.isPending)) && (
             <p className="flex items-center gap-2 text-body text-app-text">
-              <XCircle className="size-5 text-red-600" aria-hidden="true" />
+              <XCircle className="size-5 text-status-error" aria-hidden="true" />
               {p.returnFailed}
             </p>
           )}
           {(status === 'PENDING' || status === 'CREATED') && (
             <p className="flex items-center gap-2 text-body text-app-text">
-              <Clock className="size-5 text-amber-600" aria-hidden="true" />
+              <Clock className="size-5 text-status-warning" aria-hidden="true" />
               {p.returnPending}
             </p>
           )}
-          {error && <p className="text-body text-red-600">{error}</p>}
+          {error && <p className="text-body text-status-error">{error}</p>}
 
           <div className="flex flex-wrap gap-2">
             {(status === 'PENDING' || status === 'CREATED' || error) && reference && (

@@ -34,7 +34,7 @@ const de: typeof fa = {
   nextGo: 'Los',
   nextProgress: '{done} von {total} Kontoschritten erledigt',
 
-  hintVerification: 'Ihre Identität muss bestätigt sein, bevor Sie Stellen oder Projekte veröffentlichen oder bieten.',
+  hintVerification: 'Nur Verkaufen, Stellenausschreiben und Bieten brauchen es — Bewerben und Kaufen nie.',
   hintBilling: 'Ihr aktueller Plan, Ihre Nutzung und Kauf oder Verlängerung eines Plans.',
   hintExpert: 'Ihr Profil im Expertenclub, um Beratungen anzunehmen.',
   hintRequests: 'Anfragen an uns (Projekte, Versicherung, Beratung) mit ihren Trackingcodes.',

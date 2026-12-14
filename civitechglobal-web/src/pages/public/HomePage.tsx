@@ -9,7 +9,7 @@ import { AnimatedSection } from '@/components/ui/AnimatedSection';
 import { SpotlightCard } from '@/components/ui/SpotlightCard';
 import { BandCta } from '@/components/marketing/BandCta';
 import { cn } from '@/lib/utils';
-import { HomeHero } from '@/components/home/HomeHero';
+import { WorldHero } from '@/components/world/WorldHero';
 import { HomeSectionRail } from '@/components/home/HomeSectionRail';
 import { TrustBar } from '@/components/home/TrustBar';
 import { IndustryMarquee } from '@/components/home/IndustryMarquee';
@@ -75,7 +75,7 @@ export default function HomePage() {
   return (
     <>
       <HomeSectionRail />
-      <HomeHero />
+      <WorldHero />
       <div className="page-frame">
         <TrustBar />
         <IndustryMarquee />
@@ -173,13 +173,15 @@ function Packages() {
 function Ecosystem() {
   const { t, locale } = useLocale();
   const ArrowIcon = locale === 'fa' ? ArrowLeft : ArrowRight;
-  // Each vertical gets its own garden accent for the pointer light: the
-  // market firouzeh, insurance lajvard, jobs saffron, freelance anar.
+  // Each vertical gets its own brand accent for the pointer light: the
+  // market in deep Biscay, insurance in Luminous Blue, jobs in saffron,
+  // freelance in anar. The deep steps are used because an icon has to clear
+  // 3:1 against the glass tile in both themes.
   const tiles = [
-    { icon: Store, title: t.nav.localMarket, to: '/marketplace', accent: 'var(--color-brand-green-400)' },
+    { icon: Store, title: t.nav.localMarket, to: '/marketplace', accent: 'var(--color-brand-green-600)' },
     { icon: ShieldCheck, title: t.nav.insurance, to: '/insurance', accent: 'var(--color-brand-lapis-400)' },
-    { icon: Briefcase, title: t.nav.jobs, to: '/jobs', accent: 'var(--color-brand-amber-400)' },
-    { icon: FolderKanban, title: t.nav.freelance, to: '/projects', accent: 'var(--color-brand-red-300)' },
+    { icon: Briefcase, title: t.nav.jobs, to: '/jobs', accent: 'var(--color-brand-amber-700)' },
+    { icon: FolderKanban, title: t.nav.freelance, to: '/projects', accent: 'var(--color-brand-red-600)' },
   ];
   return (
     <section className="py-16 lg:py-24">

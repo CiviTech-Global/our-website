@@ -73,7 +73,7 @@ export class ErrorBoundary extends Component<Props, State> {
           <button
             type="button"
             onClick={this.reset}
-            className="rounded-lg bg-brand-green-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-green-600"
+            className="rounded-lg bg-brand-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-green-700"
           >
             تلاش دوباره
           </button>
@@ -81,7 +81,7 @@ export class ErrorBoundary extends Component<Props, State> {
               thing that failed. */}
           <a
             href="/"
-            className="rounded-lg border border-border-default px-4 py-2 text-sm text-text-secondary hover:border-brand-green-500/40"
+            className="rounded-lg border border-border-default px-4 py-2 text-sm text-text-secondary hover:border-brand-green-600 dark:border-brand-green-400/40"
           >
             صفحهٔ اصلی
           </a>

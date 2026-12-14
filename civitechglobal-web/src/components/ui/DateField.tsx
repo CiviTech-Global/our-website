@@ -331,7 +331,7 @@ export function DateField({
                   className={cn(
                     'flex size-9 items-center justify-center rounded-lg text-sm',
                     cell.iso === value
-                      ? 'bg-brand-green-500 font-medium text-white'
+                      ? 'bg-brand-green-500 font-medium text-black'
                       : 'text-text-primary hover:bg-surface-200',
                     cell.iso === todayIso && cell.iso !== value && 'ring-1 ring-brand-green-500/50',
                     !withinBounds(cell.iso, min, max) && 'cursor-not-allowed opacity-30 hover:bg-transparent'
@@ -351,7 +351,7 @@ export function DateField({
                 onChange(todayIso);
                 close();
               }}
-              className="rounded-lg px-2 py-1 text-xs text-brand-green-600 hover:bg-surface-200 disabled:opacity-40"
+              className="rounded-lg px-2 py-1 text-xs text-brand-green-700 dark:text-brand-green-300 hover:bg-surface-200 disabled:opacity-40"
             >
               {t.common.date.today}
             </button>

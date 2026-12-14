@@ -61,7 +61,7 @@ export function HelpArticleView({
       {text.steps && text.steps.length > 0 && (
         <section>
           <Heading className={sectionTitle}>
-            <ListChecks className="size-5 text-brand-green-500" aria-hidden="true" />
+            <ListChecks className="size-5 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
             {t.help.stepsTitle}
           </Heading>
           <ol className="flex flex-col gap-3">
@@ -122,7 +122,7 @@ export function HelpArticleView({
       {text.faqs.length > 0 && (
         <section>
           <Heading className={sectionTitle}>
-            <HelpCircle className="size-5 text-brand-green-500" aria-hidden="true" />
+            <HelpCircle className="size-5 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
             {text.faqTitle ?? t.help.faqTitle}
           </Heading>
           <div className="flex flex-col divide-y divide-border-default rounded-xl border border-border-default px-4">
@@ -141,7 +141,7 @@ export function HelpArticleView({
       {related.length > 0 && (
         <section>
           <Heading className={sectionTitle}>
-            <BookOpen className="size-5 text-brand-green-500" aria-hidden="true" />
+            <BookOpen className="size-5 text-brand-green-600 dark:text-brand-green-400" aria-hidden="true" />
             {t.help.relatedTitle}
           </Heading>
           <ul className="flex flex-col gap-2">

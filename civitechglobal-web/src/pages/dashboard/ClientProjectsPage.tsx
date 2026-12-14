@@ -133,7 +133,7 @@ export default function ClientProjectsPage() {
             className={cn(
               'rounded-full border px-3 py-1 text-sm',
               tab === value
-                ? 'border-brand-green-600 bg-brand-green-50 text-brand-green-800 dark:bg-brand-green-900/30 dark:text-brand-green-300'
+                ? 'border-brand-green-600 dark:border-brand-green-400 bg-brand-green-50 text-brand-green-800 dark:bg-brand-green-900/30 dark:text-brand-green-300'
                 : 'border-border-default text-text-secondary',
             )}
           >

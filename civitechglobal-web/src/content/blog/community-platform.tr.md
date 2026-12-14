@@ -41,13 +41,13 @@ Henüz çevrim içi ödeme yok ve bunu açıkça söylemeyi tercih ediyoruz: paz
 
 ## 4. Serbest projeler
 
-[Proje panosunda](/projects) işverenler işi tanımlar, serbest çalışanlar teklif verir. Aynı kural geçerli: projeler incelenir, iki taraf da doğrulanır.
+[Proje panosunda](/projects) işverenler işi tanımlar, serbest çalışanlar teklif verir. Projeler yayımlanmadan önce incelenir ve teklif vermek kimlik doğrulaması ister — proje yayınlamak istemez.
 
 Serbest çalışıyorsanız, [serbest çalışan geliri rehberini](/blog/freelance-income-guide) de yazdık.
 
 ## Ortak çizgi
 
-Dördünün ortak iki yanı var: **yayımdan önce inceleme** ve **katılımdan önce doğrulama**.
+Dördünün ortak iki yanı var: **yayımdan önce inceleme** ve **satılan, iş ilanı verilen veya teklif verilen herkes için kimlik doğrulaması**.
 
 Bu işi yavaşlatır ve bize bir maliyeti vardır. Ama alternatifini — her şeyin yayımlandığı bir platformu — hepimiz gördük ve nereye vardığını biliyoruz.
 
@@ -68,9 +68,9 @@ Hayır. Kitap, iş ilanı veya proje eklemek ücretsizdir.
 
 Çünkü önce inceleniyor. Diğer ilanları okumaya değer kılan da tam olarak budur.
 
-### İlan vermek için neden kimlik doğrulaması gerekiyor?
+### Kimlik doğrulaması ne zaman gerekir?
 
-Sizinle muhatap olan kişinin kiminle iş yaptığını bilmesi için. Kural herkes için aynıdır.
+Yalnızca satışta: dükkân açmak, kitap veya ürün satmak, iş ilanı vermek veya teklif vermek. Başvurmak, proje yayınlamak ve satın almak hiçbir şey istemez — bu kontrol alıcıları korur ve alıcılar asla doğrulanmaz.
 
 ### Danışmanlık talebi nasıl işler?
 

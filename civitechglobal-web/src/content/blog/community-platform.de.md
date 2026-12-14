@@ -41,13 +41,13 @@ Für Suchende heißt das: keine Anzeige, die ihre Zeit verschwendet. Für Arbeit
 
 ## 4. Freelance-Projekte
 
-Auf der [Projektbörse](/projects) beschreiben Auftraggeber Arbeit und Freelancer geben Angebote ab. Dieselbe Regel gilt: Projekte werden geprüft, beide Seiten sind verifiziert.
+Auf der [Projektbörse](/projects) beschreiben Auftraggeber Arbeit und Freelancer geben Angebote ab. Projekte werden geprüft, bevor sie erscheinen, und ein Angebot zu senden braucht eine Identitätsprüfung — ein Projekt auszuschreiben nicht.
 
 Wenn Sie freiberuflich arbeiten, haben wir auch einen [Leitfaden zum Freelance-Einkommen](/blog/freelance-income-guide).
 
 ## Der gemeinsame Faden
 
-Alle vier teilen zwei Dinge: **Prüfung vor Veröffentlichung** und **Verifizierung vor Teilnahme**.
+Alle vier teilen zwei Dinge: **Prüfung vor Veröffentlichung** und eine **Identitätsprüfung für jeden, der verkauft, eine Stelle ausschreibt oder ein Angebot abgibt**.
 
 Das verlangsamt und kostet uns etwas. Aber die Alternative — eine Plattform, auf der alles erscheint — kennen wir alle, und wir wissen, wohin sie führt.
 
@@ -68,9 +68,9 @@ Nein. Ein Buch, eine Stelle oder ein Projekt einzustellen ist kostenlos.
 
 Weil sie zuerst geprüft wird. Genau das macht die übrigen Anzeigen lesenswert.
 
-### Warum muss ich meine Identität bestätigen?
+### Wann muss ich meine Identität bestätigen?
 
-Damit die andere Seite weiß, mit wem sie es zu tun hat. Die Regel gilt für alle gleich.
+Nur wenn Sie verkaufen: einen Laden eröffnen, ein Buch oder Produkt einstellen, eine Stelle ausschreiben oder ein Angebot abgeben. Sich bewerben, ein Projekt auszuschreiben und Kaufen verlangen nichts — die Prüfung schützt Käufer, und Käufer werden nie geprüft.
 
 ### Wie läuft eine Beratungsanfrage?
 

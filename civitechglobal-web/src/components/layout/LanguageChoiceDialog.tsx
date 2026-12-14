@@ -127,8 +127,8 @@ export function LanguageChoiceDialog() {
               className={cn(
                 'flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border px-3 py-2.5 text-base font-semibold transition-colors',
                 current
-                  ? 'border-brand-green-500 bg-brand-green-500/10 text-text-primary'
-                  : 'border-border-default text-text-secondary hover:border-brand-green-500/40 hover:text-text-primary'
+                  ? 'border-brand-green-600 dark:border-brand-green-400 bg-brand-green-500/10 text-text-primary'
+                  : 'border-border-default text-text-secondary hover:border-brand-green-600 dark:border-brand-green-400/40 hover:text-text-primary'
               )}
             >
               <span className="inline-flex items-center gap-1.5">

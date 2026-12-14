@@ -75,7 +75,7 @@ export function SocialRail({ showHelp = false }: { showHelp?: boolean }) {
         title={t.socialRail.expand}
         className={cn(
           placement,
-          'flex size-10 items-center justify-center rounded-full border border-border-default bg-surface-50 text-text-secondary shadow-soft transition-colors hover:text-brand-green-600'
+          'flex size-10 items-center justify-center rounded-full border border-border-default bg-surface-50 text-text-secondary shadow-soft transition-colors hover:text-brand-green-600 dark:hover:text-brand-green-400'
         )}
       >
         <Share2 className="size-4" aria-hidden="true" />
@@ -90,7 +90,7 @@ export function SocialRail({ showHelp = false }: { showHelp?: boolean }) {
         {showHelp && (
           <HelpButton
             iconOnly
-            className="size-10 justify-center rounded-full px-0 py-0 hover:bg-surface-100 hover:text-brand-green-600"
+            className="size-10 justify-center rounded-full px-0 py-0 hover:bg-surface-100 hover:text-brand-green-600 dark:hover:text-brand-green-400"
           />
         )}
         {data.links.map((link) => {
@@ -102,7 +102,7 @@ export function SocialRail({ showHelp = false }: { showHelp?: boolean }) {
               aria-label={link.label}
               title={link.label}
               {...(isExternal(link.url) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              className="flex size-10 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-100 hover:text-brand-green-600"
+              className="flex size-10 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-100 hover:text-brand-green-600 dark:hover:text-brand-green-400"
             >
               <Icon className="size-4" aria-hidden="true" />
             </a>
@@ -113,7 +113,7 @@ export function SocialRail({ showHelp = false }: { showHelp?: boolean }) {
           onClick={() => setCollapsed(true)}
           aria-label={t.socialRail.collapse}
           title={t.socialRail.collapse}
-          className="flex size-10 items-center justify-center rounded-full text-text-muted transition-colors hover:text-brand-green-600"
+          className="flex size-10 items-center justify-center rounded-full text-text-muted transition-colors hover:text-brand-green-600 dark:hover:text-brand-green-400"
         >
           {/* Toward the edge the rail is tucked against, whichever side RTL puts it on. */}
           <ChevronRight className="size-4 rtl:-scale-x-100" aria-hidden="true" />
