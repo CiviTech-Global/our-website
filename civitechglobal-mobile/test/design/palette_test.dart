@@ -16,16 +16,16 @@ double contrast(Color a, Color b) {
   return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05);
 }
 
-/// Every palette, in both themes, keeps the contrast the plan promised.
+/// The palette, in both themes, keeps the contrast the plan promised.
 ///
 /// A palette is easy to make prettier and quietly less readable; this is the
 /// test that notices. The thresholds are WCAG 2.2 AA: 4.5:1 for text, 3:1
 /// for the edges of controls and for the primary against the ground.
 void main() {
-  for (final palette in GardenPalette.values) {
+  for (final theme in AppTheme.values) {
     for (final brightness in Brightness.values) {
-      final c = BaghColors.resolve(palette, brightness);
-      group('${palette.name} ${brightness.name}', () {
+      final c = BaghColors.resolve(brightness, theme);
+      group('${theme.name} ${brightness.name}', () {
         test('text reads on the ground and on surfaces', () {
           expect(contrast(c.ink, c.ground), greaterThanOrEqualTo(4.5));
           expect(contrast(c.ink, c.surface), greaterThanOrEqualTo(4.5));
@@ -44,23 +44,6 @@ void main() {
           expect(contrast(c.onError, c.error), greaterThanOrEqualTo(4.5));
         });
 
-        if (c.glass) {
-          test('text reads on glass over every colour of the aurora', () {
-            // A pane is translucent, so what text sits on depends on what
-            // drifts behind it. The worst case is the pane over the aurora's
-            // brightest (or, at night, darkest) field.
-            expect(c.aurora, isNotEmpty);
-            for (final behind in [c.ground, ...c.aurora]) {
-              final pane = Color.alphaBlend(c.pane, behind);
-              expect(contrast(c.ink, pane), greaterThanOrEqualTo(4.5));
-              expect(contrast(c.ink2, pane), greaterThanOrEqualTo(4.5));
-              expect(contrast(c.edge, pane), greaterThanOrEqualTo(3));
-              expect(contrast(c.ink, behind), greaterThanOrEqualTo(4.5));
-              expect(contrast(c.primary, behind), greaterThanOrEqualTo(3));
-            }
-          });
-        }
-
         test('every garden tint carries its ink', () {
           expect(c.tints, hasLength(5));
           for (final tint in c.tints) {
@@ -71,8 +54,8 @@ void main() {
         // Colours used for text beyond the inks: the primary for every link
         // and text key, quiet text on the fill blocks (notes, summaries), and
         // a tint's ink straight on a surface (a discount, a free-delivery
-        // line). Glass panes are checked above.
-        if (!c.glass) {
+        // line).
+        {
           test('the other colours text is set in read as text', () {
             expect(contrast(c.primary, c.surface), greaterThanOrEqualTo(4.5));
             expect(contrast(c.primary, c.ground), greaterThanOrEqualTo(4.5));
@@ -87,9 +70,34 @@ void main() {
     }
   }
 
-  test('an unknown saved palette falls back to the default, B', () {
-    expect(GardenPalette.parse('nonsense'), GardenPalette.pistachio);
-    expect(GardenPalette.parse(null), GardenPalette.pistachio);
-    expect(GardenPalette.parse('lapis'), GardenPalette.lapis);
+  for (final brightness in Brightness.values) {
+    final c = BaghColors.resolve(brightness);
+    test(
+      '${brightness.name}: the night card, the figures strip and links read',
+      () {
+        // The navy card's own text, and the white pill on it.
+        expect(contrast(c.onNight, c.night), greaterThanOrEqualTo(4.5));
+        expect(contrast(c.onNight2, c.night), greaterThanOrEqualTo(4.5));
+        // The figures on the pale-blue strip.
+        expect(contrast(c.primarySoft.ink, c.ice), greaterThanOrEqualTo(4.5));
+        // "View all" and other accent text.
+        expect(contrast(c.accent, c.ground), greaterThanOrEqualTo(4.5));
+        expect(contrast(c.accent, c.surface), greaterThanOrEqualTo(4.5));
+        expect(contrast(c.onAccent, c.accent), greaterThanOrEqualTo(4.5));
+      },
+    );
+  }
+
+  test('an unknown saved theme falls back to Luminous', () {
+    expect(AppTheme.parse('nonsense'), AppTheme.luminous);
+    expect(AppTheme.parse(null), AppTheme.luminous);
+    expect(AppTheme.parse('graphite'), AppTheme.graphite);
+  });
+
+  test('Luminous is the web palette, light by day', () {
+    expect(BaghColors.resolve(Brightness.light), BaghColors.light);
+    expect(BaghColors.resolve(Brightness.dark), BaghColors.dark);
+    expect(BaghColors.light.isDark, isFalse);
+    expect(BaghColors.dark.isDark, isTrue);
   });
 }

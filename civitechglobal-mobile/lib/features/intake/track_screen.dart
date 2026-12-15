@@ -6,6 +6,7 @@ import '../../core/format.dart';
 import '../../design/haptics.dart';
 import '../../design/palette.dart';
 import '../../design/tokens.dart';
+import '../../design/widgets/aura.dart';
 import '../../design/widgets/bagh_key.dart';
 import '../../design/widgets/content_page.dart';
 import '../../design/widgets/soft_surface.dart';
@@ -138,6 +139,14 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
             _ => _SimpleResult(
               r,
               statusLabel: _leadStatus(s, '${r['status']}'),
+              stages: [
+                s.admin.newLeads,
+                s.admin.contacted,
+                s.admin.inProgress,
+                s.admin.completed,
+              ],
+              stage: _leadStages.indexOf('${r['status']}'),
+              stopped: '${r['status']}' == 'CANCELLED',
               product: ref.watch(l10nProvider).language == 'fa'
                   ? r['productTitle'] as String?
                   : (r['productTitleEn'] ?? r['productTitle']) as String?,
@@ -166,6 +175,9 @@ int requestStatusTone(String status) => switch (status) {
   'CANCELLED' || 'DECLINED' || 'WITHDRAWN' || 'EXPIRED' || 'NO_ANSWER' => 3,
   _ => 2,
 };
+
+/// An insurance request's way, in order; a cancelled one stops where it was.
+const _leadStages = ['NEW', 'CONTACTED', 'IN_PROGRESS', 'COMPLETED'];
 
 String _leadStatus(Strings s, String status) => switch (status) {
   'NEW' => s.admin.newLeads,
@@ -230,31 +242,58 @@ Widget _facts(BuildContext context, List<(String, String)> rows) {
 }
 
 class _SimpleResult extends ConsumerWidget {
-  const _SimpleResult(this.r, {required this.statusLabel, this.product});
+  const _SimpleResult(
+    this.r, {
+    required this.statusLabel,
+    this.product,
+    this.stages,
+    this.stage = -1,
+    this.stopped = false,
+  });
 
   final Map<String, Object?> r;
   final String statusLabel;
   final String? product;
 
+  /// The way this kind of request goes, when it has one to show.
+  final List<String>? stages;
+  final int stage;
+  final bool stopped;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(stringsProvider);
     final language = ref.watch(l10nProvider).language;
+    final text = Theme.of(context).textTheme;
     return SoftSurface(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
+        spacing: 14,
         children: [
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: StatusPill(
-              statusLabel,
-              tone: requestStatusTone('${r['status']}'),
-            ),
+          // The code large, as on a shipping label, and where it stands.
+          // Side by side when there is room, the pill below the code when
+          // the phone is narrow or the text large.
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            alignment: WrapAlignment.spaceBetween,
+            children: [
+              Text(
+                '${r['trackingCode']}',
+                textDirection: TextDirection.ltr,
+                style: BaghType.weight(text.titleLarge!, 750),
+              ),
+              StatusPill(
+                statusLabel,
+                tone: requestStatusTone('${r['status']}'),
+              ),
+            ],
           ),
+          if (stages case final stages?)
+            StageTracker(stages: stages, current: stage, stopped: stopped),
           _facts(context, [
             (s.insurance.product, product ?? ''),
-            (s.insurance.trackingCode, '${r['trackingCode']}'),
             (s.insurance.submittedAt, _date(r['submittedAt'], language)),
             (s.insurance.lastUpdated, _date(r['updatedAt'], language)),
             if (r['callbackScheduledAt'] != null)

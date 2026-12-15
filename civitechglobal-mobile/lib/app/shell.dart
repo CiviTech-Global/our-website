@@ -6,14 +6,17 @@ import '../design/haptics.dart';
 import '../design/motion.dart';
 import '../design/palette.dart';
 import '../design/tokens.dart';
-import '../design/widgets/glass_pane.dart';
 import '../design/widgets/pressable.dart';
 import '../features/inbox/inbox_data.dart';
 import '../features/start/start_sheet.dart';
 import '../l10n/l10n.dart';
 
-/// The app's frame: four places and a "start" key between them, on a soft
-/// pill that floats above the content.
+/// The app's frame: four places on a capsule that floats above the content,
+/// and the "start" key beside it, apart from the places it is not one of.
+///
+/// Every place keeps its name: hiding navigation labels roughly halves how
+/// easily people find things, and a tab is navigation. The selected place
+/// wears a soft pill behind its icon that slides from tab to tab.
 ///
 /// Each tab keeps its own history (go_router's StatefulShellRoute), so
 /// leaving Explore halfway down a list and coming back finds it as it was.
@@ -68,7 +71,9 @@ class AppShell extends ConsumerWidget {
         ),
         child: SafeArea(
           minimum: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-          child: _SoftNavBar(
+          child: _NavBar(
+            selected: shell.currentIndex,
+            instant: reduceMotion(context, ref),
             items: [
               for (var i = 0; i < 4; i++)
                 _NavItem(
@@ -91,103 +96,115 @@ class AppShell extends ConsumerWidget {
   }
 }
 
-/// The floating bar: a pill with four places and the raised start key.
-///
-/// The pill is a background layer inside a box taller than itself, and the
-/// items sit on top of it, unclipped. That matters twice over. The glass
-/// pane has to clip its blur to the pill, which used to cut the raised key in
-/// half; and in every style the key's raised top lay outside the bar's
-/// bounds, where Flutter delivers no touches, so its upper part never
-/// responded. Here the key is wholly inside the box: drawn whole, tappable to
-/// its edge.
+/// The floating bar: the capsule of places, and the start key beside it.
 ///
 /// Labels stop growing at 1.3× text size: the bar is a fixed-height control
 /// that must not push the page, and its icons carry the meaning too. Pages
 /// themselves follow the full system text size.
-class _SoftNavBar extends StatelessWidget {
-  const _SoftNavBar({required this.items, required this.start});
+class _NavBar extends StatelessWidget {
+  const _NavBar({
+    required this.items,
+    required this.start,
+    required this.selected,
+    required this.instant,
+  });
 
   final List<Widget> items;
   final Widget start;
+  final int selected;
+
+  /// Reduced motion: the indicator moves without sliding.
+  final bool instant;
 
   static const barHeight = 68.0;
 
-  /// How far the start key rises above the pill.
-  static const raise = 10.0;
+  /// The start key: a little smaller on the narrowest phones, where every
+  /// point goes to the places' names.
+  static double keySize(BuildContext context) =>
+      MediaQuery.sizeOf(context).width < 360 ? 52 : barHeight;
+
+  /// The pill behind the selected icon.
+  static const pillWidth = 56.0;
+  static const pillHeight = 32.0;
+  static const pillTop = 9.0;
 
   @override
   Widget build(BuildContext context) {
     final c = BaghColors.of(context);
     final highContrast = MediaQuery.highContrastOf(context);
-    final glass = c.glass && !highContrast;
-
-    final pill = glass
-        ? DecoratedBox(
-            // The shadows sit outside the pane, which clips its own blur.
-            decoration: ShapeDecoration(
-              shape: const StadiumBorder(),
-              shadows: BaghDepth.lift(c, 2),
-            ),
-            child: const GlassPane(
-              opacity: 1.2,
-              shape: StadiumBorder(),
-              child: SizedBox.expand(),
-            ),
-          )
-        : DecoratedBox(
-            decoration: ShapeDecoration(
-              color: c.surface,
-              shape: StadiumBorder(
-                side: highContrast
-                    ? BorderSide(color: c.edge, width: 1.5)
-                    : BorderSide.none,
-              ),
-              shadows: highContrast ? const [] : BaghDepth.float(c),
-            ),
-          );
-
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final decoration = ShapeDecoration(
+      color: c.surface,
+      shape: StadiumBorder(
+        side: BorderSide(
+          color: highContrast ? c.edge : c.hair,
+          width: highContrast ? 1.5 : 1,
+        ),
+      ),
+      shadows: highContrast ? const [] : BaghDepth.float(c),
+    );
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.3,
       // Wide screens (tablets, landscape) keep the bar a comfortable reach
-      // instead of stretching five targets across the whole width.
+      // instead of stretching the places across the whole width.
       child: Center(
         heightFactor: 1,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
           child: SizedBox(
-            height: barHeight + raise,
-            child: Stack(
-              clipBehavior: Clip.none,
+            height: barHeight,
+            child: Row(
+              spacing: MediaQuery.sizeOf(context).width < 360 ? 8 : 10,
               children: [
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  height: barHeight,
-                  child: pill,
-                ),
-                Positioned(
-                  left: 6,
-                  right: 6,
-                  bottom: 0,
-                  height: barHeight,
-                  child: Row(
-                    children: [
-                      Expanded(child: items[0]),
-                      Expanded(child: items[1]),
-                      // The start key's column, kept clear for it.
-                      const Expanded(child: SizedBox()),
-                      Expanded(child: items[2]),
-                      Expanded(child: items[3]),
-                    ],
+                Expanded(
+                  child: DecoratedBox(
+                    decoration: decoration,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: MediaQuery.sizeOf(context).width < 360
+                            ? 4
+                            : 6,
+                      ),
+                      child: LayoutBuilder(
+                        builder: (context, box) {
+                          final slot = box.maxWidth / items.length;
+                          final offset =
+                              slot * selected + (slot - pillWidth) / 2;
+                          return Stack(
+                            children: [
+                              AnimatedPositioned(
+                                duration: instant
+                                    ? Duration.zero
+                                    : BaghDurations.moderate,
+                                curve: Curves.easeOutCubic,
+                                top: pillTop,
+                                width: pillWidth,
+                                height: pillHeight,
+                                // Measured from the reading side, so the
+                                // pill follows the tabs in Persian too.
+                                left: rtl ? null : offset,
+                                right: rtl ? offset : null,
+                                child: DecoratedBox(
+                                  decoration: ShapeDecoration(
+                                    color: c.primarySoft.fill,
+                                    shape: const StadiumBorder(),
+                                  ),
+                                ),
+                              ),
+                              Row(
+                                children: [
+                                  for (final item in items)
+                                    Expanded(child: item),
+                                ],
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
                   ),
                 ),
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: Center(child: start),
-                ),
+                start,
               ],
             ),
           ),
@@ -197,6 +214,7 @@ class _SoftNavBar extends StatelessWidget {
   }
 }
 
+/// One place: its icon over its name, the whole slot tappable.
 class _NavItem extends StatelessWidget {
   const _NavItem({
     required this.icon,
@@ -220,46 +238,50 @@ class _NavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = BaghColors.of(context);
     final text = Theme.of(context).textTheme.labelSmall!;
-    final color = selected ? c.primary : c.ink2;
+    final color = selected ? c.primarySoft.ink : c.ink2;
     return Semantics(
       selected: selected,
+      button: true,
       child: Pressable(
         onPressed: onTap,
         semanticLabel: badge > 0 ? '$label ($badge)' : label,
         focusRadius: 20,
         builder: (context, _) => Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 2,
           children: [
-            AnimatedContainer(
-              duration: BaghDurations.moderate,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
-              decoration: ShapeDecoration(
-                color: selected ? c.primarySoft.fill : Colors.transparent,
-                shape: const StadiumBorder(),
-              ),
-              child: Badge(
-                isLabelVisible: badge > 0,
-                backgroundColor: c.accent,
-                smallSize: 9,
-                child: Icon(
-                  selected ? selectedIcon : icon,
-                  color: selected ? c.primarySoft.ink : color,
-                  size: 22,
+            SizedBox(
+              height: _NavBar.pillHeight,
+              child: Center(
+                child: Badge(
+                  isLabelVisible: badge > 0,
+                  backgroundColor: c.accent,
+                  smallSize: 9,
+                  child: Icon(
+                    selected ? selectedIcon : icon,
+                    color: color,
+                    size: 22,
+                  ),
                 ),
               ),
             ),
-            // Scaled down a little rather than cut off when a language's word
-            // is long for a narrow phone (test/layout_audit_test.dart checks
-            // every language stays readable at 320 px).
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                label,
-                maxLines: 1,
-                style: (selected ? BaghType.weight(text, 750) : text).copyWith(
-                  color: color,
-                  fontSize: 12,
+            const SizedBox(height: 2),
+            // Scaled down a little rather than cut off when a language's
+            // word is long for a narrow phone (test/layout_audit_test.dart
+            // checks every language stays readable at 320 px). Hidden from
+            // screen readers: the key already says its name, once.
+            ExcludeSemantics(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 1),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: BaghType.weight(
+                      text,
+                      selected ? 750 : 550,
+                    ).copyWith(color: selected ? c.ink : c.ink2, fontSize: 12),
+                  ),
                 ),
               ),
             ),
@@ -270,8 +292,9 @@ class _NavItem extends StatelessWidget {
   }
 }
 
-/// The centre key: raised above the bar, on its tile lip, and the one place
-/// the expressive spring is allowed in the frame.
+/// The start key: a navy circle beside the capsule, for starting something
+/// (a project, a job post, a listing). An action, not a place, so it stands
+/// apart from the places.
 class _StartKey extends StatelessWidget {
   const _StartKey({required this.label, required this.onTap});
 
@@ -281,48 +304,28 @@ class _StartKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = BaghColors.of(context);
-    final glass = c.glass && !MediaQuery.highContrastOf(context);
-    return Pressable(
-      onPressed: onTap,
-      semanticLabel: label,
-      builder: (context, depth) {
-        final pressed = depth.clamp(0.0, 1.0);
-        final travel = 3 * pressed;
-        return Padding(
-          // Sinks into the room left for its lip as it is pressed.
-          padding: EdgeInsets.only(top: travel, bottom: 3 - travel),
-          child: Container(
-            width: 56,
-            height: 56,
-            decoration: ShapeDecoration(
-              color: glass ? null : c.primary,
-              gradient: glass
-                  ? LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Color.lerp(c.primary, const Color(0xFFFFFFFF), 0.18)!,
-                        c.primary,
-                      ],
-                    )
-                  : null,
-              shape: CircleBorder(
-                side: glass ? BorderSide(color: c.rim) : BorderSide.none,
-              ),
-              shadows: glass
-                  ? BaghDepth.lift(c, 1.6 * (1 - pressed))
-                  : [
-                      if (travel < 3)
-                        BaghDepth.lip(
-                          Color.lerp(c.primary, const Color(0xFF000000), 0.35)!,
-                        ).copyWith(offset: Offset(0, 3 - travel)),
-                      ...BaghDepth.float(c),
-                    ],
+    final highContrast = MediaQuery.highContrastOf(context);
+    return Tooltip(
+      message: label,
+      child: Pressable(
+        onPressed: onTap,
+        semanticLabel: label,
+        focusRadius: _NavBar.barHeight / 2,
+        builder: (context, depth) => Container(
+          width: _NavBar.keySize(context),
+          height: _NavBar.keySize(context),
+          decoration: ShapeDecoration(
+            color: Color.lerp(c.primary, c.ink, 0.12 * depth.clamp(0, 1)),
+            shape: CircleBorder(
+              side: highContrast
+                  ? BorderSide(color: c.onPrimary, width: 1.5)
+                  : BorderSide.none,
             ),
-            child: Icon(Icons.add_rounded, color: c.onPrimary, size: 30),
+            shadows: highContrast ? const [] : BaghDepth.float(c),
           ),
-        );
-      },
+          child: Icon(Icons.add_rounded, color: c.onPrimary, size: 30),
+        ),
+      ),
     );
   }
 }

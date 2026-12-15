@@ -34,7 +34,7 @@ void main() {
 
     expect(en.common.save, 'Save');
     expect(fa.mobile.tabHome, 'خانه');
-    expect(en.mobile.paletteB, 'Pistachio & Pomegranate');
+    expect(en.mobile.themeCopper, 'Copper');
     // A section keyed by server values is a lookup, not a getter.
     expect(en.project.types['WEB_APP'], isNotNull);
     expect(en.project.types['NO_SUCH_TYPE'], isNull);

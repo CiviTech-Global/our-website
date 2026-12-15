@@ -68,9 +68,7 @@ void main() {
     expect(find.text('Choose your language'), findsNothing);
     expect(find.text('Explore'), findsWidgets);
     expect(
-      find.bySemanticsLabel(
-        'We design and build custom software for your business',
-      ),
+      find.text('We design and build custom software for your business'),
       findsOneWidget,
     );
   });
@@ -91,7 +89,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, language: 'en');
-    await tester.tap(find.text('Explore').last);
+    await tester.tap(find.bySemanticsLabel('Explore').last);
     await settle(tester);
     expect(find.text('Local Market'), findsNothing);
   });
@@ -102,37 +100,30 @@ void main() {
       language: 'en',
       caps: const Capabilities(features: {'tradeMaster': true}),
     );
-    await tester.tap(find.text('Explore').last);
+    await tester.tap(find.bySemanticsLabel('Explore').last);
     await settle(tester);
     expect(find.text('Local Market'), findsOneWidget);
   });
 
-  testWidgets('B is the default palette, and choosing another applies it', (
+  testWidgets('the app opens light, and Settings switches it to dark', (
     tester,
   ) async {
     await pumpApp(tester, language: 'en');
     BaghColors colors() =>
         BaghColors.of(tester.element(find.byType(Scaffold).first));
-    expect(
-      colors().primary,
-      BaghColors.resolve(GardenPalette.pistachio, Brightness.light).primary,
-    );
+    expect(colors().primary, BaghColors.light.primary);
 
-    await tester.tap(find.text('Me').last);
+    await tester.tap(find.bySemanticsLabel('Me'));
     await settle(tester);
     // Below the account rows on a short screen.
     await tester.ensureVisible(find.text('Settings'));
     await settle(tester);
     await tester.tap(find.text('Settings'));
     await settle(tester);
-    await tester.scrollUntilVisible(find.text('Lapis & Apricot'), 120);
-    await tester.tap(find.text('Lapis & Apricot'));
+    await tester.tap(find.text('Dark'));
     await settle(tester);
 
-    expect(
-      colors().primary,
-      BaghColors.resolve(GardenPalette.lapis, Brightness.light).primary,
-    );
+    expect(colors().primary, BaghColors.dark.primary);
   });
 
   group('website addresses', () {
@@ -219,7 +210,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, language: 'en');
-    await tester.tap(find.text('Me').last);
+    await tester.tap(find.bySemanticsLabel('Me'));
     await settle(tester);
     await tester.tap(find.text('Login').first);
     await settle(tester);

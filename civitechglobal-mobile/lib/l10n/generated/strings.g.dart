@@ -177,6 +177,24 @@ class StringsDashNav extends L10nNode {
   String get work => string("work");
   String get market => string("market");
   String get account => string("account");
+  String get buyHire => string("buyHire");
+  String get findWork => string("findWork");
+  String get sell => string("sell");
+  String get agreedWork => string("agreedWork");
+  String get findProjects => string("findProjects");
+  String get findProjectsHint => string("findProjectsHint");
+  String get selling => string("selling");
+  String get sellingHint => string("sellingHint");
+  String get consulting => string("consulting");
+  String get consultingHint => string("consultingHint");
+  String get sellerTitle => string("sellerTitle");
+  String get sellerVerified => string("sellerVerified");
+  String get sellerPending => string("sellerPending");
+  String get sellerNeeded => string("sellerNeeded");
+  String get sellerRejected => string("sellerRejected");
+  String get sellerStaff => string("sellerStaff");
+  String get sellerCta => string("sellerCta");
+  String get sellerCtaView => string("sellerCtaView");
   String get hiring => string("hiring");
   String get hiringHint => string("hiringHint");
   String get jobSearch => string("jobSearch");
@@ -1188,10 +1206,12 @@ class StringsMobile extends L10nNode {
   String get settingsTitle => string("settingsTitle");
   String get appearance => string("appearance");
   String get palette => string("palette");
-  String get paletteB => string("paletteB");
-  String get paletteA => string("paletteA");
-  String get paletteC => string("paletteC");
-  String get paletteDefault => string("paletteDefault");
+  String get themeLuminous => string("themeLuminous");
+  String get themeLuminousHint => string("themeLuminousHint");
+  String get themeCopper => string("themeCopper");
+  String get themeCopperHint => string("themeCopperHint");
+  String get themeGraphite => string("themeGraphite");
+  String get themeGraphiteHint => string("themeGraphiteHint");
   String get themeMode => string("themeMode");
   String get themeSystem => string("themeSystem");
   String get themeLight => string("themeLight");
@@ -1213,7 +1233,6 @@ class StringsMobile extends L10nNode {
   String get showPassword => string("showPassword");
   String get hidePassword => string("hidePassword");
   String get welcomeName => string("welcomeName");
-  String get paletteGlass => string("paletteGlass");
   String get deadlineBeforeStart => string("deadlineBeforeStart");
   String get optional => string("optional");
   String get yes => string("yes");
@@ -1783,6 +1802,7 @@ class StringsApp extends L10nNode {
 
   String get adminPanel => string("adminPanel");
   String get userPanel => string("userPanel");
+  String get switchPanel => string("switchPanel");
   String get modules => string("modules");
   String get home => string("home");
   String get inbox => string("inbox");
@@ -3084,6 +3104,26 @@ class StringsMarket extends L10nMap {
   String get documentKind => string("documentKind");
   String get requiredDocumentsIndividual => string("requiredDocumentsIndividual");
   String get requiredDocumentsCompany => string("requiredDocumentsCompany");
+  String get vgTitle => string("vgTitle");
+  String get vgLead => string("vgLead");
+  String get vgCitizenCard => string("vgCitizenCard");
+  String get vgCitizenWaiting => string("vgCitizenWaiting");
+  String get vgCitizenLost => string("vgCitizenLost");
+  String get vgResident => string("vgResident");
+  String get vgAbroad => string("vgAbroad");
+  String get vgRecommended => string("vgRecommended");
+  String get vgAlsoAccepted => string("vgAlsoAccepted");
+  String get vgUseInstead => string("vgUseInstead");
+  String get vgWhyCitizenCard => string("vgWhyCitizenCard");
+  String get vgWhyCitizenWaiting => string("vgWhyCitizenWaiting");
+  String get vgWhyCitizenLost => string("vgWhyCitizenLost");
+  String get vgWhyResident => string("vgWhyResident");
+  String get vgWhyAbroad => string("vgWhyAbroad");
+  String get vgCompanyExtra => string("vgCompanyExtra");
+  String get vgTakePhoto => string("vgTakePhoto");
+  String get foreignCode => string("foreignCode");
+  String get passportNo => string("passportNo");
+  String get phoneIntl => string("phoneIntl");
   String get addDocument => string("addDocument");
   String get removeDocument => string("removeDocument");
   String get submitVerification => string("submitVerification");
@@ -3873,6 +3913,7 @@ class StringsHome extends L10nNode {
   String get heroCtaPrimary => string("heroCtaPrimary");
   String get heroCtaSecondary => string("heroCtaSecondary");
   String get heroSceneLabel => string("heroSceneLabel");
+  StringsHomeWorld get world => StringsHomeWorld(node("world"));
   String get trustEyebrow => string("trustEyebrow");
   String get trustProjects => string("trustProjects");
   String get trustCustomers => string("trustCustomers");
@@ -3965,6 +4006,109 @@ class StringsHome extends L10nNode {
   String get outroSubtitle => string("outroSubtitle");
   String get outroCtaPrimary => string("outroCtaPrimary");
   String get outroCtaSecondary => string("outroCtaSecondary");
+}
+
+class StringsHomeWorld extends L10nNode {
+  const StringsHomeWorld(super.raw);
+
+  String get sceneLabel => string("sceneLabel");
+  String get pinsLabel => string("pinsLabel");
+  String get hint => string("hint");
+  String get explore => string("explore");
+  StringsHomeWorldPlaces get places => StringsHomeWorldPlaces(node("places"));
+}
+
+class StringsHomeWorldPlaces extends L10nNode {
+  const StringsHomeWorldPlaces(super.raw);
+
+  StringsHomeWorldPlacesMarket get market => StringsHomeWorldPlacesMarket(node("market"));
+  StringsHomeWorldPlacesJoin get join => StringsHomeWorldPlacesJoin(node("join"));
+  StringsHomeWorldPlacesStartProject get startProject => StringsHomeWorldPlacesStartProject(node("startProject"));
+  StringsHomeWorldPlacesPortfolio get portfolio => StringsHomeWorldPlacesPortfolio(node("portfolio"));
+  StringsHomeWorldPlacesJobs get jobs => StringsHomeWorldPlacesJobs(node("jobs"));
+  StringsHomeWorldPlacesInsurance get insurance => StringsHomeWorldPlacesInsurance(node("insurance"));
+  StringsHomeWorldPlacesFreelance get freelance => StringsHomeWorldPlacesFreelance(node("freelance"));
+  StringsHomeWorldPlacesConsult get consult => StringsHomeWorldPlacesConsult(node("consult"));
+  StringsHomeWorldPlacesBooks get books => StringsHomeWorldPlacesBooks(node("books"));
+  StringsHomeWorldPlacesExperts get experts => StringsHomeWorldPlacesExperts(node("experts"));
+  StringsHomeWorldPlacesApp get app => StringsHomeWorldPlacesApp(node("app"));
+}
+
+class StringsHomeWorldPlacesApp extends L10nNode {
+  const StringsHomeWorldPlacesApp(super.raw);
+
+  String get title => string("title");
+  String get body => string("body");
+}
+
+class StringsHomeWorldPlacesExperts extends L10nNode {
+  const StringsHomeWorldPlacesExperts(super.raw);
+
+  String get title => string("title");
+  String get body => string("body");
+}
+
+class StringsHomeWorldPlacesBooks extends L10nNode {
+  const StringsHomeWorldPlacesBooks(super.raw);
+
+  String get title => string("title");
+  String get body => string("body");
+}
+
+class StringsHomeWorldPlacesConsult extends L10nNode {
+  const StringsHomeWorldPlacesConsult(super.raw);
+
+  String get title => string("title");
+  String get body => string("body");
+}
+
+class StringsHomeWorldPlacesFreelance extends L10nNode {
+  const StringsHomeWorldPlacesFreelance(super.raw);
+
+  String get title => string("title");
+  String get body => string("body");
+}
+
+class StringsHomeWorldPlacesInsurance extends L10nNode {
+  const StringsHomeWorldPlacesInsurance(super.raw);
+
+  String get title => string("title");
+  String get body => string("body");
+}
+
+class StringsHomeWorldPlacesJobs extends L10nNode {
+  const StringsHomeWorldPlacesJobs(super.raw);
+
+  String get title => string("title");
+  String get body => string("body");
+}
+
+class StringsHomeWorldPlacesPortfolio extends L10nNode {
+  const StringsHomeWorldPlacesPortfolio(super.raw);
+
+  String get title => string("title");
+  String get body => string("body");
+}
+
+class StringsHomeWorldPlacesStartProject extends L10nNode {
+  const StringsHomeWorldPlacesStartProject(super.raw);
+
+  String get title => string("title");
+  String get body => string("body");
+}
+
+class StringsHomeWorldPlacesJoin extends L10nNode {
+  const StringsHomeWorldPlacesJoin(super.raw);
+
+  String get title => string("title");
+  String get body => string("body");
+}
+
+class StringsHomeWorldPlacesMarket extends L10nNode {
+  const StringsHomeWorldPlacesMarket(super.raw);
+
+  String get title => string("title");
+  String get body => string("body");
 }
 
 class StringsTheme extends L10nNode {

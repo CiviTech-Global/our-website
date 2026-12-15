@@ -6,7 +6,6 @@ import 'package:civitech_global_flutter/core/api/api_client.dart';
 import 'package:civitech_global_flutter/core/auth/auth_user.dart';
 import 'package:civitech_global_flutter/core/auth/session.dart';
 import 'package:civitech_global_flutter/core/settings.dart';
-import 'package:civitech_global_flutter/design/palette.dart';
 import 'package:civitech_global_flutter/design/theme.dart';
 import 'package:civitech_global_flutter/design/widgets/attachments_field.dart';
 import 'package:civitech_global_flutter/features/profile/profile_data.dart';
@@ -69,10 +68,7 @@ Future<void> _pump(
         sessionProvider.overrideWith(_SignedIn.new),
         if (picker != null) documentPickerProvider.overrideWithValue(picker),
       ],
-      child: MaterialApp(
-        theme: buildTheme(GardenPalette.pistachio, Brightness.light),
-        home: screen,
-      ),
+      child: MaterialApp(theme: buildTheme(Brightness.light), home: screen),
     ),
   );
   await tester.pumpAndSettle();

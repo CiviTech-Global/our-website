@@ -1,32 +1,24 @@
 import 'package:flutter/material.dart';
 
-/// The garden palettes. B opens the app; A, C and Glass are chosen in
-/// settings.
-///
-/// Every value was calculated from OKLCH and checked against WCAG 2.2 AA in
-/// both themes: text 4.5:1 or better, control edges and the primary against
-/// the ground 3:1 or better, each tint's ink 8.6:1 or better on its tint. The
-/// figures are in the plan of record. Change a value here only together with
-/// a fresh contrast check.
-enum GardenPalette {
-  /// B: Pistachio & Pomegranate, the default.
-  pistachio,
+/// The app's three themes, chosen in Settings. They differ in colour only:
+/// every theme lays the screens out identically, so a layout checked once
+/// holds for all three.
+enum AppTheme {
+  /// Navy and ice blue: the web's own colours, and the default.
+  luminous,
 
-  /// A: Firouzeh & Saffron, the web's own colours.
-  firouzeh,
+  /// Navy as the brand, copper (from the gradient logo) as the one colour
+  /// for actions; warm graphite after dark.
+  copper,
 
-  /// C: Lapis & Apricot, the calmest.
-  lapis,
+  /// Warm graphite and copper, dark first.
+  graphite;
 
-  /// Abgineh (glass): frosted surfaces over a slowly drifting aurora, with
-  /// layered elevation. A style as well as a palette; see [BaghColors.glass].
-  abgineh;
-
-  static GardenPalette parse(String? name) =>
-      values.firstWhere((p) => p.name == name, orElse: () => pistachio);
+  static AppTheme parse(String? name) =>
+      values.firstWhere((t) => t.name == name, orElse: () => luminous);
 }
 
-/// A pastel garden tint and the ink that reads on it.
+/// A pastel tint and the ink that reads on it.
 @immutable
 class GardenTint {
   const GardenTint(this.fill, this.ink);
@@ -38,12 +30,19 @@ class GardenTint {
       GardenTint(Color.lerp(a.fill, b.fill, t)!, Color.lerp(a.ink, b.ink, t)!);
 }
 
-/// Bagh Ravan's colour roles, as a theme extension.
+/// The app's colour roles, as a theme extension.
+///
+/// Three themes (see [AppTheme]), each with a day and a night palette. The
+/// default, Luminous, is the web's own: navy by day, Night after dark.
 ///
 /// Components ask for a role (`colors.surface`, `colors.tints[2]`), never a
-/// literal colour, so switching palette or theme changes tokens and nothing
-/// else. Tints are in a fixed order: [0] the primary's tint, [1] the accent's,
-/// then three more; modules take theirs by index (see `moduleTint`).
+/// literal colour. Tints are in a fixed order: [0] the primary's (ice blue),
+/// [1] the accent's (teal), then saffron, rose and green; modules take theirs
+/// by index (see `moduleTint`).
+///
+/// Every value is checked against WCAG 2.2 AA in `palette_test.dart`: text
+/// 4.5:1 or better, control edges and the primary against the ground 3:1 or
+/// better. Change a value only together with that test.
 @immutable
 class BaghColors extends ThemeExtension<BaghColors> {
   const BaghColors({
@@ -58,47 +57,50 @@ class BaghColors extends ThemeExtension<BaghColors> {
     required this.onAccent,
     required this.error,
     required this.onError,
+    required this.night,
+    required this.onNight,
+    required this.onNight2,
+    required this.ice,
     required this.tints,
     required this.isDark,
-    this.glass = false,
-    this.aurora = const [],
-    this.glassFill,
   });
 
   /// The ground every screen stands on.
   final Color ground;
 
-  /// Cards, sheets and the navigation bar: one step lighter than the ground.
+  /// Cards, sheets and the navigation bar.
   final Color surface;
   final Color ink;
   final Color ink2;
 
   /// The edge of anything operable: 3:1 or better against ground and surface.
   final Color edge;
+
+  /// Navy by day: the solid keys, the selected tab.
   final Color primary;
   final Color onPrimary;
+
+  /// Luminous blue: links and the one thing on a screen that should be seen.
   final Color accent;
   final Color onAccent;
   final Color error;
   final Color onError;
+
+  /// The night panel: the header that a sheet rises over, the hero card of
+  /// the next thing waiting, the sticky action bar. Navy in both themes.
+  final Color night;
+  final Color onNight;
+
+  /// Quieter text on [night].
+  final Color onNight2;
+
+  /// The pale blue of a figures strip.
+  final Color ice;
   final List<GardenTint> tints;
   final bool isDark;
 
-  /// The glass style: surfaces are translucent over an aurora instead of
-  /// opaque plaster over a flat ground. [surface] is then the glass as it
-  /// looks over the plain ground, the colour the contrast checks use.
-  final bool glass;
-
-  /// The aurora's colour fields, drawn behind every page in the glass style.
-  final List<Color> aurora;
-
-  /// The translucent fill of a glass surface; the opaque surface otherwise.
-  final Color? glassFill;
-
-  Color get pane => glassFill ?? surface;
-
-  /// The light catching the top edge of a pane: brighter by day.
-  Color get rim => isDark ? const Color(0x24FFFFFF) : const Color(0x99FFFFFF);
+  /// The light catching the top edge of a raised surface.
+  Color get rim => isDark ? const Color(0x1FFFFFFF) : const Color(0x99FFFFFF);
 
   /// A fill between ground and surface, for wells and pressed states.
   Color get fill => Color.lerp(ground, edge, isDark ? 0.10 : 0.07)!;
@@ -109,18 +111,179 @@ class BaghColors extends ThemeExtension<BaghColors> {
   GardenTint get primarySoft => tints[0];
   GardenTint get accentSoft => tints[1];
 
-  /// The shadow colour: warm-tinted by day, plain black at night.
-  Color get shadow => isDark
-      ? const Color(0xFF000000)
-      : glass
-      ? const Color(0xFF1B2250)
-      : const Color(0xFF3C2814);
+  /// The shadow colour: navy-tinted by day, plain black at night.
+  Color get shadow =>
+      isDark ? const Color(0xFF000000) : const Color(0xFF14234B);
 
   static BaghColors of(BuildContext context) =>
       Theme.of(context).extension<BaghColors>()!;
 
-  static BaghColors resolve(GardenPalette palette, Brightness brightness) =>
-      brightness == Brightness.dark ? _dark[palette]! : _light[palette]!;
+  static BaghColors resolve(
+    Brightness brightness, [
+    AppTheme theme = AppTheme.luminous,
+  ]) => switch ((theme, brightness)) {
+    (AppTheme.luminous, Brightness.light) => light,
+    (AppTheme.luminous, Brightness.dark) => dark,
+    (AppTheme.copper, Brightness.light) => copperLight,
+    (AppTheme.copper, Brightness.dark) => copperDark,
+    (AppTheme.graphite, Brightness.light) => graphiteLight,
+    (AppTheme.graphite, Brightness.dark) => graphiteDark,
+  };
+
+  /// The day palette, the web's Luminous.
+  static const light = BaghColors(
+    ground: Color(0xFFF3F6FB),
+    surface: Color(0xFFFFFFFF),
+    ink: Color(0xFF0E1526),
+    ink2: Color(0xFF4B5568),
+    edge: Color(0xFF6E7A92),
+    primary: Color(0xFF101E3E),
+    onPrimary: Color(0xFFFFFFFF),
+    accent: Color(0xFF2447C9),
+    onAccent: Color(0xFFFFFFFF),
+    error: Color(0xFFC2272D),
+    onError: Color(0xFFFFFFFF),
+    night: Color(0xFF101E3E),
+    onNight: Color(0xFFFFFFFF),
+    onNight2: Color(0xFFC6D3E4),
+    ice: Color(0xFFDDE7F8),
+    isDark: false,
+    tints: [
+      GardenTint(Color(0xFFDCE6FB), Color(0xFF13275E)), // ice blue
+      GardenTint(Color(0xFFCDEFEA), Color(0xFF023F38)), // teal
+      GardenTint(Color(0xFFFCE7C4), Color(0xFF5A3604)), // saffron
+      GardenTint(Color(0xFFFBE0E6), Color(0xFF6E1F33)), // rose
+      GardenTint(Color(0xFFD7F0DA), Color(0xFF17431F)), // green
+    ],
+  );
+
+  /// The night palette, the web's Night: a deep blue-black ground rather
+  /// than pure black, surfaces that lighten as they rise.
+  static const dark = BaghColors(
+    ground: Color(0xFF0B0F19),
+    surface: Color(0xFF121826),
+    ink: Color(0xFFEDF1F7),
+    ink2: Color(0xFFB6BFD0),
+    edge: Color(0xFF6B7893),
+    primary: Color(0xFF8BA6FF),
+    onPrimary: Color(0xFF0B0F19),
+    accent: Color(0xFFA6BBFF),
+    onAccent: Color(0xFF0B0F19),
+    error: Color(0xFFFD736D),
+    onError: Color(0xFF0B0F19),
+    night: Color(0xFF182033),
+    onNight: Color(0xFFEDF1F7),
+    onNight2: Color(0xFFB6BFD0),
+    ice: Color(0xFF1B2546),
+    isDark: true,
+    tints: [
+      GardenTint(Color(0xFF1B2546), Color(0xFFD8E1FF)),
+      GardenTint(Color(0xFF0F3330), Color(0xFFBFEDE6)),
+      GardenTint(Color(0xFF3A2A0E), Color(0xFFF9DFB4)),
+      GardenTint(Color(0xFF3A1A24), Color(0xFFF6D3DD)),
+      GardenTint(Color(0xFF16321C), Color(0xFFCBEBCF)),
+    ],
+  );
+
+  static const _copperTints = [
+    GardenTint(Color(0xFFFCE3D0), Color(0xFF6B2E07)), // copper
+    GardenTint(Color(0xFFCDEFEA), Color(0xFF023F38)), // teal
+    GardenTint(Color(0xFFDCE6FB), Color(0xFF13275E)), // ice blue
+    GardenTint(Color(0xFFFBE0E6), Color(0xFF6E1F33)), // rose
+    GardenTint(Color(0xFFD7F0DA), Color(0xFF17431F)), // green
+  ];
+
+  static const _graphiteTints = [
+    GardenTint(Color(0xFF3A2414), Color(0xFFF9D3B5)),
+    GardenTint(Color(0xFF0F3330), Color(0xFFBFEDE6)),
+    GardenTint(Color(0xFF1B2546), Color(0xFFD8E1FF)),
+    GardenTint(Color(0xFF3A1A24), Color(0xFFF6D3DD)),
+    GardenTint(Color(0xFF16321C), Color(0xFFCBEBCF)),
+  ];
+
+  /// Copper by day: navy cards, copper for every action.
+  static const copperLight = BaghColors(
+    ground: Color(0xFFF4F5F7),
+    surface: Color(0xFFFFFFFF),
+    ink: Color(0xFF12141A),
+    ink2: Color(0xFF4D5260),
+    edge: Color(0xFF737885),
+    primary: Color(0xFFB4500F),
+    onPrimary: Color(0xFFFFFFFF),
+    accent: Color(0xFFB4500F),
+    onAccent: Color(0xFFFFFFFF),
+    error: Color(0xFFC2272D),
+    onError: Color(0xFFFFFFFF),
+    night: Color(0xFF101E3E),
+    onNight: Color(0xFFFFFFFF),
+    onNight2: Color(0xFFC6D3E4),
+    ice: Color(0xFFFBE9DC),
+    isDark: false,
+    tints: _copperTints,
+  );
+
+  /// Copper after dark: warm graphite, copper glowing on it.
+  static const copperDark = BaghColors(
+    ground: Color(0xFF141416),
+    surface: Color(0xFF1E1E21),
+    ink: Color(0xFFF2F2F3),
+    ink2: Color(0xFFB9B9BF),
+    edge: Color(0xFF76767E),
+    primary: Color(0xFFF08A3C),
+    onPrimary: Color(0xFF1A0E05),
+    accent: Color(0xFFF5A066),
+    onAccent: Color(0xFF1A0E05),
+    error: Color(0xFFFD736D),
+    onError: Color(0xFF1A0E05),
+    night: Color(0xFF26262A),
+    onNight: Color(0xFFF2F2F3),
+    onNight2: Color(0xFFB9B9BF),
+    ice: Color(0xFF2B2622),
+    isDark: true,
+    tints: _graphiteTints,
+  );
+
+  /// Graphite by day: warm paper, graphite cards, copper actions.
+  static const graphiteLight = BaghColors(
+    ground: Color(0xFFF3F1EE),
+    surface: Color(0xFFFFFFFF),
+    ink: Color(0xFF1A1A1C),
+    ink2: Color(0xFF55555B),
+    edge: Color(0xFF77777D),
+    primary: Color(0xFFB4500F),
+    onPrimary: Color(0xFFFFFFFF),
+    accent: Color(0xFFB4500F),
+    onAccent: Color(0xFFFFFFFF),
+    error: Color(0xFFC2272D),
+    onError: Color(0xFFFFFFFF),
+    night: Color(0xFF1E1E21),
+    onNight: Color(0xFFF2F2F3),
+    onNight2: Color(0xFFB9B9BF),
+    ice: Color(0xFFECE8E3),
+    isDark: false,
+    tints: _copperTints,
+  );
+
+  /// Graphite after dark: the samples' own look.
+  static const graphiteDark = BaghColors(
+    ground: Color(0xFF141416),
+    surface: Color(0xFF1E1E21),
+    ink: Color(0xFFF2F2F3),
+    ink2: Color(0xFFB9B9BF),
+    edge: Color(0xFF76767E),
+    primary: Color(0xFFF08A3C),
+    onPrimary: Color(0xFF1A0E05),
+    accent: Color(0xFFF5A066),
+    onAccent: Color(0xFF1A0E05),
+    error: Color(0xFFFD736D),
+    onError: Color(0xFF1A0E05),
+    night: Color(0xFF232326),
+    onNight: Color(0xFFF2F2F3),
+    onNight2: Color(0xFFB9B9BF),
+    ice: Color(0xFF26262A),
+    isDark: true,
+    tints: _graphiteTints,
+  );
 
   @override
   BaghColors copyWith({Color? ground, Color? surface}) => BaghColors(
@@ -135,14 +298,14 @@ class BaghColors extends ThemeExtension<BaghColors> {
     onAccent: onAccent,
     error: error,
     onError: onError,
+    night: night,
+    onNight: onNight,
+    onNight2: onNight2,
+    ice: ice,
     tints: tints,
     isDark: isDark,
-    glass: glass,
-    aurora: aurora,
-    glassFill: glassFill,
   );
 
-  /// Interpolated, so switching palette in settings is a cross-fade, not a cut.
   @override
   BaghColors lerp(BaghColors? other, double t) {
     if (other == null) return this;
@@ -159,196 +322,15 @@ class BaghColors extends ThemeExtension<BaghColors> {
       onAccent: c(onAccent, other.onAccent),
       error: c(error, other.error),
       onError: c(onError, other.onError),
+      night: c(night, other.night),
+      onNight: c(onNight, other.onNight),
+      onNight2: c(onNight2, other.onNight2),
+      ice: c(ice, other.ice),
       tints: [
         for (var i = 0; i < tints.length; i++)
           GardenTint.lerp(tints[i], other.tints[i], t),
       ],
       isDark: t < 0.5 ? isDark : other.isDark,
-      glass: t < 0.5 ? glass : other.glass,
-      aurora: t < 0.5 ? aurora : other.aurora,
-      glassFill: Color.lerp(pane, other.pane, t),
     );
   }
 }
-
-const _white = Color(0xFFFFFFFF);
-
-final Map<GardenPalette, BaghColors> _light = {
-  GardenPalette.abgineh: const BaghColors(
-    ground: Color(0xFFEFF4FC),
-    surface: Color(0xFFFAFBFE),
-    glass: true,
-    glassFill: Color(0xA8FFFFFF),
-    aurora: [Color(0xFFC8D6FF), Color(0xFFB4EFEA), Color(0xFFF7DAF3)],
-    ink: Color(0xFF0E1321),
-    ink2: Color(0xFF494F61),
-    edge: Color(0xFF737A8D),
-    primary: Color(0xFF3F4FBB),
-    onPrimary: _white,
-    accent: Color(0xFF029393),
-    onAccent: Color(0xFF001617),
-    error: Color(0xFFC2272D),
-    onError: _white,
-    isDark: false,
-    tints: [
-      GardenTint(Color(0xFFDBE4FF), Color(0xFF20287B)), // lajvard
-      GardenTint(Color(0xFFC6F2F1), Color(0xFF004141)), // firouzeh
-      GardenTint(Color(0xFFFAE0F7), Color(0xFF692256)), // golab
-      GardenTint(Color(0xFFFFE7C8), Color(0xFF5F3808)), // saffron
-      GardenTint(Color(0xFFD9F2D3), Color(0xFF1B451E)), // pistachio
-    ],
-  ),
-  GardenPalette.pistachio: const BaghColors(
-    ground: Color(0xFFF1F7F0),
-    surface: Color(0xFFFCFEFC),
-    ink: Color(0xFF111812),
-    ink2: Color(0xFF4D554E),
-    edge: Color(0xFF7A837C),
-    primary: Color(0xFF21763C),
-    onPrimary: _white,
-    accent: Color(0xFFC72C4C),
-    onAccent: _white,
-    error: Color(0xFFB71A18),
-    onError: _white,
-    isDark: false,
-    tints: [
-      GardenTint(Color(0xFFCDF1C5), Color(0xFF0D371A)), // pistachio
-      GardenTint(Color(0xFFFFE1E4), Color(0xFF78182B)), // anar
-      GardenTint(Color(0xFFD0EFFF), Color(0xFF014263)), // sky
-      GardenTint(Color(0xFFFFE5D8), Color(0xFF6C2D0A)), // apricot
-      GardenTint(Color(0xFFF6EDB7), Color(0xFF463D00)), // quince
-    ],
-  ),
-  GardenPalette.firouzeh: const BaghColors(
-    ground: Color(0xFFF7F3EC),
-    surface: Color(0xFFFFFDFB),
-    ink: Color(0xFF191510),
-    ink2: Color(0xFF56524B),
-    edge: Color(0xFF857F78),
-    primary: Color(0xFF057B6E),
-    onPrimary: _white,
-    accent: Color(0xFFF5AE39),
-    onAccent: Color(0xFF351900),
-    error: Color(0xFFC92F33),
-    onError: _white,
-    isDark: false,
-    tints: [
-      GardenTint(Color(0xFFC1F0E7), Color(0xFF013630)), // firouzeh
-      GardenTint(Color(0xFFFFE8C2), Color(0xFF593301)), // saffron
-      GardenTint(Color(0xFFDFEAFE), Color(0xFF183680)), // lajvard
-      GardenTint(Color(0xFFFFE1E4), Color(0xFF751E2D)), // golab
-      GardenTint(Color(0xFFDCF2C8), Color(0xFF2A4618)), // pistachio
-    ],
-  ),
-  GardenPalette.lapis: const BaghColors(
-    ground: Color(0xFFF1F6FA),
-    surface: Color(0xFFFCFDFF),
-    ink: Color(0xFF11161F),
-    ink2: Color(0xFF4D535E),
-    edge: Color(0xFF7A808D),
-    primary: Color(0xFF325CBD),
-    onPrimary: _white,
-    accent: Color(0xFFF7A062),
-    onAccent: Color(0xFF381706),
-    error: Color(0xFFC2272D),
-    onError: _white,
-    isDark: false,
-    tints: [
-      GardenTint(Color(0xFFDAE7FE), Color(0xFF112C6F)), // lajvard
-      GardenTint(Color(0xFFFFE6D3), Color(0xFF67310D)), // apricot
-      GardenTint(Color(0xFFCDF3EB), Color(0xFF02423A)), // firouzeh
-      GardenTint(Color(0xFFFFE0ED), Color(0xFF701F46)), // golab
-      GardenTint(Color(0xFFDCF2C8), Color(0xFF2A4618)), // pistachio
-    ],
-  ),
-};
-
-final Map<GardenPalette, BaghColors> _dark = {
-  GardenPalette.abgineh: const BaghColors(
-    ground: Color(0xFF040613),
-    surface: Color(0xFF161724),
-    glass: true,
-    glassFill: Color(0x12FFFFFF),
-    aurora: [Color(0xFF191D4E), Color(0xFF012828), Color(0xFF2F0F36)],
-    ink: Color(0xFFEEF2FA),
-    ink2: Color(0xFFB8BECB),
-    edge: Color(0xFF788093),
-    primary: Color(0xFF96ACFE),
-    onPrimary: Color(0xFF06091C),
-    accent: Color(0xFF65D2D2),
-    onAccent: Color(0xFF001112),
-    error: Color(0xFFFD736D),
-    onError: Color(0xFF06091C),
-    isDark: true,
-    tints: [
-      GardenTint(Color(0xFF1F285A), Color(0xFFD8E0FD)),
-      GardenTint(Color(0xFF003636), Color(0xFFBCECEB)),
-      GardenTint(Color(0xFF411F3E), Color(0xFFF1D8EE)),
-      GardenTint(Color(0xFF432A08), Color(0xFFF9DCB6)),
-      GardenTint(Color(0xFF1C3517), Color(0xFFCDECC6)),
-    ],
-  ),
-  GardenPalette.pistachio: const BaghColors(
-    ground: Color(0xFF060D07),
-    surface: Color(0xFF101812),
-    ink: Color(0xFFEEF4EC),
-    ink2: Color(0xFFB3B9B2),
-    edge: Color(0xFF6C746D),
-    primary: Color(0xFF73C881),
-    onPrimary: Color(0xFF071009),
-    accent: Color(0xFFFA7F8C),
-    onAccent: Color(0xFF150A0A),
-    error: Color(0xFFFD7466),
-    onError: Color(0xFF071009),
-    isDark: true,
-    tints: [
-      GardenTint(Color(0xFF153C1D), Color(0xFFC6EABE)),
-      GardenTint(Color(0xFF512227), Color(0xFFF7D4D8)),
-      GardenTint(Color(0xFF043247), Color(0xFFC4E4F4)),
-      GardenTint(Color(0xFF482612), Color(0xFFFED8C4)),
-      GardenTint(Color(0xFF363110), Color(0xFFECE3AE)),
-    ],
-  ),
-  GardenPalette.firouzeh: const BaghColors(
-    ground: Color(0xFF070B14),
-    surface: Color(0xFF11161F),
-    ink: Color(0xFFEDF2FA),
-    ink2: Color(0xFFB3B8BF),
-    edge: Color(0xFF6D727A),
-    primary: Color(0xFF50C8B6),
-    onPrimary: Color(0xFF0B0F18),
-    accent: Color(0xFFF5AE39),
-    onAccent: Color(0xFF231103),
-    error: Color(0xFFFD736D),
-    onError: Color(0xFF0B0F18),
-    isDark: true,
-    tints: [
-      GardenTint(Color(0xFF013C35), Color(0xFFB2ECE1)),
-      GardenTint(Color(0xFF462D0B), Color(0xFFF7DAAA)),
-      GardenTint(Color(0xFF1B2C51), Color(0xFFD1DEF9)),
-      GardenTint(Color(0xFF472024), Color(0xFFF7D4D8)),
-      GardenTint(Color(0xFF233319), Color(0xFFD1E7BD)),
-    ],
-  ),
-  GardenPalette.lapis: const BaghColors(
-    ground: Color(0xFF060B16),
-    surface: Color(0xFF101622),
-    ink: Color(0xFFEEF2FA),
-    ink2: Color(0xFFB3B7C1),
-    edge: Color(0xFF6C727E),
-    primary: Color(0xFF87ADFA),
-    onPrimary: Color(0xFF070D1A),
-    accent: Color(0xFFF7A062),
-    onAccent: Color(0xFF1C0D06),
-    error: Color(0xFFFD736D),
-    onError: Color(0xFF070D1A),
-    isDark: true,
-    tints: [
-      GardenTint(Color(0xFF182D5D), Color(0xFFD4E2FD)),
-      GardenTint(Color(0xFF4D2809), Color(0xFFF9DBC4)),
-      GardenTint(Color(0xFF063630), Color(0xFFBAE9E0)),
-      GardenTint(Color(0xFF442032), Color(0xFFF7D7E5)),
-      GardenTint(Color(0xFF233319), Color(0xFFD4EAC0)),
-    ],
-  ),
-};

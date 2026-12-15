@@ -6,7 +6,6 @@ import '../palette.dart';
 import '../tokens.dart';
 import 'bagh_key.dart';
 import 'home_leading.dart';
-import 'kinetic_words.dart';
 import 'soft_surface.dart';
 
 /// The frame of a reading page (services, about, team, blog...): a kinetic
@@ -77,11 +76,7 @@ class ContentPage extends StatelessWidget {
               ),
               const SizedBox(height: 6),
             ],
-            KineticWords(
-              title,
-              style: text.headlineLarge,
-              emphasisColor: c.primary,
-            ),
+            Text(title, style: BaghType.weight(text.headlineLarge!, 750)),
             if (subtitle != null) ...[
               const SizedBox(height: 10),
               Text(subtitle!, style: text.bodyLarge?.copyWith(color: c.ink2)),

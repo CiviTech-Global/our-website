@@ -21,8 +21,8 @@ import type { FrameKey } from './worldPins';
  * "fire" on the chamfered cut.
  *
  * Motion: a faint light crosses the glass now and then, and the emblem leans a
- * little toward the pointer. The loop follows the site's rules (see
- * BaghNoorCanvas): it stops when the tab is hidden, when the hero is
+ * little toward the pointer. The loop follows the site's motion rules: it
+ * stops when the tab is hidden, when the hero is
  * offscreen and under the footer's pause control; reduced motion renders one
  * still frame. Everything is disposed on unmount.
  */

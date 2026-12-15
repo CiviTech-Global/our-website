@@ -3,20 +3,19 @@ import 'package:flutter/services.dart';
 
 import 'palette.dart';
 import 'tokens.dart';
-import 'widgets/aurora.dart';
 
-/// Material 3 wired to Bagh Ravan's tokens.
+/// Material 3 wired to the app's tokens: one palette, the web's.
 ///
 /// Material supplies behaviour (focus, semantics, text editing); the look
 /// comes from here. With `highContrast` (the system's high-contrast text
 /// setting) every surface gets a real border and shadows fall away, because a
 /// shadow is the first thing such a reader cannot see.
 ThemeData buildTheme(
-  GardenPalette palette,
   Brightness brightness, {
+  AppTheme theme = AppTheme.luminous,
   bool highContrast = false,
 }) {
-  final c = BaghColors.resolve(palette, brightness);
+  final c = BaghColors.resolve(brightness, theme);
   final text = BaghType.textTheme(c);
 
   final scheme = ColorScheme(
@@ -62,9 +61,7 @@ ThemeData buildTheme(
     colorScheme: scheme,
     fontFamily: BaghType.family,
     textTheme: text,
-    // In the glass style every page stands on the aurora instead (see
-    // _AuroraPages), so the scaffold itself is clear.
-    scaffoldBackgroundColor: c.glass ? Colors.transparent : c.ground,
+    scaffoldBackgroundColor: c.ground,
     canvasColor: c.ground,
     splashFactory: NoSplash.splashFactory,
     extensions: [c],
@@ -72,7 +69,7 @@ ThemeData buildTheme(
       // Stated, not estimated: with a clear app bar Flutter guesses the
       // icon colour from "transparent" and picks white on a light page.
       systemOverlayStyle: systemBarsFor(brightness),
-      backgroundColor: c.glass ? Colors.transparent : c.ground,
+      backgroundColor: c.ground,
       foregroundColor: c.ink,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
@@ -166,11 +163,10 @@ ThemeData buildTheme(
       ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      // Glass sheets draw their own frosted pane (showBaghSheet).
-      backgroundColor: c.glass ? Colors.transparent : c.surface,
+      backgroundColor: c.surface,
       elevation: 0,
       surfaceTintColor: Colors.transparent,
-      showDragHandle: !c.glass,
+      showDragHandle: true,
       dragHandleColor: c.edge,
       shape: const RoundedSuperellipseBorder(
         borderRadius: BorderRadius.vertical(
@@ -179,50 +175,12 @@ ThemeData buildTheme(
       ),
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: c.primary),
-    pageTransitionsTheme: c.glass
-        ? const PageTransitionsTheme(
-            builders: {
-              TargetPlatform.android: _AuroraPages(
-                FadeForwardsPageTransitionsBuilder(),
-              ),
-              TargetPlatform.iOS: _AuroraPages(
-                CupertinoPageTransitionsBuilder(),
-              ),
-            },
-          )
-        : const PageTransitionsTheme(
-            builders: {
-              TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
-              TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-            },
-          ),
-  );
-}
-
-/// Puts the aurora under each page, inside its transition.
-///
-/// With clear scaffolds, a page entering over another would otherwise show
-/// the old page through itself for the length of the transition. Giving each
-/// page its own aurora keeps every page opaque; only the top one is painted,
-/// so there is still just one aurora drawing at a time.
-class _AuroraPages extends PageTransitionsBuilder {
-  const _AuroraPages(this.inner);
-
-  final PageTransitionsBuilder inner;
-
-  @override
-  Widget buildTransitions<T>(
-    PageRoute<T> route,
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    Widget child,
-  ) => inner.buildTransitions(
-    route,
-    context,
-    animation,
-    secondaryAnimation,
-    AuroraBackground(child: child),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+      },
+    ),
   );
 }
 

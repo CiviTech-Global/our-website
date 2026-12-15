@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:civitech_global_flutter/core/api/api_client.dart';
 import 'package:civitech_global_flutter/core/geo.dart';
 import 'package:civitech_global_flutter/core/settings.dart';
-import 'package:civitech_global_flutter/design/palette.dart';
 import 'package:civitech_global_flutter/design/theme.dart';
 import 'package:civitech_global_flutter/features/browse/browse.dart';
 import 'package:civitech_global_flutter/l10n/l10n.dart';
@@ -70,7 +69,7 @@ void main() {
           ),
         ],
         child: MaterialApp(
-          theme: buildTheme(GardenPalette.pistachio, Brightness.light),
+          theme: buildTheme(Brightness.light),
           home: BrowseScreen(
             title: 'Books',
             path: '/bookshop/board',

@@ -5,7 +5,6 @@ import 'package:civitech_global_flutter/core/api/api_client.dart';
 import 'package:civitech_global_flutter/core/auth/auth_user.dart';
 import 'package:civitech_global_flutter/core/auth/session.dart';
 import 'package:civitech_global_flutter/core/settings.dart';
-import 'package:civitech_global_flutter/design/palette.dart';
 import 'package:civitech_global_flutter/design/theme.dart';
 import 'package:civitech_global_flutter/features/intake/code_issued.dart';
 import 'package:civitech_global_flutter/features/intake/track_screen.dart';
@@ -216,7 +215,7 @@ void main() {
             ),
           ],
           child: MaterialApp(
-            theme: buildTheme(GardenPalette.pistachio, Brightness.light),
+            theme: buildTheme(Brightness.light),
             home: const CodeIssued(
               title: 'Sent',
               body: 'Keep the code',
@@ -296,7 +295,7 @@ void main() {
           sessionProvider.overrideWith(_SignedIn.new),
         ],
         child: MaterialApp(
-          theme: buildTheme(GardenPalette.pistachio, Brightness.light),
+          theme: buildTheme(Brightness.light),
           home: const RequestsScreen(),
         ),
       ),

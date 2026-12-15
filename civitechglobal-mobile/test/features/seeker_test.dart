@@ -5,7 +5,6 @@ import 'package:civitech_global_flutter/core/api/api_client.dart';
 import 'package:civitech_global_flutter/core/auth/auth_user.dart';
 import 'package:civitech_global_flutter/core/auth/session.dart';
 import 'package:civitech_global_flutter/core/settings.dart';
-import 'package:civitech_global_flutter/design/palette.dart';
 import 'package:civitech_global_flutter/design/theme.dart';
 import 'package:civitech_global_flutter/features/intake/track_screen.dart'
     show StatusPill;
@@ -72,7 +71,7 @@ Future<void> _pump(
         sessionProvider.overrideWith(_SignedIn.new),
       ],
       child: MaterialApp.router(
-        theme: buildTheme(GardenPalette.pistachio, Brightness.light),
+        theme: buildTheme(Brightness.light),
         routerConfig: GoRouter(
           routes: [GoRoute(path: '/', builder: (_, _) => screen)],
         ),

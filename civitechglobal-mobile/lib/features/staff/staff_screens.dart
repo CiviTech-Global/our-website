@@ -67,9 +67,8 @@ class StaffHomeScreen extends ConsumerWidget {
     final language = ref.watch(l10nProvider).language;
     final c = BaghColors.of(context);
     final text = Theme.of(context).textTheme;
-    final forward = Directionality.of(context) == TextDirection.rtl
-        ? Icons.chevron_left_rounded
-        : Icons.chevron_right_rounded;
+    // Mirrored by Flutter in right-to-left text.
+    const forward = Icons.chevron_right_rounded;
 
     return Scaffold(
       appBar: AppBar(
@@ -148,7 +147,7 @@ class StaffHomeScreen extends ConsumerWidget {
                                       localDigits(open, language),
                                       tone: 4,
                                     ),
-                                  Icon(forward),
+                                  const Icon(forward),
                                 ],
                               ),
                               onTap: () => context.push('/staff/q/${q.key}'),
@@ -172,7 +171,7 @@ class StaffHomeScreen extends ConsumerWidget {
                 leading: const Icon(Icons.open_in_browser_rounded),
                 title: Text(s.mobile.staffPanelOnWeb),
                 subtitle: Text(s.mobile.staffPanelOnWebHint),
-                trailing: Icon(forward),
+                trailing: const Icon(forward),
                 onTap: () => launchUrl(
                   _web(ref, '/admin'),
                   mode: LaunchMode.externalApplication,
@@ -305,7 +304,7 @@ class StaffImageTile extends ConsumerWidget {
       child: Container(
         width: size,
         height: size,
-        color: c.pane,
+        color: c.surface,
         alignment: Alignment.center,
         child: ref
             .watch(staffImageProvider(path))
@@ -351,7 +350,7 @@ class _StaffImages extends ConsumerWidget {
             borderRadius: BorderRadius.circular(12),
             child: Container(
               width: 140,
-              color: c.pane,
+              color: c.surface,
               alignment: Alignment.center,
               child: image.when(
                 loading: () => const GirihSpinner(),

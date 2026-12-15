@@ -34,9 +34,8 @@ class StaffDeskMenu extends ConsumerWidget {
               const []))
         '$p',
     };
-    final forward = Directionality.of(context) == TextDirection.rtl
-        ? Icons.chevron_left_rounded
-        : Icons.chevron_right_rounded;
+    // Mirrored by Flutter in right-to-left text.
+    const forward = Icons.chevron_right_rounded;
     final items = <(IconData, String, String)>[
       if (granted.contains('users')) ...[
         (Icons.group_outlined, s.admin.users, '/staff/users'),
@@ -80,7 +79,7 @@ class StaffDeskMenu extends ConsumerWidget {
               ListTile(
                 leading: Icon(icon),
                 title: Text(label),
-                trailing: Icon(forward),
+                trailing: const Icon(forward),
                 onTap: () => context.push(path),
               ),
           ],

@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/auth/session.dart';
+import '../../core/capabilities.dart';
 import '../../core/geo.dart';
 import '../../design/palette.dart';
 import '../../design/tokens.dart';
-import '../../design/widgets/bagh_key.dart';
-import '../../design/widgets/girih.dart';
-import '../../design/widgets/kinetic_words.dart';
-import '../../design/widgets/soft_surface.dart';
+import '../../design/widgets/aura.dart';
 import '../../l10n/l10n.dart';
 import '../freelance/freelance_data.dart' show ProjectSummary;
 import '../freelance/freelance_ui.dart' show ProjectCard;
@@ -20,8 +19,11 @@ import '../jobs/jobs_data.dart' show JobSummary;
 import '../start/modules.dart';
 import '../start/start_sheet.dart';
 
-/// Home: the company's own words, kinetic, around the garden; then the way
-/// in. Phase 1 fills it with what is happening for this person.
+/// Home: the way in, not a brochure.
+///
+/// The company's own night city, full bleed, with the headline and the one
+/// thing to do laid over it; then the boards' live figures, the sections
+/// people come back for, what is featured now and the company's own pages.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -29,210 +31,196 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(stringsProvider);
     final user = ref.watch(sessionProvider).value;
-    final c = BaghColors.of(context);
+    final caps = ref.watch(capabilitiesProvider).value ?? const Capabilities();
     final text = Theme.of(context).textTheme;
-    final width = MediaQuery.sizeOf(context).width;
+    // The sections people come back for, as tiles.
+    final quick = visibleModules(exploreModules, caps).take(4).toList();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          user == null
-              ? ''
-              : s.mobile.welcomeName.fill({'name': user.firstName}),
-        ),
-        actions: const [HelpAction('home')],
-      ),
-      body: ListView(
-        padding: BaghLayout.readablePadding(context, bottom: 120),
-        children: [
-          Text(
-            s.home.heroEyebrow,
-            style: BaghType.weight(
-              text.labelLarge!,
-              700,
-            ).copyWith(color: c.primary),
-          ),
-          const SizedBox(height: 8),
-          KineticWords(
-            s.home.heroTitle,
-            style: text.displayMedium,
-            emphasisColor: c.primary,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            s.home.heroSubtitle,
-            style: text.bodyLarge?.copyWith(color: c.ink2),
-          ),
-          const SizedBox(height: BaghSpace.section),
-          Center(child: GardenMotif(size: (width - 64).clamp(200, 340))),
-          const SizedBox(height: BaghSpace.section),
-          Row(
-            spacing: 10,
-            children: [
-              Expanded(
-                child: BaghKey(
-                  label: s.mobile.tabStart,
-                  icon: Icons.add_rounded,
-                  onPressed: () => showStartSheet(context),
-                ),
-              ),
-              Expanded(
-                child: BaghKey(
-                  label: s.mobile.tabExplore,
-                  kind: BaghKeyKind.outline,
-                  onPressed: () => context.go('/explore'),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: BaghSpace.section),
-          Text(s.home.missionTitle, style: text.titleLarge),
-          const SizedBox(height: 10),
-          SoftSurface(child: Text(s.home.missionBody, style: text.bodyLarge)),
-          const SizedBox(height: BaghSpace.section),
-          const _BoardStats(),
-          const _Featured(),
-          Text(s.home.whatWeDoTitle, style: text.titleLarge),
-          const SizedBox(height: 10),
-          for (final (i, (title, body)) in [
-            (s.home.feature0Title, s.home.feature0Desc),
-            (s.home.feature1Title, s.home.feature1Desc),
-            (s.home.feature2Title, s.home.feature2Desc),
-            (s.home.feature3Title, s.home.feature3Desc),
-          ].indexed)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: SoftSurface(
-                tint: moduleTint(c, i),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 4,
-                  children: [
-                    Text(
-                      title,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // Light status-bar icons over the picture.
+      value: NightHeader.overlay,
+      child: Scaffold(
+        body: ListView(
+          padding: const EdgeInsets.only(bottom: 120),
+          children: [
+            PhotoHero(
+              image: const AssetImage('assets/brand/hero_city.webp'),
+              height: 500,
+              top: Row(
+                spacing: 10,
+                children: [
+                  _Avatar(
+                    initials: user == null
+                        ? null
+                        : [user.firstName, user.lastName]
+                              .where((n) => n.isNotEmpty)
+                              .map((n) => n.characters.first)
+                              .join(),
+                  ),
+                  Expanded(
+                    child: Text(
+                      user == null
+                          ? s.common.brand
+                          : s.mobile.welcomeName.fill({'name': user.firstName}),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: BaghType.weight(
                         text.titleSmall!,
-                        750,
-                      ).copyWith(color: moduleTint(c, i).ink),
+                        700,
+                      ).copyWith(color: const Color(0xFFFFFFFF)),
                     ),
-                    Text(
-                      body,
-                      style: text.bodyMedium?.copyWith(
-                        color: moduleTint(c, i).ink,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          const SizedBox(height: BaghSpace.section),
-          Text(s.nav.companyMenu, style: text.titleLarge),
-          const SizedBox(height: 10),
-          // The company's pages, as tiles in their garden tints.
-          LayoutBuilder(
-            builder: (context, box) {
-              final columns = (box.maxWidth / 160).floor().clamp(2, 4);
-              final width = (box.maxWidth - 10 * (columns - 1)) / columns;
-              // Room for two lines of label in every tile, so a label that
-              // wraps does not leave its row uneven.
-              final label = text.labelLarge!;
-              final twoLines =
-                  MediaQuery.textScalerOf(context).scale(label.fontSize!) *
-                  (label.height ?? 1.4) *
-                  2;
-              return Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  for (final (i, (icon, label, path)) in [
-                    (
-                      Icons.design_services_outlined,
-                      s.nav.services,
-                      '/services',
-                    ),
-                    (Icons.info_outline_rounded, s.nav.about, '/about'),
-                    (Icons.groups_outlined, s.nav.team, '/team'),
-                    (
-                      Icons.workspace_premium_outlined,
-                      s.nav.experts,
-                      '/experts',
-                    ),
-                    (
-                      Icons.collections_bookmark_outlined,
-                      s.nav.portfolio,
-                      '/portfolio',
-                    ),
-                    (Icons.handshake_outlined, s.nav.customers, '/customers'),
-                    (Icons.diversity_3_outlined, s.nav.partners, '/partners'),
-                    (Icons.article_outlined, s.nav.blog, '/blog'),
-                    (Icons.mail_outline_rounded, s.nav.contact, '/contact'),
-                    (Icons.badge_outlined, s.nav.joinUs, '/join'),
-                    (
-                      Icons.volunteer_activism_outlined,
-                      s.nav.volunteer,
-                      '/volunteer',
-                    ),
-                  ].indexed)
-                    SizedBox(
-                      width: width,
-                      child: SoftSurface(
-                        tint: moduleTint(c, i),
-                        radius: BaghRadius.tile,
-                        semanticLabel: label,
-                        padding: const EdgeInsets.all(14),
-                        onTap: () => context.push(path),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(minHeight: twoLines),
-                          child: Row(
-                            spacing: 10,
-                            children: [
-                              Icon(icon, size: 22),
-                              Expanded(
-                                child: Text(
-                                  label,
-                                  style: BaghType.weight(
-                                    text.labelLarge!,
-                                    700,
-                                  ).copyWith(color: moduleTint(c, i).ink),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                  ),
+                  GlassButton(
+                    icon: Icons.help_outline_rounded,
+                    label: s.help.openGuideLabel,
+                    onTap: () => showHelp(context, 'home'),
+                  ),
+                  if (user != null)
+                    GlassButton(
+                      icon: Icons.notifications_none_rounded,
+                      label: s.market.notificationsNav,
+                      onTap: () => context.go('/inbox?tab=notifications'),
                     ),
                 ],
-              );
-            },
-          ),
-          const SizedBox(height: BaghSpace.section),
-          SoftSurface(
-            onTap: () => showModuleSoon(context, startActions.first),
-            semanticLabel: s.home.ctaTitle,
-            child: Row(
-              spacing: 12,
-              children: [
-                GirihStar(color: c.accent, size: 34),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(s.home.ctaTitle, style: text.titleMedium),
-                      Text(s.home.ctaSubtitle, style: text.bodySmall),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 10,
+                children: [
+                  Text(
+                    s.home.heroEyebrow,
+                    style: BaghType.weight(
+                      text.labelLarge!,
+                      600,
+                    ).copyWith(color: const Color(0xD9FFFFFF)),
+                  ),
+                  Text(
+                    s.home.heroTitle,
+                    style: BaghType.weight(
+                      text.headlineLarge!,
+                      800,
+                    ).copyWith(color: const Color(0xFFFFFFFF), height: 1.25),
+                  ),
+                  const SizedBox(height: 6),
+                  SlidePill(
+                    label: s.mobile.startProject,
+                    icon: Icons.rocket_launch_rounded,
+                    onPicture: true,
+                    onTap: () => showStartSheet(context),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: BaghLayout.readablePadding(context, top: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const _BoardStats(),
+                  if (quick.isNotEmpty) ...[
+                    SectionHeading(
+                      s.mobile.exploreTitle,
+                      action: s.app.viewAll,
+                      onAction: () => context.go('/explore'),
+                    ),
+                    Row(
+                      spacing: 10,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (final (i, module) in quick.indexed)
+                          Expanded(
+                            child: CategoryTile(
+                              icon: module.icon,
+                              label: module.label(s),
+                              selected: i == 0,
+                              onTap: () => showModuleSoon(context, module),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: BaghSpace.section),
+                  ],
+                  const _Featured(),
+                  SectionHeading(s.nav.companyMenu),
+                  LinkList(
+                    items: [
+                      for (final (icon, label, path) in [
+                        (
+                          Icons.design_services_outlined,
+                          s.nav.services,
+                          '/services',
+                        ),
+                        (
+                          Icons.collections_bookmark_outlined,
+                          s.nav.portfolio,
+                          '/portfolio',
+                        ),
+                        (Icons.info_outline_rounded, s.nav.about, '/about'),
+                        (Icons.groups_outlined, s.nav.team, '/team'),
+                        (
+                          Icons.workspace_premium_outlined,
+                          s.nav.experts,
+                          '/experts',
+                        ),
+                        (
+                          Icons.handshake_outlined,
+                          s.nav.customers,
+                          '/customers',
+                        ),
+                        (
+                          Icons.diversity_3_outlined,
+                          s.nav.partners,
+                          '/partners',
+                        ),
+                        (Icons.article_outlined, s.nav.blog, '/blog'),
+                        (Icons.badge_outlined, s.nav.joinUs, '/join'),
+                        (
+                          Icons.volunteer_activism_outlined,
+                          s.nav.volunteer,
+                          '/volunteer',
+                        ),
+                        (Icons.mail_outline_rounded, s.nav.contact, '/contact'),
+                      ])
+                        (icon, label, () => context.push(path)),
                     ],
                   ),
-                ),
-                Icon(
-                  Directionality.of(context) == TextDirection.rtl
-                      ? Icons.chevron_left_rounded
-                      : Icons.chevron_right_rounded,
-                  color: c.ink2,
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
+    );
+  }
+}
+
+/// The member's initials in a tinted circle, or the person icon signed out.
+class _Avatar extends StatelessWidget {
+  const _Avatar({this.initials});
+
+  final String? initials;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = BaghColors.of(context);
+    final text = Theme.of(context).textTheme;
+    return Container(
+      width: 48,
+      height: 48,
+      alignment: Alignment.center,
+      decoration: ShapeDecoration(
+        color: c.primarySoft.fill,
+        shape: const CircleBorder(),
+      ),
+      child: initials == null || initials!.isEmpty
+          ? Icon(Icons.person_rounded, color: c.primarySoft.ink)
+          : Text(
+              initials!,
+              style: BaghType.weight(
+                text.titleSmall!,
+                750,
+              ).copyWith(color: c.primarySoft.ink),
+            ),
     );
   }
 }
@@ -261,53 +249,26 @@ class _BoardStats extends ConsumerWidget {
     if (stats == null) return const SizedBox.shrink();
     final s = ref.watch(stringsProvider);
     final language = ref.watch(l10nProvider).language;
-    final c = BaghColors.of(context);
-    final text = Theme.of(context).textTheme;
+    // Only figures above zero: "0 collaborations" on the first screen
+    // says less than saying nothing. Fewer than two left, no strip.
     final items = [
-      (stats['openJobs'], s.market.statOpenJobs),
-      (stats['openProjects'], s.market.statOpenProjects),
-      (stats['awardsGiven'], s.market.statAwards),
-      (stats['verifiedUsers'], s.market.statVerifiedUsers),
+      for (final (icon, key, label) in [
+        (Icons.work_outline_rounded, 'openJobs', s.market.statOpenJobs),
+        (Icons.assignment_outlined, 'openProjects', s.market.statOpenProjects),
+        (Icons.handshake_outlined, 'awardsGiven', s.market.statAwards),
+        (
+          Icons.verified_user_outlined,
+          'verifiedUsers',
+          s.market.statVerifiedUsers,
+        ),
+      ])
+        if ((stats[key] ?? 0) > 0)
+          (icon, groupedNumber('${stats[key]}', language), label),
     ];
+    if (items.length < 2) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: BaghSpace.section),
-      child: LayoutBuilder(
-        builder: (context, box) {
-          final width = (box.maxWidth - 10) / 2;
-          return Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (final (i, (value, label)) in items.indexed)
-                SizedBox(
-                  width: width,
-                  child: SoftSurface(
-                    tint: moduleTint(c, i),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 2,
-                      children: [
-                        Text(
-                          groupedNumber('${value ?? 0}', language),
-                          style: BaghType.weight(
-                            text.headlineSmall!,
-                            800,
-                          ).copyWith(color: moduleTint(c, i).ink),
-                        ),
-                        Text(
-                          label,
-                          style: text.labelMedium?.copyWith(
-                            color: moduleTint(c, i).ink,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          );
-        },
-      ),
+      child: IconStats(items: items),
     );
   }
 }
@@ -376,11 +337,10 @@ class _FeaturedState extends ConsumerState<_Featured> {
               ],
             )
           else
-            Text(
+            SectionHeading(
               jobs.isNotEmpty
                   ? s.market.featuredJobsTab
                   : s.market.featuredProjectsTab,
-              style: Theme.of(context).textTheme.titleLarge,
             ),
           if (showJobs)
             for (final job in jobs) JobCard(job: job, compact: true)

@@ -6,7 +6,6 @@ import 'package:civitech_global_flutter/core/auth/auth_user.dart';
 import 'package:civitech_global_flutter/core/auth/session.dart';
 import 'package:civitech_global_flutter/core/capabilities.dart';
 import 'package:civitech_global_flutter/core/settings.dart';
-import 'package:civitech_global_flutter/design/palette.dart';
 import 'package:civitech_global_flutter/design/widgets/bagh_key.dart';
 import 'package:civitech_global_flutter/features/account/security_screen.dart';
 import 'package:civitech_global_flutter/features/help/help_sheet.dart';
@@ -1313,7 +1312,6 @@ Future<void> _pump(
   required String language,
   required Size size,
   required double textScale,
-  required GardenPalette palette,
   required ThemeMode mode,
   bool signedIn = false,
   bool verified = false,
@@ -1328,7 +1326,6 @@ Future<void> _pump(
   SharedPreferences.setMockInitialValues({
     'settings.reduceMotion': true,
     'settings.language': language,
-    'settings.palette': palette.name,
     'settings.themeMode': mode.name,
   });
   final prefs = await SharedPreferences.getInstance();
@@ -1336,7 +1333,7 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       // A new container every time: a rebuilt scope keeps its first
-      // overrides, so a second language or palette would never apply.
+      // overrides, so a second language or theme would never apply.
       key: UniqueKey(),
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
@@ -1444,38 +1441,22 @@ void main() {
     await vazirmatn.load();
   });
 
-  final cases = <(String, Size, double, GardenPalette, ThemeMode)>[
-    // Layout depends mostly on language, width and text size.
+  final cases = <(String, Size, double, ThemeMode)>[
+    // Layout depends on language, width and text size.
     for (final language in ['fa', 'en', 'de'])
       for (final size in _sizes.entries)
         for (final scale in [1.0, 2.0])
-          (
-            language,
-            size.value,
-            scale,
-            GardenPalette.pistachio,
-            ThemeMode.light,
-          ),
-    // The glass style lays out the bar, keys and surfaces differently.
-    for (final size in _sizes.entries)
-      for (final scale in [1.0, 2.0])
-        (
-          size.key == 'phone' ? 'en' : 'fa',
-          size.value,
-          scale,
-          GardenPalette.abgineh,
-          ThemeMode.dark,
-        ),
-    // And every other theme once, light and dark, at the tightest size.
-    for (final palette in GardenPalette.values)
-      for (final mode in [ThemeMode.light, ThemeMode.dark])
-        ('de', const Size(320, 568), 1.3, palette, mode),
+          (language, size.value, scale, ThemeMode.light),
+    // Dark changes colours, not layout: once at the common size and once at
+    // the tightest, to catch anything drawn only at night.
+    ('fa', const Size(412, 915), 1.0, ThemeMode.dark),
+    ('de', const Size(320, 568), 1.3, ThemeMode.dark),
   ];
 
-  for (final (language, size, scale, palette, mode) in cases) {
+  for (final (language, size, scale, mode) in cases) {
     final where =
         '$language ${size.width.toInt()}x${size.height.toInt()} '
-        'text×$scale ${palette.name} ${mode.name}';
+        'text×$scale ${mode.name}';
     for (final signedIn in [false, true]) {
       for (final target in [..._screens, ..._sheets, ..._memberScreens]) {
         // Signed-in only changes Home, Me and the member screens; skip the
@@ -1499,7 +1480,6 @@ void main() {
             language: language,
             size: size,
             textScale: scale,
-            palette: palette,
             mode: mode,
             signedIn: signedIn,
             verified: _verifiedScreens.contains(target),
@@ -1540,29 +1520,17 @@ void main() {
     }
   }
 
-  testWidgets('the raised + key is drawn whole and tappable to its top edge', (
-    tester,
-  ) async {
-    for (final palette in GardenPalette.values) {
-      await _pump(
-        tester,
-        language: 'en',
-        size: const Size(412, 915),
-        textScale: 1,
-        palette: palette,
-        mode: ThemeMode.light,
-      );
-      final key = find.bySemanticsLabel('Start');
-      final rect = tester.getRect(key);
-      // Tap 4px inside its top edge: the part raised above the bar.
-      await tester.tapAt(Offset(rect.center.dx, rect.top + 4));
-      await _settle(tester);
-      expect(
-        find.text('What would you like to start?'),
-        findsOneWidget,
-        reason: '${palette.name}: the raised part of + did not respond',
-      );
-    }
+  testWidgets('the + key in the bar opens the start sheet', (tester) async {
+    await _pump(
+      tester,
+      language: 'en',
+      size: const Size(412, 915),
+      textScale: 1,
+      mode: ThemeMode.light,
+    );
+    await tester.tap(find.bySemanticsLabel('Start'));
+    await _settle(tester);
+    expect(find.text('What would you like to start?'), findsOneWidget);
   });
 
   testWidgets('tab labels stay readable in every language on a 320 px phone', (
@@ -1577,7 +1545,6 @@ void main() {
         language: language,
         size: const Size(320, 568),
         textScale: textScale,
-        palette: GardenPalette.pistachio,
         mode: ThemeMode.light,
       );
       final strings = await loadStrings(language);
@@ -1593,6 +1560,7 @@ void main() {
             w.child is Text &&
             tabs.contains((w.child! as Text).data),
       );
+      // Every place keeps its name.
       expect(labels, findsNWidgets(4), reason: language);
       for (final element in labels.evaluate()) {
         final box = element.renderObject! as RenderBox;
@@ -1634,7 +1602,6 @@ void main() {
       language: 'en',
       size: const Size(360, 640),
       textScale: 1,
-      palette: GardenPalette.pistachio,
       mode: ThemeMode.light,
       signedIn: true,
     );
@@ -1663,7 +1630,6 @@ void main() {
         language: 'en',
         size: const Size(412, 915),
         textScale: 1,
-        palette: GardenPalette.pistachio,
         mode: ThemeMode.light,
         signedIn: true,
         verified: true,
@@ -1679,16 +1645,15 @@ void main() {
   }
 
   testWidgets('pressing a key moves nothing around it', (tester) async {
-    for (final palette in GardenPalette.values) {
+    for (final mode in [ThemeMode.light, ThemeMode.dark]) {
       await _pump(
         tester,
         language: 'en',
         size: const Size(412, 915),
         textScale: 1,
-        palette: palette,
-        mode: ThemeMode.light,
+        mode: mode,
       );
-      await tester.tap(find.text('Me').last);
+      await tester.tap(find.bySemanticsLabel('Me'));
       await _settle(tester);
       final below = find.text('Settings');
       final before = tester.getRect(below);
@@ -1696,7 +1661,7 @@ void main() {
         tester.getCenter(find.text('Login').first),
       );
       await tester.pump(const Duration(milliseconds: 300));
-      expect(tester.getRect(below), before, reason: palette.name);
+      expect(tester.getRect(below), before, reason: mode.name);
       await gesture.cancel();
       await _settle(tester);
     }
@@ -1723,7 +1688,6 @@ void main() {
             language: language,
             size: const Size(412, 915),
             textScale: 1,
-            palette: GardenPalette.pistachio,
             mode: ThemeMode.light,
             signedIn: member,
             verified: _verifiedScreens.contains(target),

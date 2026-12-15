@@ -205,9 +205,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final c = BaghColors.of(context);
     final text = Theme.of(context).textTheme;
     final username = profile.value?.username;
-    final forward = Directionality.of(context) == TextDirection.rtl
-        ? Icons.chevron_left_rounded
-        : Icons.chevron_right_rounded;
+    // Mirrored by Flutter in right-to-left text.
+    const forward = Icons.chevron_right_rounded;
 
     return LeaveGuard(
       isDirty: () => _dirty,
@@ -492,7 +491,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                         ),
                                       ),
                                     ),
-                              trailing: Icon(forward),
+                              trailing: const Icon(forward),
                               onTap: () =>
                                   context.push('/dashboard/verification'),
                             ),
@@ -504,7 +503,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               ListTile(
                                 leading: const Icon(Icons.badge_outlined),
                                 title: Text(s.work.freelancerProfileTitle),
-                                trailing: Icon(forward),
+                                trailing: const Icon(forward),
                                 onTap: () => context.push(
                                   '/dashboard/profile/freelancer',
                                 ),
@@ -512,13 +511,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             ListTile(
                               leading: const Icon(Icons.school_outlined),
                               title: Text(s.plans.navExpert),
-                              trailing: Icon(forward),
+                              trailing: const Icon(forward),
                               onTap: () => context.push('/dashboard/expert'),
                             ),
                             ListTile(
                               leading: const Icon(Icons.lock_outline_rounded),
                               title: Text(s.dashboard.securityTitle),
-                              trailing: Icon(forward),
+                              trailing: const Icon(forward),
                               onTap: () => context.push('/me/security'),
                             ),
                           ],

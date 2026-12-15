@@ -30,9 +30,8 @@ class MeScreen extends ConsumerWidget {
     final language = ref.watch(l10nProvider).language;
     final c = BaghColors.of(context);
     final text = Theme.of(context).textTheme;
-    final forward = Directionality.of(context) == TextDirection.rtl
-        ? Icons.chevron_left_rounded
-        : Icons.chevron_right_rounded;
+    // Mirrored by Flutter in right-to-left text.
+    const forward = Icons.chevron_right_rounded;
 
     Widget row(
       IconData icon,
@@ -43,7 +42,7 @@ class MeScreen extends ConsumerWidget {
       leading: Icon(icon),
       title: Text(label),
       subtitle: hint == null ? null : Text(hint),
-      trailing: Icon(forward),
+      trailing: const Icon(forward),
       onTap: onTap,
     );
 

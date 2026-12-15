@@ -310,7 +310,7 @@ class _Panel extends ConsumerWidget {
   }
 }
 
-enum _Step { done, pending, todo }
+enum _Step { done, todo }
 
 /// One thing to do next: a label, and where to do it or what does it.
 typedef _Next = ({IconData icon, String label, String? href, bool email});
@@ -372,9 +372,8 @@ class _NextStepsState extends ConsumerState<_NextSteps> {
     final c = BaghColors.of(context);
     final text = Theme.of(context).textTheme;
     String num(int v) => localDigits(v, language);
-    final forward = Directionality.of(context) == TextDirection.rtl
-        ? Icons.chevron_left_rounded
-        : Icons.chevron_right_rounded;
+    // Mirrored by Flutter in right-to-left text.
+    const forward = Icons.chevron_right_rounded;
 
     final setup = <(String, _Step, String?, bool)>[
       (
@@ -390,16 +389,6 @@ class _NextStepsState extends ConsumerState<_NextSteps> {
           null,
           true,
         ),
-      (
-        s.app.setupIdentity,
-        switch (d.verification) {
-          'APPROVED' => _Step.done,
-          'PENDING' => _Step.pending,
-          _ => _Step.todo,
-        },
-        '/dashboard/verification',
-        false,
-      ),
     ];
     final changes = d.changesRequested;
     final items = <_Next>[
@@ -446,10 +435,6 @@ class _NextStepsState extends ConsumerState<_NextSteps> {
             email: email,
           ),
     ];
-    final pending = [
-      for (final (label, state, _, _) in setup)
-        if (state == _Step.pending) label,
-    ];
     final done = setup.where((x) => x.$2 == _Step.done).length;
 
     return _Card(
@@ -467,7 +452,7 @@ class _NextStepsState extends ConsumerState<_NextSteps> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 4,
         children: [
-          if (items.isEmpty && pending.isEmpty)
+          if (items.isEmpty)
             Text(w.allClear, style: text.bodyMedium?.copyWith(color: c.ink2)),
           if (items.isNotEmpty)
             SoftSurface(
@@ -520,21 +505,8 @@ class _NextStepsState extends ConsumerState<_NextSteps> {
                       dimension: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Icon(forward),
+                  : const Icon(forward),
               onTap: () => _go(item),
-            ),
-          for (final label in pending)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.schedule_rounded, color: c.tints[1].ink),
-              title: Text(
-                label,
-                style: text.bodyMedium?.copyWith(color: c.ink2),
-              ),
-              trailing: Text(
-                s.app.setupPending,
-                style: text.labelMedium?.copyWith(color: c.tints[1].ink),
-              ),
             ),
         ],
       ),

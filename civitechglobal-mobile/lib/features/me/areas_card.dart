@@ -208,9 +208,8 @@ class _AreasCardState extends ConsumerState<AreasCard> {
 
     final c = BaghColors.of(context);
     final text = Theme.of(context).textTheme;
-    final forward = Directionality.of(context) == TextDirection.rtl
-        ? Icons.chevron_left_rounded
-        : Icons.chevron_right_rounded;
+    // Mirrored by Flutter in right-to-left text.
+    const forward = Icons.chevron_right_rounded;
 
     return SoftSurface(
       padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
@@ -243,7 +242,7 @@ class _AreasCardState extends ConsumerState<AreasCard> {
                 dense: true,
                 leading: Icon(link.icon),
                 title: Text(link.label),
-                trailing: Icon(forward),
+                trailing: const Icon(forward),
                 onTap: () => openLink(context, ref, link.href),
               ),
           ],

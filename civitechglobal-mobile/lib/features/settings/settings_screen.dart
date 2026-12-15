@@ -19,7 +19,7 @@ final _versionProvider = FutureProvider<String>(
   (ref) async => (await PackageInfo.fromPlatform()).version,
 );
 
-/// Appearance (palette and theme), motion and vibration, language.
+/// Appearance (light or dark), motion and vibration, language.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -51,22 +51,30 @@ class SettingsScreen extends ConsumerWidget {
           ),
           children: [
             heading(s.mobile.palette),
-            for (final (palette, name) in [
-              (GardenPalette.pistachio, s.mobile.paletteB),
-              (GardenPalette.firouzeh, s.mobile.paletteA),
-              (GardenPalette.lapis, s.mobile.paletteC),
-              (GardenPalette.abgineh, s.mobile.paletteGlass),
+            for (final (theme, name, hint) in [
+              (
+                AppTheme.luminous,
+                s.mobile.themeLuminous,
+                s.mobile.themeLuminousHint,
+              ),
+              (AppTheme.copper, s.mobile.themeCopper, s.mobile.themeCopperHint),
+              (
+                AppTheme.graphite,
+                s.mobile.themeGraphite,
+                s.mobile.themeGraphiteHint,
+              ),
             ])
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: _PaletteChoice(
-                  palette: palette,
+                child: _ThemeChoice(
+                  theme: theme,
                   name: name,
-                  badge: palette == GardenPalette.pistachio
-                      ? s.mobile.paletteDefault
-                      : null,
-                  selected: settings.palette == palette,
-                  onTap: () => controller.setPalette(palette),
+                  hint: hint,
+                  selected: settings.theme == theme,
+                  onTap: () {
+                    ref.read(hapticsProvider).selection();
+                    controller.setTheme(theme);
+                  },
                 ),
               ),
             heading(s.mobile.themeMode),
@@ -166,145 +174,88 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-/// A palette as a card painted in its own colours, light and dark side by
-/// side, so the choice is made by looking, not by reading names.
-class _PaletteChoice extends StatelessWidget {
-  const _PaletteChoice({
-    required this.palette,
+/// A theme as a card: its name, what it is, and its own colours side by
+/// side, so the choice is made by looking.
+class _ThemeChoice extends StatelessWidget {
+  const _ThemeChoice({
+    required this.theme,
     required this.name,
+    required this.hint,
     required this.selected,
     required this.onTap,
-    this.badge,
   });
 
-  final GardenPalette palette;
+  final AppTheme theme;
   final String name;
-  final String? badge;
+  final String hint;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = BaghColors.of(context);
-    final light = BaghColors.resolve(palette, Brightness.light);
-    final dark = BaghColors.resolve(palette, Brightness.dark);
     final text = Theme.of(context).textTheme;
-
-    Widget dots(BaghColors p) => Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 4,
-      children: [
-        for (final color in [
-          p.primary,
-          p.accent,
-          p.tints[2].fill,
-          p.tints[3].fill,
-          p.tints[4].fill,
-        ])
-          Container(
-            width: 18,
-            height: 18,
-            decoration: ShapeDecoration(
-              color: color,
-              shape: CircleBorder(
-                side: BorderSide(color: p.edge.withValues(alpha: 0.4)),
-              ),
-            ),
-          ),
-      ],
+    final day = BaghColors.resolve(Brightness.light, theme);
+    final night = BaghColors.resolve(Brightness.dark, theme);
+    Widget swatch(Color color) => Container(
+      width: 22,
+      height: 22,
+      decoration: ShapeDecoration(
+        color: color,
+        shape: CircleBorder(side: BorderSide(color: c.hair)),
+      ),
     );
-
     return Semantics(
       selected: selected,
       inMutuallyExclusiveGroup: true,
       child: Pressable(
         onPressed: onTap,
-        semanticLabel: name,
+        // Said once: the card's own text is hidden from the screen reader.
+        semanticLabel: '$name. $hint',
         focusRadius: BaghRadius.card,
-        builder: (context, depth) => AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.all(14),
-          decoration: ShapeDecoration(
-            color: c.pane,
-            shape: RoundedSuperellipseBorder(
-              borderRadius: BorderRadius.circular(BaghRadius.card),
-              side: BorderSide(
-                color: selected ? c.primary : (c.glass ? c.rim : c.hair),
-                width: selected ? 2.5 : 1,
-              ),
-            ),
-            shadows: c.glass
-                ? BaghDepth.lift(c, 1 - depth.clamp(0, 1))
-                : BaghDepth.rest(c),
-          ),
-          child: Row(
-            spacing: 12,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 8,
-                  children: [
-                    // A Wrap, not a Row: with long names (German) at large
-                    // text the badge moves under the name instead of
-                    // squeezing it to a sliver and overflowing.
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(name, style: text.titleSmall),
-                        if (badge != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 1,
-                            ),
-                            decoration: ShapeDecoration(
-                              color: c.accentSoft.fill,
-                              shape: const StadiumBorder(),
-                            ),
-                            child: Text(
-                              badge!,
-                              style: text.labelSmall?.copyWith(
-                                color: c.accentSoft.ink,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 6,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: ShapeDecoration(
-                            color: light.ground,
-                            shape: const StadiumBorder(),
-                          ),
-                          child: dots(light),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: ShapeDecoration(
-                            color: dark.ground,
-                            shape: const StadiumBorder(),
-                          ),
-                          child: dots(dark),
-                        ),
-                      ],
-                    ),
-                  ],
+        builder: (context, depth) => ExcludeSemantics(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.all(14),
+            decoration: ShapeDecoration(
+              color: Color.lerp(c.surface, c.ink, 0.04 * depth.clamp(0, 1)),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(BaghRadius.card),
+                side: BorderSide(
+                  color: selected ? c.primary : c.hair,
+                  width: selected ? 2.5 : 1,
                 ),
               ),
-              Icon(
-                selected
-                    ? Icons.radio_button_checked_rounded
-                    : Icons.radio_button_off_rounded,
-                color: selected ? c.primary : c.edge,
-              ),
-            ],
+            ),
+            child: Row(
+              spacing: 12,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 2,
+                    children: [
+                      Text(name, style: text.titleSmall),
+                      Text(
+                        hint,
+                        style: text.bodySmall?.copyWith(color: c.ink2),
+                      ),
+                    ],
+                  ),
+                ),
+                Wrap(
+                  spacing: 4,
+                  children: [
+                    swatch(day.night),
+                    swatch(day.primary),
+                    swatch(night.ground),
+                    swatch(night.primary),
+                  ],
+                ),
+                if (selected)
+                  Icon(Icons.check_circle_rounded, color: c.primary),
+              ],
+            ),
           ),
         ),
       ),

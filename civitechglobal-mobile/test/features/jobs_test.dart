@@ -6,7 +6,6 @@ import 'package:civitech_global_flutter/core/auth/auth_user.dart';
 import 'package:civitech_global_flutter/core/auth/session.dart';
 import 'package:civitech_global_flutter/core/geo.dart';
 import 'package:civitech_global_flutter/core/settings.dart';
-import 'package:civitech_global_flutter/design/palette.dart';
 import 'package:civitech_global_flutter/design/theme.dart';
 import 'package:civitech_global_flutter/design/widgets/bagh_key.dart';
 import 'package:civitech_global_flutter/features/jobs/job_screen.dart';
@@ -246,7 +245,7 @@ void main() {
             ),
           ],
           child: MaterialApp(
-            theme: buildTheme(GardenPalette.pistachio, Brightness.light),
+            theme: buildTheme(Brightness.light),
             home: const JobScreen(code: 'J1'),
           ),
         ),

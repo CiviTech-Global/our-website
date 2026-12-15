@@ -76,55 +76,21 @@ abstract final class BaghDepth {
     ),
   ];
 
-  /// What floats: sheets and the navigation bar.
+  /// What floats: the navigation bar. Short and soft, so the bar reads as
+  /// lifted off the page without a band of shade under it.
   static List<BoxShadow> float(BaghColors c) => [
     BoxShadow(
-      color: c.shadow.withValues(alpha: c.isDark ? 0.45 : 0.08),
+      color: c.shadow.withValues(alpha: c.isDark ? 0.45 : 0.06),
       offset: const Offset(0, 2),
       blurRadius: 6,
     ),
     BoxShadow(
-      color: c.shadow.withValues(alpha: c.isDark ? 0.70 : 0.24),
-      offset: const Offset(0, 24),
-      blurRadius: 48,
-      spreadRadius: -16,
+      color: c.shadow.withValues(alpha: c.isDark ? 0.55 : 0.12),
+      offset: const Offset(0, 8),
+      blurRadius: 24,
+      spreadRadius: -6,
     ),
   ];
-
-  /// The glass style's elevation: three soft layers (a wide ambient glow, a
-  /// directional key shadow, a tight contact shadow), all straight down.
-  ///
-  /// [height] runs from 0 (resting on the ground) to 1 (a card) and beyond
-  /// (2 for what floats). It is continuous, not a set of steps, so a press
-  /// can carry a surface down along a spring and let it rise again: the
-  /// "soft highs" of the style.
-  static List<BoxShadow> lift(BaghColors c, double height) {
-    final h = height.clamp(0.0, 2.5);
-    final strength = c.isDark ? 1.8 : 1.0;
-    return [
-      BoxShadow(
-        color: c.shadow.withValues(alpha: (0.05 * strength * h).clamp(0, 1)),
-        offset: Offset(0, 2 * h),
-        blurRadius: 4 * h,
-      ),
-      BoxShadow(
-        color: c.shadow.withValues(alpha: (0.08 * strength * h).clamp(0, 1)),
-        offset: Offset(0, 8 * h),
-        blurRadius: 20 * h,
-        spreadRadius: -4 * h,
-      ),
-      BoxShadow(
-        color: c.shadow.withValues(alpha: (0.10 * strength * h).clamp(0, 1)),
-        offset: Offset(0, 22 * h),
-        blurRadius: 44 * h,
-        spreadRadius: -14 * h,
-      ),
-    ];
-  }
-
-  /// The tile lip under a key: a flat, zero-blur ledge, as on the web.
-  static BoxShadow lip(Color edge) =>
-      BoxShadow(color: edge, offset: const Offset(0, 3));
 }
 
 /// Type, sized for Persian: a step larger than Latin defaults, tall line

@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:civitech_global_flutter/core/api/api_client.dart';
 import 'package:civitech_global_flutter/core/settings.dart';
-import 'package:civitech_global_flutter/design/palette.dart';
 import 'package:civitech_global_flutter/design/theme.dart';
 import 'package:civitech_global_flutter/features/payments/payment_screens.dart';
 import 'package:civitech_global_flutter/features/payments/payments_data.dart';
@@ -205,7 +204,7 @@ void main() {
           sharedPreferencesProvider.overrideWithValue(prefs),
         ],
         child: MaterialApp(
-          theme: buildTheme(GardenPalette.pistachio, Brightness.light),
+          theme: buildTheme(Brightness.light),
           home: const PaymentReturnScreen(reference: 'sbx-succeed-1'),
         ),
       ),

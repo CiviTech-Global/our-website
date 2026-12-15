@@ -12,8 +12,9 @@ const supportedLanguages = ['fa', 'en', 'tr', 'de', 'fr', 'es'];
 class AppSettings {
   const AppSettings({
     this.language,
-    this.themeMode = ThemeMode.system,
-    this.palette = GardenPalette.pistachio,
+    // Light by default, like the web: dark is a choice, not a guess.
+    this.themeMode = ThemeMode.light,
+    this.theme = AppTheme.luminous,
     this.reduceMotion = false,
     this.haptics = true,
   });
@@ -21,7 +22,7 @@ class AppSettings {
   /// Null until the first-run language choice has been made.
   final String? language;
   final ThemeMode themeMode;
-  final GardenPalette palette;
+  final AppTheme theme;
 
   /// On top of the system's own setting, never instead of it: either one
   /// turns motion into fades (see `BaghMotion`).
@@ -31,13 +32,13 @@ class AppSettings {
   AppSettings copyWith({
     String? language,
     ThemeMode? themeMode,
-    GardenPalette? palette,
+    AppTheme? theme,
     bool? reduceMotion,
     bool? haptics,
   }) => AppSettings(
     language: language ?? this.language,
     themeMode: themeMode ?? this.themeMode,
-    palette: palette ?? this.palette,
+    theme: theme ?? this.theme,
     reduceMotion: reduceMotion ?? this.reduceMotion,
     haptics: haptics ?? this.haptics,
   );
@@ -55,7 +56,7 @@ final settingsProvider = NotifierProvider<SettingsController, AppSettings>(
 class SettingsController extends Notifier<AppSettings> {
   static const _language = 'settings.language';
   static const _theme = 'settings.themeMode';
-  static const _palette = 'settings.palette';
+  static const _look = 'settings.theme';
   static const _motion = 'settings.reduceMotion';
   static const _haptics = 'settings.haptics';
 
@@ -68,9 +69,9 @@ class SettingsController extends Notifier<AppSettings> {
       language: supportedLanguages.contains(language) ? language : null,
       themeMode: ThemeMode.values.firstWhere(
         (m) => m.name == _prefs.getString(_theme),
-        orElse: () => ThemeMode.system,
+        orElse: () => ThemeMode.light,
       ),
-      palette: GardenPalette.parse(_prefs.getString(_palette)),
+      theme: AppTheme.parse(_prefs.getString(_look)),
       reduceMotion: _prefs.getBool(_motion) ?? false,
       haptics: _prefs.getBool(_haptics) ?? true,
     );
@@ -86,9 +87,17 @@ class SettingsController extends Notifier<AppSettings> {
     await _prefs.setString(_theme, mode.name);
   }
 
-  Future<void> setPalette(GardenPalette palette) async {
-    state = state.copyWith(palette: palette);
-    await _prefs.setString(_palette, palette.name);
+  /// Graphite is dark first: choosing it turns the night on, which the
+  /// person can still turn back off.
+  Future<void> setTheme(AppTheme theme) async {
+    state = state.copyWith(
+      theme: theme,
+      themeMode: theme == AppTheme.graphite ? ThemeMode.dark : null,
+    );
+    await _prefs.setString(_look, theme.name);
+    if (theme == AppTheme.graphite) {
+      await _prefs.setString(_theme, ThemeMode.dark.name);
+    }
   }
 
   Future<void> setReduceMotion(bool value) async {

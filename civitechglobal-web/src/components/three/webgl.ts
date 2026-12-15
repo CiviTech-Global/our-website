@@ -2,9 +2,9 @@
  * One WebGL capability check, shared.
  *
  * Its own module because the check must run *before* the heavy three.js
- * module is imported: BaghNoorStage calls it to decide whether to load the
- * scene at all, so importing the check from BaghNoorCanvas would drag three
- * into the landing bundle by the back door.
+ * module is imported: the world hero calls it to decide whether to load the
+ * live emblem at all, so importing it from the emblem's own module would drag
+ * three into the landing bundle by the back door.
  */
 export function isWebGLAvailable(): boolean {
   // No window, or no WebGL rendering context class at all (jsdom, where the

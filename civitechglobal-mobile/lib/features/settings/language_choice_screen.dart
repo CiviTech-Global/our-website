@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/settings.dart';
 import '../../design/haptics.dart';
 import '../../design/palette.dart';
 import '../../design/tokens.dart';
-import '../../design/widgets/girih.dart';
 import '../../design/widgets/soft_surface.dart';
 import '../../l10n/l10n.dart';
 
@@ -30,7 +30,19 @@ class LanguageChoiceScreen extends ConsumerWidget {
             bottom: BaghSpace.section,
           ),
           children: [
-            const Center(child: GardenMotif(size: 180)),
+            Center(
+              child: SvgPicture.asset(
+                'assets/brand/logo.svg',
+                height: 120,
+                // The mark is drawn in one colour: the theme's ink, so it
+                // reads on the night ground as well as the day one.
+                colorFilter: ColorFilter.mode(
+                  BaghColors.of(context).ink,
+                  BlendMode.srcIn,
+                ),
+                semanticsLabel: 'Rayan Tamaddon Jahan Gostar',
+              ),
+            ),
             const SizedBox(height: BaghSpace.section),
             // Both, because this screen is read before a language is chosen.
             Text(

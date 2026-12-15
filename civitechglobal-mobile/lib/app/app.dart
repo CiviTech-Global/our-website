@@ -62,16 +62,16 @@ class CiviTechApp extends ConsumerWidget {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       themeMode: settings.themeMode,
       theme: buildTheme(
-        settings.palette,
         Brightness.light,
+        theme: settings.theme,
         highContrast: highContrast,
       ),
       darkTheme: buildTheme(
-        settings.palette,
         Brightness.dark,
+        theme: settings.theme,
         highContrast: highContrast,
       ),
-      // Palette and theme changes cross-fade through the colour tokens.
+      // Theme changes cross-fade through the colour tokens.
       themeAnimationDuration: const Duration(milliseconds: 320),
       builder: (context, child) =>
           _SystemBars(child: _UpdateGate(child: child!)),

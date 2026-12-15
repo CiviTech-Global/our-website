@@ -22,7 +22,6 @@ import '../../design/widgets/thousands_formatter.dart';
 import '../../l10n/l10n.dart';
 import '../account/account_page.dart';
 import '../help/help_sheet.dart';
-import '../profile/profile_data.dart';
 import 'companies.dart' show companyIndustries;
 import 'employer_data.dart';
 
@@ -37,7 +36,6 @@ class MyCompanyScreen extends ConsumerWidget {
     final s = ref.watch(stringsProvider);
     final j = s.jobs;
     final company = ref.watch(ownCompanyProvider);
-    final verification = ref.watch(ownVerificationProvider);
     return Scaffold(
       appBar: AppBar(
         title: Text(j.myCompany),
@@ -46,16 +44,8 @@ class MyCompanyScreen extends ConsumerWidget {
       body: AsyncView(
         value: company,
         onRetry: () => ref.invalidate(ownCompanyProvider),
-        data: (saved) => switch (verification.value) {
-          // The form needs a verified identity; until the answer arrives,
-          // nothing is shown rather than a form that then vanishes.
-          null => const SizedBox.shrink(),
-          final v when v.status != 'APPROVED' => _Intro(
-            company: saved,
-            needsVerification: true,
-          ),
-          _ => _CompanyForm(saved: saved),
-        },
+        // A company page is hiring, not selling: it needs no identity check.
+        data: (saved) => _CompanyForm(saved: saved),
       ),
     );
   }
@@ -64,10 +54,9 @@ class MyCompanyScreen extends ConsumerWidget {
 /// What sits above the form, or alone when there can be no form: the
 /// introduction, the way to the public page, and why it may be hidden.
 class _Intro extends ConsumerWidget {
-  const _Intro({required this.company, this.needsVerification = false});
+  const _Intro({required this.company});
 
   final OwnCompany? company;
-  final bool needsVerification;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -105,49 +94,11 @@ class _Intro extends ConsumerWidget {
             ],
           ),
         ),
-      if (needsVerification)
-        SoftSurface(
-          tint: notice,
-          elevated: false,
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
-            children: [
-              Text(
-                j.companyNeedsVerification,
-                style: text.bodyMedium?.copyWith(color: notice.ink),
-              ),
-              BaghKey(
-                label: s.market.goToVerification,
-                icon: Icons.verified_user_outlined,
-                kind: BaghKeyKind.outline,
-                expand: true,
-                onPressed: () => context.push('/dashboard/verification'),
-              ),
-            ],
-          ),
-        ),
     ];
-    if (!needsVerification) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: BaghSpace.gutter,
-        children: children,
-      );
-    }
-    return ListView(
-      padding: BaghLayout.readablePadding(
-        context,
-        top: BaghSpace.gutter,
-        bottom: BaghSpace.section * 2,
-      ),
-      children: [
-        for (final child in children) ...[
-          child,
-          const SizedBox(height: BaghSpace.gutter),
-        ],
-      ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: BaghSpace.gutter,
+      children: children,
     );
   }
 }

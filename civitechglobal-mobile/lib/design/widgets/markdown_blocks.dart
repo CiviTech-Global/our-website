@@ -195,7 +195,7 @@ class _Table extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: c.pane,
+            color: c.surface,
             border: Border.all(color: c.hair),
             borderRadius: BorderRadius.circular(BaghRadius.tile),
           ),

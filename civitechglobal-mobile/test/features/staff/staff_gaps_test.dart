@@ -5,7 +5,6 @@ import 'package:civitech_global_flutter/core/api/api_client.dart';
 import 'package:civitech_global_flutter/core/auth/auth_user.dart';
 import 'package:civitech_global_flutter/core/auth/session.dart';
 import 'package:civitech_global_flutter/core/settings.dart';
-import 'package:civitech_global_flutter/design/palette.dart';
 import 'package:civitech_global_flutter/design/theme.dart';
 import 'package:civitech_global_flutter/features/intake/track_screen.dart';
 import 'package:civitech_global_flutter/features/staff/staff_collection_screens.dart';
@@ -78,7 +77,7 @@ Future<FakeServer> _pump(WidgetTester tester, Widget child) async {
         sessionProvider.overrideWith(_Staff.new),
       ],
       child: MaterialApp(
-        theme: buildTheme(GardenPalette.pistachio, Brightness.light),
+        theme: buildTheme(Brightness.light),
         home: Scaffold(body: ListView(children: [child])),
       ),
     ),
