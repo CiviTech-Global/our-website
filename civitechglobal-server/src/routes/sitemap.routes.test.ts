@@ -58,6 +58,14 @@ describe('GET /api/sitemap/extras.xml', () => {
     // fa-IR self-reference and x-default on every URL.
     expect(response.text).toContain('hreflang="fa-IR"');
     expect(response.text).toContain('hreflang="x-default"');
+    // A product is written in Persian and English: both addresses are listed,
+    // each naming the other, as the page itself does.
+    expect(response.text).toContain('<loc>https://rayantamaddonjahangostar.ir/en/insurance/third-party-auto</loc>');
+    expect(response.text).toContain(
+      'hreflang="en" href="https://rayantamaddonjahangostar.ir/en/insurance/third-party-auto"',
+    );
+    // Listings are Persian content: no English address for them.
+    expect(response.text).not.toContain('/en/jobs/JOB-1');
     // CLOSED listings never reach the route: the query itself filters them;
     // here we assert nothing the query excluded leaks in via shaping.
     expect(response.text).not.toContain('undefined');

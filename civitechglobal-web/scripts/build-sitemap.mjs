@@ -206,18 +206,18 @@ function articleEntries(post) {
   );
 }
 
-/** Signed-in areas and one-time links. Mirrors PRIVATE_PREFIXES in the app. */
-const PRIVATE = [
-  '/admin',
-  '/dashboard',
-  '/track',
-  '/proposal',
-  '/login',
-  '/register',
-  '/forgot-password',
-  '/reset-password',
-  '/verify-email',
-];
+/**
+ * What robots.txt keeps crawlers out of: signed-in areas, and one-time links
+ * that carry a private code.
+ *
+ * The sign-in, register and password pages are not here. They are public,
+ * every page links to them, and the app marks them noindex — but a crawler
+ * that is not allowed to fetch a page never sees its noindex. Blocking them
+ * filed some eighty links under "Blocked by robots.txt" in Search Console and
+ * kept them out of the index only by accident. Crawlable, they are excluded
+ * by the tag that says so (PRIVATE_PREFIXES in the app still covers them).
+ */
+const PRIVATE = ['/admin', '/dashboard', '/track', '/proposal'];
 
 function href(locale, path) {
   // Mirrors localeHref in src/i18n/localePath.ts exactly. A sitemap URL that
@@ -267,6 +267,8 @@ const robots = [
   '',
   '# Signed-in areas hold no public content, and a tracking code is a private',
   '# reference someone was given — none of it should be crawled or indexed.',
+  '# Sign-in and register pages stay crawlable: they carry noindex, which a',
+  '# crawler can only see on a page it is allowed to fetch.',
   '# Listed once per language, because each language has its own address.',
   ...PRIVATE.flatMap((path) =>
     LOCALES.map((locale) => `Disallow: ${href(locale, path).slice(ORIGIN.length)}`)

@@ -50,20 +50,35 @@ interface SitemapUrl {
   path: string;
   modified: Date;
   priority: string;
+  /**
+   * Written in English as well as Persian, at /en: an insurance product. Its
+   * page names both as alternates of each other (InsuranceProductPage), and
+   * the sitemap has to say the same, or the two sources disagree and Google
+   * picks its own canonical.
+   */
+  english?: boolean;
 }
 
-function urlEntry({ path, modified, priority }: SitemapUrl): string {
-  const url = `${ORIGIN}${escapeXml(path)}`;
-  return [
-    '  <url>',
-    `    <loc>${url}</loc>`,
-    `    <xhtml:link rel="alternate" hreflang="fa-IR" href="${url}"/>`,
-    `    <xhtml:link rel="alternate" hreflang="x-default" href="${url}"/>`,
-    `    <lastmod>${lastmod(modified)}</lastmod>`,
-    '    <changefreq>weekly</changefreq>',
-    `    <priority>${priority}</priority>`,
-    '  </url>',
-  ].join('\n');
+function urlEntry({ path, modified, priority, english }: SitemapUrl): string {
+  const fa = `${ORIGIN}${escapeXml(path)}`;
+  const en = `${ORIGIN}/en${escapeXml(path)}`;
+  const alternates = [
+    `    <xhtml:link rel="alternate" hreflang="fa-IR" href="${fa}"/>`,
+    ...(english ? [`    <xhtml:link rel="alternate" hreflang="en" href="${en}"/>`] : []),
+    `    <xhtml:link rel="alternate" hreflang="x-default" href="${fa}"/>`,
+  ];
+  const entry = (loc: string) =>
+    [
+      '  <url>',
+      `    <loc>${loc}</loc>`,
+      ...alternates,
+      `    <lastmod>${lastmod(modified)}</lastmod>`,
+      '    <changefreq>weekly</changefreq>',
+      `    <priority>${priority}</priority>`,
+      '  </url>',
+    ].join('\n');
+  // Each language's address is listed, each carrying the same set.
+  return english ? [entry(fa), entry(en)].join('\n') : entry(fa);
 }
 
 async function collectUrls(): Promise<SitemapUrl[]> {
@@ -113,7 +128,12 @@ async function collectUrls(): Promise<SitemapUrl[]> {
   for (const product of products) {
     // A database row without a catalog definition has no page to point at.
     if (!catalogSlugs.has(product.slug)) continue;
-    urls.push({ path: `/insurance/${product.slug}`, modified: product.updatedAt, priority: '0.7' });
+    urls.push({
+      path: `/insurance/${product.slug}`,
+      modified: product.updatedAt,
+      priority: '0.7',
+      english: true,
+    });
   }
 
   for (const job of jobs) urls.push({ path: `/jobs/${job.code}`, modified: job.updatedAt, priority: '0.6' });

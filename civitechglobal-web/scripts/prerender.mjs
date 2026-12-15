@@ -144,7 +144,8 @@ function serveDist() {
     const urlPath = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
     let file = join(DIST, urlPath);
     if (!existsSync(file) || statSync(file).isDirectory()) {
-      file = join(DIST, 'index.html');
+      // As nginx does: the neutral shell, never the prerendered home page.
+      file = join(DIST, SHELL);
     }
     try {
       const body = readFileSync(file);
@@ -182,7 +183,35 @@ function findBrowser() {
   return found;
 }
 
+/**
+ * The neutral shell, kept before the home page overwrites index.html.
+ *
+ * nginx falls back to a shell for every address with no prerendered file of
+ * its own: insurance products, help guides, listings. It used to fall back
+ * to index.html, which by then is the prerendered home page, so each of those
+ * pages arrived declaring the home page's title, description, language and
+ * canonical link. Google took them at their word: Search Console filed them
+ * as duplicates of the home page, and a product page was shown for its
+ * Turkish address instead of its own. The raw shell names no canonical, so
+ * the page's own, written when it renders, is the only one there is.
+ */
+const SHELL = 'app-shell.html';
+
+function keepShell() {
+  const index = join(DIST, 'index.html');
+  const shell = join(DIST, SHELL);
+  const html = readFileSync(index, 'utf8');
+  // Only the untouched build output: a second run must not save the
+  // prerendered home page as the "neutral" shell.
+  if (html.includes('rel="canonical"')) {
+    if (!existsSync(shell)) throw new Error('index.html is already prerendered and no shell was kept');
+    return;
+  }
+  writeFileSync(shell, html);
+}
+
 async function main() {
+  keepShell();
   const server = await serveDist();
   console.log(`serving dist/ on :${PORT}, launching ${findBrowser()}`);
 
