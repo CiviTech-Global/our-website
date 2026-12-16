@@ -1,5 +1,16 @@
+# Where apk downloads packages from. Empty keeps Alpine's own CDN, which is
+# right for CI abroad. The production host in Iran passes a local mirror
+# (--build-arg ALPINE_MIRROR=https://mirror.arvancloud.ir/alpine): the CDN
+# answers it at about 28 KB/s, so Chromium's 235 packages took over two
+# hours and the build timed out; the mirror answers at about 3.5 MB/s.
+ARG ALPINE_MIRROR=""
+
 # --- Build stage ---
 FROM node:26-alpine AS build
+ARG ALPINE_MIRROR
+RUN if [ -n "$ALPINE_MIRROR" ]; then \
+      sed -i "s#https\?://dl-cdn.alpinelinux.org/alpine#$ALPINE_MIRROR#" /etc/apk/repositories; \
+    fi
 WORKDIR /app
 
 COPY package.json package-lock.json* ./
@@ -69,6 +80,10 @@ RUN npm run prerender
 # to keep it failing loudly rather than to lower it. 04-local-dev.md in the
 # ops notes has the command.
 FROM alpine:3.24 AS production
+ARG ALPINE_MIRROR
+RUN if [ -n "$ALPINE_MIRROR" ]; then \
+      sed -i "s#https\?://dl-cdn.alpinelinux.org/alpine#$ALPINE_MIRROR#" /etc/apk/repositories; \
+    fi
 
 RUN apk add --no-cache nginx && apk upgrade --no-cache
 
