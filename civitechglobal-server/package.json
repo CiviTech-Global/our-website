@@ -34,7 +34,7 @@
   },
   "dependencies": {
     "@grammyjs/conversations": "^2.1.1",
-    "@grammyjs/storage-redis": "^2.6.0",
+    "@grammyjs/storage-redis": "^2.7.1",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@sentry/node": "^11.19.0",
