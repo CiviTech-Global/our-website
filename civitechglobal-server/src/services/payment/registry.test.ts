@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { activeDriver, driverByName, paymentConfig, sandboxDriver } from './index.js';
+import { activeDriver, assertPaymentsReady, driverByName, paymentConfig, sandboxDriver } from './index.js';
 import { zibalDriver } from './zibal.js';
 import { AppError } from '../../middleware/errorHandler.js';
 
@@ -50,6 +50,21 @@ describe('the payment driver registry', () => {
   it('resolves the zibal driver by name', () => {
     vi.stubEnv('PAYMENT_DRIVER', 'zibal');
     expect(activeDriver().name).toBe('zibal');
+  });
+
+  it('does not count the public test merchant as a gateway for orders in production', () => {
+    vi.stubEnv('PAYMENT_DRIVER', 'zibal');
+    vi.stubEnv('PAYMENT_ALLOW_SANDBOX', '');
+    vi.stubEnv('ZIBAL_MERCHANT_ID', 'zibal');
+    vi.stubEnv('NODE_ENV', 'production');
+    expect(() => assertPaymentsReady()).toThrow(expect.objectContaining({ statusCode: 503 }));
+
+    vi.stubEnv('ZIBAL_MERCHANT_ID', 'a-real-merchant');
+    expect(() => assertPaymentsReady()).not.toThrow();
+
+    vi.stubEnv('ZIBAL_MERCHANT_ID', 'zibal');
+    vi.stubEnv('NODE_ENV', 'development');
+    expect(() => assertPaymentsReady()).not.toThrow();
   });
 
   it('resolves a stored intent by the driver that created it', () => {

@@ -147,9 +147,23 @@ export function activeDriver(): PaymentDriver {
  * An order holds stock from the moment it is placed, so finding out at the
  * payment step that the site has no gateway leaves goods locked behind an
  * order nobody can pay for.
+ *
+ * Zibal's public test merchant counts as no gateway in production: it answers
+ * "paid" without moving money, and a shop would send its goods for nothing.
  */
 export function assertPaymentsReady(): void {
-  activeDriver().assertConfigured?.();
+  const driver = activeDriver();
+  driver.assertConfigured?.();
+  if (
+    driver.name === 'zibal' &&
+    (process.env.ZIBAL_MERCHANT_ID ?? '').trim().toLowerCase() === 'zibal' &&
+    process.env.NODE_ENV === 'production' &&
+    (process.env.PAYMENT_ALLOW_SANDBOX ?? '').trim().toLowerCase() !== 'true'
+  ) {
+    throw new AppError('پرداخت آنلاین هنوز فعال نشده است. به‌زودی امکان خرید فراهم می‌شود.', 503, undefined, {
+      code: 'PAYMENTS_UNAVAILABLE',
+    });
+  }
 }
 
 /** The driver a stored intent was created with, so verification matches start. */
