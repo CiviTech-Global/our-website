@@ -225,7 +225,7 @@ const es: typeof fa = {
 
   // ---- Staff ----------------------------------------------------------------------------------
   catalogTitle: 'Catálogo de libros',
-  catalogIntro: 'Revise los datos que introdujeron los vendedores, marque libros como verificados y fusione duplicados para que cada ejemplar esté en una sola página.',
+  catalogIntro: 'Revise los datos que introdujeron los vendedores, marque libros como verificados y fusione duplicados. Un libro verificado aparece en la web, pero sus ejemplares solo se pueden comprar cuando su oferta se aprueba en la cola de ofertas.',
   unverifiedOnly: 'Sin verificar',
   allEntries: 'Todos',
   verifiedOnly: 'Verificados',
@@ -236,6 +236,12 @@ const es: typeof fa = {
   merged: 'Fusionado',
   saved: 'Guardado',
   offersCountShort: '{n} ofertas',
+  offersLive: '{n} a la venta en la web',
+  offersPending: '{n} pendientes de revisión',
+  offersDraft: '{n} aún con el vendedor',
+  listedNoCopies: 'En la web, sin ejemplares a la venta',
+  notOnSite: 'Todavía no está en la web',
+  viewOnSite: 'Ver en la web',
   createdBy: 'Añadido por',
   coverLabel: 'Imagen de cubierta',
 };

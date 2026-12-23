@@ -166,12 +166,12 @@ describe('route declaration order', () => {
 });
 
 /**
- * The purchase path is built and not offered.
+ * The site-wide switch for buying.
  *
- * The module is a catalogue for now, so every order route must be absent —
- * including in development, where the module itself is on. That asymmetry is
- * the whole point of the second flag, and it is the kind of thing that quietly
- * stops being true when somebody adds a route and copies the wrong neighbour.
+ * With it off every order route must be absent while the catalogue keeps
+ * working. That asymmetry is the whole point of the second flag, and it is the
+ * kind of thing that quietly stops being true when somebody adds a route and
+ * copies the wrong neighbour.
  */
 describe('the TradeMaster orders gate', () => {
   const original = { ...process.env };
@@ -193,23 +193,27 @@ describe('the TradeMaster orders gate', () => {
     ['post', '/api/v1/trademaster/me/payments/confirm'],
     ['post', '/api/v1/trademaster/me/orders/abc/move'],
     ['get', '/api/v1/trademaster/me/shops/abc/orders'],
+    ['patch', '/api/v1/trademaster/me/shops/abc/ordering'],
+    ['patch', '/api/v1/trademaster/admin/shops/abc/ordering'],
   ];
 
   it('answers 404 on every order route with the module on and orders off', async () => {
-    // One app for all seven, not one per route. vi.resetModules() gives each
+    // One app for all of them, not one per route. vi.resetModules() gives each
     // fresh app its own Redis client which then retries a connection it may not
     // have; building seven of them made the later assertions time out purely
     // from accumulated retry delay, which looked like a routing failure.
     const app = await appWith({
       NODE_ENV: 'development',
       FEATURE_TRADEMASTER: 'true',
-      FEATURE_TRADEMASTER_ORDERS: undefined,
+      FEATURE_TRADEMASTER_ORDERS: 'false',
     });
 
     for (const [method, url] of ORDER_ROUTES) {
       const res = await (method === 'get'
         ? request(app).get(url)
-        : request(app).post(url).send({}));
+        : method === 'patch'
+          ? request(app).patch(url).send({})
+          : request(app).post(url).send({}));
 
       // 404, not 401: the gate sits in front of `authenticate`, so an
       // unauthenticated probe cannot even learn that the route exists. The
@@ -218,7 +222,7 @@ describe('the TradeMaster orders gate', () => {
       expect(res.status, `${method} ${url}`).toBe(404);
     }
 
-    // The same app must still serve the catalogue. Without this, the seven
+    // The same app must still serve the catalogue. Without this, the
     // assertions above would pass just as well if the orders gate had
     // accidentally taken the whole module down with it — which is the more
     // likely mistake of the two.

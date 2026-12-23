@@ -5,7 +5,7 @@ const marketplace: Record<string, HelpArticleText> = {
     title: 'Mercado local',
     summary: 'Encuentre en el mapa tiendas, productos y servicios cerca de usted y contacte directamente con la tienda.',
     intro:
-      'El mercado local muestra en un mapa las tiendas y negocios a su alrededor: sus productos, servicios, imágenes y vías de contacto. Por ahora es un escaparate, no una tienda en línea; la compra, la reserva y los acuerdos se hacen directamente con la tienda.',
+      'El mercado local muestra en un mapa las tiendas y negocios a su alrededor: sus productos, servicios, imágenes y vías de contacto. Algunas tiendas son solo un escaparate y se compra contactando con ellas; las que llevan la marca «Pedidos en línea» también aceptan pedidos y pagos en la web. Los servicios se acuerdan siempre con la tienda.',
     steps: [
       ['Fije su punto', 'Permita el acceso a su ubicación o haga clic en el mapa para centrar la búsqueda en ese punto.'],
       ['Busque', 'Busque el nombre de una tienda, un oficio, o el producto o servicio que quiere; ajuste el radio de búsqueda y elija «Más cercano» para ordenar.'],
@@ -16,7 +16,7 @@ const marketplace: Record<string, HelpArticleText> = {
       ['¿Ubicación no disponible?', 'Los navegadores solo comparten la ubicación en una conexión segura, y quizá no lo haya permitido; en ese caso elija un punto en el mapa.'],
     ],
     faqs: [
-      ['¿Puedo comprar y pagar aquí?', 'Todavía no. La cesta y el pago en línea no están activados; contacte con la tienda.'],
+      ['¿Puedo comprar y pagar aquí?', 'Sí, en el sitio web, en las tiendas con la marca «Pedidos en línea»: añada productos a la cesta, haga el pedido y pague. Las demás solo muestran lo que venden; contacte con ellas para comprar.'],
       ['¿Se revisan las tiendas?', 'Sí. Cada propietario ha verificado su identidad y cada tienda se revisa antes de aparecer.'],
       ['Mi tienda no está aquí.', 'Dé de alta su tienda en cuatro pasos desde la página Registra tu tienda.'],
     ],

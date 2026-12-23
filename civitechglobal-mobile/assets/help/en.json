@@ -1431,7 +1431,7 @@
   "marketplace": {
    "title": "Local market",
    "summary": "Find shops, products and services near you on the map, and contact the shop directly.",
-   "intro": "The local market shows shops and businesses around you on a map: their products, services, pictures and how to contact them. For now it is a shop window, not an online store; buying, booking and arranging happen directly with the shop itself.",
+   "intro": "The local market shows shops and businesses around you on a map: their products, services, pictures and how to contact them. Some shops are a showcase only, and you buy by contacting them; shops marked “Order online” also take orders and payment on the site. Services are always arranged with the shop.",
    "steps": [
     [
      "Set your point",
@@ -1459,7 +1459,7 @@
    "faqs": [
     [
      "Can I buy and pay here?",
-     "Not yet. The basket and online payment are not switched on; contact the shop."
+     "Yes, on the website, from shops marked “Order online”: add products to your basket, place the order and pay. The other shops only show what they sell; contact them to buy."
     ],
     [
      "Are shops checked?",
@@ -2196,7 +2196,7 @@
     ],
     [
      "Will I receive online orders?",
-     "Not for now; buyers reach you through the shop’s contact details."
+     "If you want them. Under How this shop sells, choose Showcase only or Online orders; you can change it at any time. Orders already placed stay in Shop orders to be finished."
     ]
    ],
    "related": {

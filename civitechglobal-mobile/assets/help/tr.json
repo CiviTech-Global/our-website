@@ -1427,7 +1427,7 @@
   "marketplace": {
    "title": "Yerel pazar",
    "summary": "Yakınınızdaki dükkânları, ürünleri ve hizmetleri haritada bulun ve dükkânla doğrudan iletişime geçin.",
-   "intro": "Yerel pazar çevrenizdeki dükkânları ve işletmeleri bir haritada gösterir: ürünleri, hizmetleri, görselleri ve iletişim yolları. Şimdilik bir vitrindir, çevrim içi mağaza değil; satın alma, rezervasyon ve ayarlama doğrudan dükkânla yapılır.",
+   "intro": "Yerel pazar çevrenizdeki dükkânları ve işletmeleri bir haritada gösterir: ürünleri, hizmetleri, görselleri ve iletişim yolları. Bazı dükkânlar yalnızca vitrindir ve satın almak için onlarla iletişime geçersiniz; “Çevrimiçi sipariş” işaretli dükkânlar sitede sipariş ve ödeme de kabul eder. Hizmetler her zaman dükkânla ayarlanır.",
    "steps": [
     [
      "Noktanızı belirleyin",
@@ -1455,7 +1455,7 @@
    "faqs": [
     [
      "Burada satın alıp ödeyebilir miyim?",
-     "Henüz değil. Sepet ve çevrim içi ödeme açık değil; dükkânla iletişime geçin."
+     "Evet, web sitesinde “Çevrimiçi sipariş” işaretli dükkânlardan: ürünleri sepete ekleyin, sipariş verin ve ödeyin. Diğer dükkânlar yalnızca ürünlerini gösterir; satın almak için onlarla iletişime geçin."
     ],
     [
      "Dükkânlar kontrol ediliyor mu?",

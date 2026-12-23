@@ -1,7 +1,8 @@
 import type { RevenueStream } from '@prisma/client';
 import { prisma } from '../../config/database.js';
-import { ACCOUNT_CODES, postTransaction, type AccountCode } from '../ledger/ledger.service.js';
+import { ACCOUNT_CODES, postTransaction, type AccountCode, type PostingEntry } from '../ledger/ledger.service.js';
 import { recordRevenue } from '../revenue/revenue.service.js';
+import { partnerCommissionPercent } from './partner-split.js';
 
 /**
  * Turning a settled payment into books.
@@ -40,6 +41,7 @@ const INTENT_SELECT = {
   amount: true,
   payerUserId: true,
   settledAt: true,
+  splits: true,
   subscription: { select: { code: true, subject: true, userId: true } },
   order: { select: { code: true } },
   paymentRequest: {
@@ -57,8 +59,6 @@ function streamFor(intent: SettledIntent): RevenueStream | null {
     return intent.subscription?.subject === 'USER' ? 'USER_PLAN' : 'BUSINESS_PLAN';
   }
   if (intent.purpose === 'ORDER') {
-    // The whole order amount, for now: the payable/commission split needs
-    // payouts and refunds, which are deliberately wave 3 (orders are off).
     return 'MARKETPLACE_COMMISSION';
   }
   if (intent.purpose === 'PAYMENT_REQUEST') {
@@ -71,6 +71,24 @@ function streamFor(intent: SettledIntent): RevenueStream | null {
     return 'SOFTWARE';
   }
   return null;
+}
+
+/**
+ * An order's money, divided: our commission is revenue, the rest is the
+ * seller's.
+ *
+ * Booking the whole amount as commission reported every sale in every shop as
+ * the platform's own income. When the gateway already sent the seller's share
+ * to their bank (`splits`), only the remainder ever reaches us; otherwise all
+ * of it does, and the seller's part is owed to them until it is paid out.
+ */
+export function orderShares(amount: bigint, splits: unknown, percent: number) {
+  const sent = Array.isArray(splits)
+    ? splits.reduce<bigint>((sum, split) => sum + BigInt((split as { amount: string }).amount), 0n)
+    : 0n;
+  if (sent > 0n) return { received: amount - sent, commission: amount - sent, payable: 0n };
+  const commission = (amount * BigInt(percent)) / 100n;
+  return { received: amount, commission, payable: amount - commission };
 }
 
 function memoFor(intent: SettledIntent): string {
@@ -107,24 +125,33 @@ export async function postSettlementForReference(reference: string): Promise<voi
     if (!stream) return;
 
     const occurredAt = intent.settledAt ?? new Date();
+    const { received, commission, payable } =
+      intent.purpose === 'ORDER'
+        ? orderShares(intent.amount, intent.splits, partnerCommissionPercent())
+        : { received: intent.amount, commission: intent.amount, payable: 0n };
+
+    const entries: PostingEntry[] = [
+      { accountCode: ACCOUNT_CODES.gatewayClearing, direction: 'DEBIT', amount: received },
+      { accountCode: REVENUE_ACCOUNT[stream], direction: 'CREDIT', amount: commission },
+      { accountCode: ACCOUNT_CODES.partnerPayable, direction: 'CREDIT', amount: payable },
+    ];
     await postTransaction(
       {
         memo: memoFor(intent),
         referenceType: 'payment_intent',
         referenceId: intent.id,
         occurredAt,
-        entries: [
-          { accountCode: ACCOUNT_CODES.gatewayClearing, direction: 'DEBIT', amount: intent.amount },
-          { accountCode: REVENUE_ACCOUNT[stream], direction: 'CREDIT', amount: intent.amount },
-        ],
+        // The ledger takes no zero lines: with no commission there is no revenue.
+        entries: entries.filter((entry) => entry.amount > 0n),
       },
       tx,
     );
 
+    if (commission === 0n) return;
     await recordRevenue(
       {
         stream,
-        amount: intent.amount,
+        amount: commission,
         userId: intent.purpose === 'SUBSCRIPTION' ? (intent.subscription?.userId ?? intent.payerUserId ?? undefined) : (intent.payerUserId ?? undefined),
         source: `payment:${reference}`,
         description: memoFor(intent),

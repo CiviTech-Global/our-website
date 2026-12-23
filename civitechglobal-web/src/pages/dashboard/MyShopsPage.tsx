@@ -34,6 +34,7 @@ import {
 } from '@/lib/marketForms';
 import { features } from '@/lib/features';
 import { ShopFormFields } from '@/components/trademaster/ShopFormFields';
+import { ShopOrderingControl } from '@/components/trademaster/ShopOrdering';
 import { PageHeader } from '@/components/app/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -421,6 +422,10 @@ export default function MyShopsPage() {
                 {shop.state === 'CLOSED' && (
                   <p className="mt-2 text-caption text-app-text-3">{t.trademaster.closedHint}</p>
                 )}
+
+                <div className="mt-3">
+                  <ShopOrderingControl shop={shop} />
+                </div>
               </div>
 
               <div className="flex shrink-0 flex-wrap gap-2">

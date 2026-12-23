@@ -5,7 +5,7 @@ import { features } from '../config/features.js';
 import { IRAN_PROVINCES } from '../catalog/iran-provinces.js';
 import { PUBLIC_COMPANY_WHERE } from '../services/company.service.js';
 import { PUBLIC_LISTING_WHERE } from '../services/moderation.js';
-import { PUBLIC_OFFER_WHERE } from '../services/book-market.service.js';
+import { PUBLIC_OFFER_WHERE } from '../services/book-visibility.js';
 import { PUBLIC_PRODUCT_WHERE } from '../services/trademaster-common.js';
 
 /**

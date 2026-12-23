@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BOOK_CATEGORIES, normalizeIsbnStrict } from '../catalog/book-taxonomy.js';
 import { normalizeTitle } from './book-market.service.js';
-import { boardSchema, offerSchema, requestSchema } from '../validators/bookshop.schema.js';
+import { bookUpdateSchema } from '../validators/marketplace.schema.js';
+import { boardSchema, offerSchema, requestSchema, staffBookUpdateSchema } from '../validators/bookshop.schema.js';
 
 describe('normalizeIsbnStrict', () => {
   it('accepts a valid ISBN-13, with or without hyphens', () => {
@@ -59,6 +60,23 @@ describe('the offer form', () => {
 
   it('needs at least one author for a new book', () => {
     expect(offerSchema.safeParse({ ...offer, book: { title: 'Untitled', authors: [] } }).success).toBe(false);
+  });
+});
+
+describe('a staff correction', () => {
+  it('carries only what was sent, so verifying a book leaves its facts alone', () => {
+    // Zod fills a default in for an absent key even after .partial(): this one
+    // press used to empty translators and tags and reset language and currency.
+    expect(staffBookUpdateSchema.parse({ verified: true })).toEqual({ verified: true });
+    expect(staffBookUpdateSchema.parse({ title: 'سووشون' })).toEqual({ title: 'سووشون' });
+  });
+
+  it('can still empty a list or change the language on purpose', () => {
+    expect(staffBookUpdateSchema.parse({ translators: [], language: 'en' })).toEqual({ translators: [], language: 'en' });
+  });
+
+  it('and the first-generation listing keeps its negotiable mark', () => {
+    expect(bookUpdateSchema.parse({ title: 'سووشون' })).toEqual({ title: 'سووشون' });
   });
 });
 

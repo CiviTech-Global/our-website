@@ -19,6 +19,8 @@ import { authorProfileSummaries, authorProfileSummary } from './profile.service.
 import { IMAGE_EXTENSIONS, removeFile, storeFiles, type IncomingFile } from './attachment.service.js';
 import { isValidPoint, type Point } from '../utils/geo.js';
 import { normalizeIban } from '../utils/iban.js';
+import { features } from '../config/features.js';
+import { assertPaymentsReady } from './payment/index.js';
 import { assertBusinessCategoryUsable, businessCategoryScope } from './business-category.service.js';
 import {
   MAX_RADIUS_KM,
@@ -277,8 +279,9 @@ export async function createShopAsStaff(
   ownerId: string | undefined,
   input: ShopInput,
   images: ShopImages,
-  options: { publish: boolean }
+  options: { publish: boolean; acceptsOrders?: boolean }
 ) {
+  if (options.acceptsOrders) assertOrderingAvailable();
   const owner = await prisma.user.findFirst({
     where: { id: ownerId ?? staffId, deletedAt: null },
     select: { id: true },
@@ -289,7 +292,11 @@ export async function createShopAsStaff(
   const status = options.publish
     ? reviewPatch('APPROVED', { userId: staffId }, {}, null)
     : { moderationStatus: 'DRAFT' as const };
-  const shop = await insertShop(owner.id, input, images, { ...status, openedById: staffId });
+  const shop = await insertShop(owner.id, input, images, {
+    ...status,
+    openedById: staffId,
+    acceptsOrders: options.acceptsOrders ?? false,
+  });
 
   if (owner.id !== staffId) {
     notifySafely(owner.id, {
@@ -388,7 +395,13 @@ async function insertShop(
     Partial<
       Pick<
         Prisma.BusinessUncheckedCreateInput,
-        'reviewedAt' | 'reviewedById' | 'reviewNote' | 'internalNote' | 'publishedAt' | 'openedById'
+        | 'reviewedAt'
+        | 'reviewedById'
+        | 'reviewNote'
+        | 'internalNote'
+        | 'publishedAt'
+        | 'openedById'
+        | 'acceptsOrders'
       >
     >
 ) {
@@ -491,6 +504,7 @@ export async function getOwnShop(userId: string, shopId: string) {
       website: true,
       // The payout Sheba belongs to the owner only: it is a bank account.
       payoutIban: true,
+      acceptsOrders: true,
       moderationStatus: true,
       state: true,
       reviewNote: true,
@@ -652,6 +666,50 @@ export async function reopenShop(userId: string, shopId: string) {
   });
 }
 
+/** Whether this site can take an order at all, before one shop says it does. */
+function assertOrderingAvailable(): void {
+  if (!features.tradeMasterOrders) {
+    throw new AppError('سفارش آنلاین در این سایت فعال نیست.', 409);
+  }
+  assertPaymentsReady();
+}
+
+/**
+ * Showcase, or open for orders.
+ *
+ * Its own action rather than a field of the edit form: that form is closed
+ * while a shop is published, and this is a seller deciding how they sell, not
+ * a change to anything the desk reviewed. Turning it off leaves the orders
+ * already placed exactly where they are, to be finished as usual.
+ *
+ * With `ownerId` it is the owner's own shop; without, the desk's, and the
+ * owner is told.
+ */
+export async function setShopOrdering(shopId: string, acceptsOrders: boolean, ownerId?: string) {
+  const shop = await prisma.business.findFirst({
+    where: { id: shopId, ...(ownerId ? { ownerId } : {}) },
+    select: { id: true, name: true, ownerId: true, acceptsOrders: true },
+  });
+  if (!shop) throw new AppError('این فروشگاه پیدا نشد.', 404);
+  if (acceptsOrders) assertOrderingAvailable();
+
+  const updated = await prisma.business.update({
+    where: { id: shop.id },
+    data: { acceptsOrders },
+    select: { id: true, code: true, acceptsOrders: true },
+  });
+
+  if (!ownerId && shop.acceptsOrders !== acceptsOrders) {
+    notifySafely(shop.ownerId, {
+      type: 'listing.reviewed',
+      title: acceptsOrders ? 'سفارش آنلاین برای فروشگاه شما فعال شد' : 'فروشگاه شما فقط ویترین شد',
+      body: shop.name,
+      link: '/dashboard/shops',
+    });
+  }
+  return updated;
+}
+
 /**
  * The values the board's filters may actually offer.
  *
@@ -701,6 +759,7 @@ export async function listOwnShops(userId: string) {
       coverStoredName: true,
       businessCategoryId: true,
       businessCategory: { select: { id: true, name: true } },
+      acceptsOrders: true,
       _count: { select: { products: true } },
     },
   });
@@ -734,6 +793,7 @@ function publicShopFields() {
     address: true,
     phone: true,
     website: true,
+    acceptsOrders: true,
     featured: true,
     publishedAt: true,
     logoStoredName: true,
@@ -1140,6 +1200,7 @@ export async function getShopForReview(id: string) {
       phone: true,
       email: true,
       website: true,
+      acceptsOrders: true,
       moderationStatus: true,
       state: true,
       reviewNote: true,

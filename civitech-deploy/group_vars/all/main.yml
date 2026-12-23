@@ -404,10 +404,12 @@ app_pre_deploy_backup: true
 # a page whose every request answers 404.
 #
 # Turned on 2026-10-09 at the owner's request: production carries everything
-# development does. Ordering in the market stays off (it is off in development
-# too: there are no orders or payments behind it).
+# development does. Market ordering was turned on 2026-12-23 at the owner's
+# request: this is the site-wide switch, and each shop stays a showcase until
+# its owner or the market desk opens it for orders. Needs a payment gateway
+# (vault_zibal_merchant_id); without one the API refuses to open a shop.
 feature_trademaster: true
-feature_trademaster_orders: false
+feature_trademaster_orders: true
 feature_jobs_v2: true
 feature_projects_v2: true
 feature_books_v2: true

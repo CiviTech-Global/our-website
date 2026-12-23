@@ -5,7 +5,7 @@ const marketplace: Record<string, HelpArticleText> = {
     title: 'Marché local',
     summary: 'Trouvez sur la carte les boutiques, produits et services près de chez vous, et contactez directement la boutique.',
     intro:
-      'Le marché local montre sur une carte les boutiques et commerces autour de vous : leurs produits, services, photos et moyens de contact. Pour l’instant, c’est une vitrine et non une boutique en ligne ; achat, réservation et arrangements se font directement avec la boutique.',
+      'Le marché local montre sur une carte les boutiques et commerces autour de vous : leurs produits, services, photos et moyens de contact. Certaines boutiques sont de simples vitrines et l’achat se fait en les contactant ; celles marquées « Commande en ligne » acceptent aussi commandes et paiements sur le site. Les services se conviennent toujours avec la boutique.',
     steps: [
       ['Fixez votre point', 'Autorisez l’accès à votre position ou cliquez sur la carte pour centrer la recherche sur ce point.'],
       ['Recherchez', 'Cherchez un nom de boutique, un métier, ou le produit ou service voulu ; réglez le rayon de recherche et choisissez « Le plus proche » pour trier.'],
@@ -16,7 +16,7 @@ const marketplace: Record<string, HelpArticleText> = {
       ['Position indisponible ?', 'Les navigateurs ne partagent la position que sur une connexion sécurisée, et vous ne l’avez peut-être pas autorisé ; choisissez alors un point sur la carte.'],
     ],
     faqs: [
-      ['Puis-je acheter et payer ici ?', 'Pas encore. Le panier et le paiement en ligne ne sont pas activés ; contactez la boutique.'],
+      ['Puis-je acheter et payer ici ?', 'Oui, sur le site web, dans les boutiques marquées « Commande en ligne » : ajoutez les produits au panier, commandez et payez. Les autres présentent seulement leurs produits ; contactez-les pour acheter.'],
       ['Les boutiques sont-elles vérifiées ?', 'Oui. Chaque propriétaire a vérifié son identité et chaque boutique est vérifiée avant d’apparaître.'],
       ['Ma boutique n’est pas ici.', 'Ajoutez-la en quatre étapes depuis la page Inscrire votre boutique.'],
     ],

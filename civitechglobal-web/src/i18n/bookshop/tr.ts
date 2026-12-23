@@ -225,7 +225,7 @@ const tr: typeof fa = {
 
   // ---- Staff ----------------------------------------------------------------------------------
   catalogTitle: 'Kitap kataloğu',
-  catalogIntro: 'Satıcıların girdiği bilgileri kontrol edin, kitapları doğrulanmış olarak işaretleyin ve her nüsha tek sayfada olsun diye kopyaları birleştirin.',
+  catalogIntro: 'Satıcıların girdiği bilgileri kontrol edin, kitapları doğrulanmış olarak işaretleyin ve kopyaları birleştirin. Doğrulanmış kitap sitede görünür; ancak nüshaları, teklifleri teklif kuyruğunda onaylandıktan sonra satın alınabilir.',
   unverifiedOnly: 'Doğrulanmamış',
   allEntries: 'Tümü',
   verifiedOnly: 'Doğrulanmış',
@@ -236,6 +236,12 @@ const tr: typeof fa = {
   merged: 'Birleştirildi',
   saved: 'Kaydedildi',
   offersCountShort: '{n} teklif',
+  offersLive: 'Sitede satışta: {n}',
+  offersPending: 'İnceleme bekleyen: {n}',
+  offersDraft: 'Hâlâ satıcıda: {n}',
+  listedNoCopies: 'Sitede, satışta nüsha yok',
+  notOnSite: 'Henüz sitede değil',
+  viewOnSite: 'Sitede gör',
   createdBy: 'Ekleyen',
   coverLabel: 'Kapak görseli',
 };

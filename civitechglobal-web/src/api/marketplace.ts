@@ -1203,6 +1203,11 @@ export function useReviewBook() {
         internalNote: input.internalNote,
       });
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: keys.queue }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: keys.queue });
+      // The second-generation book market keeps its own queue, board and
+      // catalogue counts, and this decision changes all three.
+      void qc.invalidateQueries({ queryKey: ['bookshop'] });
+    },
   });
 }

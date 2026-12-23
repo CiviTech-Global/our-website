@@ -62,6 +62,12 @@ describe('feature flags', () => {
     expect(features.tradeMaster).toBe(true);
   });
 
+  it('keeps market ordering off in production until it is set', async () => {
+    expect((await loadWith({ NODE_ENV: 'production', FEATURE_TRADEMASTER_ORDERS: undefined })).tradeMasterOrders).toBe(false);
+    vi.resetModules();
+    expect((await loadWith({ NODE_ENV: 'development', FEATURE_TRADEMASTER_ORDERS: undefined })).tradeMasterOrders).toBe(true);
+  });
+
   it('lets development switch it off explicitly', async () => {
     const features = await loadWith({ NODE_ENV: 'development', FEATURE_TRADEMASTER: 'false' });
     expect(features.tradeMaster).toBe(false);

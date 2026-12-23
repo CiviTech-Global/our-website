@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { updateOf } from './partial.js';
 import { normalizePersianDigits } from '../utils/persian.js';
 import { CURRENCIES } from '../catalog/geo.js';
 import { BOOK_BINDINGS, BOOK_DELIVERY, BOOK_GRADES, BOOK_TRIM_SIZES, YEAR_CALENDARS } from '../catalog/book-taxonomy.js';
@@ -154,4 +155,4 @@ export const staffBooksSchema = z.object({
   verified: z.enum(['true', 'false']).optional(),
 });
 
-export const staffBookUpdateSchema = bookFactsSchema.partial().extend({ verified: z.boolean().optional() });
+export const staffBookUpdateSchema = updateOf(bookFactsSchema).extend({ verified: z.boolean().optional() });

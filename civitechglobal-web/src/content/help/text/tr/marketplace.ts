@@ -5,7 +5,7 @@ const marketplace: Record<string, HelpArticleText> = {
     title: 'Yerel pazar',
     summary: 'Yakınınızdaki dükkânları, ürünleri ve hizmetleri haritada bulun ve dükkânla doğrudan iletişime geçin.',
     intro:
-      'Yerel pazar çevrenizdeki dükkânları ve işletmeleri bir haritada gösterir: ürünleri, hizmetleri, görselleri ve iletişim yolları. Şimdilik bir vitrindir, çevrim içi mağaza değil; satın alma, rezervasyon ve ayarlama doğrudan dükkânla yapılır.',
+      'Yerel pazar çevrenizdeki dükkânları ve işletmeleri bir haritada gösterir: ürünleri, hizmetleri, görselleri ve iletişim yolları. Bazı dükkânlar yalnızca vitrindir ve satın almak için onlarla iletişime geçersiniz; “Çevrimiçi sipariş” işaretli dükkânlar sitede sipariş ve ödeme de kabul eder. Hizmetler her zaman dükkânla ayarlanır.',
     steps: [
       ['Noktanızı belirleyin', 'Konumunuza erişim izni verin ya da aramanın o noktada yapılması için haritaya tıklayın.'],
       ['Arayın', 'Dükkân adı, meslek ya da aradığınız ürün veya hizmeti arayın; arama yarıçapını belirleyin ve sıralamak için En yakın’ı seçin.'],
@@ -16,7 +16,7 @@ const marketplace: Record<string, HelpArticleText> = {
       ['Konum kullanılamıyor mu?', 'Tarayıcılar konumu yalnızca güvenli bağlantıda paylaşır ve izin vermemiş olabilirsiniz; bu durumda haritada bir nokta seçin.'],
     ],
     faqs: [
-      ['Burada satın alıp ödeyebilir miyim?', 'Henüz değil. Sepet ve çevrim içi ödeme açık değil; dükkânla iletişime geçin.'],
+      ['Burada satın alıp ödeyebilir miyim?', 'Evet, web sitesinde “Çevrimiçi sipariş” işaretli dükkânlardan: ürünleri sepete ekleyin, sipariş verin ve ödeyin. Diğer dükkânlar yalnızca ürünlerini gösterir; satın almak için onlarla iletişime geçin.'],
       ['Dükkânlar kontrol ediliyor mu?', 'Evet. Her dükkân sahibi kimliğini doğrulamıştır ve her dükkân görünmeden önce incelenir.'],
       ['Dükkânım burada yok.', 'Dükkânını ekle sayfasından dört adımda ekleyin.'],
     ],

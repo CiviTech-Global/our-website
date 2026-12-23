@@ -234,9 +234,14 @@ export const staffShopSchema = z
     ...shopFields,
     ownerId: z.string().trim().min(1).max(40).optional(),
     publish: z.boolean().default(true),
+    /** Takes orders on the site; absent or false is a showcase. */
+    acceptsOrders: z.boolean().optional(),
   })
   .strict()
   .refine(locationIsWhole, LOCATION_HALF);
+
+/** Showcase or open for orders: a shop's own switch, for its owner or the desk. */
+export const shopOrderingSchema = z.object({ acceptsOrders: z.boolean() }).strict();
 
 export const shopOwnerSearchSchema = z.object({ q: z.string().trim().max(80).default('') });
 

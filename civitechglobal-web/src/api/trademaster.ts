@@ -281,6 +281,29 @@ export function useWithdrawShop() {
   });
 }
 
+/**
+ * Showcase, or open for orders. The owner's route by default; the desk's with
+ * `asStaff`, which works on any shop.
+ */
+export function useSetShopOrdering(asStaff = false) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { id: string; acceptsOrders: boolean }) => {
+      await api.patch(`/trademaster/${asStaff ? 'admin' : 'me'}/shops/${input.id}/ordering`, {
+        acceptsOrders: input.acceptsOrders,
+      });
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: keys.ownShops });
+      void qc.invalidateQueries({ queryKey: keys.shopQueue });
+      // The shop's page and its products show or hide the basket.
+      void qc.invalidateQueries({ queryKey: keys.shops });
+      void qc.invalidateQueries({ queryKey: keys.products });
+      void qc.invalidateQueries({ queryKey: keys.map });
+    },
+  });
+}
+
 export function useCloseShop() {
   const qc = useQueryClient();
   return useMutation({
@@ -574,7 +597,7 @@ export function useStaffCreateShop() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: {
-      payload: ShopPayload & { ownerId?: string; publish: boolean };
+      payload: ShopPayload & { ownerId?: string; publish: boolean; acceptsOrders?: boolean };
       logo?: File;
       cover?: File;
       onProgress?: (percent: number) => void;
@@ -654,8 +677,8 @@ export function useReviewShop() {
     mutationFn: async (input: { id: string; payload: ReviewDecisionPayload }) => {
       await api.post(`/trademaster/admin/shops/${input.id}/review`, input.payload);
     },
-    // Refusing a shop pushes its products back into review, so that queue
-    // changed too.
+    // Whether a product may be approved depends on its shop, which the
+    // product queue shows.
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: keys.shopQueue });
       void qc.invalidateQueries({ queryKey: keys.productQueue });

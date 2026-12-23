@@ -36,6 +36,17 @@ function multipart(payload: unknown, files: Array<[string, File]> = []): FormDat
 
 const on = (value: boolean | undefined) => (value ? 'true' : undefined);
 
+/**
+ * What staff or a seller change shows on the public pages, so those are stale
+ * too — left alone, a book just verified was missing from the board until the
+ * page was reloaded, which reads as "it did not work".
+ */
+function invalidatePublicBooks(qc: ReturnType<typeof useQueryClient>) {
+  void qc.invalidateQueries({ queryKey: keys.board });
+  void qc.invalidateQueries({ queryKey: keys.book });
+  void qc.invalidateQueries({ queryKey: keys.categories });
+}
+
 export function useBookCategories(enabled = true) {
   return useQuery({
     queryKey: keys.categories,
@@ -169,7 +180,10 @@ export function useSetOfferOpen() {
     mutationFn: async (input: { id: string; open: boolean }) => {
       await api.post(`/bookshop/me/offers/${input.id}/state`, { open: input.open });
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: keys.offers }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: keys.offers });
+      invalidatePublicBooks(qc);
+    },
   });
 }
 
@@ -228,7 +242,10 @@ export function useUpdateCatalogBook() {
         await api.patch(`/bookshop/admin/catalog/${input.id}`, input.payload);
       }
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: keys.staff }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: keys.staff });
+      invalidatePublicBooks(qc);
+    },
   });
 }
 
@@ -238,7 +255,10 @@ export function useMergeBooks() {
     mutationFn: async (input: { keepId: string; dropId: string }) => {
       await api.post('/bookshop/admin/catalog/merge', input);
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: keys.staff }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: keys.staff });
+      invalidatePublicBooks(qc);
+    },
   });
 }
 

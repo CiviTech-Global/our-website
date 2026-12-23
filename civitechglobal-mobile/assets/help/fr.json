@@ -1427,7 +1427,7 @@
   "marketplace": {
    "title": "Marché local",
    "summary": "Trouvez sur la carte les boutiques, produits et services près de chez vous, et contactez directement la boutique.",
-   "intro": "Le marché local montre sur une carte les boutiques et commerces autour de vous : leurs produits, services, photos et moyens de contact. Pour l’instant, c’est une vitrine et non une boutique en ligne ; achat, réservation et arrangements se font directement avec la boutique.",
+   "intro": "Le marché local montre sur une carte les boutiques et commerces autour de vous : leurs produits, services, photos et moyens de contact. Certaines boutiques sont de simples vitrines et l’achat se fait en les contactant ; celles marquées « Commande en ligne » acceptent aussi commandes et paiements sur le site. Les services se conviennent toujours avec la boutique.",
    "steps": [
     [
      "Fixez votre point",
@@ -1455,7 +1455,7 @@
    "faqs": [
     [
      "Puis-je acheter et payer ici ?",
-     "Pas encore. Le panier et le paiement en ligne ne sont pas activés ; contactez la boutique."
+     "Oui, sur le site web, dans les boutiques marquées « Commande en ligne » : ajoutez les produits au panier, commandez et payez. Les autres présentent seulement leurs produits ; contactez-les pour acheter."
     ],
     [
      "Les boutiques sont-elles vérifiées ?",

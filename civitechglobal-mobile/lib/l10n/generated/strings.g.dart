@@ -621,6 +621,12 @@ class StringsBookshop extends L10nNode {
   String get merged => string("merged");
   String get saved => string("saved");
   String get offersCountShort => string("offersCountShort");
+  String get offersLive => string("offersLive");
+  String get offersPending => string("offersPending");
+  String get offersDraft => string("offersDraft");
+  String get listedNoCopies => string("listedNoCopies");
+  String get notOnSite => string("notOnSite");
+  String get viewOnSite => string("viewOnSite");
   String get createdBy => string("createdBy");
   String get coverLabel => string("coverLabel");
 }
@@ -1495,6 +1501,7 @@ class StringsTrademaster extends L10nNode {
   String get shopLabel => string("shopLabel");
   String get shopNotApprovedWarning => string("shopNotApprovedWarning");
   String get rejectCascadeNote => string("rejectCascadeNote");
+  StringsTrademasterOrdering get ordering => StringsTrademasterOrdering(node("ordering"));
   String get cart => string("cart");
   String get cartEmpty => string("cartEmpty");
   String get cartEmptyBody => string("cartEmptyBody");
@@ -1558,6 +1565,20 @@ class StringsTrademaster extends L10nNode {
   String get clearNearMe => string("clearNearMe");
   String get radiusKm => string("radiusKm");
   String get distanceAway => string("distanceAway");
+}
+
+class StringsTrademasterOrdering extends L10nNode {
+  const StringsTrademasterOrdering(super.raw);
+
+  String get label => string("label");
+  String get showcase => string("showcase");
+  String get online => string("online");
+  String get showcaseHint => string("showcaseHint");
+  String get onlineHint => string("onlineHint");
+  String get savedShowcase => string("savedShowcase");
+  String get savedOnline => string("savedOnline");
+  String get badge => string("badge");
+  String get onlineNote => string("onlineNote");
 }
 
 class StringsTrademasterHub extends L10nNode {

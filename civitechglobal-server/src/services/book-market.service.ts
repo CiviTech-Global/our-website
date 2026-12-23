@@ -3,7 +3,8 @@ import { prisma } from '../config/database.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { toPage } from '../utils/page.js';
 import { generateTrackingCode } from './insurance-request.service.js';
-import { assertAuthorEditable, assertSubmittable, PUBLIC_LISTING_WHERE } from './moderation.js';
+import { assertAuthorEditable, assertSubmittable } from './moderation.js';
+import { PUBLIC_OFFER_WHERE } from './book-visibility.js';
 import { assertMarketplaceAllowed, assertVerified } from './verification.service.js';
 import { assertRoomFor, chargeUser } from './billing/gates.js';
 import { randomUUID } from 'node:crypto';
@@ -82,14 +83,6 @@ const GRADE_RANK = Object.fromEntries(BOOK_GRADES.map((grade, index) => [grade, 
 function gradesAtLeast(floor: BookGrade): BookGrade[] {
   return BOOK_GRADES.filter((grade) => GRADE_RANK[grade] <= GRADE_RANK[floor]);
 }
-
-/** An offer a visitor can see and buy. The sitemap lists books with at least one. */
-export const PUBLIC_OFFER_WHERE = {
-  ...PUBLIC_LISTING_WHERE,
-  bookId: { not: null },
-  quantity: { gt: 0 },
-  seller: { deletedAt: null, marketplacePaused: false },
-} as const satisfies Prisma.BookListingWhereInput;
 
 function assertSanePrice(price: bigint | undefined): void {
   if (price === undefined) return;
@@ -519,6 +512,12 @@ const BOARD_CANDIDATES = 1000;
  * copies and sellers, the best condition on offer, the discount against the
  * cover price. Sorting by those needs the aggregate, so it runs over a bounded
  * candidate set rather than in SQL; plenty at this size.
+ *
+ * Books staff have verified are listed too when nobody is selling a copy,
+ * after everything that can be bought. "Verified" used to change nothing a
+ * visitor could see, so staff verified a book and then looked for it on the
+ * site in vain. Asking for something only a copy has — a price, a grade, a
+ * delivery — leaves them out.
  */
 export async function listBoard(query: BoardQuery) {
   const offerWhere: Prisma.BookListingWhereInput = {
@@ -537,7 +536,12 @@ export async function listBoard(query: BoardQuery) {
       : {}),
   };
 
-  const and: Prisma.BookWhereInput[] = [{ listings: { some: offerWhere } }];
+  const asksForACopy = Boolean(
+    query.grade || query.province || query.delivery || query.freeShipping || query.discounted ||
+      query.priceMin !== undefined || query.priceMax !== undefined,
+  );
+
+  const and: Prisma.BookWhereInput[] = [];
   if (query.search) {
     const needle = query.search.trim();
     const isbn = normalizeIsbnStrict(needle);
@@ -559,39 +563,51 @@ export async function listBoard(query: BoardQuery) {
   if (query.yearFrom !== undefined) and.push({ publishYear: { gte: query.yearFrom } });
   if (query.yearTo !== undefined) and.push({ publishYear: { lte: query.yearTo } });
 
-  const books = await prisma.book.findMany({
-    where: { AND: and },
-    take: BOARD_CANDIDATES,
-    orderBy: { updatedAt: 'desc' },
-    select: {
-      ...CATALOG_SELECT,
-      viewCount: true,
-      category: { select: { id: true, slug: true, name: true, nameEn: true } },
-      listings: {
-        where: offerWhere,
-        select: {
-          id: true,
-          price: true,
-          grade: true,
-          quantity: true,
-          sellerId: true,
-          publishedAt: true,
-          province: true,
-          deliveryOptions: true,
-          shippingCost: true,
-          featured: true,
-          photos: { orderBy: { position: 'asc' }, take: 1, select: { id: true } },
-        },
+  const select = {
+    ...CATALOG_SELECT,
+    viewCount: true,
+    category: { select: { id: true, slug: true, name: true, nameEn: true } },
+    listings: {
+      where: offerWhere,
+      select: {
+        id: true,
+        price: true,
+        grade: true,
+        quantity: true,
+        sellerId: true,
+        publishedAt: true,
+        province: true,
+        deliveryOptions: true,
+        shippingCost: true,
+        featured: true,
+        photos: { orderBy: { position: 'asc' }, take: 1, select: { id: true } },
       },
     },
-  });
+  } satisfies Prisma.BookSelect;
 
-  let cards = books.map(({ listings, coverStoredName, ...book }) => {
-    const prices = listings.map((offer) => offer.price);
-    const lowest = prices.reduce((min, price) => (price < min ? price : min), prices[0]);
+  // Two queries, so that a long verified catalogue can never push a book
+  // somebody is actually selling out of the candidate set.
+  const offered = await prisma.book.findMany({
+    where: { AND: [...and, { listings: { some: offerWhere } }] },
+    take: BOARD_CANDIDATES,
+    orderBy: { updatedAt: 'desc' },
+    select,
+  });
+  const unoffered =
+    asksForACopy || offered.length >= BOARD_CANDIDATES
+      ? []
+      : await prisma.book.findMany({
+          where: { AND: [...and, { verified: true, listings: { none: offerWhere } }] },
+          take: BOARD_CANDIDATES - offered.length,
+          orderBy: { createdAt: 'desc' },
+          select,
+        });
+
+  let cards = [...offered, ...unoffered].map(({ listings, coverStoredName, ...book }) => {
+    const lowest = listings.reduce<bigint | null>((min, offer) => (min === null || offer.price < min ? offer.price : min), null);
     const best = listings.map((offer) => offer.grade as BookGrade).sort((a, b) => GRADE_RANK[a] - GRADE_RANK[b])[0] ?? null;
     const discount =
-      book.listPrice && book.listPrice > 0n && lowest < book.listPrice
+      lowest !== null && book.listPrice && book.listPrice > 0n && lowest < book.listPrice
         ? Number(((book.listPrice - lowest) * 100n) / book.listPrice)
         : 0;
     const newest = listings.map((offer) => offer.publishedAt?.getTime() ?? 0).sort((a, b) => b - a)[0] ?? 0;
@@ -599,7 +615,8 @@ export async function listBoard(query: BoardQuery) {
     return {
       ...book,
       coverUrl: coverStoredName ? `/bookshop/books/${book.id}/cover` : photo ? `/bookshop/photos/${photo}` : null,
-      lowestPrice: lowest.toString(),
+      /** Null when nobody is selling a copy: a verified book, shown without a price. */
+      lowestPrice: lowest?.toString() ?? null,
       offerCount: listings.length,
       copies: listings.reduce((sum, offer) => sum + offer.quantity, 0),
       sellerCount: new Set(listings.map((offer) => offer.sellerId)).size,
@@ -615,7 +632,7 @@ export async function listBoard(query: BoardQuery) {
 
   if (query.discounted) cards = cards.filter((card) => card.discountPercent > 0);
 
-  const price = (card: (typeof cards)[number]) => BigInt(card.lowestPrice);
+  const price = (card: (typeof cards)[number]) => BigInt(card.lowestPrice ?? 0);
   switch (query.sort) {
     case 'priceAsc':
       cards.sort((a, b) => (price(a) < price(b) ? -1 : price(a) > price(b) ? 1 : 0));
@@ -639,6 +656,10 @@ export async function listBoard(query: BoardQuery) {
       // Featured first, then whatever was most recently put up for sale.
       cards.sort((a, b) => Number(b.featured) - Number(a.featured) || (b.newestOfferAt ?? '').localeCompare(a.newestOfferAt ?? ''));
   }
+  // Whatever the order, what can be bought comes before what cannot. An
+  // alphabetical list is the exception: a gap in the alphabet reads as a
+  // missing book.
+  if (query.sort !== 'title') cards.sort((a, b) => Number(b.offerCount > 0) - Number(a.offerCount > 0));
 
   const start = (query.page - 1) * query.pageSize;
   return toPage(cards.slice(start, start + query.pageSize), cards.length, query.page, query.pageSize);
@@ -1140,7 +1161,8 @@ export async function listCatalogForStaff(query: { page: number; pageSize: numbe
             { title: { contains: query.search, mode: 'insensitive' } },
             { code: { contains: query.search.toUpperCase() } },
             { isbn: { contains: query.search.replace(/[\s-]/g, '') } },
-            { authors: { has: query.search } },
+            // Every name it goes by, a word at a time: authors, translators, publisher.
+            { AND: normalizeTitle(query.search).split(' ').map((word) => ({ searchText: { contains: word } })) },
           ],
         }
       : {}),
@@ -1168,7 +1190,30 @@ export async function listCatalogForStaff(query: { page: number; pageSize: numbe
     }),
     prisma.book.count({ where }),
   ]);
-  return toPage(rows.map(presentBookFacts), total, query.page, query.pageSize);
+  const offers = await offerCounts(rows.map((row) => row.id));
+  return toPage(
+    rows.map((row) => ({ ...presentBookFacts(row), offers: offers.get(row.id) ?? { live: 0, pending: 0, draft: 0 } })),
+    total,
+    query.page,
+    query.pageSize,
+  );
+}
+
+/**
+ * Where each book's copies stand: on the site, waiting for the review desk, or
+ * still with their seller. A bare count of offers told staff a book had one
+ * without saying that no visitor could see it.
+ */
+async function offerCounts(bookIds: string[]) {
+  const by = (where: Prisma.BookListingWhereInput) =>
+    prisma.bookListing.groupBy({ by: ['bookId'], where: { AND: [{ bookId: { in: bookIds } }, where] }, _count: { _all: true } });
+  const [live, pending, draft] = await Promise.all([
+    by(PUBLIC_OFFER_WHERE),
+    by({ moderationStatus: 'PENDING_REVIEW' }),
+    by({ moderationStatus: { in: ['DRAFT', 'CHANGES_REQUESTED'] } }),
+  ]);
+  const count = (rows: typeof live, id: string) => rows.find((row) => row.bookId === id)?._count._all ?? 0;
+  return new Map(bookIds.map((id) => [id, { live: count(live, id), pending: count(pending, id), draft: count(draft, id) }]));
 }
 
 /** Staff correct a catalogue entry's facts, and mark it verified. */

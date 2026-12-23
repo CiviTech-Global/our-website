@@ -148,7 +148,11 @@ export function BookTile({ book, className }: { book: BookCardData; className?: 
             discountPercent={book.discountPercent}
           />
           <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-text-tertiary">
-            <span>{fill(t.bookshop.offersCount, { count: formatNumber(book.offerCount, locale) })}</span>
+            <span>
+              {book.offerCount > 0
+                ? fill(t.bookshop.offersCount, { count: formatNumber(book.offerCount, locale) })
+                : t.bookshop.noCopies}
+            </span>
             {book.bestGrade && <span>· {t.bookshop.grades[book.bestGrade]}</span>}
             {book.freeShipping && (
               <span className="flex items-center gap-0.5 text-accent-text">

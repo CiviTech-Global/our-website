@@ -81,6 +81,8 @@ export interface PublicShopSummary {
   address: string | null;
   phone: string | null;
   website: string | null;
+  /** Customers may order from it on the site; otherwise it is a showcase. */
+  acceptsOrders: boolean;
   productCount: number;
   /** What it offers publicly: products, services, or both. */
   kinds: ListingKind[];
@@ -122,6 +124,8 @@ export interface OwnShop {
   coverUrl: string | null;
   businessCategoryId: string | null;
   businessCategory: { id: string; name: string } | null;
+  /** Customers may order from it on the site; otherwise it is a showcase. */
+  acceptsOrders: boolean;
   productCount: number;
 }
 
@@ -144,6 +148,8 @@ export interface OwnShopDetail {
   phone: string | null;
   email: string | null;
   website: string | null;
+  /** Customers may order from it on the site; otherwise it is a showcase. */
+  acceptsOrders: boolean;
   moderationStatus: ModerationStatus;
   state: ListingState;
   reviewNote: string | null;
@@ -212,6 +218,8 @@ export interface ShopReviewDetail extends Omit<ShopQueueRow, 'owner'> {
   phone: string | null;
   email: string | null;
   website: string | null;
+  /** Customers may order from it on the site; otherwise it is a showcase. */
+  acceptsOrders: boolean;
   state: ListingState;
   reviewNote: string | null;
   internalNote: string | null;
@@ -319,6 +327,7 @@ export interface PublicProductDetail {
     city: string | null;
     phone: string | null;
     email: string | null;
+    acceptsOrders: boolean;
     logoUrl: string | null;
   };
 }

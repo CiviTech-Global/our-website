@@ -2589,6 +2589,12 @@ model Business {
   /// the seller is paid out manually.
   payoutIban String? @map("payout_iban")
 
+  /// Whether customers may order from this shop on the site. False is a
+  /// showcase: the catalogue is shown and buyers contact the shop directly.
+  /// The owner or the market desk turns it on; FEATURE_TRADEMASTER_ORDERS is
+  /// the site-wide switch above it.
+  acceptsOrders Boolean @default(false) @map("accepts_orders")
+
   logoStoredName   String? @map("logo_stored_name")
   logoOriginalName String? @map("logo_original_name")
   logoMimeType     String? @map("logo_mime_type")

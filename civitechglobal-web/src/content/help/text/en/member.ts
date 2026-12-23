@@ -311,7 +311,7 @@ const member: Record<string, HelpArticleText> = {
     ],
     faqs: [
       ['Why can I not add products?', 'The shop has not been approved yet.'],
-      ['Will I receive online orders?', 'Not for now; buyers reach you through the shop’s contact details.'],
+      ['Will I receive online orders?', 'If you want them. Under How this shop sells, choose Showcase only or Online orders; you can change it at any time. Orders already placed stay in Shop orders to be finished.'],
     ],
     related: {
       marketplace: 'Your shop on the map.',

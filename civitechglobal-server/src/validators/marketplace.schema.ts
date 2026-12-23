@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isValidNationalId, normalizePersianDigits } from '../utils/persian.js';
+import { updateOf } from './partial.js';
 import { JOB_BENEFITS } from '../catalog/job-taxonomy.js';
 import {
   EXPERIENCE_LEVELS,
@@ -661,7 +662,7 @@ export const bookSchema = z.object({
   city: trimmed(80).optional(),
 });
 
-export const bookUpdateSchema = bookSchema.partial();
+export const bookUpdateSchema = updateOf(bookSchema);
 
 /** The public market query. Search is by title or author — see the service. */
 export const bookBoardSchema = listQuerySchema.extend({

@@ -80,6 +80,8 @@ export interface VerifiedPayment {
 export interface PaymentDriver {
   /** Matches PaymentIntent.driver, so a stored row says which of these made it. */
   readonly name: string;
+  /** Throws when this deployment has not been given what the gateway needs. */
+  assertConfigured?(): void;
   start(input: StartPaymentInput): Promise<StartedPayment>;
   /**
    * Ask the gateway whether the money arrived.
@@ -137,6 +139,17 @@ export function activeDriver(): PaymentDriver {
     throw new AppError(`Unknown payment driver: ${name}`, 500);
   }
   return driver;
+}
+
+/**
+ * Refuse before anything is promised to a buyer.
+ *
+ * An order holds stock from the moment it is placed, so finding out at the
+ * payment step that the site has no gateway leaves goods locked behind an
+ * order nobody can pay for.
+ */
+export function assertPaymentsReady(): void {
+  activeDriver().assertConfigured?.();
 }
 
 /** The driver a stored intent was created with, so verification matches start. */

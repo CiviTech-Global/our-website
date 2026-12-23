@@ -231,6 +231,10 @@ function trackIdFrom(reference: string): number | null {
 export const zibalDriver: PaymentDriver = {
   name: 'zibal',
 
+  assertConfigured() {
+    configuredMerchant();
+  },
+
   async start(input: StartPaymentInput): Promise<StartedPayment> {
     if (input.currency !== 'IRT') {
       throw new AppError('درگاه پرداخت فقط پرداخت به تومان را پشتیبانی می‌کند.', 400);
