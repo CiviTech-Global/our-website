@@ -14,6 +14,7 @@ const listingFindMany = vi.fn(async () => [] as unknown[]);
 const jobGroupBy = vi.fn(async () => [] as unknown[]);
 const companyFindMany = vi.fn(async () => [] as unknown[]);
 const categoryFindMany = vi.fn(async () => [] as unknown[]);
+const programFindMany = vi.fn(async () => [] as unknown[]);
 
 vi.mock('../config/database.js', () => ({
   prisma: {
@@ -32,6 +33,7 @@ vi.mock('../config/database.js', () => ({
     // four listing queries above are answered in is unchanged.
     business: { findMany: (...args: unknown[]) => shopFindMany(...args) },
     product: { findMany: (...args: unknown[]) => listingFindMany(...args) },
+    program: { findMany: (...args: unknown[]) => programFindMany(...args) },
   },
 }));
 

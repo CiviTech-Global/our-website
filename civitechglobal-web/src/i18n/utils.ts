@@ -49,3 +49,14 @@ export function formatDate(value: string | Date, locale: Locale): string {
     day: 'numeric',
   }).format(date);
 }
+
+/** A date with its time, for a deadline: "until the 24th" leaves out the hour that matters. */
+export function formatDateTime(value: string | Date, locale: Locale): string {
+  return new Intl.DateTimeFormat(LOCALE_TAGS[locale], {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(typeof value === 'string' ? new Date(value) : value);
+}

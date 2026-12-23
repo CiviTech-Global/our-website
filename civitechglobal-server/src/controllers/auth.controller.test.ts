@@ -16,15 +16,19 @@ const mocks = vi.hoisted(() => ({
   login: vi.fn(),
   refreshTokens: vi.fn(),
   revokeRefreshToken: vi.fn(),
-  isEnabled: vi.fn(),
+  signInStep: vi.fn(),
+  issueMfaChallenge: vi.fn(),
+  issueMfaSetup: vi.fn(),
 }));
 
 vi.mock('../services/auth.service.js', () => ({
   login: mocks.login,
   refreshTokens: mocks.refreshTokens,
   revokeRefreshToken: mocks.revokeRefreshToken,
+  issueMfaChallenge: mocks.issueMfaChallenge,
+  issueMfaSetup: mocks.issueMfaSetup,
 }));
-vi.mock('../services/mfa.service.js', () => ({ isEnabled: mocks.isEnabled }));
+vi.mock('../services/mfa.service.js', () => ({ signInStep: mocks.signInStep }));
 vi.mock('../services/account-recovery.service.js', () => ({}));
 vi.mock('../services/email/index.js', () => ({ canSendEmail: () => true }));
 
@@ -42,7 +46,7 @@ const session = { user: { id: 'u1' }, accessToken: 'access-1', refreshToken: 're
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.login.mockResolvedValue(session);
-  mocks.isEnabled.mockResolvedValue(false);
+  mocks.signInStep.mockResolvedValue(null);
   mocks.refreshTokens.mockResolvedValue({ accessToken: 'access-2', refreshToken: 'refresh-2' });
 });
 
@@ -105,6 +109,30 @@ describe('the mobile transport', () => {
 
     expect(res.status).toBe(200);
     expect(mocks.revokeRefreshToken).toHaveBeenCalledWith('refresh-1');
+    expect(res.headers['set-cookie']).toBeUndefined();
+  });
+});
+
+describe('a second factor', () => {
+  const signIn = () => request(app).post('/login').set('X-Client', 'mobile').send({ email: 'a@b.c', password: 'x' });
+
+  it('asks for a code, and hands out no session', async () => {
+    mocks.signInStep.mockResolvedValue('code');
+    mocks.issueMfaChallenge.mockResolvedValue('challenge-1');
+
+    const res = await signIn();
+
+    expect(res.body.data).toEqual({ mfaRequired: true, challengeToken: 'challenge-1' });
+    expect(res.headers['set-cookie']).toBeUndefined();
+  });
+
+  it('asks for the setup staff required, and hands out no session', async () => {
+    mocks.signInStep.mockResolvedValue('setup');
+    mocks.issueMfaSetup.mockResolvedValue('setup-1');
+
+    const res = await signIn();
+
+    expect(res.body.data).toEqual({ mfaSetupRequired: true, setupToken: 'setup-1' });
     expect(res.headers['set-cookie']).toBeUndefined();
   });
 });

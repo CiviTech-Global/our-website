@@ -16,6 +16,8 @@ import {
   updateProfileSchema,
   mfaCodeSchema,
   deleteAccountSchema,
+  mfaSetupBeginSchema,
+  mfaSetupConfirmSchema,
   mfaVerifySchema,
   verifyEmailSchema,
 } from '../validators/auth.schema.js';
@@ -68,6 +70,15 @@ router.post(
   credentialRateLimiter,
   validate(mfaVerifySchema),
   authController.verifyMfa
+);
+
+// The same step for an account staff require it on that has none yet.
+router.post('/mfa/setup/begin', credentialRateLimiter, validate(mfaSetupBeginSchema), authController.mfaSetupBegin);
+router.post(
+  '/mfa/setup/confirm',
+  credentialRateLimiter,
+  validate(mfaSetupConfirmSchema),
+  authController.mfaSetupConfirm
 );
 
 // Enrolment and removal, all requiring a live session.

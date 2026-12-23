@@ -13,6 +13,9 @@ export interface AdminUserListItem {
   permissions: Permission[];
   createdAt: string;
   isActive?: boolean;
+  mfaEnabled?: boolean;
+  /** Staff require it; until it is set up, sign-in leads to setting it up. */
+  mfaRequired?: boolean;
 }
 
 export interface CreateAdminInput {

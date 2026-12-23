@@ -57,6 +57,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             '/login/mfa',
             extra: (challengeToken: challengeToken, from: widget.from),
           );
+        case NeedsSecondFactorSetup(:final setupToken):
+          await context.push(
+            '/login/mfa-setup',
+            extra: (setupToken: setupToken, from: widget.from),
+          );
       }
     } catch (e) {
       setState(() => _error = describeError(s, e, fallback: s.auth.loginError));

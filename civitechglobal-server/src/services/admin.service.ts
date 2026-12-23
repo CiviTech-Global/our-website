@@ -44,13 +44,19 @@ export async function getUsers(query: {
         permissions: true,
         createdAt: true,
         deletedAt: true,
+        mfaEnabledAt: true,
+        mfaRequired: true,
       },
     }),
     userRepository.count({ where }),
   ]);
 
   return toPage(
-    users.map(({ deletedAt, ...user }) => ({ ...user, isActive: !deletedAt })),
+    users.map(({ deletedAt, mfaEnabledAt, ...user }) => ({
+      ...user,
+      isActive: !deletedAt,
+      mfaEnabled: mfaEnabledAt !== null,
+    })),
     total,
     page,
     limit,

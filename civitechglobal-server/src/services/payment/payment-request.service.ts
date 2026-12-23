@@ -1,11 +1,12 @@
-import type { Prisma, RevenueStream } from '@prisma/client';
+import type { PaymentStatus, Prisma, RevenueStream } from '@prisma/client';
+import { openStoredFile, removeFile, storeFiles, type IncomingFile } from '../attachment.service.js';
 import { prisma } from '../../config/database.js';
 import { env } from '../../config/env.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { toPage } from '../../utils/page.js';
 import { generateTrackingCode } from '../insurance-request.service.js';
 import { notifySafely } from '../notifications.service.js';
-import { activeDriver, driverByName } from './index.js';
+import { activeDriver, assertPaymentsReady, driverByName } from './index.js';
 import { beneficiarySplit, partnerCommissionPercent } from './partner-split.js';
 import { postSettlementForReference } from './settlement.service.js';
 
@@ -26,6 +27,11 @@ import { postSettlementForReference } from './settlement.service.js';
  * an award can be billed once, enforced by the unique keys on the link
  * columns.
  */
+
+/** Persian owns the root; the other languages sit under their prefix. */
+export function payUrl(code: string, locale = 'fa'): string {
+  return `${appOrigin()}${locale === 'fa' ? '' : `/${locale}`}/pay?code=${encodeURIComponent(code)}`;
+}
 
 function appOrigin(): string {
   return env.APP_URL.replace(/\/+$/, '');
@@ -55,6 +61,11 @@ export interface CreatePaymentRequestInput {
   awardId?: string;
   beneficiaryIban?: string;
   beneficiaryName?: string;
+  /** Absent: the link never ends. */
+  expiresInHours?: number;
+  customerName?: string;
+  customerPhone?: string;
+  allowUploads?: boolean;
 }
 
 async function assertLinkTargets(input: CreatePaymentRequestInput): Promise<void> {
@@ -87,6 +98,54 @@ async function assertLinkTargets(input: CreatePaymentRequestInput): Promise<void
   }
 }
 
+// ---------------------------------------------------------------------------
+// Whether a link still works
+// ---------------------------------------------------------------------------
+
+export type PaymentLinkState = 'ACTIVE' | 'PAID' | 'EXPIRED' | 'CANCELLED';
+
+interface LinkClock {
+  paidAt: Date | null;
+  cancelledAt: Date | null;
+  expiresAt: Date | null;
+}
+
+const hasEnded = (row: LinkClock) => row.expiresAt !== null && row.expiresAt.getTime() <= Date.now();
+
+/** One answer for every reader. Paid first: that is a fact and outlives the link. */
+export function linkState(row: LinkClock): PaymentLinkState {
+  if (row.paidAt) return 'PAID';
+  if (row.cancelledAt) return 'CANCELLED';
+  return hasEnded(row) ? 'EXPIRED' : 'ACTIVE';
+}
+
+/**
+ * Whether the page still shows its documents. Paying does not end the page,
+ * and it does not extend it either.
+ */
+const documentsOpen = (row: LinkClock) => !row.cancelledAt && !hasEnded(row);
+
+const hoursFromNow = (hours: number) => new Date(Date.now() + hours * 3_600_000);
+
+function stateWhere(state: PaymentLinkState): Prisma.PaymentRequestWhereInput {
+  const now = new Date();
+  switch (state) {
+    case 'PAID':
+      return { paidAt: { not: null } };
+    case 'CANCELLED':
+      return { paidAt: null, cancelledAt: { not: null } };
+    case 'EXPIRED':
+      return { paidAt: null, cancelledAt: null, expiresAt: { lte: now } };
+    case 'ACTIVE':
+      return { paidAt: null, cancelledAt: null, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] };
+  }
+}
+
+/** Files somebody holding only the link may leave on one page. */
+const MAX_CUSTOMER_FILES = 20;
+
+const FILE_SELECT = { id: true, fromCustomer: true, originalName: true, mimeType: true, sizeBytes: true, createdAt: true } as const;
+
 /**
  * The frozen total. With items it is computed — sum of the lines plus VAT —
  * so the total can never disagree with the lines the payer is shown; without
@@ -104,14 +163,15 @@ function invoiceTotal(input: CreatePaymentRequestInput): bigint {
   return input.amount;
 }
 
-export async function createPaymentRequest(staffId: string, raw: CreatePaymentRequestInput) {
+export async function createPaymentRequest(staffId: string, raw: CreatePaymentRequestInput, files: IncomingFile[] = []) {
   const input = { ...raw };
   await assertLinkTargets(input);
   const amount = invoiceTotal(input);
+  const stored = await storeFiles(files);
 
   // A rare retry after a unique-code collision should not bill twice; the
   // link unique keys make the second insert fail loudly instead.
-  const request = await prisma.paymentRequest.create({
+  const create = prisma.paymentRequest.create({
     data: {
       code: generateTrackingCode(),
       title: input.title,
@@ -126,6 +186,11 @@ export async function createPaymentRequest(staffId: string, raw: CreatePaymentRe
       beneficiaryIban: input.beneficiaryIban ?? null,
       beneficiaryName: input.beneficiaryName ?? null,
       createdById: staffId,
+      expiresAt: input.expiresInHours ? hoursFromNow(input.expiresInHours) : null,
+      customerName: input.customerName || null,
+      customerPhone: input.customerPhone || null,
+      allowUploads: input.allowUploads ?? false,
+      files: stored.length ? { create: stored.map((file) => ({ ...file, fromCustomer: false })) } : undefined,
       items: input.items?.length
         ? {
             create: input.items.map((item) => ({
@@ -136,14 +201,14 @@ export async function createPaymentRequest(staffId: string, raw: CreatePaymentRe
           }
         : undefined,
     },
-    select: { id: true, code: true },
+    select: { id: true, code: true, expiresAt: true },
+  });
+  const request = await create.catch(async (error: unknown) => {
+    await Promise.all(stored.map((file) => removeFile(file.storedName)));
+    throw error;
   });
 
-  return {
-    ...request,
-    amount: amount.toString(),
-    payUrl: `${appOrigin()}/pay?code=${encodeURIComponent(request.code)}`,
-  };
+  return { ...request, amount: amount.toString(), payUrl: payUrl(request.code) };
 }
 
 export async function listPaymentRequests(query: {
@@ -151,14 +216,19 @@ export async function listPaymentRequests(query: {
   pageSize: number;
   search?: string;
   paid?: 'true' | 'false';
+  state?: PaymentLinkState;
 }) {
-  const where = {
+  const where: Prisma.PaymentRequestWhereInput = {
+    // Under AND: both this and the search below bring an OR of their own.
+    ...(query.state ? { AND: [stateWhere(query.state)] } : {}),
     ...(query.search
       ? {
           OR: [
             { code: { contains: query.search, mode: 'insensitive' as const } },
             { title: { contains: query.search, mode: 'insensitive' as const } },
             { beneficiaryName: { contains: query.search, mode: 'insensitive' as const } },
+            { customerName: { contains: query.search, mode: 'insensitive' as const } },
+            { customerPhone: { contains: query.search } },
           ],
         }
       : {}),
@@ -181,7 +251,12 @@ export async function listPaymentRequests(query: {
         beneficiaryName: true,
         beneficiaryIban: true,
         paidAt: true,
+        expiresAt: true,
+        cancelledAt: true,
+        customerName: true,
+        customerPhone: true,
         createdAt: true,
+        _count: { select: { files: { where: { fromCustomer: true } } } },
         payerUser: { select: { firstName: true, lastName: true } },
         // The Sheba is a bank account: visible to staff only, which this
         // list is — but masked anyway, the last four digits suffice to
@@ -192,8 +267,11 @@ export async function listPaymentRequests(query: {
   ]);
 
   return toPage(
-    items.map((item) => ({
+    items.map(({ _count, ...item }) => ({
       ...item,
+      state: linkState(item),
+      payUrl: payUrl(item.code),
+      customerFiles: _count.files,
       amount: item.amount.toString(),
       beneficiaryIban: item.beneficiaryIban ? `…${item.beneficiaryIban.slice(-4)}` : null,
       payerName: item.payerUser ? [item.payerUser.firstName, item.payerUser.lastName].filter(Boolean).join(' ') : null,
@@ -204,6 +282,158 @@ export async function listPaymentRequests(query: {
     query.pageSize,
   );
 }
+
+/** Everything about one link, for the desk. */
+export async function getPaymentRequest(id: string) {
+  const row = await prisma.paymentRequest.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      code: true,
+      title: true,
+      description: true,
+      amount: true,
+      currency: true,
+      paidAt: true,
+      expiresAt: true,
+      cancelledAt: true,
+      customerName: true,
+      customerPhone: true,
+      allowUploads: true,
+      beneficiaryName: true,
+      createdAt: true,
+      createdBy: { select: { firstName: true, lastName: true } },
+      files: { orderBy: { createdAt: 'asc' }, select: FILE_SELECT },
+      intents: {
+        orderBy: { createdAt: 'desc' },
+        select: { id: true, status: true, driver: true, reference: true, failureReason: true, createdAt: true, settledAt: true },
+      },
+    },
+  });
+  if (!row) throw new AppError('این صورتحساب پیدا نشد.', 404);
+  const { createdBy, ...rest } = row;
+  return {
+    ...rest,
+    amount: row.amount.toString(),
+    state: linkState(row),
+    payUrl: payUrl(row.code),
+    createdByName: createdBy ? `${createdBy.firstName} ${createdBy.lastName}`.trim() : null,
+  };
+}
+
+export async function updatePaymentRequest(
+  id: string,
+  input: { expiresInHours?: number | null; cancelled?: boolean; allowUploads?: boolean },
+) {
+  const row = await prisma.paymentRequest.findUnique({
+    where: { id },
+    select: { id: true, paidAt: true, enrollment: { select: { id: true } } },
+  });
+  if (!row) throw new AppError('این صورتحساب پیدا نشد.', 404);
+  // A registration's bill holds a seat, so it moves with the registration.
+  if (row.enrollment && !row.paidAt) {
+    throw new AppError('این صورتحساب مربوط به ثبت‌نام یک دوره است؛ آن را از صفحهٔ دوره‌ها مدیریت کنید.', 409);
+  }
+  if (input.cancelled && row.paidAt) throw new AppError('این صورتحساب پرداخت شده و لغو نمی‌شود.', 409);
+
+  await prisma.paymentRequest.update({
+    where: { id },
+    data: {
+      ...(input.expiresInHours === undefined
+        ? {}
+        : { expiresAt: input.expiresInHours === null ? null : hoursFromNow(input.expiresInHours) }),
+      ...(input.cancelled === undefined ? {} : { cancelledAt: input.cancelled ? new Date() : null }),
+      ...(input.allowUploads === undefined ? {} : { allowUploads: input.allowUploads }),
+    },
+  });
+  return getPaymentRequest(id);
+}
+
+// ---------------------------------------------------------------------------
+// Documents
+// ---------------------------------------------------------------------------
+
+async function attach(paymentRequestId: string, files: IncomingFile[], fromCustomer: boolean) {
+  if (files.length === 0) throw new AppError('فایلی انتخاب نشده است.', 400);
+  const stored = await storeFiles(files);
+  try {
+    await prisma.paymentRequestFile.createMany({ data: stored.map((file) => ({ ...file, paymentRequestId, fromCustomer })) });
+  } catch (error) {
+    await Promise.all(stored.map((file) => removeFile(file.storedName)));
+    throw error;
+  }
+}
+
+export async function addStaffFiles(id: string, files: IncomingFile[]) {
+  const row = await prisma.paymentRequest.findUnique({ where: { id }, select: { id: true } });
+  if (!row) throw new AppError('این صورتحساب پیدا نشد.', 404);
+  await attach(id, files, false);
+  return getPaymentRequest(id);
+}
+
+export async function removeRequestFile(id: string, fileId: string) {
+  const file = await prisma.paymentRequestFile.findFirst({
+    where: { id: fileId, paymentRequestId: id },
+    select: { id: true, storedName: true },
+  });
+  if (!file) throw new AppError('فایل پیدا نشد.', 404);
+  await prisma.paymentRequestFile.delete({ where: { id: file.id } });
+  await removeFile(file.storedName);
+  return getPaymentRequest(id);
+}
+
+/** From the page: whoever holds the link, while it works. */
+export async function addCustomerFiles(code: string, files: IncomingFile[]) {
+  const row = await prisma.paymentRequest.findFirst({
+    where: { code },
+    select: {
+      id: true,
+      title: true,
+      createdById: true,
+      allowUploads: true,
+      paidAt: true,
+      cancelledAt: true,
+      expiresAt: true,
+      _count: { select: { files: { where: { fromCustomer: true } } } },
+    },
+  });
+  if (!row) throw new AppError('این صورتحساب پیدا نشد.', 404);
+  if (!documentsOpen(row)) throw new AppError(LINK_ENDED, 410);
+  if (!row.allowUploads) throw new AppError('ارسال فایل برای این صفحه فعال نیست.', 403);
+  if (row._count.files + files.length > MAX_CUSTOMER_FILES) {
+    throw new AppError(`در این صفحه حداکثر ${MAX_CUSTOMER_FILES} فایل می‌توان فرستاد.`, 409);
+  }
+  await attach(row.id, files, true);
+  if (row.createdById) {
+    notifySafely(row.createdById, {
+      type: 'payment_request.files',
+      title: 'مشتری فایل فرستاد',
+      body: row.title,
+      link: '/admin/payment-links',
+    });
+  }
+  return paymentRequestStatus(code);
+}
+
+const SERVED_FILE = { storedName: true, originalName: true, mimeType: true } as const;
+
+export async function openRequestFile(id: string, fileId: string) {
+  const file = await prisma.paymentRequestFile.findFirst({ where: { id: fileId, paymentRequestId: id }, select: SERVED_FILE });
+  if (!file) throw new AppError('فایل پیدا نشد.', 404);
+  return { ...file, object: await openStoredFile(file.storedName) };
+}
+
+export async function openPublicFile(code: string, fileId: string) {
+  const file = await prisma.paymentRequestFile.findFirst({
+    where: { id: fileId, paymentRequest: { code } },
+    select: { ...SERVED_FILE, paymentRequest: { select: { paidAt: true, cancelledAt: true, expiresAt: true } } },
+  });
+  if (!file) throw new AppError('فایل پیدا نشد.', 404);
+  if (!documentsOpen(file.paymentRequest)) throw new AppError(LINK_ENDED, 410);
+  return { ...file, object: await openStoredFile(file.storedName) };
+}
+
+const LINK_ENDED = 'مهلت این صفحه به پایان رسیده است.';
 
 /** What the payer sees: enough to pay, nothing they should not. */
 export async function paymentRequestStatus(code: string) {
@@ -217,10 +447,17 @@ export async function paymentRequestStatus(code: string) {
       vatAmount: true,
       currency: true,
       paidAt: true,
+      expiresAt: true,
+      cancelledAt: true,
+      allowUploads: true,
+      files: { orderBy: { createdAt: 'asc' }, select: FILE_SELECT },
       items: { orderBy: { createdAt: 'asc' }, select: { description: true, quantity: true, unitAmount: true } },
     },
   });
   if (!request) throw new AppError('این صورتحساب پیدا نشد.', 404);
+
+  const state = linkState(request);
+  const open = documentsOpen(request);
 
   // The invoice view: the lines the total was computed from, with the VAT
   // kept apart so the page can show it as its own row.
@@ -234,15 +471,21 @@ export async function paymentRequestStatus(code: string) {
 
   return {
     code: request.code,
+    state,
+    expiresAt: request.expiresAt,
     title: request.title,
-    description: request.description,
     amount: request.amount.toString(),
-    vatAmount: request.vatAmount?.toString() ?? null,
-    subtotal: request.items.length ? subtotal.toString() : null,
-    items: lines,
     currency: request.currency,
     paid: request.paidAt !== null,
     paidAt: request.paidAt,
+    // A temporary page that has ended says so and shows its receipt, and
+    // nothing of what was on it.
+    description: open ? request.description : null,
+    vatAmount: open ? (request.vatAmount?.toString() ?? null) : null,
+    subtotal: open && request.items.length ? subtotal.toString() : null,
+    items: open ? lines : [],
+    files: open ? request.files : [],
+    allowUploads: open && request.allowUploads,
   };
 }
 
@@ -250,17 +493,33 @@ export async function paymentRequestStatus(code: string) {
  * Begin paying a bill. One row per attempt, as everywhere else in this
  * module: an abandoned link tried twice is two PaymentIntents.
  */
-export async function startPayment(code: string) {
+export async function startPayment(code: string, locale?: string) {
   const request = await prisma.paymentRequest.findFirst({
     where: { code },
-    select: { id: true, code: true, title: true, amount: true, currency: true, paidAt: true, payerUserId: true, beneficiaryIban: true },
+    select: {
+      id: true,
+      code: true,
+      title: true,
+      amount: true,
+      currency: true,
+      paidAt: true,
+      expiresAt: true,
+      cancelledAt: true,
+      payerUserId: true,
+      beneficiaryIban: true,
+      enrollment: { select: { id: true } },
+    },
   });
   if (!request) throw new AppError('این صورتحساب پیدا نشد.', 404);
   if (request.paidAt) throw new AppError('این صورتحساب قبلاً پرداخت شده است.', 409);
+  if (linkState(request) !== 'ACTIVE') throw new AppError(LINK_ENDED, 410);
+  // A registration is confirmed by its payment, so a gateway that says "paid"
+  // without taking money would give the seat away.
+  if (request.enrollment) assertPaymentsReady();
 
   const splits = beneficiarySplit(request.amount, partnerCommissionPercent(), request.beneficiaryIban);
 
-  const returnUrl = `${appOrigin()}/pay?code=${encodeURIComponent(request.code)}`;
+  const returnUrl = payUrl(request.code, locale);
   const driver = activeDriver();
   const started = await driver.start({
     orderCode: request.code,
@@ -310,36 +569,66 @@ export async function confirmPayment(reference: string) {
   if (!intent?.paymentRequest) throw new AppError('این پرداخت پیدا نشد.', 404);
   const request = intent.paymentRequest;
 
-  if (intent.status === 'SUCCEEDED' || request.paidAt) {
+  if (request.paidAt) {
     // Already settled: make sure the books exist anyway — idempotent, and it
     // is what retries a posting that failed after the money was confirmed.
     await postSettlementForReference(reference);
     return { status: 'SUCCEEDED' as const, code: request.code };
   }
 
-  const result = await driverByName(intent.driver).verify(reference);
-  await prisma.paymentIntent.update({
-    where: { id: intent.id },
-    data: {
-      status: result.status,
-      failureReason: result.failureReason,
-      settledAt: result.status === 'SUCCEEDED' ? new Date() : null,
-    },
-  });
+  // An attempt already known to have succeeded, on a bill not yet marked paid,
+  // is one whose confirmation stopped half way: finish it, without asking the
+  // gateway again.
+  const result: { status: PaymentStatus; failureReason?: string } =
+    intent.status === 'SUCCEEDED' ? { status: 'SUCCEEDED' } : await driverByName(intent.driver).verify(reference);
+  if (intent.status !== 'SUCCEEDED') {
+    await prisma.paymentIntent.update({
+      where: { id: intent.id },
+      data: {
+        status: result.status,
+        failureReason: result.failureReason,
+        settledAt: result.status === 'SUCCEEDED' ? new Date() : null,
+      },
+    });
+  }
 
   if (result.status === 'SUCCEEDED') {
     // Guarded on both sides: whichever of the callback and the return page
-    // verifies second sees count 0 and just reads the fact back.
-    const { count } = await prisma.paymentRequest.updateMany({
-      where: { id: request.id, paidAt: null },
-      data: { paidAt: new Date() },
+    // verifies second sees count 0 and just reads the fact back. A registration
+    // fee confirms its registration in the same step, so neither can be true
+    // without the other; even one that had lapsed, because the money has come.
+    const { count, enrolled } = await prisma.$transaction(async (tx) => {
+      const paid = await tx.paymentRequest.updateMany({
+        where: { id: request.id, paidAt: null },
+        data: { paidAt: new Date() },
+      });
+      if (paid.count === 0) return { count: 0, enrolled: null };
+      const enrollment = await tx.programEnrollment.findUnique({
+        where: { paymentRequestId: request.id },
+        select: { id: true, userId: true, program: { select: { title: true } } },
+      });
+      if (enrollment) {
+        await tx.programEnrollment.update({
+          where: { id: enrollment.id },
+          data: { status: 'CONFIRMED', confirmedAt: new Date(), cancelledAt: null },
+        });
+      }
+      return { count: paid.count, enrolled: enrollment };
     });
+    if (enrolled) {
+      notifySafely(enrolled.userId, {
+        type: 'program.confirmed',
+        title: 'ثبت‌نام شما قطعی شد',
+        body: enrolled.program.title,
+        link: '/dashboard/programs',
+      });
+    }
     if (count === 1 && request.createdById) {
       notifySafely(request.createdById, {
         type: 'payment_request.paid',
         title: 'صورتحساب پرداخت شد',
         body: request.title,
-        link: '/dashboard',
+        link: enrolled ? '/admin/programs' : '/admin/payment-links',
       });
     }
     await postSettlementForReference(reference);

@@ -34,6 +34,8 @@ import {
   UsersRound,
   Layers,
   Library,
+  Link2,
+  School,
   BadgeDollarSign,
   CalendarCheck,
   CreditCard,
@@ -312,6 +314,7 @@ export function AdminLayout() {
               { to: '/admin/partners', label: t.showcase.adminPartnersTitle, icon: <Handshake /> },
               { to: '/admin/portfolio', label: t.showcase.adminProjectsTitle, icon: <FolderGit2 /> }
             ),
+            ...when(can('programs'), { to: '/admin/programs', label: t.nav.programs, icon: <School /> }),
             // Super admin only, and not a grantable permission — like the team
             // page: what the company's own site shows is not delegated.
             ...when(isSuper, { to: '/admin/social-rail', label: t.socialRail.adminTitle, icon: <Share2 /> }),
@@ -362,6 +365,7 @@ export function AdminLayout() {
           items: when(
             can('billing'),
             { to: '/admin/plans', label: t.plans.adminPlansTitle, icon: <BadgeDollarSign /> },
+            { to: '/admin/payment-links', label: t.payLinks.title, icon: <Link2 /> },
             { to: '/admin/payments', label: t.payments.adminTitle, icon: <CreditCard /> },
             { to: '/admin/revenue', label: t.revenue.adminTitle, icon: <HandCoins /> },
             { to: '/admin/sms', label: t.sms.adminTitle, icon: <MessageSquareText /> },

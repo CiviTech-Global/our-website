@@ -25,6 +25,7 @@ import sitemapRoutes from './sitemap.routes.js';
 import pushRoutes from './push.routes.js';
 import billingRoutes from './billing.routes.js';
 import paymentsRoutes from './payments.routes.js';
+import programsRoutes from './programs.routes.js';
 import siteRoutes from './site.routes.js';
 import businessRoutes from './business.routes.js';
 import eventRoutes from './events.routes.js';
@@ -125,6 +126,9 @@ router.use('/events', eventRoutes);
 // The payment gateway's callback: unauthenticated by design — the buyer
 // arrives from the gateway's redirect, possibly with no session at all.
 router.use('/payments', paymentsRoutes);
+
+// Courses, internships and other programs, and registering in them.
+router.use('/programs', programsRoutes);
 
 // Browser error reports and the Prometheus scrape endpoint. Mounted at the
 // root of /api rather than under a prefix: /api/metrics is where a scraper

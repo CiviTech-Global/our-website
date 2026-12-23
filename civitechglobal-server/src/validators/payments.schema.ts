@@ -31,6 +31,23 @@ const sheba = z.preprocess(
     .pipe(z.string().regex(/^IR\d{24}$/, 'شماره شبا معتبر نیست')),
 );
 
+/** The payer's language, so the gateway brings them back to the page they left. */
+export const payRequestSchema = z.object({ locale: z.enum(['fa', 'en', 'tr', 'de', 'fr', 'es']).default('fa') });
+
+/** An hour to ninety days. */
+const linkHours = z.number().int().min(1, 'مدت اعتبار نامعتبر است').max(24 * 90, 'مدت اعتبار نامعتبر است');
+
+/** What staff may change on a link that already exists. The price is frozen. */
+export const paymentRequestUpdateSchema = z
+  .object({
+    /** Counted from now. Null: no end. */
+    expiresInHours: linkHours.nullable().optional(),
+    cancelled: z.boolean().optional(),
+    allowUploads: z.boolean().optional(),
+  })
+  .strict()
+  .refine((body) => Object.keys(body).length > 0, 'هیچ تغییری ارسال نشده است');
+
 /** One line of an itemised invoice. The total is computed server-side. */
 export const paymentRequestItemSchema = z.object({
   description: z.string().trim().min(1, 'شرح ردیف لازم است').max(200),
@@ -62,6 +79,7 @@ export const paymentRequestCreateSchema = z
         'BOOST',
         'INSURANCE_COMMISSION',
         'SOFTWARE',
+        'TRAINING',
       ])
       .optional(),
     currency: z.literal('IRT').default('IRT'),
@@ -73,6 +91,12 @@ export const paymentRequestCreateSchema = z
     /** The partner's share settles to this Sheba at the gateway. */
     beneficiaryIban: sheba.optional(),
     beneficiaryName: z.string().trim().min(2).max(120).optional(),
+    /** How long the link works. Absent: it never ends. */
+    expiresInHours: linkHours.optional(),
+    /** Who it was made for, for our own records. */
+    customerName: z.string().trim().max(120).optional(),
+    customerPhone: z.string().trim().max(30).optional(),
+    allowUploads: z.boolean().optional(),
   })
   .strict()
   .refine((body) => !(body.consultationRequestId && body.awardId), {
@@ -93,6 +117,7 @@ export const paymentRequestListSchema = z.object({
   pageSize: z.coerce.number().int().min(1).max(100).default(20),
   search: z.string().trim().max(120).optional(),
   paid: z.enum(['true', 'false']).optional(),
+  state: z.enum(['ACTIVE', 'PAID', 'EXPIRED', 'CANCELLED']).optional(),
 });
 
 export const paymentRequestCodeSchema = z

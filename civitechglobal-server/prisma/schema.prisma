@@ -117,6 +117,11 @@ model User {
   /// SHA-256 of each code. They are credentials; a dump must not yield working
   /// ones, and each is deleted from the array as it is spent.
   mfaRecoveryCodes String[]  @default([]) @map("mfa_recovery_codes")
+  /// Staff turned two-factor on for this account. Without an authenticator
+  /// set up, signing in leads to setting one up and to no session until then.
+  mfaRequired      Boolean   @default(false) @map("mfa_required")
+
+  programEnrollments ProgramEnrollment[]
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -3209,6 +3214,24 @@ model PaymentRequest {
   /// The invoice lines, when it was issued as an itemised invoice.
   items PaymentRequestItem[]
 
+  /// After this the page shows nothing but that it has ended, and nobody can
+  /// start paying. Null: the link never ends. A payment already begun at the
+  /// gateway is still honoured, because the money has moved.
+  expiresAt   DateTime? @map("expires_at")
+  /// Staff withdrew the link.
+  cancelledAt DateTime? @map("cancelled_at")
+
+  /// Who the link was made for, as staff wrote it down.
+  customerName  String? @map("customer_name")
+  customerPhone String? @map("customer_phone")
+  /// Whether the customer may send files back from the page.
+  allowUploads  Boolean @default(false) @map("allow_uploads")
+
+  files PaymentRequestFile[]
+
+  /// Set when the bill is a registration fee.
+  enrollment ProgramEnrollment?
+
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -3237,6 +3260,143 @@ model PaymentRequestItem {
 
   @@index([paymentRequestId])
   @@map("payment_request_items")
+}
+
+/// A document on a payment page: ours for the customer, or theirs for us.
+model PaymentRequestFile {
+  id String @id @default(cuid())
+
+  paymentRequestId String         @map("payment_request_id")
+  paymentRequest   PaymentRequest @relation(fields: [paymentRequestId], references: [id], onDelete: Cascade)
+
+  /// True when it was sent from the page, by whoever holds the link.
+  fromCustomer Boolean @map("from_customer")
+
+  originalName String @map("original_name")
+  storedName   String @unique @map("stored_name")
+  mimeType     String @map("mime_type")
+  sizeBytes    Int    @map("size_bytes")
+  checksum     String
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([paymentRequestId])
+  @@map("payment_request_files")
+}
+
+// ---------------------------------------------------------------------------
+// Programs: courses, internships, projects and workshops the company runs
+//
+// Staff write them, the public reads them, members register. A paid
+// registration is billed with a PaymentRequest, so its payment, its books and
+// its place in the transactions list are the ones every other bill has.
+// ---------------------------------------------------------------------------
+
+enum ProgramKind {
+  COURSE
+  INTERNSHIP
+  PROJECT
+  WORKSHOP
+  OTHER
+}
+
+enum ProgramFormat {
+  ONLINE
+  IN_PERSON
+  HYBRID
+}
+
+enum ProgramStatus {
+  /// Staff only.
+  DRAFT
+  /// Public, and taking registrations.
+  OPEN
+  /// Public, and full stop on registrations.
+  CLOSED
+  /// Over: out of the public list. Its registrations stay on record.
+  ARCHIVED
+}
+
+enum ProgramEnrollmentStatus {
+  /// Waiting for the fee. Holds a seat until the bill's `expiresAt`.
+  PENDING_PAYMENT
+  CONFIRMED
+  CANCELLED
+}
+
+model Program {
+  id   String @id @default(cuid())
+  slug String @unique
+
+  kind   ProgramKind
+  format ProgramFormat @default(ONLINE)
+  status ProgramStatus @default(DRAFT)
+
+  title       String
+  summary     String
+  description String?
+  instructor  String?
+  location    String?
+  /// In words, e.g. "Saturdays 17:00 to 19:00".
+  schedule    String?
+
+  startsAt             DateTime? @map("starts_at")
+  endsAt               DateTime? @map("ends_at")
+  registrationClosesAt DateTime? @map("registration_closes_at")
+
+  /// IRT (toman). Zero is free.
+  price    BigInt @default(0)
+  /// Null: no limit.
+  capacity Int?
+
+  coverStoredName   String? @map("cover_stored_name")
+  coverOriginalName String? @map("cover_original_name")
+  coverMimeType     String? @map("cover_mime_type")
+
+  createdById String? @map("created_by_id")
+
+  enrollments ProgramEnrollment[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([status, startsAt])
+  @@map("programs")
+}
+
+/// One member in one program. One row for life: registering again after a
+/// cancellation or a lapsed bill reuses it.
+model ProgramEnrollment {
+  id String @id @default(cuid())
+
+  programId String  @map("program_id")
+  /// Restrict: a program people registered for is archived, never deleted.
+  program   Program @relation(fields: [programId], references: [id], onDelete: Restrict)
+
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  status ProgramEnrollmentStatus
+
+  fullName String  @map("full_name")
+  phone    String
+  note     String?
+
+  /// The fee as it was at registration.
+  price BigInt
+
+  paymentRequestId String?         @unique @map("payment_request_id")
+  paymentRequest   PaymentRequest? @relation(fields: [paymentRequestId], references: [id], onDelete: SetNull)
+
+  confirmedAt DateTime? @map("confirmed_at")
+  cancelledAt DateTime? @map("cancelled_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([programId, userId])
+  @@index([userId])
+  @@map("program_enrollments")
 }
 
 // ---------------------------------------------------------------------------
@@ -4296,6 +4456,8 @@ enum RevenueStream {
   BOOST
   INSURANCE_COMMISSION
   SOFTWARE
+  /// Registration fees for courses, internships and other programs.
+  TRAINING
 }
 
 /// One recognised piece of revenue — hand-entered by staff today, posted

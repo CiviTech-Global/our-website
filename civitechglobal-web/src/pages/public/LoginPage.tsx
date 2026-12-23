@@ -4,7 +4,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { isApiError } from '@/config/api';
 import { apiMessage } from '@/lib/apiMessage';
-import { isMfaChallenge } from '@/types/auth';
+import { beginRequiredMfa, confirmRequiredMfa, type MfaEnrolment } from '@/api/mfa';
+import { MfaSetupForm, RecoveryCodes } from '@/components/account/MfaSetup';
+import { Spinner } from '@/components/ui/Spinner';
+import { isMfaChallenge, needsMfaSetup, type AuthResponse } from '@/types/auth';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { useDocumentTitle } from '@/lib/documentTitle';
 import { resolveI18nKey } from '@/i18n/utils';
@@ -84,6 +87,65 @@ function MfaStep({ challengeToken, onDone }: { challengeToken: string; onDone: (
   );
 }
 
+/**
+ * Setting up a second factor before the first session, because staff require
+ * one on this account. The recovery codes are shown before going in: this is
+ * the only time they can be.
+ */
+function MfaSetupStep({ setupToken, onDone }: { setupToken: string; onDone: () => void }) {
+  const { t } = useLocale();
+  const { adoptSession } = useAuth();
+  const [enrolment, setEnrolment] = useState<MfaEnrolment | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [ready, setReady] = useState<{ session: AuthResponse; codes: string[] } | null>(null);
+
+  // Once per token: each call makes a new secret, and a second one would
+  // replace the key already on screen.
+  const begun = useRef<string | null>(null);
+  useEffect(() => {
+    if (begun.current === setupToken) return;
+    begun.current = setupToken;
+    beginRequiredMfa(setupToken).then(setEnrolment, (err: unknown) => setError(apiMessage(err, t.common.error)));
+  }, [setupToken, t]);
+
+  if (ready) {
+    return (
+      <AuthCard title={t.auth.mfaRecoveryTitle} subtitle={t.auth.mfaRecoveryBody}>
+        <RecoveryCodes
+          codes={ready.codes}
+          doneLabel={t.auth.mfaContinue}
+          onDone={() => {
+            adoptSession(ready.session);
+            onDone();
+          }}
+        />
+      </AuthCard>
+    );
+  }
+
+  return (
+    <AuthCard title={t.auth.mfaSetupTitle} subtitle={t.auth.mfaSetupSubtitle}>
+      {error ? (
+        <p role="alert" className="text-sm text-brand-red-500">
+          {error}
+        </p>
+      ) : enrolment ? (
+        <MfaSetupForm
+          enrolment={enrolment}
+          onConfirm={async (code) => {
+            const { recoveryCodes, ...session } = await confirmRequiredMfa(setupToken, code);
+            setReady({ session, codes: recoveryCodes });
+          }}
+        />
+      ) : (
+        <div className="flex justify-center py-8">
+          <Spinner label={t.common.loading} />
+        </div>
+      )}
+    </AuthCard>
+  );
+}
+
 export default function LoginPage() {
   const { t } = useLocale();
   useDocumentTitle(t.nav.login);
@@ -93,6 +155,7 @@ export default function LoginPage() {
   const location = useLocation();
   const [serverError, setServerError] = useState<string | null>(null);
   const [challengeToken, setChallengeToken] = useState<string | null>(null);
+  const [setupToken, setSetupToken] = useState<string | null>(null);
 
   const {
     register,
@@ -116,6 +179,10 @@ export default function LoginPage() {
         setChallengeToken(result.challengeToken);
         return;
       }
+      if (needsMfaSetup(result)) {
+        setSetupToken(result.setupToken);
+        return;
+      }
 
       const isAdmin = result.user.role === 'ADMIN' || result.user.role === 'SUPER_ADMIN';
       navigate(from ?? (isAdmin ? '/admin' : '/dashboard'), { replace: true });
@@ -124,6 +191,10 @@ export default function LoginPage() {
       setServerError(message);
       showToast(message, 'error');
     }
+  }
+
+  if (setupToken) {
+    return <MfaSetupStep setupToken={setupToken} onDone={() => navigate(from ?? '/dashboard', { replace: true })} />;
   }
 
   if (challengeToken) {

@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/format.dart';
 import '../../core/links.dart';
 import '../../design/palette.dart';
 import '../../design/widgets/async_view.dart';
+import '../../design/widgets/attachments_field.dart';
 import '../../design/widgets/bagh_key.dart';
 import '../../design/widgets/soft_surface.dart';
 import '../../l10n/l10n.dart';
@@ -58,7 +60,7 @@ class _PaymentRequestScreenState extends ConsumerState<PaymentRequestScreen> {
     try {
       final result = await ref
           .read(paymentActionsProvider)
-          .payRequest(widget.code);
+          .payRequest(widget.code, language: ref.read(l10nProvider).language);
       if (result.redirectUrl.isEmpty) throw ApiException(message: s.pay.error);
       await openExternal(result.redirectUrl);
     } catch (error) {
@@ -88,41 +90,63 @@ class _PaymentRequestScreenState extends ConsumerState<PaymentRequestScreen> {
               value: request,
               onRetry: () =>
                   ref.invalidate(paymentRequestProvider(widget.code)),
-              data: (info) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 12,
-                children: [
-                  Text(info.title, style: text.titleLarge),
-                  if (info.description != null)
-                    Text(info.description!, style: text.bodyMedium),
-                  _Row(label: s.pay.codeLabel, value: info.code),
-                  _Row(
-                    label: s.pay.amountLabel,
-                    value: '${toman(info.amount, language)} ${s.pay.irt}',
-                  ),
-                  Row(
-                    children: [
-                      StatusPill(
-                        info.paid ? s.pay.paidBadge : s.pay.unpaidBadge,
-                        tone: info.paid ? 0 : 1,
-                      ),
-                      if (info.paidAt != null) ...[
-                        const SizedBox(width: 12),
-                        Text(info.paidAt!, style: text.bodySmall),
+              data: (info) =>
+                  info.state == 'EXPIRED' || info.state == 'CANCELLED'
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 12,
+                      children: [
+                        Text(s.pay.expiredTitle, style: text.titleLarge),
+                        Text(s.pay.expiredBody, style: text.bodyMedium),
                       ],
-                    ],
-                  ),
-                  if (info.paid)
-                    Text(s.pay.paidBody, style: text.bodyMedium)
-                  else
-                    BaghKey(
-                      label: s.pay.payButton,
-                      onPressed: _confirming ? null : _pay,
-                      loading: _confirming || request.isLoading,
-                      expand: true,
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 12,
+                      children: [
+                        Text(info.title, style: text.titleLarge),
+                        if (info.description != null)
+                          Text(info.description!, style: text.bodyMedium),
+                        _Row(label: s.pay.codeLabel, value: info.code),
+                        _Row(
+                          label: s.pay.amountLabel,
+                          value: '${toman(info.amount, language)} ${s.pay.irt}',
+                        ),
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            StatusPill(
+                              info.paid ? s.pay.paidBadge : s.pay.unpaidBadge,
+                              tone: info.paid ? 0 : 1,
+                            ),
+                            if (info.paidAt != null)
+                              Text(
+                                _moment(info.paidAt!, language),
+                                style: text.bodySmall,
+                              ),
+                          ],
+                        ),
+                        _Documents(info),
+                        if (!info.paid && info.expiresAt != null)
+                          Text(
+                            s.pay.worksUntil.fill({
+                              'date': _moment(info.expiresAt!, language),
+                            }),
+                            style: text.bodySmall,
+                          ),
+                        if (info.paid)
+                          Text(s.pay.paidBody, style: text.bodyMedium)
+                        else
+                          BaghKey(
+                            label: s.pay.payButton,
+                            onPressed: _confirming ? null : _pay,
+                            loading: _confirming || request.isLoading,
+                            expand: true,
+                          ),
+                      ],
                     ),
-                ],
-              ),
             ),
           ),
           if (_confirmError != null)
@@ -140,6 +164,103 @@ class _PaymentRequestScreenState extends ConsumerState<PaymentRequestScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// A date with its time: for a deadline, the hour matters.
+String _moment(String iso, String language) {
+  final date = DateTime.tryParse(iso);
+  if (date == null) return iso;
+  return '${formatDate(date, language)} ${formatTime(date, language)}';
+}
+
+/// The papers that go with the service: ours to download, theirs to send.
+class _Documents extends ConsumerStatefulWidget {
+  const _Documents(this.info);
+
+  final PaymentRequestInfo info;
+
+  @override
+  ConsumerState<_Documents> createState() => _DocumentsState();
+}
+
+class _DocumentsState extends ConsumerState<_Documents> {
+  List<PickedFile> _files = const [];
+  bool _busy = false;
+
+  Future<void> _send() async {
+    final s = ref.read(stringsProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(paymentActionsProvider)
+          .sendFiles(widget.info.code, _files);
+      ref.invalidate(paymentRequestProvider(widget.info.code));
+      if (mounted) setState(() => _files = const []);
+      messenger.showSnackBar(SnackBar(content: Text(s.pay.uploaded)));
+    } catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(describeError(s, error))));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ref.watch(stringsProvider);
+    final p = s.project;
+    final language = ref.watch(l10nProvider).language;
+    final text = Theme.of(context).textTheme;
+    final info = widget.info;
+    if (info.files.isEmpty && !info.allowUploads) {
+      return const SizedBox.shrink();
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        Text(s.pay.documentsTitle, style: text.titleMedium),
+        for (final file in info.files)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.description_outlined),
+            title: Text(file.name),
+            subtitle: Text(
+              [
+                formatBytes(file.bytes, language),
+                if (file.fromCustomer) s.pay.fromYou,
+              ].join(' · '),
+            ),
+            trailing: const Icon(Icons.download_rounded),
+            onTap: () => openExternal(
+              apiAsset(
+                '/payments/requests/${Uri.encodeComponent(info.code)}/files/${file.id}',
+              )!,
+            ),
+          ),
+        if (info.allowUploads)
+          AttachmentsField(
+            files: _files,
+            onChanged: (files) => setState(() => _files = files),
+            chooseLabel: s.pay.uploadLabel,
+            rulesText: s.pay.uploadHint,
+            removeLabel: p.removeFile,
+            tooManyText: p.fileTooMany,
+            tooBigText: p.fileTooBig,
+            totalTooBigText: p.filesTooBig,
+            language: language,
+          ),
+        if (_files.isNotEmpty)
+          BaghKey(
+            label: s.pay.uploadButton,
+            kind: BaghKeyKind.tonal,
+            loading: _busy,
+            expand: true,
+            onPressed: _send,
+          ),
+      ],
     );
   }
 }

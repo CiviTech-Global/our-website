@@ -8,8 +8,25 @@ import type { Paged } from '@/types/api';
  * public /pay page; these are the staff side.
  */
 
+export const PAYMENT_LINK_STATES = ['ACTIVE', 'PAID', 'EXPIRED', 'CANCELLED'] as const;
+export type PaymentLinkState = (typeof PAYMENT_LINK_STATES)[number];
+
+export interface PaymentFile {
+  id: string;
+  fromCustomer: boolean;
+  originalName: string;
+  mimeType: string;
+  sizeBytes: number;
+  createdAt: string;
+}
+
 export interface PaymentRequestStatus {
   code: string;
+  state: PaymentLinkState;
+  /** When the page ends; null when it does not. */
+  expiresAt: string | null;
+  files: PaymentFile[];
+  allowUploads: boolean;
   title: string;
   description: string | null;
   /** BigInt-safe digit string, in Tomans. */
@@ -29,12 +46,38 @@ export function usePaymentRequestStatus(code: string | undefined) {
   });
 }
 
+function filesForm(files: File[], payload?: unknown): FormData {
+  const form = new FormData();
+  if (payload !== undefined) form.append('payload', JSON.stringify(payload));
+  for (const file of files) form.append('files', file);
+  return form;
+}
+
+/** Files from the person holding the link. */
+export function useSendPaymentFiles(code: string | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { files: File[]; onProgress?: (percent: number) => void }) =>
+      (
+        await api.upload<PaymentRequestStatus>(
+          'POST',
+          `/payments/requests/${encodeURIComponent(code!)}/files`,
+          filesForm(input.files),
+          { onProgress: input.onProgress },
+        )
+      ).data,
+    onSuccess: (status) => queryClient.setQueryData(['payment-request', code], status),
+  });
+}
+
 export function usePayPaymentRequest() {
   return useMutation({
-    mutationFn: async (code: string) =>
+    /** The language decides which edition of the page the gateway returns to. */
+    mutationFn: async ({ code, locale }: { code: string; locale: string }) =>
       (
         await api.post<{ redirectUrl: string | null; reference: string }>(
           `/payments/requests/${encodeURIComponent(code)}/pay`,
+          { locale },
         )
       ).data,
   });
@@ -84,14 +127,81 @@ export interface PaymentRequestListItem {
   paidAt: string | null;
   createdAt: string;
   payerName: string | null;
+  state: PaymentLinkState;
+  payUrl: string;
+  expiresAt: string | null;
+  customerName: string | null;
+  customerPhone: string | null;
+  /** How many files the customer has sent. */
+  customerFiles: number;
 }
 
-export function usePaymentRequestList(page: number) {
+export function usePaymentRequestList(query: { page: number; pageSize: number; search?: string; state?: string }) {
   return useQuery({
-    queryKey: ['payment-requests', page],
+    queryKey: ['payment-requests', 'list', query],
     queryFn: async () =>
-      (await api.get<Paged<PaymentRequestListItem>>(`/payments/requests?page=${page}&pageSize=20`)).data,
+      (await api.get<Paged<PaymentRequestListItem>>('/payments/requests', { params: { ...query } })).data,
   });
+}
+
+export interface PaymentRequestDetail {
+  id: string;
+  code: string;
+  title: string;
+  description: string | null;
+  amount: string;
+  state: PaymentLinkState;
+  payUrl: string;
+  paidAt: string | null;
+  expiresAt: string | null;
+  customerName: string | null;
+  customerPhone: string | null;
+  allowUploads: boolean;
+  createdAt: string;
+  createdByName: string | null;
+  files: PaymentFile[];
+  intents: {
+    id: string;
+    status: TransactionItem['status'];
+    driver: string;
+    reference: string | null;
+    failureReason: string | null;
+    createdAt: string;
+  }[];
+}
+
+const deskPath = (id: string) => `/payments/admin/requests/${id}`;
+
+export const paymentFilePath = (id: string, fileId: string) => `${deskPath(id)}/files/${fileId}`;
+
+export function usePaymentRequestDetail(id: string) {
+  return useQuery({
+    queryKey: ['payment-requests', 'one', id],
+    queryFn: async () => (await api.get<PaymentRequestDetail>(deskPath(id))).data,
+  });
+}
+
+function usePaymentRequestMutation<TInput>(run: (input: TInput) => Promise<unknown>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: run,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['payment-requests'] }),
+  });
+}
+
+export function useUpdatePaymentRequest(id: string) {
+  return usePaymentRequestMutation(
+    (input: { expiresInHours?: number | null; cancelled?: boolean; allowUploads?: boolean }) =>
+      api.patch(deskPath(id), input),
+  );
+}
+
+export function useAddPaymentFiles(id: string) {
+  return usePaymentRequestMutation((files: File[]) => api.upload('POST', `${deskPath(id)}/files`, filesForm(files)));
+}
+
+export function useRemovePaymentFile(id: string) {
+  return usePaymentRequestMutation((fileId: string) => api.delete(paymentFilePath(id, fileId)));
 }
 
 /** One row of the transactions ledger: a payment attempt, whatever it paid for. */
@@ -130,13 +240,29 @@ export interface CreatePaymentRequestInput {
   description?: string;
   beneficiaryIban?: string;
   beneficiaryName?: string;
+  /** Absent: the link never ends. */
+  expiresInHours?: number;
+  customerName?: string;
+  customerPhone?: string;
+  allowUploads?: boolean;
 }
 
 export function useCreatePaymentRequest() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: CreatePaymentRequestInput) =>
-      (await api.post<{ id: string; code: string; payUrl: string }>('/payments/requests', input)).data,
+    mutationFn: async (input: {
+      link: CreatePaymentRequestInput;
+      files: File[];
+      onProgress?: (percent: number) => void;
+    }) =>
+      (
+        await api.upload<{ id: string; code: string; payUrl: string }>(
+          'POST',
+          '/payments/requests',
+          filesForm(input.files, input.link),
+          { onProgress: input.onProgress },
+        )
+      ).data,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['payment-requests'] }),
   });
 }

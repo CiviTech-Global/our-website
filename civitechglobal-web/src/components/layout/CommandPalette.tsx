@@ -92,6 +92,7 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
     const groupPlatform = c.groupPlatform;
     const platform: CommandItem[] = [
       { id: 'insurance', label: nav.insurance, group: groupPlatform, run: go('/insurance') },
+      { id: 'programs', label: nav.programs, group: groupPlatform, run: go('/programs') },
       { id: 'jobs', label: nav.jobs, group: groupPlatform, run: go('/jobs') },
       { id: 'projects', label: nav.freelance, group: groupPlatform, run: go('/projects') },
       { id: 'books', label: nav.books, group: groupPlatform, run: go('/books') },

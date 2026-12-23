@@ -1,9 +1,14 @@
 import { Router, type NextFunction, type Request, type Response } from 'express';
+import multer from 'multer';
 import { z } from 'zod';
 import { PERMISSIONS } from '../auth/permissions.js';
 import { authenticate } from '../middleware/authenticate.js';
 import { requirePermission } from '../middleware/requirePermission.js';
+import { paymentUploadRateLimiter } from '../middleware/rateLimit.js';
+import { AppError } from '../middleware/errorHandler.js';
 import { successResponse } from '../utils/apiResponse.js';
+import { MAX_FILE_BYTES, MAX_FILES } from '../services/attachment.service.js';
+import { serveStoredFile } from '../services/file-response.js';
 import { paymentConfig } from '../services/payment/index.js';
 import { zibalCallbackTarget } from '../services/payment/confirmation.service.js';
 import * as paymentRequests from '../services/payment/payment-request.service.js';
@@ -12,6 +17,8 @@ import {
   paymentRequestConfirmSchema,
   paymentRequestCreateSchema,
   paymentRequestListSchema,
+  paymentRequestUpdateSchema,
+  payRequestSchema,
   paymentTransactionsListSchema,
 } from '../validators/payments.schema.js';
 import { listTransactions } from '../services/payment/transactions.service.js';
@@ -32,6 +39,30 @@ import { listTransactions } from '../services/payment/transactions.service.js';
  */
 
 const router = Router();
+
+/** Buffered, never written by multer: attachment.service inspects the bytes first. */
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_FILE_BYTES, files: MAX_FILES, fields: 4, fieldSize: 64 * 1024 },
+}).array('files', MAX_FILES);
+
+const filesOf = (req: Request) =>
+  ((req.files as Express.Multer.File[] | undefined) ?? []).map((file) => ({
+    originalName: file.originalname,
+    buffer: file.buffer,
+  }));
+
+/** JSON, or the `payload` field of a form that also carries files. */
+function bodyOf(req: Request): unknown {
+  if (typeof req.body?.payload !== 'string') return req.body;
+  try {
+    return JSON.parse(req.body.payload);
+  } catch {
+    throw new AppError('قالب اطلاعات فرم نامعتبر است.', 400);
+  }
+}
+
+const idOf = (req: Request, name = 'id') => z.string().min(1).max(40).parse(req.params[name]);
 
 const wrap =
   (handler: (req: Request, res: Response) => Promise<void>) => (req: Request, res: Response, next: NextFunction) => {
@@ -58,9 +89,60 @@ router.post(
   '/requests',
   authenticate,
   requirePermission(PERMISSIONS.billing),
+  upload,
   wrap(async (req, res) => {
-    const body = paymentRequestCreateSchema.parse(req.body);
-    successResponse(res, await paymentRequests.createPaymentRequest(req.user!.userId, body), 'صورتحساب صادر شد.');
+    const body = paymentRequestCreateSchema.parse(bodyOf(req));
+    successResponse(
+      res,
+      await paymentRequests.createPaymentRequest(req.user!.userId, body, filesOf(req)),
+      'صورتحساب صادر شد.',
+    );
+  }),
+);
+
+// One link, for the desk. Under /admin because /requests/:code is the payer's.
+const desk = [authenticate, requirePermission(PERMISSIONS.billing)] as const;
+
+router.get(
+  '/admin/requests/:id',
+  ...desk,
+  wrap(async (req, res) => {
+    successResponse(res, await paymentRequests.getPaymentRequest(idOf(req)));
+  }),
+);
+
+router.patch(
+  '/admin/requests/:id',
+  ...desk,
+  wrap(async (req, res) => {
+    const body = paymentRequestUpdateSchema.parse(req.body);
+    successResponse(res, await paymentRequests.updatePaymentRequest(idOf(req), body), 'ذخیره شد.');
+  }),
+);
+
+router.post(
+  '/admin/requests/:id/files',
+  ...desk,
+  upload,
+  wrap(async (req, res) => {
+    successResponse(res, await paymentRequests.addStaffFiles(idOf(req), filesOf(req)), 'فایل افزوده شد.', 201);
+  }),
+);
+
+router.get(
+  '/admin/requests/:id/files/:fileId',
+  ...desk,
+  wrap(async (req, res) => {
+    const file = await paymentRequests.openRequestFile(idOf(req), idOf(req, 'fileId'));
+    serveStoredFile(res, file.object, file);
+  }),
+);
+
+router.delete(
+  '/admin/requests/:id/files/:fileId',
+  ...desk,
+  wrap(async (req, res) => {
+    successResponse(res, await paymentRequests.removeRequestFile(idOf(req), idOf(req, 'fileId')), 'فایل حذف شد.');
   }),
 );
 
@@ -83,10 +165,29 @@ router.get(
 );
 
 router.post(
+  '/requests/:code/files',
+  paymentUploadRateLimiter,
+  upload,
+  wrap(async (req, res) => {
+    const code = paymentRequestCodeSchema.parse(req.params.code);
+    successResponse(res, await paymentRequests.addCustomerFiles(code, filesOf(req)), 'فایل فرستاده شد.', 201);
+  }),
+);
+
+router.get(
+  '/requests/:code/files/:fileId',
+  wrap(async (req, res) => {
+    const code = paymentRequestCodeSchema.parse(req.params.code);
+    const file = await paymentRequests.openPublicFile(code, idOf(req, 'fileId'));
+    serveStoredFile(res, file.object, file);
+  }),
+);
+
+router.post(
   '/requests/:code/pay',
   wrap(async (req, res) => {
     const code = paymentRequestCodeSchema.parse(req.params.code);
-    successResponse(res, await paymentRequests.startPayment(code));
+    successResponse(res, await paymentRequests.startPayment(code, payRequestSchema.parse(req.body ?? {}).locale));
   }),
 );
 

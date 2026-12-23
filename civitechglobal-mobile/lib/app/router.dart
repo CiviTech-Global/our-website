@@ -61,6 +61,7 @@ import '../features/profile/freelancer_card_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/profile/public_profile_screen.dart';
 import '../features/profile/verification_screen.dart';
+import '../features/programs/program_screens.dart';
 import '../features/settings/language_choice_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/staff/staff_billing.dart';
@@ -553,6 +554,18 @@ final routerProvider = Provider<GoRouter>((ref) {
               );
             },
           ),
+          // An account staff require two-factor on, before its first session.
+          GoRoute(
+            path: 'mfa-setup',
+            builder: (_, state) {
+              final extra = state.extra as ({String setupToken, String? from})?;
+              if (extra == null) return const LoginScreen();
+              return TwoFactorSetupScreen(
+                setupToken: extra.setupToken,
+                from: extra.from,
+              );
+            },
+          ),
         ],
       ),
       // The company and its content, at the website's own paths.
@@ -607,6 +620,21 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: '/programs',
+        builder: (_, _) => const ProgramsScreen(),
+        routes: [
+          GoRoute(
+            path: ':slug',
+            builder: (_, state) =>
+                ProgramScreen(slug: state.pathParameters['slug']!),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/dashboard/programs',
+        builder: (_, _) => const MyProgramsScreen(),
       ),
       GoRoute(
         path: '/experts',

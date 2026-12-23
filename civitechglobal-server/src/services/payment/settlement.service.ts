@@ -32,6 +32,7 @@ const REVENUE_ACCOUNT: Record<RevenueStream, AccountCode> = {
   BOOST: ACCOUNT_CODES.revenueBoost,
   INSURANCE_COMMISSION: ACCOUNT_CODES.revenueInsuranceCommission,
   SOFTWARE: ACCOUNT_CODES.revenueSoftware,
+  TRAINING: ACCOUNT_CODES.revenueTraining,
 };
 
 const INTENT_SELECT = {

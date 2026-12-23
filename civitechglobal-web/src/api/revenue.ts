@@ -16,6 +16,7 @@ export const REVENUE_STREAMS = [
   'BOOST',
   'INSURANCE_COMMISSION',
   'SOFTWARE',
+  'TRAINING',
 ] as const;
 
 export type RevenueStream = (typeof REVENUE_STREAMS)[number];

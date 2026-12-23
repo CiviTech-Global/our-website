@@ -6,6 +6,7 @@ import type {
   LoginPayload,
   LoginResult,
   MfaChallenge,
+  MfaSetupNeeded,
   RegisterPayload,
   UpdateProfilePayload,
 } from '@/types/auth';
@@ -17,6 +18,8 @@ interface AuthContextValue {
   login: (payload: LoginPayload) => Promise<LoginResult>;
   /** Exchanges an MFA challenge plus a code for a real session. */
   verifyMfa: (challengeToken: string, code: string) => Promise<AuthUser>;
+  /** Starts using a session the server has already issued. */
+  adoptSession: (session: AuthResponse) => void;
   register: (payload: RegisterPayload) => Promise<AuthUser>;
   logout: () => Promise<void>;
   /** Revokes every session for this account, on every device. */
@@ -62,21 +65,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const login = useCallback(async (payload: LoginPayload): Promise<LoginResult> => {
-    const res = await api.post<AuthResponse | MfaChallenge>('/auth/login', payload);
+  const adoptSession = useCallback((session: AuthResponse) => {
+    setAccessToken(session.accessToken);
+    setUser(session.user);
+  }, []);
 
-    // The password was right, but the account carries a second factor. Nothing
-    // is stored yet — the caller has to exchange the challenge, and until then
-    // there is no session and no refresh cookie.
-    if ('mfaRequired' in res.data && res.data.mfaRequired) {
+  const login = useCallback(async (payload: LoginPayload): Promise<LoginResult> => {
+    const res = await api.post<AuthResponse | MfaChallenge | MfaSetupNeeded>('/auth/login', payload);
+
+    // The password was right, but the account carries a second factor, or must
+    // set one up. Nothing is stored yet — the caller has to exchange the token,
+    // and until then there is no session and no refresh cookie.
+    if ('mfaRequired' in res.data || 'mfaSetupRequired' in res.data) {
       return res.data;
     }
 
-    const session = res.data as AuthResponse;
-    setAccessToken(session.accessToken);
-    setUser(session.user);
-    return { user: session.user };
-  }, []);
+    adoptSession(res.data);
+    return { user: res.data.user };
+  }, [adoptSession]);
 
   /** Second step of sign-in: a code from the app, or a recovery code. */
   const verifyMfa = useCallback(async (challengeToken: string, code: string) => {
@@ -133,13 +139,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: Boolean(user),
       login,
       verifyMfa,
+      adoptSession,
       register,
       logout,
       logoutEverywhere,
       refreshUser,
       updateProfile,
     }),
-    [user, isLoading, login, verifyMfa, register, logout, logoutEverywhere, refreshUser, updateProfile]
+    [user, isLoading, login, verifyMfa, adoptSession, register, logout, logoutEverywhere, refreshUser, updateProfile]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

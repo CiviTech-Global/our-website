@@ -122,6 +122,7 @@ export function FuturisticFooter() {
               <ul className="mt-4 flex flex-col gap-2.5 text-sm">
                 {(
                   [
+                    ['/programs', t.nav.programs],
                     ['/jobs', t.nav.jobs],
                     ['/projects', t.nav.freelance],
                     ['/books', t.nav.books],

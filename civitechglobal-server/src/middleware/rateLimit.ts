@@ -186,6 +186,21 @@ export const projectRespondRateLimiter = rateLimit({
 });
 
 /**
+ * Files sent from a payment page. No account behind it, only the link, and
+ * each request may carry 25 MB.
+ */
+export const paymentUploadRateLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 20,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  keyGenerator,
+  message: { success: false, message: 'تعداد ارسال‌ها بیش از حد مجاز است. کمی بعد تلاش کنید.' },
+  store: createStore('rl:pay-upload:'),
+  passOnStoreError: true,
+});
+
+/**
  * The public event beacon (POST /events, W7).
  *
  * Higher-frequency than a form submission — every shop page view fires one —

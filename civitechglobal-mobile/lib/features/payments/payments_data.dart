@@ -1,6 +1,8 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
+import '../../design/widgets/attachments_field.dart';
 
 /// The payment flow the website uses, exposed to the app through the same
 /// API client (bearer token, `X-Client: mobile`, locale header).
@@ -23,8 +25,17 @@ typedef ConfirmResult = ({String status, String? subscriptionId, String? code});
 
 typedef PayRequestResult = ({String redirectUrl, String reference});
 
+/// A document on a payment page: ours to download, or one the payer sent.
+typedef PaymentFile = ({String id, String name, int bytes, bool fromCustomer});
+
 typedef PaymentRequestInfo = ({
   String code,
+
+  /// ACTIVE, PAID, EXPIRED or CANCELLED.
+  String state,
+  String? expiresAt,
+  List<PaymentFile> files,
+  bool allowUploads,
   String title,
   String? description,
   String amount,
@@ -86,6 +97,20 @@ PaymentRequestInfo _requestInfo(Object? data) {
   final m = _map(data);
   return (
     code: '${m['code'] ?? ''}',
+    state: _text(m['state']) ?? (_bool(m['paid']) ? 'PAID' : 'ACTIVE'),
+    expiresAt: _text(m['expiresAt']),
+    files: [
+      for (final f
+          in (m['files'] as List? ?? const [])
+              .whereType<Map<Object?, Object?>>())
+        (
+          id: '${f['id']}',
+          name: '${f['originalName'] ?? ''}',
+          bytes: (f['sizeBytes'] as num?)?.toInt() ?? 0,
+          fromCustomer: _bool(f['fromCustomer']),
+        ),
+    ],
+    allowUploads: _bool(m['allowUploads']),
     title: '${m['title'] ?? ''}',
     description: _text(m['description']),
     amount: '${m['amount'] ?? '0'}',
@@ -187,11 +212,23 @@ class PaymentActions {
     );
   }
 
-  Future<PayRequestResult> payRequest(String code) {
+  /// [language] picks which edition of the page the gateway returns to.
+  Future<PayRequestResult> payRequest(String code, {String language = 'fa'}) {
     if (code.isEmpty) throw ArgumentError.value(code, 'code');
     return _api.post<PayRequestResult>(
       '/payments/requests/${Uri.encodeComponent(code)}/pay',
+      body: {'locale': language},
       parse: _payRequest,
+    );
+  }
+
+  /// Sends documents from the page, on the code alone.
+  Future<void> sendFiles(String code, List<PickedFile> files) async {
+    final parts = await multipartParts(files);
+    await _api.upload<Object?>(
+      '/payments/requests/${Uri.encodeComponent(code)}/files',
+      form: () => FormData()
+        ..files.addAll([for (final part in parts()) MapEntry('files', part)]),
     );
   }
 

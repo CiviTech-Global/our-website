@@ -36,6 +36,7 @@ type NavKey =
   | 'insurance'
   | 'track'
   | 'jobs'
+  | 'programs'
   | 'freelance'
   | 'freelanceServices'
   | 'freelancers'
@@ -91,6 +92,7 @@ export const MAIN_LINKS: NavLinkItem[] = [
 ];
 
 export const ECOSYSTEM_LINKS: NavLinkItem[] = [
+  { to: '/programs', key: 'programs' },
   { to: '/jobs', key: 'jobs' },
   { to: '/projects', key: 'freelance' },
   ...(features.projectsV2

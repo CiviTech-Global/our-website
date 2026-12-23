@@ -98,6 +98,18 @@ export function useSetUserPermissions() {
   });
 }
 
+export type StaffMfaAction = 'require' | 'reset' | 'off';
+
+export function useSetUserMfa() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { id: string; action: StaffMfaAction }) => {
+      await api.patch(`/admin/users/${input.id}/mfa`, { action: input.action });
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'users'] }),
+  });
+}
+
 export function useDeactivateUser() {
   const qc = useQueryClient();
   return useMutation({

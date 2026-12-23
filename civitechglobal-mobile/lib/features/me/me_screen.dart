@@ -193,6 +193,12 @@ class MeScreen extends ConsumerWidget {
                     ),
                   if (user != null)
                     row(
+                      Icons.school_outlined,
+                      s.programs.myTitle,
+                      () => context.push('/dashboard/programs'),
+                    ),
+                  if (user != null)
+                    row(
                       Icons.co_present_outlined,
                       s.plans.navExpert,
                       hint: s.dashNav.hintExpert,

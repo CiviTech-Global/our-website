@@ -33,6 +33,7 @@ export const ACCOUNT_CODES = {
   revenueBoost: 'revenue:boost',
   revenueInsuranceCommission: 'revenue:insurance-commission',
   revenueSoftware: 'revenue:software',
+  revenueTraining: 'revenue:training',
   equityOpening: 'equity:opening',
 } as const;
 
@@ -51,6 +52,7 @@ export const CHART_OF_ACCOUNTS: ReadonlyArray<{ code: AccountCode; name: string;
   { code: ACCOUNT_CODES.revenueBoost, name: 'درآمد بوست', type: 'REVENUE' },
   { code: ACCOUNT_CODES.revenueInsuranceCommission, name: 'درآمد کمیسیون بیمه', type: 'REVENUE' },
   { code: ACCOUNT_CODES.revenueSoftware, name: 'درآمد نرم‌افزار', type: 'REVENUE' },
+  { code: ACCOUNT_CODES.revenueTraining, name: 'درآمد دوره و کارآموزی', type: 'REVENUE' },
   { code: ACCOUNT_CODES.equityOpening, name: 'حقوق صاحبان سهام — افتتاحیه', type: 'EQUITY' },
 ];
 

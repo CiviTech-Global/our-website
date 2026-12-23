@@ -40,6 +40,8 @@ class Strings extends L10nNode {
   StringsLanding get landing => StringsLanding(node("landing"));
   StringsUpload get upload => StringsUpload(node("upload"));
   StringsPayments get payments => StringsPayments(node("payments"));
+  StringsPayLinks get payLinks => StringsPayLinks(node("payLinks"));
+  StringsPrograms get programs => StringsPrograms(node("programs"));
   StringsPay get pay => StringsPay(node("pay"));
   StringsConsult get consult => StringsConsult(node("consult"));
   StringsExperts get experts => StringsExperts(node("experts"));
@@ -2296,6 +2298,15 @@ class StringsConsultHowSteps extends L10nNode {
 class StringsPay extends L10nNode {
   const StringsPay(super.raw);
 
+  String get expiredTitle => string("expiredTitle");
+  String get expiredBody => string("expiredBody");
+  String get worksUntil => string("worksUntil");
+  String get documentsTitle => string("documentsTitle");
+  String get fromYou => string("fromYou");
+  String get uploadLabel => string("uploadLabel");
+  String get uploadHint => string("uploadHint");
+  String get uploadButton => string("uploadButton");
+  String get uploaded => string("uploaded");
   String get checkoutTitle => string("checkoutTitle");
   String get checkoutBody => string("checkoutBody");
   String get payPlan => string("payPlan");
@@ -2319,6 +2330,115 @@ class StringsPay extends L10nNode {
   String get notFoundBody => string("notFoundBody");
   String get pendingBody => string("pendingBody");
   String get error => string("error");
+}
+
+class StringsPrograms extends L10nNode {
+  const StringsPrograms(super.raw);
+
+  String get title => string("title");
+  String get subtitle => string("subtitle");
+  String get empty => string("empty");
+  String get all => string("all");
+  L10nMap get kinds => L10nMap(node("kinds"));
+  L10nMap get formats => L10nMap(node("formats"));
+  L10nMap get statuses => L10nMap(node("statuses"));
+  String get free => string("free");
+  String get instructor => string("instructor");
+  String get location => string("location");
+  String get schedule => string("schedule");
+  String get startsAt => string("startsAt");
+  String get endsAt => string("endsAt");
+  String get closesAt => string("closesAt");
+  String get price => string("price");
+  String get seatsLeft => string("seatsLeft");
+  String get full => string("full");
+  String get register => string("register");
+  String get registerAndPay => string("registerAndPay");
+  String get loginToRegister => string("loginToRegister");
+  String get fullName => string("fullName");
+  String get phone => string("phone");
+  String get note => string("note");
+  String get holdNote => string("holdNote");
+  String get registered => string("registered");
+  String get notFound => string("notFound");
+  String get backToList => string("backToList");
+  String get myTitle => string("myTitle");
+  String get mySubtitle => string("mySubtitle");
+  String get myEmpty => string("myEmpty");
+  L10nMap get enrollmentStatuses => L10nMap(node("enrollmentStatuses"));
+  String get lapsed => string("lapsed");
+  String get payNow => string("payNow");
+  String get payBefore => string("payBefore");
+  String get registerAgain => string("registerAgain");
+  String get cancelMine => string("cancelMine");
+  String get cancelConfirm => string("cancelConfirm");
+  String get adminSubtitle => string("adminSubtitle");
+  String get add => string("add");
+  String get edit => string("edit");
+  String get adminSearch => string("adminSearch");
+  String get adminEmpty => string("adminEmpty");
+  String get name => string("name");
+  String get kind => string("kind");
+  String get format => string("format");
+  String get status => string("status");
+  String get statusHint => string("statusHint");
+  String get summary => string("summary");
+  String get description => string("description");
+  String get priceField => string("priceField");
+  String get priceHint => string("priceHint");
+  String get capacity => string("capacity");
+  String get capacityHint => string("capacityHint");
+  String get cover => string("cover");
+  String get saved => string("saved");
+  String get deleteConfirm => string("deleteConfirm");
+  String get registrations => string("registrations");
+  String get registrationsEmpty => string("registrationsEmpty");
+  String get searchRegistrations => string("searchRegistrations");
+  String get confirmByHand => string("confirmByHand");
+  String get confirmByHandAsk => string("confirmByHandAsk");
+  String get cancelByHandAsk => string("cancelByHandAsk");
+  String get paidOnline => string("paidOnline");
+}
+
+class StringsPayLinks extends L10nNode {
+  const StringsPayLinks(super.raw);
+
+  String get title => string("title");
+  String get subtitle => string("subtitle");
+  String get testWarning => string("testWarning");
+  String get newLink => string("newLink");
+  String get service => string("service");
+  String get price => string("price");
+  String get description => string("description");
+  String get customerName => string("customerName");
+  String get customerPhone => string("customerPhone");
+  String get customerHint => string("customerHint");
+  String get validity => string("validity");
+  String get hours => string("hours");
+  String get days => string("days");
+  String get noEnd => string("noEnd");
+  String get documents => string("documents");
+  String get allowUploads => string("allowUploads");
+  String get create => string("create");
+  String get created => string("created");
+  String get search => string("search");
+  String get filterState => string("filterState");
+  L10nMap get states => L10nMap(node("states"));
+  String get empty => string("empty");
+  String get until => string("until");
+  String get details => string("details");
+  String get yourFiles => string("yourFiles");
+  String get customerFiles => string("customerFiles");
+  String get noFiles => string("noFiles");
+  String get addFiles => string("addFiles");
+  String get removeFile => string("removeFile");
+  String get attempts => string("attempts");
+  String get noAttempts => string("noAttempts");
+  String get extend => string("extend");
+  String get cancel => string("cancel");
+  String get reopen => string("reopen");
+  String get openPage => string("openPage");
+  String get saved => string("saved");
 }
 
 class StringsPayments extends L10nNode {
@@ -2489,6 +2609,7 @@ class StringsBlog extends L10nNode {
 class StringsSeo extends L10nNode {
   const StringsSeo(super.raw);
 
+  String get programs => string("programs");
   String get home => string("home");
   String get about => string("about");
   String get services => string("services");
@@ -3311,6 +3432,18 @@ class StringsAdmin extends L10nNode {
 class StringsAccess extends L10nMap {
   const StringsAccess(super.raw);
 
+  String get mfaTitle => string("mfaTitle");
+  String get mfaOn => string("mfaOn");
+  String get mfaOff => string("mfaOff");
+  String get mfaRequiredOn => string("mfaRequiredOn");
+  String get mfaPending => string("mfaPending");
+  String get mfaRequire => string("mfaRequire");
+  String get mfaReset => string("mfaReset");
+  String get mfaTurnOff => string("mfaTurnOff");
+  String get mfaRequireConfirm => string("mfaRequireConfirm");
+  String get mfaResetConfirm => string("mfaResetConfirm");
+  String get mfaOffConfirm => string("mfaOffConfirm");
+  String get mfaDone => string("mfaDone");
   String get searchRoles => string("searchRoles");
   String get searchUsers => string("searchUsers");
   String get filterRole => string("filterRole");
@@ -3440,6 +3573,10 @@ class StringsDashboard extends L10nNode {
 class StringsAuth extends L10nNode {
   const StringsAuth(super.raw);
 
+  String get mfaSetupTitle => string("mfaSetupTitle");
+  String get mfaSetupSubtitle => string("mfaSetupSubtitle");
+  String get mfaContinue => string("mfaContinue");
+  String get mfaRequiredNote => string("mfaRequiredNote");
   String get mfaCopyKey => string("mfaCopyKey");
   String get mfaTitle => string("mfaTitle");
   String get mfaSubtitle => string("mfaSubtitle");
@@ -4158,6 +4295,7 @@ class StringsCommand extends L10nNode {
 class StringsNav extends L10nNode {
   const StringsNav(super.raw);
 
+  String get programs => string("programs");
   String get insurance => string("insurance");
   String get track => string("track");
   String get marketplaceMenu => string("marketplaceMenu");

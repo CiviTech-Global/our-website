@@ -30,10 +30,20 @@ export interface MfaChallenge {
   challengeToken: string;
 }
 
-export type LoginResult = { mfaRequired?: false; user: AuthUser } | MfaChallenge;
+/** The password was right, but staff require a second factor and none is set up. */
+export interface MfaSetupNeeded {
+  mfaSetupRequired: true;
+  setupToken: string;
+}
+
+export type LoginResult = { user: AuthUser } | MfaChallenge | MfaSetupNeeded;
 
 export function isMfaChallenge(result: LoginResult): result is MfaChallenge {
-  return result.mfaRequired === true;
+  return 'mfaRequired' in result;
+}
+
+export function needsMfaSetup(result: LoginResult): result is MfaSetupNeeded {
+  return 'mfaSetupRequired' in result;
 }
 
 export interface LoginPayload {

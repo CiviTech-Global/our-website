@@ -83,7 +83,13 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
     // issued yet — the caller gets a challenge to exchange, and the refresh
     // token is deliberately not issued, so a half-finished sign-in leaves nothing
     // behind that could be used.
-    if (await mfaService.isEnabled(result.user.id)) {
+    const step = await mfaService.signInStep(result.user.id);
+    if (step === 'setup') {
+      const setupToken = await authService.issueMfaSetup(result.user.id);
+      successResponse(res, { mfaSetupRequired: true, setupToken }, 'ابتدا ورود دومرحله‌ای را راه‌اندازی کنید.');
+      return;
+    }
+    if (step === 'code') {
       const challengeToken = await authService.issueMfaChallenge(result.user.id);
       successResponse(res, { mfaRequired: true, challengeToken }, 'Second factor required');
       return;
@@ -119,6 +125,36 @@ export async function verifyMfa(req: Request, res: Response, next: NextFunction)
 
     const result = await authService.issueSessionFor(userId);
     sendSession(req, res, result, { user: result.user, accessToken: result.accessToken }, 'Login successful');
+  } catch (error) {
+    next(error);
+  }
+}
+
+/** Setting up the second factor staff require, before any session exists. */
+export async function mfaSetupBegin(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const userId = await authService.mfaSetupUser(req.body.setupToken as string);
+    successResponse(res, await mfaService.beginEnrolment(userId));
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function mfaSetupConfirm(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const setupToken = req.body.setupToken as string;
+    const userId = await authService.mfaSetupUser(setupToken);
+    const recoveryCodes = await mfaService.confirmEnrolment(userId, req.body.code as string);
+    await authService.spendMfaSetup(setupToken);
+
+    const result = await authService.issueSessionFor(userId);
+    sendSession(
+      req,
+      res,
+      result,
+      { user: result.user, accessToken: result.accessToken, recoveryCodes },
+      'ورود دومرحله‌ای فعال شد.',
+    );
   } catch (error) {
     next(error);
   }

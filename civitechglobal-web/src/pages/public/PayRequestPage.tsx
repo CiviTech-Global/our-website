@@ -1,11 +1,26 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
-import { CreditCard, CheckCircle2, Clock3, XCircle } from 'lucide-react';
-import { useConfirmPaymentRequest, usePaymentRequestStatus, usePayPaymentRequest } from '@/api/payments';
+import { CreditCard, CheckCircle2, Clock3, FileDown, XCircle } from 'lucide-react';
+import {
+  useConfirmPaymentRequest,
+  usePaymentRequestStatus,
+  usePayPaymentRequest,
+  useSendPaymentFiles,
+  type PaymentRequestStatus,
+} from '@/api/payments';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { useDocumentTitle } from '@/lib/documentTitle';
 import { formatMoney } from '@/lib/marketplace';
-import { formatDate } from '@/i18n/utils';
+import { formatDate, formatDateTime } from '@/i18n/utils';
+import { apiAssetSrc } from '@/lib/apiAsset';
+import { apiMessage } from '@/lib/apiMessage';
+import { formatBytes } from '@/lib/formatBytes';
+import { fill } from '@/lib/planFormat';
+import { useUploadFeedback } from '@/lib/useUploadFeedback';
+import { FormField } from '@/components/ui/FormField';
+import { Input } from '@/components/ui/Input';
+import { UploadStatus } from '@/components/ui/UploadStatus';
+import { useToast } from '@/contexts/ToastContext';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -20,6 +35,9 @@ import { EmptyState } from '@/components/ui/EmptyState';
  * after an attempt (/pay?code=…&reference=… — the reference triggers one
  * idempotent confirm), or a payer refreshing either. When no code is present
  * at all there is nothing to draw, and the not-found state says so.
+ *
+ * A link may work for a limited time. Once it ends the page says so and shows
+ * nothing of what was on it; a paid one keeps showing its receipt.
  */
 
 export default function PayRequestPage() {
@@ -49,11 +67,17 @@ export default function PayRequestPage() {
 
   const isError = Boolean(code) && !status.isFetching && status.isError;
   const request = status.data;
+  const ended = request?.state === 'EXPIRED' || request?.state === 'CANCELLED';
 
   async function handlePay() {
     if (!code) return;
-    const { redirectUrl } = await pay.mutateAsync(code);
-    if (redirectUrl) window.location.assign(redirectUrl);
+    try {
+      const { redirectUrl } = await pay.mutateAsync({ code, locale });
+      if (redirectUrl) window.location.assign(redirectUrl);
+    } catch {
+      // Its message is shown below. The page may simply have ended while open.
+      void status.refetch();
+    }
   }
 
   return (
@@ -64,7 +88,7 @@ export default function PayRequestPage() {
         <p className="mx-auto mt-3 max-w-md text-text-secondary">{t.pay.subtitle}</p>
       </AnimatedSection>
 
-      {status.isFetching && (
+      {status.isLoading && (
         <div className="flex justify-center">
           <Spinner size={28} label={t.common.loading} />
         </div>
@@ -74,7 +98,9 @@ export default function PayRequestPage() {
         <EmptyState title={t.pay.notFoundTitle} description={t.pay.notFoundBody} />
       )}
 
-      {request && !status.isFetching && (
+      {request && ended && <EmptyState title={t.pay.expiredTitle} description={t.pay.expiredBody} />}
+
+      {request && !ended && (
         <AnimatedSection>
           <Card glass>
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -109,12 +135,20 @@ export default function PayRequestPage() {
             </dl>
 
             {request.description && (
-              <p className="mt-6 border-t border-border-default pt-4 text-sm text-text-secondary">
+              <p className="mt-6 whitespace-pre-line border-t border-border-default pt-4 text-sm leading-7 text-text-secondary">
                 {request.description}
               </p>
             )}
 
+            <Documents request={request} />
+
             <div className="mt-6 border-t border-border-default pt-4">
+              {!request.paid && request.expiresAt && (
+                <p className="mb-3 flex items-center gap-2 text-sm text-text-secondary">
+                  <Clock3 className="size-4 shrink-0" aria-hidden="true" />
+                  {fill(t.pay.worksUntil, { date: formatDateTime(request.expiresAt, locale) })}
+                </p>
+              )}
               {request.paid ? (
                 <div className="flex items-center gap-2 text-sm text-brand-green-600 dark:text-brand-green-400">
                   <CheckCircle2 className="size-5" aria-hidden="true" />
@@ -146,11 +180,89 @@ export default function PayRequestPage() {
           <Card>
             <div className="flex items-center gap-2 text-sm text-text-secondary">
               <XCircle className="size-5" aria-hidden="true" />
-              {t.pay.error}
+              {apiMessage(pay.error, t.pay.error)}
             </div>
           </Card>
         </AnimatedSection>
       )}
     </div>
+  );
+}
+
+/** The papers that go with the service: ours to download, theirs to send. */
+function Documents({ request }: { request: PaymentRequestStatus }) {
+  const { t, locale } = useLocale();
+  const { showToast } = useToast();
+  const send = useSendPaymentFiles(request.code);
+  const upload = useUploadFeedback('payment-page');
+  const [files, setFiles] = useState<File[]>([]);
+  const input = useRef<HTMLInputElement>(null);
+
+  if (request.files.length === 0 && !request.allowUploads) return null;
+
+  async function submit(event?: FormEvent) {
+    event?.preventDefault();
+    if (files.length === 0) return;
+    upload.start(files);
+    try {
+      await send.mutateAsync({ files, onProgress: upload.onProgress });
+      upload.done();
+      setFiles([]);
+      if (input.current) input.current.value = '';
+      showToast(t.pay.uploaded, 'success');
+    } catch (error) {
+      upload.fail(error);
+    }
+  }
+
+  return (
+    <section className="mt-6 border-t border-border-default pt-4" aria-label={t.pay.documentsTitle}>
+      {request.files.length > 0 && (
+        <>
+          <h2 className="text-sm font-semibold text-text-primary">{t.pay.documentsTitle}</h2>
+          <ul className="mt-3 flex flex-col gap-2">
+            {request.files.map((file) => (
+              <li key={file.id} className="flex flex-wrap items-center gap-2 text-sm">
+                <FileDown className="size-4 shrink-0 text-accent-text" aria-hidden="true" />
+                <a
+                  href={apiAssetSrc(`/payments/requests/${encodeURIComponent(request.code)}/files/${file.id}`)}
+                  download={file.originalName}
+                  className="min-w-0 break-all font-medium text-accent-text hover:underline"
+                >
+                  {file.originalName}
+                </a>
+                <span className="text-xs text-text-muted">{formatBytes(file.sizeBytes, locale)}</span>
+                {file.fromCustomer && <Badge>{t.pay.fromYou}</Badge>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {request.allowUploads && (
+        <form onSubmit={submit} className="mt-4 flex flex-col gap-3">
+          <FormField label={t.pay.uploadLabel} htmlFor="pay-files" hint={t.pay.uploadHint}>
+            <Input
+              id="pay-files"
+              ref={input}
+              type="file"
+              multiple
+              onChange={(e) => setFiles([...(e.target.files ?? [])])}
+            />
+          </FormField>
+          <UploadStatus state={upload.state} onRetry={() => void submit()} />
+          <Button
+            type="submit"
+            variant="outline"
+            size="sm"
+            className="w-fit"
+            disabled={files.length === 0}
+            isLoading={send.isPending}
+          >
+            {t.pay.uploadButton}
+          </Button>
+        </form>
+      )}
+    </section>
   );
 }

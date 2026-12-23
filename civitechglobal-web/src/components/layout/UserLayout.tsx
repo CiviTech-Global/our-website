@@ -14,6 +14,7 @@ import {
   FolderKanban,
   Gavel,
   Handshake,
+  School,
   LayoutDashboard,
   Layers,
   MailPlus,
@@ -75,6 +76,7 @@ export function UserLayout() {
             // Agreed work belongs to both sides of a deal, so it sits here
             // rather than under buying or selling.
             { to: '/dashboard/awards', label: n.agreedWork, icon: <Handshake />, hint: n.hintAwards },
+            { to: '/dashboard/programs', label: t.programs.myTitle, icon: <School /> },
           ],
         },
         {

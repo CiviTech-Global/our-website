@@ -142,6 +142,13 @@ async function collectUrls(): Promise<SitemapUrl[]> {
   for (const book of books)
     urls.push({ path: `/books/${book.code}`, modified: book.updatedAt, priority: '0.5' });
 
+  const programs = await prisma.program.findMany({
+    where: { status: { in: ['OPEN', 'CLOSED'] } },
+    select: { slug: true, updatedAt: true },
+  });
+  for (const program of programs)
+    urls.push({ path: `/programs/${encodeURIComponent(program.slug)}`, modified: program.updatedAt, priority: '0.6' });
+
   return [...urls, ...(await collectMarketplaceUrls()), ...(await collectJobBoardUrls())];
 }
 

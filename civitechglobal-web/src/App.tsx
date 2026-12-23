@@ -112,6 +112,11 @@ const CompaniesPage = lazy(() => import('@/pages/public/CompaniesPage'));
 const CompanyPage = lazy(() => import('@/pages/public/CompanyPage'));
 const MyCompanyPage = lazy(() => import('@/pages/dashboard/MyCompanyPage'));
 const SavedJobsPage = lazy(() => import('@/pages/dashboard/SavedJobsPage'));
+const ProgramsPage = lazy(() => import('@/pages/public/ProgramsPage'));
+const ProgramPage = lazy(() => import('@/pages/public/ProgramPage'));
+const MyProgramsPage = lazy(() => import('@/pages/dashboard/MyProgramsPage'));
+const AdminProgramsPage = lazy(() => import('@/pages/admin/ProgramsPage'));
+const PaymentLinksPage = lazy(() => import('@/pages/admin/PaymentLinksPage'));
 const MyRequestsPage = lazy(() => import('@/pages/dashboard/MyRequestsPage'));
 const JobAlertsPage = lazy(() => import('@/pages/dashboard/JobAlertsPage'));
 const MyApplicationsPage = lazy(() => import('@/pages/dashboard/MyApplicationsPage'));
@@ -559,6 +564,22 @@ export default function App() {
           }
         />
         <Route
+          path="/programs"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <ProgramsPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/programs/:slug"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <ProgramPage />
+            </Suspense>
+          }
+        />
+        <Route
           path="/portfolio"
           element={
             <Suspense fallback={<RouteLoadingFallback />}>
@@ -679,6 +700,14 @@ export default function App() {
           element={
             <Suspense fallback={<RouteLoadingFallback />}>
               <MyRequestsPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="programs"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <MyProgramsPage />
             </Suspense>
           }
         />
@@ -1121,6 +1150,26 @@ export default function App() {
             <RequirePermission permission="billing">
               <Suspense fallback={<RouteLoadingFallback />}>
                 <AdminPlansPage />
+              </Suspense>
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="programs"
+          element={
+            <RequirePermission permission="programs">
+              <Suspense fallback={<RouteLoadingFallback />}>
+                <AdminProgramsPage />
+              </Suspense>
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="payment-links"
+          element={
+            <RequirePermission permission="billing">
+              <Suspense fallback={<RouteLoadingFallback />}>
+                <PaymentLinksPage />
               </Suspense>
             </RequirePermission>
           }
