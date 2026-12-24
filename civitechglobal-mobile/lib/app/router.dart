@@ -55,6 +55,7 @@ import '../features/market/my_shops_screens.dart';
 import '../features/me/me_screen.dart';
 import '../features/me/requests_screen.dart';
 import '../features/payments/payment_screens.dart';
+import '../features/payments/payouts_screen.dart';
 import '../features/plans/plans_screens.dart';
 import '../features/profile/expert_self_screen.dart';
 import '../features/profile/freelancer_card_screen.dart';
@@ -487,6 +488,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => PaymentReturnScreen(
           reference: state.uri.queryParameters['reference'] ?? '',
         ),
+      ),
+      GoRoute(
+        path: '/dashboard/payouts',
+        builder: (_, _) => const PayoutsScreen(),
       ),
       GoRoute(
         path: '/dashboard/transactions',

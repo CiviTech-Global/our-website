@@ -8,6 +8,7 @@ import { checkoutRateLimiter } from '../middleware/rateLimit.js';
 import { requirePermission } from '../middleware/requirePermission.js';
 import { MAX_FILE_BYTES, openStoredFile } from '../services/attachment.service.js';
 import { serveStoredFile } from '../services/file-response.js';
+import { canPayInCrypto } from '../services/crypto/visitor.js';
 import * as programs from '../services/programs.service.js';
 import { successResponse } from '../utils/apiResponse.js';
 import {
@@ -163,7 +164,7 @@ router.post(
   authenticate,
   wrap(async (req, res) => {
     const input = enrollSchema.parse(req.body);
-    successResponse(res, await programs.enroll(req.user!.userId, slugOf(req), input), 'ثبت‌نام انجام شد.', 201);
+    successResponse(res, await programs.enroll(req.user!.userId, slugOf(req), input, await canPayInCrypto(req)), 'ثبت‌نام انجام شد.', 201);
   }),
 );
 

@@ -21,6 +21,7 @@ import { isValidPoint, type Point } from '../utils/geo.js';
 import { normalizeIban } from '../utils/iban.js';
 import { features } from '../config/features.js';
 import { assertPaymentsReady } from './payment/index.js';
+import { cryptoIsOn } from './crypto/wallets.service.js';
 import { assertBusinessCategoryUsable, businessCategoryScope } from './business-category.service.js';
 import {
   MAX_RADIUS_KM,
@@ -667,11 +668,11 @@ export async function reopenShop(userId: string, shopId: string) {
 }
 
 /** Whether this site can take an order at all, before one shop says it does. */
-function assertOrderingAvailable(): void {
+async function assertOrderingAvailable(): Promise<void> {
   if (!features.tradeMasterOrders) {
     throw new AppError('سفارش آنلاین در این سایت فعال نیست.', 409);
   }
-  assertPaymentsReady();
+  assertPaymentsReady(await cryptoIsOn());
 }
 
 /**
@@ -691,7 +692,7 @@ export async function setShopOrdering(shopId: string, acceptsOrders: boolean, ow
     select: { id: true, name: true, ownerId: true, acceptsOrders: true },
   });
   if (!shop) throw new AppError('این فروشگاه پیدا نشد.', 404);
-  if (acceptsOrders) assertOrderingAvailable();
+  if (acceptsOrders) await assertOrderingAvailable();
 
   const updated = await prisma.business.update({
     where: { id: shop.id },

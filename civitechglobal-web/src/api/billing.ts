@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { PayMethod } from '@/api/crypto';
 import { api } from '@/config/api';
 
 /**
@@ -163,7 +164,7 @@ export function useOwnBilling(enabled = true) {
 export function useCheckout() {
   return useMutation({
     // The locale picks which language the gateway sends the buyer back to.
-    mutationFn: async (input: PlanSelection & { locale?: string }) =>
+    mutationFn: async (input: PlanSelection & { locale?: string; method?: PayMethod }) =>
       (await api.post<CheckoutResult>('/billing/checkout', input)).data,
   });
 }

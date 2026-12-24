@@ -8,6 +8,13 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
  * the races the paths are written for.
  */
 
+// The switch is one row for the whole site, and the crypto tests, which run
+// beside these, turn it on.
+vi.mock('./crypto/wallets.service.js', async (original) => ({
+  ...(await original<typeof import('./crypto/wallets.service.js')>()),
+  cryptoIsOn: async () => false,
+}));
+
 const { prisma } = await import('../config/database.js');
 const { getPublicShop, setShopOrdering } = await import('./trademaster-shop.service.js');
 const { getPublicProduct } = await import('./trademaster-product.service.js');

@@ -15,6 +15,7 @@ import '../../design/widgets/soft_surface.dart';
 import '../../l10n/l10n.dart';
 import '../account/account_page.dart' show describeError;
 import '../intake/track_screen.dart' show StatusPill;
+import '../payments/payment_screens.dart' show CryptoPayKey;
 import '../payments/payments_data.dart';
 import 'plans_data.dart';
 
@@ -216,6 +217,17 @@ class _TierCard extends ConsumerWidget {
                 months: months,
               ),
             ),
+          if (!free)
+            CryptoPayKey(
+              onPressed: () => startPlanCheckout(
+                ref,
+                context,
+                subject: subject,
+                tier: tier,
+                months: months,
+                crypto: true,
+              ),
+            ),
         ],
       ),
     );
@@ -223,7 +235,7 @@ class _TierCard extends ConsumerWidget {
 }
 
 /// Ask the server for a hosted checkout, then leave the app for Zibal's
-/// page. The server builds the return URL (in the reader's language) and
+/// page, or for ours when paying in crypto. The server builds the return URL (in the reader's language) and
 /// registers the callback; the app only opens the URL it was given.
 Future<void> startPlanCheckout(
   WidgetRef ref,
@@ -231,6 +243,7 @@ Future<void> startPlanCheckout(
   required String subject,
   required String tier,
   required int months,
+  bool crypto = false,
 }) async {
   final s = ref.read(stringsProvider);
   try {
@@ -241,6 +254,7 @@ Future<void> startPlanCheckout(
           tier: tier,
           months: months,
           language: ref.read(l10nProvider).language,
+          crypto: crypto,
         );
     if (result.redirectUrl.isEmpty) throw ApiException(message: s.pay.error);
     if (!context.mounted) return;
@@ -497,7 +511,8 @@ class _History extends ConsumerWidget {
                           _ => 2,
                         },
                       ),
-                      if (sub.status == 'PENDING_PAYMENT' && sub.tier != null)
+                      if (sub.status == 'PENDING_PAYMENT' &&
+                          sub.tier != null) ...[
                         BaghKey(
                           label: s.pay.payButton,
                           kind: BaghKeyKind.outline,
@@ -509,6 +524,17 @@ class _History extends ConsumerWidget {
                             months: sub.months,
                           ),
                         ),
+                        CryptoPayKey(
+                          onPressed: () => startPlanCheckout(
+                            ref,
+                            context,
+                            subject: sub.subject,
+                            tier: sub.tier!,
+                            months: sub.months,
+                            crypto: true,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
 import '../../design/widgets/attachments_field.dart';
+import '../../l10n/l10n.dart' show l10nProvider;
 
 /// The payment flow the website uses, exposed to the app through the same
 /// API client (bearer token, `X-Client: mobile`, locale header).
@@ -159,6 +160,51 @@ final paymentRequestProvider = FutureProvider.autoDispose
           );
     });
 
+/// Whether this reader may pay in crypto. The server decides, by language and
+/// by country, so it is asked again when the language changes. A failure to
+/// ask only means the usual button stands alone.
+final cryptoOfferProvider = FutureProvider.autoDispose<bool>((ref) async {
+  ref.watch(l10nProvider.select((l) => l.language));
+  try {
+    return await ref
+        .read(apiClientProvider)
+        .get('/crypto/offer', parse: (d) => _bool(_map(d)['offered']));
+  } catch (_) {
+    return false;
+  }
+});
+
+/// Somewhere this member can be paid: themselves, a company, a shop or their
+/// expert profile. Wallets are public addresses by network.
+typedef OwnPayee = ({
+  String kind,
+  String id,
+  String name,
+  String? iban,
+  Map<String, String> wallets,
+});
+
+const walletNetworks = ['TRON', 'TON', 'BTC', 'BSC'];
+
+List<OwnPayee> _payees(Object? data) => [
+  for (final m
+      in (data as List? ?? const []).whereType<Map<Object?, Object?>>())
+    (
+      kind: '${m['kind']}',
+      id: '${m['id']}',
+      name: '${m['name'] ?? ''}',
+      iban: _text(m['iban']),
+      wallets: {
+        for (final e in _map(m['wallets']).entries) '${e.key}': ?_text(e.value),
+      },
+    ),
+];
+
+final ownPayeesProvider = FutureProvider.autoDispose<List<OwnPayee>>(
+  (ref) =>
+      ref.read(apiClientProvider).get('/crypto/payees/mine', parse: _payees),
+);
+
 final paymentConfigProvider = FutureProvider.autoDispose<PaymentConfig>(
   (ref) => ref.read(apiClientProvider).get('/payments/config', parse: _config),
 );
@@ -190,6 +236,7 @@ class PaymentActions {
     required String tier,
     required int months,
     required String language,
+    bool crypto = false,
   }) {
     return _api.post<CheckoutResult>(
       '/billing/checkout',
@@ -198,6 +245,7 @@ class PaymentActions {
         'tier': tier,
         'months': months,
         'locale': language,
+        if (crypto) 'method': 'crypto',
       },
       parse: _checkout,
     );
@@ -213,14 +261,29 @@ class PaymentActions {
   }
 
   /// [language] picks which edition of the page the gateway returns to.
-  Future<PayRequestResult> payRequest(String code, {String language = 'fa'}) {
+  Future<PayRequestResult> payRequest(
+    String code, {
+    String language = 'fa',
+    bool crypto = false,
+  }) {
     if (code.isEmpty) throw ArgumentError.value(code, 'code');
     return _api.post<PayRequestResult>(
       '/payments/requests/${Uri.encodeComponent(code)}/pay',
-      body: {'locale': language},
+      body: {'locale': language, if (crypto) 'method': 'crypto'},
       parse: _payRequest,
     );
   }
+
+  /// Changing where money goes takes the account password.
+  Future<void> savePayee(
+    OwnPayee payee, {
+    required String iban,
+    required Map<String, String> wallets,
+    required String password,
+  }) => _api.put<Object?>(
+    '/crypto/payees/mine/${payee.kind}/${payee.id}',
+    body: {'iban': iban, 'wallets': wallets, 'password': password},
+  );
 
   /// Sends documents from the page, on the code alone.
   Future<void> sendFiles(String code, List<PickedFile> files) async {

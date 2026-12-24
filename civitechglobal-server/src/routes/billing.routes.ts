@@ -9,6 +9,7 @@ import { validate } from '../middleware/validate.js';
 import { successResponse } from '../utils/apiResponse.js';
 import { FEATURE_KEYS } from '../catalog/plan-catalog.js';
 import { getCatalog, setPrices } from '../services/billing/catalog.service.js';
+import { allowedMethod } from '../services/crypto/visitor.js';
 import * as subscriptions from '../services/billing/subscription.service.js';
 import { createCompanyAccount, listVouchedAccounts } from '../services/accounts.service.js';
 import { companyAccountSchema } from '../validators/accounts.schema.js';
@@ -50,7 +51,9 @@ const selectionSchema = z
 
 /** The site language to come back to; Persian is unprefixed, the rest are /xx. */
 const LOCALES = ['fa', 'en', 'tr', 'de', 'fr', 'es'] as const;
-const checkoutSchema = selectionSchema.and(z.object({ locale: z.enum(LOCALES).optional() }));
+const checkoutSchema = selectionSchema.and(
+  z.object({ locale: z.enum(LOCALES).optional(), method: z.enum(['card', 'crypto']).default('card') }),
+);
 
 const confirmSchema = z.object({ reference: z.string().trim().min(1).max(200) });
 
@@ -132,10 +135,10 @@ router.post(
     // Built here from our own origin, never from anything the client sends:
     // see the note on the order payment route. The locale is one of a fixed
     // list, so it brings the buyer back in their language and nowhere else.
-    const { locale, ...selection } = req.body as z.infer<typeof checkoutSchema>;
+    const { locale, method, ...selection } = req.body as z.infer<typeof checkoutSchema>;
     const prefix = locale && locale !== 'fa' ? `/${locale}` : '';
     const returnUrl = `${env.APP_URL.replace(/\/+$/, '')}${prefix}/dashboard/billing/return`;
-    successResponse(res, await subscriptions.checkout(req.user!.userId, selection, returnUrl), undefined, 201);
+    successResponse(res, await subscriptions.checkout(req.user!.userId, selection, returnUrl, await allowedMethod(req, method)), undefined, 201);
   }),
 );
 

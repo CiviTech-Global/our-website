@@ -9,6 +9,7 @@ import { AppError } from '../middleware/errorHandler.js';
 import { successResponse } from '../utils/apiResponse.js';
 import { MAX_FILE_BYTES, MAX_FILES } from '../services/attachment.service.js';
 import { serveStoredFile } from '../services/file-response.js';
+import { allowedMethod } from '../services/crypto/visitor.js';
 import { paymentConfig } from '../services/payment/index.js';
 import { zibalCallbackTarget } from '../services/payment/confirmation.service.js';
 import * as paymentRequests from '../services/payment/payment-request.service.js';
@@ -187,7 +188,8 @@ router.post(
   '/requests/:code/pay',
   wrap(async (req, res) => {
     const code = paymentRequestCodeSchema.parse(req.params.code);
-    successResponse(res, await paymentRequests.startPayment(code, payRequestSchema.parse(req.body ?? {}).locale));
+    const { locale, method } = payRequestSchema.parse(req.body ?? {});
+    successResponse(res, await paymentRequests.startPayment(code, locale, await allowedMethod(req, method)));
   }),
 );
 

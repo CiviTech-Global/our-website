@@ -40,6 +40,9 @@ class ApiClient {
           final token = tokens.accessToken;
           if (token != null) options.headers['Authorization'] = 'Bearer $token';
           options.headers['Accept-Language'] = language();
+          // The language chosen in the app; the server offers some ways to
+          // pay by it, as it does by the website's edition.
+          options.headers['X-Locale'] = language();
           handler.next(options);
         },
       ),

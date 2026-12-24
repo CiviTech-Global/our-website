@@ -40,6 +40,7 @@ class Strings extends L10nNode {
   StringsLanding get landing => StringsLanding(node("landing"));
   StringsUpload get upload => StringsUpload(node("upload"));
   StringsPayments get payments => StringsPayments(node("payments"));
+  StringsCrypto get crypto => StringsCrypto(node("crypto"));
   StringsPayLinks get payLinks => StringsPayLinks(node("payLinks"));
   StringsPrograms get programs => StringsPrograms(node("programs"));
   StringsPay get pay => StringsPay(node("pay"));
@@ -2439,6 +2440,104 @@ class StringsPayLinks extends L10nNode {
   String get reopen => string("reopen");
   String get openPage => string("openPage");
   String get saved => string("saved");
+}
+
+class StringsCrypto extends L10nNode {
+  const StringsCrypto(super.raw);
+
+  String get payButton => string("payButton");
+  String get title => string("title");
+  String get subtitle => string("subtitle");
+  String get chooseCoin => string("chooseCoin");
+  String get otherCoin => string("otherCoin");
+  String get noCoins => string("noCoins");
+  String get about => string("about");
+  String get shared => string("shared");
+  String get toUs => string("toUs");
+  String get toPartner => string("toPartner");
+  String get amount => string("amount");
+  String get amountHint => string("amountHint");
+  String get address => string("address");
+  String get network => string("network");
+  String get copyAmount => string("copyAmount");
+  String get copyAddress => string("copyAddress");
+  String get copied => string("copied");
+  String get until => string("until");
+  String get ended => string("ended");
+  String get renew => string("renew");
+  String get waiting => string("waiting");
+  String get txLabel => string("txLabel");
+  String get txHint => string("txHint");
+  String get txNeeded => string("txNeeded");
+  String get txSend => string("txSend");
+  String get txLooking => string("txLooking");
+  String get received => string("received");
+  String get review => string("review");
+  String get paidTitle => string("paidTitle");
+  String get paidBody => string("paidBody");
+  String get done => string("done");
+  String get closedTitle => string("closedTitle");
+  String get closedBody => string("closedBody");
+  String get final_ => string("final");
+  String get payoutsTitle => string("payoutsTitle");
+  String get payoutsSubtitle => string("payoutsSubtitle");
+  String get iban => string("iban");
+  String get publicOnly => string("publicOnly");
+  String get password => string("password");
+  String get save => string("save");
+  String get saved => string("saved");
+  String get adminTitle => string("adminTitle");
+  String get adminSubtitle => string("adminSubtitle");
+  String get enable => string("enable");
+  String get enableHint => string("enableHint");
+  String get ourWallets => string("ourWallets");
+  String get walletsHint => string("walletsHint");
+  String get superOnly => string("superOnly");
+  String get commission => string("commission");
+  String get transfers => string("transfers");
+  String get noTransfers => string("noTransfers");
+  String get expected => string("expected");
+  String get arrived => string("arrived");
+  String get notFound => string("notFound");
+  String get accept => string("accept");
+  String get reject => string("reject");
+  String get sharedWith => string("sharedWith");
+  String get sharedWithHint => string("sharedWithHint");
+  String get hasWallet => string("hasWallet");
+  String get noWallet => string("noWallet");
+  String get clear => string("clear");
+  L10nMap get coins => L10nMap(node("coins"));
+  L10nMap get networks => L10nMap(node("networks"));
+  StringsCryptoKinds get kinds => StringsCryptoKinds(node("kinds"));
+  StringsCryptoPayeeKinds get payeeKinds => StringsCryptoPayeeKinds(node("payeeKinds"));
+  StringsCryptoShow get show => StringsCryptoShow(node("show"));
+  L10nMap get statuses => L10nMap(node("statuses"));
+}
+
+class StringsCryptoShow extends L10nNode {
+  const StringsCryptoShow(super.raw);
+
+  String get attention => string("attention");
+  String get received => string("received");
+  String get all => string("all");
+}
+
+class StringsCryptoPayeeKinds extends L10nNode {
+  const StringsCryptoPayeeKinds(super.raw);
+
+  String get user => string("user");
+  String get company => string("company");
+  String get shop => string("shop");
+  String get expert => string("expert");
+}
+
+class StringsCryptoKinds extends L10nNode {
+  const StringsCryptoKinds(super.raw);
+
+  String get user => string("user");
+  String get company => string("company");
+  String get shop => string("shop");
+  String get expert => string("expert");
 }
 
 class StringsPayments extends L10nNode {

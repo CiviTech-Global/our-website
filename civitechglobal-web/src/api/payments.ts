@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/config/api';
 import type { Paged } from '@/types/api';
+import type { PayMethod } from '@/api/crypto';
 
 /**
  * Staff-issued payment requests and the gateway configuration, for the admin
@@ -73,11 +74,11 @@ export function useSendPaymentFiles(code: string | undefined) {
 export function usePayPaymentRequest() {
   return useMutation({
     /** The language decides which edition of the page the gateway returns to. */
-    mutationFn: async ({ code, locale }: { code: string; locale: string }) =>
+    mutationFn: async ({ code, locale, method }: { code: string; locale: string; method?: PayMethod }) =>
       (
         await api.post<{ redirectUrl: string | null; reference: string }>(
           `/payments/requests/${encodeURIComponent(code)}/pay`,
-          { locale },
+          { locale, method },
         )
       ).data,
   });
@@ -240,6 +241,8 @@ export interface CreatePaymentRequestInput {
   description?: string;
   beneficiaryIban?: string;
   beneficiaryName?: string;
+  /** "kind:id" of whoever shares in it; see usePayeeSearch. */
+  payee?: string;
   /** Absent: the link never ends. */
   expiresInHours?: number;
   customerName?: string;

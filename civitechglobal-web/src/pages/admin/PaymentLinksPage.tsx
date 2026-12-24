@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useDeferredValue, useState, type FormEvent } from 'react';
 import { ExternalLink, FileText, Link2, Plus, Trash2, TriangleAlert } from 'lucide-react';
 import {
   PAYMENT_LINK_STATES,
@@ -16,6 +16,7 @@ import {
   type PaymentRequestDetail,
   type PaymentRequestListItem,
 } from '@/api/payments';
+import { usePayeeSearch, type FoundPayee } from '@/api/crypto';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { formatDate, formatDateTime, toLatinDigits } from '@/i18n/utils';
 import { useToast } from '@/contexts/ToastContext';
@@ -251,6 +252,7 @@ function NewLink({ onClose }: { onClose: () => void }) {
     beneficiaryIban: '',
     beneficiaryName: '',
   });
+  const [payee, setPayee] = useState<FoundPayee | null>(null);
   const [allowUploads, setAllowUploads] = useState(true);
   const [files, setFiles] = useState<File[]>([]);
   const [issued, setIssued] = useState<string | null>(null);
@@ -264,6 +266,7 @@ function NewLink({ onClose }: { onClose: () => void }) {
       amount: toLatinDigits(form.amount).replace(/\D/g, ''),
       allowUploads,
     };
+    if (payee) link.payee = `${payee.kind}:${payee.id}`;
     if (form.validity) link.expiresInHours = Number(form.validity);
     for (const key of ['description', 'customerName', 'customerPhone', 'beneficiaryIban', 'beneficiaryName'] as const) {
       if (form[key].trim()) link[key] = form[key].trim();
@@ -336,6 +339,7 @@ function NewLink({ onClose }: { onClose: () => void }) {
           />
           {l.allowUploads}
         </label>
+        <PayeePicker value={payee} onChange={setPayee} />
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField label={t.payments.billShebaLabel} htmlFor="link-sheba">
             <Input id="link-sheba" className="ltr" maxLength={40} value={form.beneficiaryIban} onChange={set('beneficiaryIban')} />
@@ -349,6 +353,48 @@ function NewLink({ onClose }: { onClose: () => void }) {
         </Button>
       </form>
     </Modal>
+  );
+}
+
+/** Whoever shares in the payment, found by name; their own wallet and Sheba are used. */
+function PayeePicker({ value, onChange }: { value: FoundPayee | null; onChange: (payee: FoundPayee | null) => void }) {
+  const { t } = useLocale();
+  const c = t.crypto;
+  const [term, setTerm] = useState('');
+  const search = useDeferredValue(term.trim());
+  const found = usePayeeSearch(search);
+  const about = (payee: FoundPayee) => `${c.payeeKinds[payee.kind]} · ${payee.networks.length > 0 ? c.hasWallet : c.noWallet}`;
+
+  if (value) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-app-border p-3">
+        <div className="min-w-0">
+          <p className="text-body font-medium text-app-text">{value.name}</p>
+          <p className="text-label text-app-text-4">{about(value)}</p>
+        </div>
+        <Button type="button" size="sm" variant="ghost" onClick={() => onChange(null)}>
+          {c.clear}
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <FormField label={c.sharedWith} htmlFor="link-payee" hint={c.sharedWithHint}>
+      <Input id="link-payee" autoComplete="off" maxLength={80} value={term} onChange={(e) => setTerm(e.target.value)} />
+      {search.length >= 2 && found.data && (
+        <ul className="mt-1 max-h-56 divide-y divide-app-border overflow-y-auto rounded border border-app-border">
+          {found.data.length === 0 && <li className="p-2.5 text-body text-app-text-3">{t.list.noResults}</li>}
+          {found.data.map((payee) => (
+            <li key={`${payee.kind}:${payee.id}`}>
+              <button type="button" className="w-full p-2.5 text-start hover:bg-app-fill" onClick={() => onChange(payee)}>
+                <span className="block text-body text-app-text">{payee.name}</span>
+                <span className="block text-label text-app-text-4">{about(payee)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </FormField>
   );
 }
 

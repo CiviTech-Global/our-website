@@ -83,6 +83,7 @@
                 <data android:path="/dashboard/billing"/>
         <data android:path="/dashboard/billing/return"/>
         <data android:path="/dashboard/transactions"/>
+        <data android:path="/dashboard/payouts"/>
                 <data android:path="/pricing"/>
         <data android:path="/pay"/>
                 <data android:pathPrefix="/profiles/"/>
@@ -163,6 +164,7 @@
                 <data android:path="/en/dashboard/billing"/>
         <data android:path="/en/dashboard/billing/return"/>
         <data android:path="/en/dashboard/transactions"/>
+        <data android:path="/en/dashboard/payouts"/>
                 <data android:path="/en/pricing"/>
         <data android:path="/en/pay"/>
                 <data android:pathPrefix="/en/profiles/"/>
@@ -243,6 +245,7 @@
                 <data android:path="/tr/dashboard/billing"/>
         <data android:path="/tr/dashboard/billing/return"/>
         <data android:path="/tr/dashboard/transactions"/>
+        <data android:path="/tr/dashboard/payouts"/>
                 <data android:path="/tr/pricing"/>
         <data android:path="/tr/pay"/>
                 <data android:pathPrefix="/tr/profiles/"/>
@@ -323,6 +326,7 @@
                 <data android:path="/de/dashboard/billing"/>
         <data android:path="/de/dashboard/billing/return"/>
         <data android:path="/de/dashboard/transactions"/>
+        <data android:path="/de/dashboard/payouts"/>
                 <data android:path="/de/pricing"/>
         <data android:path="/de/pay"/>
                 <data android:pathPrefix="/de/profiles/"/>
@@ -403,6 +407,7 @@
                 <data android:path="/fr/dashboard/billing"/>
         <data android:path="/fr/dashboard/billing/return"/>
         <data android:path="/fr/dashboard/transactions"/>
+        <data android:path="/fr/dashboard/payouts"/>
                 <data android:path="/fr/pricing"/>
         <data android:path="/fr/pay"/>
                 <data android:pathPrefix="/fr/profiles/"/>
@@ -483,6 +488,7 @@
                 <data android:path="/es/dashboard/billing"/>
         <data android:path="/es/dashboard/billing/return"/>
         <data android:path="/es/dashboard/transactions"/>
+        <data android:path="/es/dashboard/payouts"/>
                 <data android:path="/es/pricing"/>
         <data android:path="/es/pay"/>
                 <data android:pathPrefix="/es/profiles/"/>

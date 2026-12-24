@@ -8,6 +8,8 @@ import {
   useSendPaymentFiles,
   type PaymentRequestStatus,
 } from '@/api/payments';
+import type { PayMethod } from '@/api/crypto';
+import { CryptoPayButton } from '@/components/crypto';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { useDocumentTitle } from '@/lib/documentTitle';
 import { formatMoney } from '@/lib/marketplace';
@@ -69,10 +71,10 @@ export default function PayRequestPage() {
   const request = status.data;
   const ended = request?.state === 'EXPIRED' || request?.state === 'CANCELLED';
 
-  async function handlePay() {
+  async function handlePay(method: PayMethod) {
     if (!code) return;
     try {
-      const { redirectUrl } = await pay.mutateAsync({ code, locale });
+      const { redirectUrl } = await pay.mutateAsync({ code, locale, method });
       if (redirectUrl) window.location.assign(redirectUrl);
     } catch {
       // Its message is shown below. The page may simply have ended while open.
@@ -155,9 +157,12 @@ export default function PayRequestPage() {
                   {t.pay.paidBody}
                 </div>
               ) : (
-                <Button onClick={handlePay} isLoading={pay.isPending} className="w-full sm:w-fit">
-                  {t.pay.payButton}
-                </Button>
+                <div className="flex flex-wrap gap-3">
+                  <Button onClick={() => void handlePay('card')} isLoading={pay.isPending} className="w-full sm:w-fit">
+                    {t.pay.payButton}
+                  </Button>
+                  <CryptoPayButton onClick={() => void handlePay('crypto')} disabled={pay.isPending} className="w-full sm:w-fit" />
+                </div>
               )}
             </div>
           </Card>

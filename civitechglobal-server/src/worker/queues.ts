@@ -36,6 +36,9 @@ export const STALE_PAYMENT_JOB = 'stale-payment-reverify';
 export const STALE_PAYMENT_INTERVAL_MS = 15 * 60 * 1000;
 
 /** Daily W4 sweep: 30/14/3-day renewal reminders for WON policies. */
+export const CRYPTO_TRANSFER_JOB = 'crypto-transfer-watch';
+export const CRYPTO_TRANSFER_INTERVAL_MS = 60 * 1000;
+
 export const RENEWAL_REMINDER_JOB = 'insurance-renewal-reminders';
 export const RENEWAL_REMINDER_INTERVAL_MS = 24 * 60 * 60 * 1000;
 

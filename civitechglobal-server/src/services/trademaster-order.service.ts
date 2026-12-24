@@ -5,7 +5,9 @@ import { toPage } from '../utils/page.js';
 import { generateTrackingCode } from './insurance-request.service.js';
 import { PUBLIC_LISTING_WHERE } from './moderation.js';
 import { notifySafely } from './notifications.service.js';
-import { activeDriver, assertPaymentsReady, driverByName } from './payment/index.js';
+import { cryptoShare, sharesJson } from './crypto/checkout.service.js';
+import { findPayee } from './crypto/wallets.service.js';
+import { assertPaymentsReady, driverByName, driverFor, type PayMethod } from './payment/index.js';
 import { postSettlementForReference } from './payment/settlement.service.js';
 import { beneficiarySplit, partnerCommissionPercent } from './payment/partner-split.js';
 
@@ -123,7 +125,7 @@ function trimmed(value: string | undefined): string | undefined {
  * having paid attention to a checkout that half happened, with stock held for
  * goods they were never told they had bought.
  */
-export async function checkout(userId: string, lines: BasketLine[], delivery: DeliveryInput) {
+export async function checkout(userId: string, lines: BasketLine[], delivery: DeliveryInput, canPayInCrypto = false) {
   if (lines.length === 0) throw new AppError('سبد خرید خالی است.', 400);
   if (lines.length > MAX_LINES) throw new AppError('تعداد اقلام سبد خرید بیش از حد مجاز است.', 400);
 
@@ -133,7 +135,7 @@ export async function checkout(userId: string, lines: BasketLine[], delivery: De
     }
   }
 
-  assertPaymentsReady();
+  assertPaymentsReady(canPayInCrypto);
 
   // Two lines for the same product and variant are merged rather than refused:
   // a basket that accumulated the same item twice is a UI detail, not an error
@@ -370,7 +372,7 @@ async function orderSplits(businessId: string, total: bigint) {
   return beneficiarySplit(total, percent, business?.payoutIban);
 }
 
-export async function startPayment(userId: string, orderId: string, returnUrl: string) {
+export async function startPayment(userId: string, orderId: string, returnUrl: string, method: PayMethod = 'card') {
   const order = await prisma.order.findFirst({
     where: { id: orderId, buyerId: userId },
     select: { id: true, code: true, status: true, total: true, currency: true, businessId: true },
@@ -381,9 +383,16 @@ export async function startPayment(userId: string, orderId: string, returnUrl: s
     throw new AppError('این سفارش در وضعیت پرداخت نیست.', 409);
   }
 
-  const splits = await orderSplits(order.businessId, order.total);
+  // The order may have been placed by somebody who could pay in crypto while
+  // the card gateway was not ready to take money.
+  assertPaymentsReady(method === 'crypto');
+  const splits = method === 'card' ? await orderSplits(order.businessId, order.total) : undefined;
+  const shares =
+    method === 'crypto'
+      ? cryptoShare(order.total, partnerCommissionPercent(), await findPayee(`shop:${order.businessId}`))
+      : undefined;
 
-  const driver = activeDriver();
+  const driver = driverFor(method);
   const started = await driver.start({
     orderCode: order.code,
     amount: order.total,
@@ -419,7 +428,7 @@ export async function startPayment(userId: string, orderId: string, returnUrl: s
         // BigInt is not JSON: amounts are stored as strings.
         splits: splits
           ? (splits.map((s) => ({ iban: s.iban, amount: s.amount.toString() })) as Prisma.InputJsonValue)
-          : undefined,
+          : shares && sharesJson(shares),
       },
     });
   });

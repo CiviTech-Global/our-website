@@ -2,7 +2,7 @@ import type { PlanSubject, PlanTier, Prisma } from '@prisma/client';
 import { prisma } from '../../config/database.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { generateTrackingCode } from '../insurance-request.service.js';
-import { activeDriver, driverByName } from '../payment/index.js';
+import { driverByName, driverFor, type PayMethod } from '../payment/index.js';
 import { notifySafely } from '../notifications.service.js';
 import { postSettlementForReference } from '../payment/settlement.service.js';
 import {
@@ -137,7 +137,7 @@ function itemRows(q: Quote): Prisma.PlanSubscriptionItemCreateWithoutSubscriptio
   }));
 }
 
-export async function checkout(userId: string, selection: PlanSelection, returnUrl: string) {
+export async function checkout(userId: string, selection: PlanSelection, returnUrl: string, method: PayMethod = 'card') {
   const holder = await resolveHolder(userId, selection.subject);
   const q = await quote(selection);
 
@@ -156,7 +156,7 @@ export async function checkout(userId: string, selection: PlanSelection, returnU
     select: { id: true, code: true },
   });
 
-  const driver = activeDriver();
+  const driver = driverFor(method);
   const started = await driver.start({
     orderCode: subscription.code,
     amount: q.total,

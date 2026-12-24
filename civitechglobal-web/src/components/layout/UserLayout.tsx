@@ -28,6 +28,7 @@ import {
   Store,
   UserCircle,
   BriefcaseBusiness,
+  Wallet,
 } from 'lucide-react';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { useUnreadCounts } from '@/api/marketplace';
@@ -222,6 +223,7 @@ export function UserLayout() {
           hint: n.planServicesHint,
           items: [
             { to: '/dashboard/billing', label: t.plans.navBilling, icon: <CreditCard />, hint: n.hintBilling },
+            { to: '/dashboard/payouts', label: t.crypto.payoutsTitle, icon: <Wallet /> },
             { to: '/dashboard/requests', label: t.workspace.navRequests, icon: <ClipboardList />, hint: n.hintRequests },
           ],
         },

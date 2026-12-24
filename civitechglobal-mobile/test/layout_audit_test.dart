@@ -145,6 +145,7 @@ const _screens = [
 
 /// Screens a member sees: audited signed in only.
 const _memberScreens = [
+  '/dashboard/payouts',
   '/dashboard/billing',
   '/dashboard/programs',
   '/dashboard/expert',
@@ -1196,6 +1197,33 @@ Future<(int, Object?)> _fakeApi(RequestOptions o) async {
               },
           ],
         },
+      },
+    ),
+    '/crypto/offer' => (
+      200,
+      {
+        'data': {'offered': true},
+      },
+    ),
+    '/crypto/payees/mine' => (
+      200,
+      {
+        'data': [
+          {
+            'kind': 'user',
+            'id': 'u1',
+            'name': 'Sara Mohammadi',
+            'iban': null,
+            'wallets': {'TRON': 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t'},
+          },
+          {
+            'kind': 'company',
+            'id': 'c1',
+            'name': 'Donaudampfschifffahrtsgesellschaft Rayan Tamaddon',
+            'iban': 'IR062960000000100324200001',
+            'wallets': <String, String>{},
+          },
+        ],
       },
     ),
     '/billing/plans' => (200, {'data': _planCatalog}),

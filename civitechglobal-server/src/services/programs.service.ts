@@ -156,14 +156,14 @@ export interface EnrollResult {
   payCode: string | null;
 }
 
-export async function enroll(userId: string, slug: string, input: EnrollInput): Promise<EnrollResult> {
+export async function enroll(userId: string, slug: string, input: EnrollInput, canPayInCrypto = false): Promise<EnrollResult> {
   const found = await prisma.program.findFirst({
     where: { slug, status: { in: PUBLIC_STATUSES } },
     select: { id: true, price: true },
   });
   if (!found) throw new AppError('این دوره پیدا نشد.', 404);
   // Before a seat is held: there is no point holding one nobody can pay for.
-  if (found.price > 0n) assertPaymentsReady();
+  if (found.price > 0n) assertPaymentsReady(canPayInCrypto);
 
   const result = await prisma.$transaction(async (tx) => {
     // One registration at a time per program, or two people get the last seat.

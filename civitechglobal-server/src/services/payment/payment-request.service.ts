@@ -6,7 +6,9 @@ import { AppError } from '../../middleware/errorHandler.js';
 import { toPage } from '../../utils/page.js';
 import { generateTrackingCode } from '../insurance-request.service.js';
 import { notifySafely } from '../notifications.service.js';
-import { activeDriver, assertPaymentsReady, driverByName } from './index.js';
+import { cryptoShare, sharesJson } from '../crypto/checkout.service.js';
+import { findPayee } from '../crypto/wallets.service.js';
+import { assertPaymentsReady, driverByName, driverFor, type PayMethod } from './index.js';
 import { beneficiarySplit, partnerCommissionPercent } from './partner-split.js';
 import { postSettlementForReference } from './settlement.service.js';
 
@@ -61,6 +63,8 @@ export interface CreatePaymentRequestInput {
   awardId?: string;
   beneficiaryIban?: string;
   beneficiaryName?: string;
+  /** Whose share it carries, when they have an account: "expert:<id>" and so on. */
+  payee?: string;
   /** Absent: the link never ends. */
   expiresInHours?: number;
   customerName?: string;
@@ -76,15 +80,20 @@ async function assertLinkTargets(input: CreatePaymentRequestInput): Promise<void
   if (input.consultationRequestId) {
     const consultation = await prisma.consultationRequest.findFirst({
       where: { id: input.consultationRequestId },
-      select: { id: true, paymentRequestId: true, expert: { select: { payoutIban: true } } },
+      select: { id: true, paymentRequestId: true, expertId: true },
     });
     if (!consultation) throw new AppError('درخواست مشاوره پیدا نشد.', 404);
     if (consultation.paymentRequestId) {
       throw new AppError('برای این درخواست قبلاً صورتحساب صادر شده است.', 409);
     }
-    // The expert's Sheba on file is the default beneficiary: staff override by
-    // naming one explicitly.
-    input.beneficiaryIban ??= consultation.expert?.payoutIban ?? undefined;
+    // The expert is the default beneficiary: staff override by naming one.
+    if (!input.beneficiaryIban && consultation.expertId) input.payee ??= `expert:${consultation.expertId}`;
+  }
+  if (input.payee) {
+    const payee = await findPayee(input.payee);
+    if (!payee) throw new AppError('دریافت‌کنندهٔ سهم پیدا نشد.', 404);
+    input.beneficiaryIban ??= payee.iban ?? undefined;
+    input.beneficiaryName ??= payee.name;
   }
   if (input.awardId) {
     const award = await prisma.marketplaceAward.findFirst({
@@ -185,6 +194,7 @@ export async function createPaymentRequest(staffId: string, raw: CreatePaymentRe
       awardId: input.awardId ?? null,
       beneficiaryIban: input.beneficiaryIban ?? null,
       beneficiaryName: input.beneficiaryName ?? null,
+      payee: input.payee ?? null,
       createdById: staffId,
       expiresAt: input.expiresInHours ? hoursFromNow(input.expiresInHours) : null,
       customerName: input.customerName || null,
@@ -493,7 +503,7 @@ export async function paymentRequestStatus(code: string) {
  * Begin paying a bill. One row per attempt, as everywhere else in this
  * module: an abandoned link tried twice is two PaymentIntents.
  */
-export async function startPayment(code: string, locale?: string) {
+export async function startPayment(code: string, locale?: string, method: PayMethod = 'card') {
   const request = await prisma.paymentRequest.findFirst({
     where: { code },
     select: {
@@ -507,6 +517,7 @@ export async function startPayment(code: string, locale?: string) {
       cancelledAt: true,
       payerUserId: true,
       beneficiaryIban: true,
+      payee: true,
       enrollment: { select: { id: true } },
     },
   });
@@ -515,12 +526,14 @@ export async function startPayment(code: string, locale?: string) {
   if (linkState(request) !== 'ACTIVE') throw new AppError(LINK_ENDED, 410);
   // A registration is confirmed by its payment, so a gateway that says "paid"
   // without taking money would give the seat away.
-  if (request.enrollment) assertPaymentsReady();
+  if (request.enrollment) assertPaymentsReady(method === 'crypto');
 
-  const splits = beneficiarySplit(request.amount, partnerCommissionPercent(), request.beneficiaryIban);
+  const percent = partnerCommissionPercent();
+  const splits = method === 'card' ? beneficiarySplit(request.amount, percent, request.beneficiaryIban) : undefined;
+  const shares = method === 'crypto' ? cryptoShare(request.amount, percent, await findPayee(request.payee)) : undefined;
 
   const returnUrl = payUrl(request.code, locale);
-  const driver = activeDriver();
+  const driver = driverFor(method);
   const started = await driver.start({
     orderCode: request.code,
     amount: request.amount,
@@ -544,7 +557,7 @@ export async function startPayment(code: string, locale?: string) {
       buyerReturnUrl: returnUrl,
       splits: splits
         ? (splits.map((s) => ({ iban: s.iban, amount: s.amount.toString() })) as Prisma.InputJsonValue)
-        : undefined,
+        : shares && sharesJson(shares),
     },
   });
 

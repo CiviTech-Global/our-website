@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { PayMethod } from '@/api/crypto';
 import { api } from '@/config/api';
 import type {
   AdminBusinessCategory,
@@ -872,10 +873,10 @@ export function useShopOrders(shopId: string | undefined, query: OrderListQuery)
 
 export function useStartPayment() {
   return useMutation({
-    mutationFn: async (input: { orderId: string; returnPath?: string }) => {
+    mutationFn: async (input: { orderId: string; returnPath?: string; method?: PayMethod }) => {
       const res = await api.post<{ redirectUrl: string | null; reference: string }>(
         `/trademaster/me/orders/${input.orderId}/pay`,
-        { returnPath: input.returnPath }
+        { returnPath: input.returnPath, method: input.method }
       );
       return res.data;
     },

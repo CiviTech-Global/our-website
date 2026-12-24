@@ -159,7 +159,7 @@ payment_partner_commission_percent: "0"
 # live: the website's /app page and the app's update screen offer only what
 # is set.
 mobile_min_version: "1.2.2"
-mobile_latest_version: "1.3.0"
+mobile_latest_version: "1.4.0"
 mobile_bazaar_url: "https://cafebazaar.ir/app/ir.rayantamaddonjahangostar.app"
 mobile_myket_url: ""
 mobile_play_url: ""
@@ -167,8 +167,8 @@ mobile_play_url: ""
 # that names them (a link to a missing file is a 404 on the /app page). Keep
 # only the current version there; the old files are dead weight.
 mobile_downloads_dir: /var/www/civitech-downloads
-mobile_apk_arm64_url: "/downloads/rayan-1.3.0.apk"
-mobile_apk_armv7_url: "/downloads/rayan-1.3.0.apk"
+mobile_apk_arm64_url: "/downloads/rayan-1.4.0.apk"
+mobile_apk_armv7_url: "/downloads/rayan-1.4.0.apk"
 
 otp_ttl_seconds: 300
 # Per-number cooldown. The API also rate-limits per caller; this bounds many

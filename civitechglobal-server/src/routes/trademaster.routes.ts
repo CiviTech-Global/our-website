@@ -13,6 +13,7 @@ import { MAX_FILE_BYTES, MAX_FILES, openStoredFile } from '../services/attachmen
 import { serveStoredFile } from '../services/file-response.js';
 import * as shops from '../services/trademaster-shop.service.js';
 import * as products from '../services/trademaster-product.service.js';
+import { allowedMethod, canPayInCrypto } from '../services/crypto/visitor.js';
 import * as orders from '../services/trademaster-order.service.js';
 import * as categories from '../services/trademaster-category.service.js';
 import * as guilds from '../services/business-category.service.js';
@@ -867,7 +868,7 @@ router.post(
   wrap(async (req, res) => {
     const body = checkoutSchema.parse(req.body);
     const { lines, ...delivery } = body;
-    const created = await orders.checkout(req.user!.userId, lines, delivery);
+    const created = await orders.checkout(req.user!.userId, lines, delivery, await canPayInCrypto(req));
     successResponse(res, serialize(created), 'سفارش ثبت شد.', 201);
   })
 );
@@ -912,7 +913,12 @@ router.post(
     const origin = env.APP_URL.replace(/\/+$/, '');
     const returnUrl = `${origin}${body.returnPath ?? '/dashboard/orders'}`;
 
-    const result = await orders.startPayment(req.user!.userId, param(req, 'id'), returnUrl);
+    const result = await orders.startPayment(
+      req.user!.userId,
+      param(req, 'id'),
+      returnUrl,
+      await allowedMethod(req, body.method),
+    );
     successResponse(res, serialize(result));
   })
 );

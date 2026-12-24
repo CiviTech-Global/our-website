@@ -251,12 +251,14 @@ export async function deleteOwnAccount(userId: string, input: DeleteAccountInput
     await tx.bookListing.updateMany({ where: { sellerId: userId }, data: { coverStoredName: null } });
     await tx.business.updateMany({
       where: { ownerId: userId },
-      data: { logoStoredName: null, coverStoredName: null },
+      data: { logoStoredName: null, coverStoredName: null, payoutIban: null, payoutWallets: Prisma.DbNull },
     });
     await tx.company.updateMany({
       where: { ownerId: userId },
-      data: { logoStoredName: null, coverStoredName: null },
+      data: { logoStoredName: null, coverStoredName: null, payoutIban: null, payoutWallets: Prisma.DbNull },
     });
+
+    await tx.expert.updateMany({ where: { userId }, data: { payoutIban: null, payoutWallets: Prisma.DbNull } });
 
     // The public forms they proved are theirs keep their place in the staff
     // queues, with nothing left in them that says who sent them.
@@ -375,6 +377,8 @@ export async function deleteOwnAccount(userId: string, input: DeleteAccountInput
         mfaSecret: null,
         mfaEnabledAt: null,
         mfaRecoveryCodes: [],
+        payoutIban: null,
+        payoutWallets: Prisma.DbNull,
         emailVerified: false,
         tokenVersion: { increment: 1 },
         deletedAt: now,

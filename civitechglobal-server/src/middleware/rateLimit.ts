@@ -201,6 +201,33 @@ export const paymentUploadRateLimiter = rateLimit({
 });
 
 /**
+ * The crypto payment page: choosing a coin, giving a transaction id. No
+ * account behind it, and each may ask a public node a question.
+ */
+export const cryptoRateLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  max: 40,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  keyGenerator,
+  message: { success: false, message: 'تعداد درخواست‌ها بیش از حد مجاز است. کمی بعد تلاش کنید.' },
+  store: createStore('rl:crypto:'),
+  passOnStoreError: true,
+});
+
+/** Changing where money goes, which checks a password each time. */
+export const payoutRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  keyGenerator,
+  message: { success: false, message: 'تعداد تلاش‌ها بیش از حد مجاز است. کمی بعد تلاش کنید.' },
+  store: createStore('rl:payout:'),
+  passOnStoreError: true,
+});
+
+/**
  * The public event beacon (POST /events, W7).
  *
  * Higher-frequency than a form submission — every shop page view fires one —

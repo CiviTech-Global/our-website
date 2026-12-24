@@ -146,6 +146,37 @@ void main() {
     },
   );
 
+  test('paying in crypto says so, in the language it was offered in', () async {
+    final server = FakeServer(
+      (o) async => (
+        200,
+        {
+          'data': {
+            'offered': true,
+            'redirectUrl': 'https://site.test/en/pay/crypto?ref=cr_1',
+            'reference': 'cr_1',
+          },
+        },
+      ),
+    );
+    final container = _container(server);
+    addTearDown(container.dispose);
+
+    expect(await container.read(cryptoOfferProvider.future), isTrue);
+    final actions = container.read(paymentActionsProvider);
+    await actions.payRequest('BILL-1', language: 'en', crypto: true);
+    expect(server.requests.first.headers['X-Locale'], 'en');
+    expect(server.requests.last.data, {'locale': 'en', 'method': 'crypto'});
+  });
+
+  test('a server that cannot answer offers no crypto', () async {
+    final container = _container(
+      FakeServer((o) async => (500, <String, Object?>{})),
+    );
+    addTearDown(container.dispose);
+    expect(await container.read(cryptoOfferProvider.future), isFalse);
+  });
+
   test('transactions parse the paged envelope', () async {
     final server = FakeServer(
       (o) async => (

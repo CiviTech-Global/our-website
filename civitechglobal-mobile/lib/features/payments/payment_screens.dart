@@ -55,12 +55,16 @@ class _PaymentRequestScreenState extends ConsumerState<PaymentRequestScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _confirm());
   }
 
-  Future<void> _pay() async {
+  Future<void> _pay({bool crypto = false}) async {
     final s = ref.read(stringsProvider);
     try {
       final result = await ref
           .read(paymentActionsProvider)
-          .payRequest(widget.code, language: ref.read(l10nProvider).language);
+          .payRequest(
+            widget.code,
+            language: ref.read(l10nProvider).language,
+            crypto: crypto,
+          );
       if (result.redirectUrl.isEmpty) throw ApiException(message: s.pay.error);
       await openExternal(result.redirectUrl);
     } catch (error) {
@@ -138,13 +142,19 @@ class _PaymentRequestScreenState extends ConsumerState<PaymentRequestScreen> {
                           ),
                         if (info.paid)
                           Text(s.pay.paidBody, style: text.bodyMedium)
-                        else
+                        else ...[
                           BaghKey(
                             label: s.pay.payButton,
                             onPressed: _confirming ? null : _pay,
                             loading: _confirming || request.isLoading,
                             expand: true,
                           ),
+                          CryptoPayKey(
+                            onPressed: _confirming
+                                ? null
+                                : () => _pay(crypto: true),
+                          ),
+                        ],
                       ],
                     ),
             ),
@@ -164,6 +174,28 @@ class _PaymentRequestScreenState extends ConsumerState<PaymentRequestScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// "Pay with crypto", under the usual key, for whoever the server offers it
+/// to. The coin, the address and the exact amount are on the website's page.
+class CryptoPayKey extends ConsumerWidget {
+  const CryptoPayKey({required this.onPressed, super.key});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(cryptoOfferProvider).value != true) {
+      return const SizedBox.shrink();
+    }
+    return BaghKey(
+      label: ref.watch(stringsProvider).crypto.payButton,
+      kind: BaghKeyKind.outline,
+      icon: Icons.currency_bitcoin_rounded,
+      onPressed: onPressed,
+      expand: true,
     );
   }
 }

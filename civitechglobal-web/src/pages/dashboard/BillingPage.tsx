@@ -23,6 +23,8 @@ import {
   type PlanTier,
   type Subscription,
 } from '@/api/billing';
+import type { PayMethod } from '@/api/crypto';
+import { CryptoPayButton } from '@/components/crypto';
 import { PageHeader } from '@/components/app/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -223,10 +225,10 @@ function BuyPlan({
 
   const quote = useQuote(selection);
 
-  async function pay() {
+  async function pay(method: PayMethod) {
     if (!selection) return;
     try {
-      const result = await checkout.mutateAsync({ ...selection, locale });
+      const result = await checkout.mutateAsync({ ...selection, locale, method });
       if (result.redirectUrl) window.location.assign(result.redirectUrl);
     } catch (error) {
       showToast(apiMessage(error, t.common.error), 'error');
@@ -327,10 +329,13 @@ function BuyPlan({
             </p>
             {quote.error && <p className="text-label text-status-error">{apiMessage(quote.error, t.common.error)}</p>}
           </div>
-          <Button onClick={() => void pay()} isLoading={checkout.isPending} disabled={!quote.data}>
-            <CreditCard aria-hidden="true" />
-            {p.pay}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <CryptoPayButton onClick={() => void pay('crypto')} disabled={!quote.data || checkout.isPending} />
+            <Button onClick={() => void pay('card')} isLoading={checkout.isPending} disabled={!quote.data}>
+              <CreditCard aria-hidden="true" />
+              {p.pay}
+            </Button>
+          </div>
         </div>
         <Link to="/pricing" className="w-fit text-label text-app-text-3 hover:underline">
           {p.pricingTitle}

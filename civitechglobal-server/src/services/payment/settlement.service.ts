@@ -38,6 +38,7 @@ const REVENUE_ACCOUNT: Record<RevenueStream, AccountCode> = {
 const INTENT_SELECT = {
   id: true,
   purpose: true,
+  driver: true,
   status: true,
   amount: true,
   payerUserId: true,
@@ -46,7 +47,7 @@ const INTENT_SELECT = {
   subscription: { select: { code: true, subject: true, userId: true } },
   order: { select: { code: true } },
   paymentRequest: {
-    select: { code: true, title: true, revenueStream: true, consultationRequestId: true, awardId: true },
+    select: { code: true, title: true, revenueStream: true, consultationRequestId: true, awardId: true, payee: true },
   },
 } as const;
 
@@ -127,15 +128,19 @@ export async function postSettlementForReference(reference: string): Promise<voi
 
     const occurredAt = intent.settledAt ?? new Date();
     const { received, commission, payable } =
-      intent.purpose === 'ORDER'
+      // A bill with somebody's share in it is not all ours either.
+      intent.purpose === 'ORDER' || intent.paymentRequest?.payee || Array.isArray(intent.splits)
         ? orderShares(intent.amount, intent.splits, partnerCommissionPercent())
         : { received: intent.amount, commission: intent.amount, payable: 0n };
 
     const entries: PostingEntry[] = [
-      { accountCode: ACCOUNT_CODES.gatewayClearing, direction: 'DEBIT', amount: received },
+      { accountCode: intent.driver === 'crypto' ? ACCOUNT_CODES.cryptoWallets : ACCOUNT_CODES.gatewayClearing, direction: 'DEBIT', amount: received },
       { accountCode: REVENUE_ACCOUNT[stream], direction: 'CREDIT', amount: commission },
       { accountCode: ACCOUNT_CODES.partnerPayable, direction: 'CREDIT', amount: payable },
     ];
+    // All of it went to a partner's own wallet: nothing passed through our books.
+    if (received === 0n) return;
+
     await postTransaction(
       {
         memo: memoFor(intent),

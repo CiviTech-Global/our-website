@@ -440,6 +440,7 @@ export const checkoutSchema = z
  */
 export const startPaymentSchema = z
   .object({
+    method: z.enum(['card', 'crypto']).default('card'),
     returnPath: z
       .string()
       .trim()

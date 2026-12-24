@@ -21,7 +21,7 @@ export const money = z.preprocess(
     .transform((value) => BigInt(value)),
 );
 
-const sheba = z.preprocess(
+export const sheba = z.preprocess(
   latinDigits,
   z
     .string()
@@ -32,7 +32,10 @@ const sheba = z.preprocess(
 );
 
 /** The payer's language, so the gateway brings them back to the page they left. */
-export const payRequestSchema = z.object({ locale: z.enum(['fa', 'en', 'tr', 'de', 'fr', 'es']).default('fa') });
+export const payRequestSchema = z.object({
+  locale: z.enum(['fa', 'en', 'tr', 'de', 'fr', 'es']).default('fa'),
+  method: z.enum(['card', 'crypto']).default('card'),
+});
 
 /** An hour to ninety days. */
 const linkHours = z.number().int().min(1, 'مدت اعتبار نامعتبر است').max(24 * 90, 'مدت اعتبار نامعتبر است');
@@ -91,6 +94,8 @@ export const paymentRequestCreateSchema = z
     /** The partner's share settles to this Sheba at the gateway. */
     beneficiaryIban: sheba.optional(),
     beneficiaryName: z.string().trim().min(2).max(120).optional(),
+    /** Whose share it carries, picked from the accounts here. */
+    payee: z.string().regex(/^(user|company|shop|expert):[a-z0-9]{1,40}$/i, 'دریافت‌کنندهٔ سهم معتبر نیست').optional(),
     /** How long the link works. Absent: it never ends. */
     expiresInHours: linkHours.optional(),
     /** Who it was made for, for our own records. */

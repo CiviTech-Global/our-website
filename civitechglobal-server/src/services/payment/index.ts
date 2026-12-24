@@ -2,6 +2,7 @@ import type { PaymentStatus } from '@prisma/client';
 import { AppError } from '../../middleware/errorHandler.js';
 import { sandboxDriver } from './sandbox.js';
 import { zibalDriver } from './zibal.js';
+import { cryptoDriver } from './crypto.js';
 import { partnerCommissionPercent } from './partner-split.js';
 
 /**
@@ -97,7 +98,15 @@ export interface PaymentDriver {
 const DRIVERS: Record<string, PaymentDriver> = {
   [sandboxDriver.name]: sandboxDriver,
   [zibalDriver.name]: zibalDriver,
+  [cryptoDriver.name]: cryptoDriver,
 };
+
+/** How a payer chooses to pay. The card gateway is the deployment's; crypto is ours. */
+export type PayMethod = 'card' | 'crypto';
+
+export function driverFor(method: PayMethod): PaymentDriver {
+  return method === 'crypto' ? cryptoDriver : activeDriver();
+}
 
 /**
  * The driver a new payment should use.
@@ -150,8 +159,11 @@ export function activeDriver(): PaymentDriver {
  *
  * Zibal's public test merchant counts as no gateway in production: it answers
  * "paid" without moving money, and a shop would send its goods for nothing.
+ *
+ * `otherWay`: this buyer can pay without the card gateway.
  */
-export function assertPaymentsReady(): void {
+export function assertPaymentsReady(otherWay = false): void {
+  if (otherWay) return;
   const driver = activeDriver();
   driver.assertConfigured?.();
   if (

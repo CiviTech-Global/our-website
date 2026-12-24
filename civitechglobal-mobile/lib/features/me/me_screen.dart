@@ -218,6 +218,12 @@ class MeScreen extends ConsumerWidget {
                     ),
                   if (user != null)
                     row(
+                      Icons.account_balance_wallet_outlined,
+                      s.crypto.payoutsTitle,
+                      () => context.push('/dashboard/payouts'),
+                    ),
+                  if (user != null)
+                    row(
                       Icons.lock_outline_rounded,
                       s.dashboard.securityTitle,
                       () => context.push('/me/security'),

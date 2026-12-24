@@ -13,6 +13,8 @@ import {
   SCHEDULED_QUEUE,
   STALE_PAYMENT_JOB,
   STALE_PAYMENT_INTERVAL_MS,
+  CRYPTO_TRANSFER_JOB,
+  CRYPTO_TRANSFER_INTERVAL_MS,
   RENEWAL_REMINDER_JOB,
   RENEWAL_REMINDER_INTERVAL_MS,
   MERCHANT_REPORT_JOB,
@@ -26,6 +28,7 @@ import {
   type SmsJobData,
 } from './queues.js';
 import { sweepStalePendingPayments } from './jobs/stale-payments.js';
+import { sweepCryptoTransfers } from './jobs/crypto-transfers.js';
 import { sweepPolicyRenewals } from './jobs/renewal-reminders.js';
 import { sendWeeklyMerchantReports } from './jobs/merchant-report.js';
 import { takeWeeklyScorecardSnapshot } from './jobs/scorecard-snapshot.js';
@@ -94,6 +97,7 @@ const workers: Worker[] = [
     SCHEDULED_QUEUE,
     async (job: Job) => {
       if (job.name === STALE_PAYMENT_JOB) return sweepStalePendingPayments();
+      if (job.name === CRYPTO_TRANSFER_JOB) return sweepCryptoTransfers();
       if (job.name === RENEWAL_REMINDER_JOB) return sweepPolicyRenewals();
       if (job.name === MERCHANT_REPORT_JOB) return sendWeeklyMerchantReports();
       if (job.name === SCORECARD_SNAPSHOT_JOB) return takeWeeklyScorecardSnapshot();
@@ -133,6 +137,12 @@ async function bootstrap(): Promise<void> {
     STALE_PAYMENT_JOB,
     { every: STALE_PAYMENT_INTERVAL_MS },
     { name: STALE_PAYMENT_JOB },
+  );
+
+  await getQueue(SCHEDULED_QUEUE).upsertJobScheduler(
+    CRYPTO_TRANSFER_JOB,
+    { every: CRYPTO_TRANSFER_INTERVAL_MS },
+    { name: CRYPTO_TRANSFER_JOB },
   );
 
   // W4: daily renewal reminders for WON policies (30/14/3 days out).
