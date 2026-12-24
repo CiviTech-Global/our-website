@@ -142,22 +142,27 @@ describe('reading the chains', () => {
   });
 
   it('asks once for everybody waiting on the same address, and again after a refusal', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(at);
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout'] });
+    // Ahead of the turns the tests above took.
+    vi.setSystemTime(Date.now() + 60_000);
     const [, address] = GOOD.TRON;
     const asked: number[] = [];
     vi.stubGlobal('fetch', async () => {
-      asked.push(performance.now());
+      asked.push(Date.now());
       return asked.length === 1 ? new Response('slow down', { status: 429 }) : Response.json({ data: [] });
     });
-    await Promise.all([incoming('TRX', address, since, []), incoming('TRX', address, since, [])]);
+    const both = Promise.all([incoming('TRX', address, since, []), incoming('TRX', address, since, [])]);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(asked).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1_000);
+    await both;
     expect(asked).toHaveLength(2);
-    expect(asked[1]! - asked[0]!).toBeGreaterThan(900);
 
     // Older transfers are a different question, and an answer goes stale.
+    vi.advanceTimersByTime(2_000);
     await incoming('TRX', address, new Date(since.getTime() - 1), []);
     expect(asked).toHaveLength(3);
-    vi.setSystemTime(at + 10_000);
+    vi.advanceTimersByTime(10_000);
     await incoming('TRX', address, since, []);
     expect(asked).toHaveLength(4);
     vi.useRealTimers();
