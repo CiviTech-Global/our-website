@@ -134,18 +134,27 @@ async function bnb(address: string, txId: string): Promise<Incoming | null> {
  * `claimed` are transaction ids payers say they sent; only BNB needs them.
  */
 export async function incoming(coin: Coin, address: string, since: Date, claimed: string[]): Promise<Incoming[]> {
-  switch (coin) {
-    case 'USDT':
-      return usdt(address, since);
-    case 'TRX':
-      return trx(address, since);
-    case 'TON':
-      return ton(address, since);
-    case 'BTC':
-      return btc(address, since);
-    case 'BNB': {
-      const found = await Promise.all([...new Set(claimed)].map((id) => bnb(address, id)));
-      return found.filter((row): row is Incoming => row !== null && row.at >= since);
-    }
+  if (coin === 'BNB') {
+    const found = await Promise.all([...new Set(claimed)].map((id) => bnb(address, id)));
+    return found.filter((row): row is Incoming => row !== null && row.at >= since);
   }
+
+  const key = `${coin} ${address}`;
+  const last = answers.get(key);
+  // One that looked further back answers this question too.
+  if (last && last.since <= since && Date.now() - last.at < SHARE_MS) return last.rows;
+  const rows = READERS[coin](address, since);
+  if (answers.size > 1_000) answers.clear();
+  answers.set(key, { at: Date.now(), since, rows });
+  rows.catch(() => answers.delete(key));
+  return rows;
 }
+
+const READERS = { USDT: usdt, TRX: trx, TON: ton, BTC: btc };
+
+/**
+ * Everybody paying the company pays the same address, so payers waiting at
+ * the same moment share one answer instead of each asking the public node.
+ */
+const SHARE_MS = 9_000;
+const answers = new Map<string, { at: number; since: Date; rows: Promise<Incoming[]> }>();

@@ -141,6 +141,28 @@ describe('reading the chains', () => {
     expect(await incoming('TON', GOOD.TON[0], since, [])).toEqual([{ txId: '07'.repeat(32), units: 9n, at: new Date(at) }]);
   });
 
+  it('asks once for everybody waiting on the same address, and again after a refusal', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(at);
+    const [, address] = GOOD.TRON;
+    const asked: number[] = [];
+    vi.stubGlobal('fetch', async () => {
+      asked.push(performance.now());
+      return asked.length === 1 ? new Response('slow down', { status: 429 }) : Response.json({ data: [] });
+    });
+    await Promise.all([incoming('TRX', address, since, []), incoming('TRX', address, since, [])]);
+    expect(asked).toHaveLength(2);
+    expect(asked[1]! - asked[0]!).toBeGreaterThan(900);
+
+    // Older transfers are a different question, and an answer goes stale.
+    await incoming('TRX', address, new Date(since.getTime() - 1), []);
+    expect(asked).toHaveLength(3);
+    vi.setSystemTime(at + 10_000);
+    await incoming('TRX', address, since, []);
+    expect(asked).toHaveLength(4);
+    vi.useRealTimers();
+  });
+
   it('waits for a second Bitcoin confirmation', async () => {
     const [address] = GOOD.BTC;
     const row = (txid: string, block_height: number) => ({
