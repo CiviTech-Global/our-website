@@ -185,20 +185,20 @@
   "processTitle": "Transparent, step by step, and always under your eyes",
   "processSubtitle": "There is no dark phase: from day one you see the shared project board, and every week you get a demo and a progress report.",
   "packagesEyebrow": "Working with us",
-  "packagesTitle": "Three clear paths, no hidden costs",
-  "packagesSubtitle": "For common needs, scope and price are fixed from the start; larger projects get a precise estimate after a paid discovery step.",
-  "pkg1Title": "Shop website",
-  "pkg1Desc": "A branded website for your shop, connected to our marketplace; product pages, map and contact, basic SEO and an admin panel.",
-  "pkg1Meta": "Delivered in 2–3 weeks",
-  "pkg2Title": "Ordering & inventory app",
-  "pkg2Desc": "Order entry, stock management and invoicing for small shops; simple, fast, and in your pocket.",
-  "pkg2Meta": "Delivered in 4–6 weeks",
-  "pkg3Title": "Custom integration",
-  "pkg3Desc": "Connecting your existing systems (accounting, POS, sales) to each other and to the platform — with a precise estimate after discovery.",
-  "pkg3Meta": "Estimated after discovery",
+  "packagesTitle": "Three paths, one yardstick: what comes back",
+  "packagesSubtitle": "We price the problem solved, not the number of pages. Scope and price are in writing before we start; larger projects begin with a paid discovery step.",
+  "pkg1Title": "Selling system",
+  "pkg1Desc": "From the first visit to a paid order, with a report that says how much each ad sold.",
+  "pkg1Meta": "Measured by: more sales",
+  "pkg2Title": "Operations system",
+  "pkg2Desc": "Orders, stock, invoices and the team in one place, so that more work does not have to mean more hiring.",
+  "pkg2Meta": "Measured by: hours freed",
+  "pkg3Title": "One-of-a-kind system",
+  "pkg3Desc": "For the problem only your business has, and no ready-made software solves.",
+  "pkg3Meta": "Measured by: a goal we write together",
   "packagesNote": "Discovery for larger projects is a paid step, counted as part of the contract if one is signed.",
-  "packagesCta": "Start with this package",
-  "pkgPopular": "Most popular",
+  "packagesCta": "Start with this one",
+  "pkgPopular": "Our pick",
   "whyTitle": "Four reasons to choose us",
   "why1Title": "High quality",
   "why1Desc": "Clean, tested, documented code that meets modern software engineering standards.",
@@ -214,11 +214,11 @@
   "faq": [
    {
     "q": "How long does a custom software project take?",
-    "a": "It depends on the scope. A focused product like a shop website ships in 2–3 weeks, and most business applications in 4–12 weeks. After the discovery session you receive a written timeline with staged deliveries — and you see progress every week, not only at the end."
+    "a": "It depends on the scope; most business systems take 4 to 12 weeks. After the discovery session you get a written timeline with staged deliveries, and you see progress every week."
    },
    {
     "q": "How is the price calculated?",
-    "a": "Before any work begins, the scope and a fixed, transparent estimate are written down — no hidden costs mid-way. Larger projects start with a paid discovery step, whose cost counts toward the contract if we proceed."
+    "a": "We start from the problem itself: what it costs you today and what solving it is worth. Then we write down the scope and a fixed price before work begins, with no hidden costs. If the sums do not work in your favour, we say so at the start. Larger projects begin with a paid discovery step, which counts toward the contract."
    },
    {
     "q": "Who owns the code — am I locked into your company?",
@@ -266,7 +266,7 @@
  "services": {
   "seoTitle": "Custom Software Design & Development Services",
   "title": "Software design and development services",
-  "subtitle": "Custom web, mobile and business software, built around the way you work.",
+  "subtitle": "Each system is built for one expensive problem and judged by what it returns.",
   "groupSoftwareTitle": "Software development",
   "groupSoftwareSubtitle": "Custom software solutions, from idea to launch — to the highest quality, delivered fast and cost-effectively",
   "software1Title": "Intelligent custom software development",
@@ -4563,40 +4563,57 @@
   ],
   "needCta": "Get started",
   "needNote": "Free, with no obligation. You get the price and the schedule in writing before we start.",
-  "rangeTitle": "If it runs on a screen, we make it",
-  "rangeBody": "Here are eight kinds. The real list is as long as your ideas.",
+  "rangeTitle": "Software that has to earn its keep",
+  "rangeBody": "Eight expensive problems, eight systems. Under each one, how we measure what it returns.",
+  "gainLabel": "Measured by",
   "kinds": {
    "web": {
     "title": "Websites and web apps",
-    "line": "They come for a look and stay as customers."
+    "name": "Selling system",
+    "line": "Takes visits all the way to orders, and shows which ad made the money.",
+    "gain": "sales per visit"
    },
    "mobile": {
     "title": "Mobile apps",
-    "line": "A permanent spot in your customers’ pockets."
+    "name": "Come-back system",
+    "line": "Customers buy again without being chased.",
+    "gain": "repeat purchases"
    },
    "systems": {
     "title": "Company systems",
-    "line": "Everyone on the same page. Literally."
+    "name": "Operations system",
+    "line": "Nothing gets lost between two desks.",
+    "gain": "work finished per person"
    },
    "data": {
     "title": "Data and dashboards",
-    "line": "The numbers get to the meeting before you do."
+    "name": "Profit system",
+    "line": "Shows where money leaks, before the month ends.",
+    "gain": "hidden costs found"
    },
    "ai": {
     "title": "AI and automation",
-    "line": "Reads, sorts, replies. Never gets bored."
+    "name": "Answering system",
+    "line": "No question goes unanswered, even at 3 a.m.",
+    "gain": "customers not lost"
    },
    "integration": {
     "title": "Integration",
-    "line": "Your programs, finally on speaking terms."
+    "name": "Type-it-once system",
+    "line": "Enter it once. It is right everywhere.",
+    "gain": "hours freed"
    },
    "design": {
     "title": "Product and UX design",
-    "line": "So clear, nobody asks for the manual."
+    "name": "No-drop-off design",
+    "line": "People don’t give up half way.",
+    "gain": "completed purchases and sign-ups"
    },
    "rescue": {
     "title": "Rebuild and upkeep",
-    "line": "Your old software, back in good health."
+    "name": "Software rescue",
+    "line": "The same software, minus the midday breakdowns.",
+    "gain": "downtime avoided"
    }
   },
   "otherTitle": "Yours isn’t here? Even better.",
@@ -4622,7 +4639,17 @@
    "Sports clubs",
    "Shops"
   ],
-  "gainTitle": "You won’t notice good software. You’ll notice the free evenings.",
+  "payTitle": "What does that repeated job cost you a year?",
+  "payBody": "Think of one manual job that comes back every week.",
+  "payPeople": "How many people do it?",
+  "payHours": "Hours a week, each?",
+  "payCost": "What does an hour of work cost?",
+  "payMoney": "${n}",
+  "payYear": "One year of it costs",
+  "payHalf": "If only half of that came back: {cost} a year.",
+  "payCta": "Let’s solve this one",
+  "payHow": "People × hours × 52 weeks × cost per hour. The figures are yours; we only multiplied.",
+  "payNeed": "We have a job that takes {people} people {hours} hours a week each and costs about {cost} a year. I want to bring that cost down.",
   "gains": [
    [
     "Time",
@@ -4643,12 +4670,12 @@
   "howTitle": "Four verbs, no surprises",
   "steps": [
    [
-    "We listen",
-    "One call, no jargon."
+    "We measure",
+    "What does the problem cost today?"
    ],
    [
     "We write",
-    "Price and dates, on paper."
+    "Goal, price and dates, on paper."
    ],
    [
     "We build",
@@ -4656,7 +4683,7 @@
    ],
    [
     "We stay",
-    "Launch day is not goodbye."
+    "And hold the result up to that goal."
    ]
   ],
   "closeTitle": "The first step is one sentence",

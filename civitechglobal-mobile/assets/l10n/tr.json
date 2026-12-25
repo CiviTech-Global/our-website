@@ -185,20 +185,20 @@
   "processTitle": "Şeffaf, adım adım ve her an gözünüzün önünde",
   "processSubtitle": "Karanlık bir faz yok: ilk günden paylaşılan proje panosunu görürsünüz ve her hafta bir demo ve ilerleme raporu alırsınız.",
   "packagesEyebrow": "Bizimle çalışmak",
-  "packagesTitle": "Üç net yol, gizli maliyet yok",
-  "packagesSubtitle": "Yaygın ihtiyaçlar için kapsam ve fiyat baştan sabittir; daha büyük projeler, ücretli bir keşif adımından sonra kesin bir tahmin alır.",
-  "pkg1Title": "Mağaza web sitesi",
-  "pkg1Desc": "Mağazanız için markalı bir web sitesi, pazar yerimize bağlı; ürün sayfaları, harita ve iletişim, temel SEO ve bir yönetim paneli.",
-  "pkg1Meta": "2–3 haftada teslim",
-  "pkg2Title": "Sipariş ve stok uygulaması",
-  "pkg2Desc": "Küçük mağazalar için sipariş girişi, stok yönetimi ve faturalama; basit, hızlı ve cebinizde.",
-  "pkg2Meta": "4–6 haftada teslim",
-  "pkg3Title": "Özel entegrasyon",
-  "pkg3Desc": "Mevcut sistemlerinizi (muhasebe, POS, satış) birbirine ve platforma bağlama — keşif sonrası kesin tahminle.",
-  "pkg3Meta": "Keşif sonrası tahmin edilir",
+  "packagesTitle": "Üç yol, tek ölçü: geri dönen",
+  "packagesSubtitle": "Sayfa sayısını değil, çözülen sorunu fiyatlarız. Kapsam ve fiyat başlamadan önce yazılıdır; büyük projeler ücretli bir keşif adımıyla başlar.",
+  "pkg1Title": "Satış sistemi",
+  "pkg1Desc": "İlk ziyaretten ödenmiş siparişe kadar, her reklamın ne kadar sattığını söyleyen bir raporla.",
+  "pkg1Meta": "Ölçüsü: daha çok satış",
+  "pkg2Title": "Operasyon sistemi",
+  "pkg2Desc": "Sipariş, stok, fatura ve ekip tek yerde; iş artınca kadro da artmak zorunda kalmasın diye.",
+  "pkg2Meta": "Ölçüsü: kazanılan saat",
+  "pkg3Title": "Size özel sistem",
+  "pkg3Desc": "Yalnızca sizin işinizde olan ve hiçbir hazır yazılımın çözmediği sorun için.",
+  "pkg3Meta": "Ölçüsü: birlikte yazdığımız hedef",
   "packagesNote": "Büyük projeler için keşif ücretli bir adımdır; sözleşme imzalanırsa sözleşmenin bir parçası sayılır.",
-  "packagesCta": "Bu paketle başlayın",
-  "pkgPopular": "Most popular",
+  "packagesCta": "Bununla başlayalım",
+  "pkgPopular": "Önerimiz",
   "whyTitle": "Bizi seçmek için dört neden",
   "why1Title": "Yüksek kalite",
   "why1Desc": "Güncel yazılım mühendisliği standartlarına uygun, temiz, test edilmiş ve belgelenmiş kod.",
@@ -210,31 +210,31 @@
   "why4Desc": "Açık standartlara ve teknolojilere kurulur; yazılımınız gelişmekte her zaman özgür kalır.",
   "consultCta": "Ücretsiz danışmanlık planlayın",
   "faqEyebrow": "FAQ",
-  "faqTitle": "Questions teams ask before they start",
+  "faqTitle": "Başlamadan önce sorulanlar",
   "faq": [
    {
-    "q": "How long does a custom software project take?",
-    "a": "It depends on the scope. A focused product like a shop website ships in 2–3 weeks, and most business applications in 4–12 weeks. After the discovery session you receive a written timeline with staged deliveries — and you see progress every week, not only at the end."
+    "q": "Özel bir yazılım projesi ne kadar sürer?",
+    "a": "Kapsama bağlıdır; iş sistemlerinin çoğu 4 ila 12 hafta sürer. Keşif görüşmesinden sonra aşamalı teslimleri olan yazılı bir takvim alırsınız ve ilerlemeyi her hafta görürsünüz."
    },
    {
-    "q": "How is the price calculated?",
-    "a": "Before any work begins, the scope and a fixed, transparent estimate are written down — no hidden costs mid-way. Larger projects start with a paid discovery step, whose cost counts toward the contract if we proceed."
+    "q": "Fiyat nasıl hesaplanır?",
+    "a": "Sorunun kendisinden başlarız: bugün size kaça mal oluyor, çözülmesi ne kadar değerli? Sonra işe başlamadan önce kapsamı ve sabit fiyatı yazarız, gizli maliyet yoktur. Hesap sizin lehinize çıkmıyorsa bunu en başta söyleriz. Büyük projeler, sözleşmeye sayılan ücretli bir keşif adımıyla başlar."
    },
    {
-    "q": "Who owns the code — am I locked into your company?",
-    "a": "You own it. The source code, the documentation and every account are handed over to you, and we build on open standards and mainstream technologies, so any capable team can continue the work. Staying with us is a choice, not a necessity."
+    "q": "Kod kime ait, size bağımlı mı kalırım?",
+    "a": "Size ait. Kaynak kodu, belgeler ve bütün hesaplar size teslim edilir. Açık standartlar ve yaygın teknolojiler kullanırız, böylece yetkin her ekip işi sürdürebilir. Bizimle devam etmek bir tercihtir, zorunluluk değil."
    },
    {
-    "q": "Can you work alongside our in-house team?",
-    "a": "Yes. We regularly join existing teams — delivering a whole product, a single module, or covering a specific gap — and we adapt to your tools, your code review process and your sprint rhythm."
+    "q": "Şirket içi ekibimizle birlikte çalışabilir misiniz?",
+    "a": "Evet. Mevcut ekiplere katılırız: bütün bir ürün, tek bir modül ya da belirli bir eksik için. Araçlarınıza, kod inceleme sürecinize ve çalışma ritminize uyarız."
    },
    {
-    "q": "What happens after launch — who maintains the software?",
-    "a": "Delivery includes deployment, training and full documentation. After that we offer maintenance and support agreements covering updates, monitoring and fixes — and because the code is documented and handed over, renewing is never obligatory."
+    "q": "Yayından sonra ne olur, bakımı kim yapar?",
+    "a": "Teslim; kurulumu, eğitimi ve eksiksiz belgeleri içerir. Sonrasında güncelleme, izleme ve düzeltmeler için bakım ve destek anlaşmaları sunarız. Kod belgeli ve size teslim edilmiş olduğundan yenilemek hiçbir zaman zorunlu değildir."
    },
    {
-    "q": "How do we start?",
-    "a": "Book a free consultation or describe your project through the start form. We run a discovery session, then send you a technical proposal with a cost estimate — free and without any obligation."
+    "q": "Nasıl başlarız?",
+    "a": "Ücretsiz bir görüşme ayırtın veya projenizi başlangıç formunda anlatın. Bir keşif görüşmesi yapar, ardından maliyet tahminiyle birlikte teknik teklifi ücretsiz ve bağlayıcı olmadan göndeririz."
    }
   ],
   "finalCtaTitle": "Ready to start your project?",
@@ -266,7 +266,7 @@
  "services": {
   "seoTitle": "Özel Yazılım Tasarım ve Geliştirme Hizmetleri",
   "title": "Yazılım tasarım ve geliştirme hizmetleri",
-  "subtitle": "Çalışma şeklinize göre geliştirilen özel web, mobil ve iş yazılımları.",
+  "subtitle": "Her sistem tek bir pahalı sorun için yapılır ve geri getirdiğiyle ölçülür.",
   "groupSoftwareTitle": "Yazılım geliştirme",
   "groupSoftwareSubtitle": "Fikirden hayata özel yazılım çözümleri — en yüksek kalitede, hızlı ve uygun maliyetle",
   "software1Title": "Akıllı özel yazılım geliştirme",
@@ -4563,40 +4563,57 @@
   ],
   "needCta": "Başlayın",
   "needNote": "Ücretsiz ve bağlayıcı değil. Fiyatı ve takvimi başlamadan önce yazılı alırsınız.",
-  "rangeTitle": "Ekranda çalışıyorsa, bizim işimiz",
-  "rangeBody": "Burada sekiz tür var. Asıl liste, fikirleriniz kadar uzun.",
+  "rangeTitle": "Masrafını çıkarmak zorunda olan yazılım",
+  "rangeBody": "Sekiz pahalı sorun, sekiz sistem. Her birinin altında, getirisini neyle ölçtüğümüz yazıyor.",
+  "gainLabel": "Ölçüsü",
   "kinds": {
    "web": {
     "title": "Web siteleri ve web uygulamaları",
-    "line": "Bakmaya gelen, müşteri olarak kalır."
+    "name": "Satış sistemi",
+    "line": "Ziyareti siparişe kadar götürür, hangi reklamın kazandırdığını gösterir.",
+    "gain": "ziyaret başına satış"
    },
    "mobile": {
     "title": "Mobil uygulamalar",
-    "line": "Müşterinizin cebinde sabit bir yer."
+    "name": "Geri getiren sistem",
+    "line": "Müşteri, peşinden koşmadan yeniden alır.",
+    "gain": "tekrar alışveriş"
    },
    "systems": {
     "title": "Kurumsal sistemler",
-    "line": "Bütün şirket aynı sayfada. Gerçekten."
+    "name": "Operasyon sistemi",
+    "line": "Hiçbir iş iki masa arasında kaybolmaz.",
+    "gain": "kişi başına biten iş"
    },
    "data": {
     "title": "Veri ve panolar",
-    "line": "Rakamlar toplantıya sizden önce varır."
+    "name": "Kâr sistemi",
+    "line": "Paranın nereden sızdığını ay bitmeden gösterir.",
+    "gain": "bulunan gizli gider"
    },
    "ai": {
     "title": "Yapay zekâ ve otomasyon",
-    "line": "Okur, ayırır, yanıtlar. Hiç sıkılmaz."
+    "name": "Yanıt sistemi",
+    "line": "Hiçbir soru yanıtsız kalmaz, gece üçte bile.",
+    "gain": "kaybedilmeyen müşteri"
    },
    "integration": {
     "title": "Entegrasyon",
-    "line": "Programlarınız sonunda birbiriyle konuşuyor."
+    "name": "Tek giriş sistemi",
+    "line": "Bir kez girin, her yerde doğru olsun.",
+    "gain": "kazanılan saat"
    },
    "design": {
     "title": "Ürün ve deneyim tasarımı",
-    "line": "Öyle açık ki kimse kılavuz sormaz."
+    "name": "Yarıda bırakılmayan tasarım",
+    "line": "Kullanıcı yolun ortasında vazgeçmez.",
+    "gain": "tamamlanan alışveriş ve kayıt"
    },
    "rescue": {
     "title": "Yenileme ve bakım",
-    "line": "Eski yazılımınız, yeniden dinç."
+    "name": "Yazılım kurtarma",
+    "line": "Aynı yazılım, gün ortası arızaları olmadan.",
+    "gain": "önlenen duruş"
    }
   },
   "otherTitle": "Sizinki burada yok mu? Daha iyi.",
@@ -4622,7 +4639,17 @@
    "Spor kulübü",
    "Mağaza"
   ],
-  "gainTitle": "İyi yazılım göze çarpmaz. Boş kalan akşamlarınız çarpar.",
+  "payTitle": "Bu tekrarlayan iş size yılda kaça mal oluyor?",
+  "payBody": "Her hafta yinelenen, elle yapılan bir iş düşünün.",
+  "payPeople": "Kaç kişi yapıyor?",
+  "payHours": "Kişi başı haftada kaç saat?",
+  "payCost": "Bir saatlik iş kaça mal oluyor?",
+  "payMoney": "${n}",
+  "payYear": "Bir yıllık maliyeti",
+  "payHalf": "Yalnızca yarısı geri gelse: yılda {cost}.",
+  "payCta": "Bunu çözelim",
+  "payHow": "Kişi × saat × 52 hafta × saat maliyeti. Rakamlar sizin, biz yalnızca çarptık.",
+  "payNeed": "{people} kişiyi haftada kişi başı {hours} saat meşgul eden ve yılda yaklaşık {cost} tutan bir işimiz var. Bu maliyeti düşürmek istiyorum.",
   "gains": [
    [
     "Zaman",
@@ -4643,12 +4670,12 @@
   "howTitle": "Dört fiil, sıfır sürpriz",
   "steps": [
    [
-    "Dinleriz",
-    "Tek görüşme, teknik terim yok."
+    "Ölçeriz",
+    "Sorun bugün kaça mal oluyor?"
    ],
    [
     "Yazarız",
-    "Fiyat ve tarih, kâğıt üzerinde."
+    "Hedef, fiyat ve tarih, kâğıt üzerinde."
    ],
    [
     "Yaparız",
@@ -4656,7 +4683,7 @@
    ],
    [
     "Kalırız",
-    "Yayın günü, veda günü değildir."
+    "Ve sonucu o hedefin yanına koyarız."
    ]
   ],
   "closeTitle": "İlk adım tek bir cümle",

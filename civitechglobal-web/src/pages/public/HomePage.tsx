@@ -8,9 +8,9 @@ import { LOCALE_TAGS } from '@/i18n/locales';
 import { SectionHead } from '@/components/ui/SectionHead';
 import { WorldHero } from '@/components/world/WorldHero';
 import { HomeFaq } from '@/components/home/HomeFaq';
-import { Gains } from '@/components/studio/Gains';
 import { HowWeWork } from '@/components/studio/HowWeWork';
 import { NeedBand } from '@/components/studio/NeedBand';
+import { Payback } from '@/components/studio/Payback';
 import { Trades } from '@/components/studio/Trades';
 import { WhatWeBuild } from '@/components/studio/WhatWeBuild';
 import { WorkCard } from '@/components/studio/WorkCard';
@@ -23,7 +23,7 @@ const FAQ_SHOWN = [1, 2, 0, 4];
  * and asks for one thing, a sentence about what they want built.
  *
  * The order answers what a visitor asks: do you make my kind of thing, for
- * people like me, what do I get, have you done it before, how does it go, and
+ * people like me, what is it worth, have you done it before, how does it go, and
  * what do I do now. The
  * platform's other sections live in the menu and the footer.
  */
@@ -76,7 +76,7 @@ export default function HomePage() {
       <div className="page-frame">
         <WhatWeBuild />
         <Trades />
-        <Gains />
+        <Payback />
         <OurWork />
         <HowWeWork />
         <HomeFaq items={faq} />

@@ -57,7 +57,7 @@ const KINDS: Record<RangeKind, ProjectType> = {
 const PACKAGES: Record<string, { titleKey?: 'pkg1Title' | 'pkg2Title' | 'pkg3Title'; projectType: ProjectType }> = {
   'shop-website': { titleKey: 'pkg1Title', projectType: 'WEB_APP' },
   'ordering-inventory': { titleKey: 'pkg2Title', projectType: 'MOBILE_APP' },
-  'custom-integration': { titleKey: 'pkg3Title', projectType: 'INTEGRATION' },
+  'custom-integration': { titleKey: 'pkg3Title', projectType: 'NEW_BUILD' },
   custom: { projectType: 'NEW_BUILD' },
 };
 
@@ -83,7 +83,7 @@ export default function StartProjectPage() {
   const chosen = kind ? { titleKey: undefined, projectType: KINDS[kind] } : PACKAGES[asked];
 
   const [form, setForm] = useState({
-    summary: searchParams.get('need')?.slice(0, 500) ?? (kind ? s.kinds[kind].title : chosen?.titleKey ? t.home[chosen.titleKey] : ''),
+    summary: searchParams.get('need')?.slice(0, 500) ?? (kind ? `${s.kinds[kind].title}: ${s.kinds[kind].name}` : chosen?.titleKey ? t.home[chosen.titleKey] : ''),
     // Unset until typed in: a signed-in reader's own details stand here.
     contactName: undefined as string | undefined,
     phone: undefined as string | undefined,

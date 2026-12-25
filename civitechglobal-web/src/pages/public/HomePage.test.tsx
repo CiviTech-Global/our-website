@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -86,6 +86,18 @@ describe('HomePage', () => {
     const field = screen.getAllByRole('textbox')[0];
     await user.click(field);
     expect(fa.studio.needIdeas).toContain(field.getAttribute('placeholder'));
+  });
+
+  it('works out what a repeated job costs, and takes the figure along', () => {
+    renderHome();
+    const [people, hours, cost] = screen.getAllByRole('slider');
+    fireEvent.change(people, { target: { value: '2' } });
+    fireEvent.change(hours, { target: { value: '5' } });
+    fireEvent.change(cost, { target: { value: '100000' } });
+    // 2 people × 5 hours × 52 weeks × 100,000
+    expect(document.querySelector('output')).toHaveTextContent('۵۲٬۰۰۰٬۰۰۰ تومان');
+    const need = new URL(screen.getByRole('link', { name: fa.studio.payCta }).getAttribute('href')!, 'http://x').searchParams.get('need');
+    expect(need).toContain('۵۲٬۰۰۰٬۰۰۰ تومان');
   });
 
   it('shows three pieces of work, those with a picture first', () => {

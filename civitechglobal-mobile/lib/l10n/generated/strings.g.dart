@@ -187,12 +187,23 @@ class StringsStudio extends L10nNode {
   String get needNote => string("needNote");
   String get rangeTitle => string("rangeTitle");
   String get rangeBody => string("rangeBody");
+  String get gainLabel => string("gainLabel");
   StringsStudioKinds get kinds => StringsStudioKinds(node("kinds"));
   String get otherTitle => string("otherTitle");
   String get otherCta => string("otherCta");
   String get tradesTitle => string("tradesTitle");
   List<String> get trades => strings("trades");
-  String get gainTitle => string("gainTitle");
+  String get payTitle => string("payTitle");
+  String get payBody => string("payBody");
+  String get payPeople => string("payPeople");
+  String get payHours => string("payHours");
+  String get payCost => string("payCost");
+  String get payMoney => string("payMoney");
+  String get payYear => string("payYear");
+  String get payHalf => string("payHalf");
+  String get payCta => string("payCta");
+  String get payHow => string("payHow");
+  String get payNeed => string("payNeed");
   List<List<String>> get gains => pairs("gains");
   String get workTitle => string("workTitle");
   String get workBody => string("workBody");
@@ -251,56 +262,72 @@ class StringsStudioKindsRescue extends L10nNode {
   const StringsStudioKindsRescue(super.raw);
 
   String get title => string("title");
+  String get name => string("name");
   String get line => string("line");
+  String get gain => string("gain");
 }
 
 class StringsStudioKindsDesign extends L10nNode {
   const StringsStudioKindsDesign(super.raw);
 
   String get title => string("title");
+  String get name => string("name");
   String get line => string("line");
+  String get gain => string("gain");
 }
 
 class StringsStudioKindsIntegration extends L10nNode {
   const StringsStudioKindsIntegration(super.raw);
 
   String get title => string("title");
+  String get name => string("name");
   String get line => string("line");
+  String get gain => string("gain");
 }
 
 class StringsStudioKindsAi extends L10nNode {
   const StringsStudioKindsAi(super.raw);
 
   String get title => string("title");
+  String get name => string("name");
   String get line => string("line");
+  String get gain => string("gain");
 }
 
 class StringsStudioKindsData extends L10nNode {
   const StringsStudioKindsData(super.raw);
 
   String get title => string("title");
+  String get name => string("name");
   String get line => string("line");
+  String get gain => string("gain");
 }
 
 class StringsStudioKindsSystems extends L10nNode {
   const StringsStudioKindsSystems(super.raw);
 
   String get title => string("title");
+  String get name => string("name");
   String get line => string("line");
+  String get gain => string("gain");
 }
 
 class StringsStudioKindsMobile extends L10nNode {
   const StringsStudioKindsMobile(super.raw);
 
   String get title => string("title");
+  String get name => string("name");
   String get line => string("line");
+  String get gain => string("gain");
 }
 
 class StringsStudioKindsWeb extends L10nNode {
   const StringsStudioKindsWeb(super.raw);
 
   String get title => string("title");
+  String get name => string("name");
   String get line => string("line");
+  String get gain => string("gain");
 }
 
 class StringsDashNav extends L10nNode {

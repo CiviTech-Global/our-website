@@ -66,7 +66,7 @@ describe('StartProjectPage', () => {
 
   it('starts with the kind of software that was chosen', () => {
     open('/start-project?package=data');
-    expect(field(en.studio.startNeed)).toHaveValue(en.studio.kinds.data.title);
+    expect(field(en.studio.startNeed)).toHaveValue(`${en.studio.kinds.data.title}: ${en.studio.kinds.data.name}`);
     expect(field(en.project.projectType)).toHaveValue('DATA_PLATFORM');
   });
 

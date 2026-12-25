@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, TrendingUp } from 'lucide-react';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { cn } from '@/lib/utils';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
@@ -25,7 +25,8 @@ const BOARD: Array<{ kind: RangeKind; place: string }> = [
 const BOLD: Partial<Record<RangeKind, string>> = { mobile: 'range-card--night', integration: 'range-card--blue' };
 
 /**
- * The range: eight kinds of software, each one shown working.
+ * The range: eight kinds of software, each one shown working and sold as the
+ * system that solves one expensive problem, with the figure that proves it.
  *
  * Visitors judge what a company does by the examples on its page, so the
  * board shows the whole spread at once and ends on an open door. Each card
@@ -48,8 +49,15 @@ export function WhatWeBuild() {
                   <LiveStage className="range-card__stage aura-dots">
                     <Vignette />
                   </LiveStage>
-                  <h3>{s.kinds[kind].title}</h3>
+                  <p className="range-card__kind">{s.kinds[kind].title}</p>
+                  <h3>{s.kinds[kind].name}</h3>
                   <p>{s.kinds[kind].line}</p>
+                  <p className="range-card__gain">
+                    <TrendingUp className="rtl:-scale-x-100" aria-hidden="true" />
+                    <span>
+                      {s.gainLabel}: <b>{s.kinds[kind].gain}</b>
+                    </span>
+                  </p>
                 </Link>
               </AnimatedSection>
             </li>

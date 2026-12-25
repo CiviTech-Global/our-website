@@ -185,20 +185,20 @@
   "processTitle": "Transparente, étape par étape et toujours sous vos yeux",
   "processSubtitle": "Il n’y a pas de phase obscure : dès le premier jour vous voyez le tableau de projet partagé, et chaque semaine vous recevez une démo et un point d’avancement.",
   "packagesEyebrow": "Travailler avec nous",
-  "packagesTitle": "Trois chemins clairs, sans coûts cachés",
-  "packagesSubtitle": "Pour les besoins courants, le périmètre et le prix sont fixés dès le départ ; les projets plus importants reçoivent une estimation précise après une étape de découverte payante.",
-  "pkg1Title": "Site web de boutique",
-  "pkg1Desc": "Un site web à l’image de votre boutique, connecté à notre place de marché ; pages produits, carte et contact, SEO de base et un panneau d’administration.",
-  "pkg1Meta": "Livré en 2 à 3 semaines",
-  "pkg2Title": "Application de commandes & de stocks",
-  "pkg2Desc": "Saisie de commandes, gestion des stocks et facturation pour les petites boutiques ; simple, rapide et dans votre poche.",
-  "pkg2Meta": "Livré en 4 à 6 semaines",
-  "pkg3Title": "Intégration sur mesure",
-  "pkg3Desc": "Connecter vos systèmes existants (comptabilité, point de vente, ventes) entre eux et à la plateforme — avec une estimation précise après la découverte.",
-  "pkg3Meta": "Estimation après découverte",
+  "packagesTitle": "Trois voies, une mesure : ce qui revient",
+  "packagesSubtitle": "Nous chiffrons le problème résolu, pas le nombre de pages. Périmètre et prix sont écrits avant de commencer ; les grands projets débutent par une étape de découverte payante.",
+  "pkg1Title": "Système de vente",
+  "pkg1Desc": "De la première visite à la commande payée, avec un rapport qui dit ce que chaque publicité a vendu.",
+  "pkg1Meta": "Mesuré par : plus de ventes",
+  "pkg2Title": "Système d’opérations",
+  "pkg2Desc": "Commandes, stock, factures et équipe au même endroit, pour que plus de travail ne veuille pas dire plus d’embauches.",
+  "pkg2Meta": "Mesuré par : heures libérées",
+  "pkg3Title": "Système unique",
+  "pkg3Desc": "Pour le problème que seule votre entreprise connaît et qu’aucun logiciel tout fait ne résout.",
+  "pkg3Meta": "Mesuré par : un objectif écrit ensemble",
   "packagesNote": "La découverte des projets plus importants est une étape payante, déduite du contrat si un contrat est signé.",
-  "packagesCta": "Commencer avec ce forfait",
-  "pkgPopular": "Most popular",
+  "packagesCta": "Commencer par celui-ci",
+  "pkgPopular": "Notre conseil",
   "whyTitle": "Quatre raisons de nous choisir",
   "why1Title": "Haute qualité",
   "why1Desc": "Un code propre, testé et documenté, selon les standards actuels de l’ingénierie logicielle.",
@@ -210,31 +210,31 @@
   "why4Desc": "Construit sur des standards et des technologies ouverts, pour que votre logiciel reste libre d’évoluer.",
   "consultCta": "Réserver un conseil gratuit",
   "faqEyebrow": "FAQ",
-  "faqTitle": "Questions teams ask before they start",
+  "faqTitle": "Ce qu’on nous demande avant de commencer",
   "faq": [
    {
-    "q": "How long does a custom software project take?",
-    "a": "It depends on the scope. A focused product like a shop website ships in 2–3 weeks, and most business applications in 4–12 weeks. After the discovery session you receive a written timeline with staged deliveries — and you see progress every week, not only at the end."
+    "q": "Combien de temps dure un projet de logiciel sur mesure ?",
+    "a": "Cela dépend du périmètre ; la plupart des systèmes d’entreprise demandent 4 à 12 semaines. Après la séance de découverte, vous recevez un calendrier écrit avec des livraisons par étapes, et vous voyez l’avancement chaque semaine."
    },
    {
-    "q": "How is the price calculated?",
-    "a": "Before any work begins, the scope and a fixed, transparent estimate are written down — no hidden costs mid-way. Larger projects start with a paid discovery step, whose cost counts toward the contract if we proceed."
+    "q": "Comment le prix est-il calculé ?",
+    "a": "Nous partons du problème lui-même : ce qu’il vous coûte aujourd’hui et ce que vaut sa résolution. Puis nous écrivons le périmètre et un prix fixe avant de commencer, sans coûts cachés. Si le calcul n’est pas à votre avantage, nous le disons dès le départ. Les grands projets débutent par une étape de découverte payante, déduite du contrat."
    },
    {
-    "q": "Who owns the code — am I locked into your company?",
-    "a": "You own it. The source code, the documentation and every account are handed over to you, and we build on open standards and mainstream technologies, so any capable team can continue the work. Staying with us is a choice, not a necessity."
+    "q": "À qui appartient le code, suis-je dépendant de vous ?",
+    "a": "Il vous appartient. Le code source, la documentation et tous les comptes vous sont remis. Nous travaillons avec des standards ouverts et des technologies répandues, afin que toute équipe compétente puisse poursuivre. Rester avec nous est un choix, pas une obligation."
    },
    {
-    "q": "Can you work alongside our in-house team?",
-    "a": "Yes. We regularly join existing teams — delivering a whole product, a single module, or covering a specific gap — and we adapt to your tools, your code review process and your sprint rhythm."
+    "q": "Pouvez-vous travailler avec notre équipe interne ?",
+    "a": "Oui. Nous rejoignons des équipes existantes pour un produit entier, un module ou un besoin précis, en nous adaptant à vos outils, à votre revue de code et à votre rythme."
    },
    {
-    "q": "What happens after launch — who maintains the software?",
-    "a": "Delivery includes deployment, training and full documentation. After that we offer maintenance and support agreements covering updates, monitoring and fixes — and because the code is documented and handed over, renewing is never obligatory."
+    "q": "Que se passe-t-il après le lancement, qui assure la maintenance ?",
+    "a": "La livraison comprend le déploiement, la formation et une documentation complète. Nous proposons ensuite des contrats de maintenance et de support pour les mises à jour, la surveillance et les corrections. Le code étant documenté et remis, le renouvellement n’est jamais obligatoire."
    },
    {
-    "q": "How do we start?",
-    "a": "Book a free consultation or describe your project through the start form. We run a discovery session, then send you a technical proposal with a cost estimate — free and without any obligation."
+    "q": "Comment commencer ?",
+    "a": "Réservez une consultation gratuite ou décrivez votre projet dans le formulaire. Nous menons une séance de découverte, puis vous envoyons une proposition technique avec une estimation, gratuitement et sans engagement."
    }
   ],
   "finalCtaTitle": "Ready to start your project?",
@@ -266,7 +266,7 @@
  "services": {
   "seoTitle": "Conception et développement de logiciels sur mesure",
   "title": "Services de conception et de développement de logiciels",
-  "subtitle": "Des logiciels web, mobiles et métier sur mesure, conçus autour de votre façon de travailler.",
+  "subtitle": "Chaque système répond à un problème coûteux et se juge à ce qu’il rapporte.",
   "groupSoftwareTitle": "Développement logiciel",
   "groupSoftwareSubtitle": "Des solutions logicielles sur mesure, de l’idée au lancement — de la plus haute qualité, livrées rapidement et à un coût maîtrisé",
   "software1Title": "Développement intelligent de logiciels sur mesure",
@@ -4563,40 +4563,57 @@
   ],
   "needCta": "Commencer",
   "needNote": "Gratuit et sans engagement. Vous recevez le prix et le calendrier par écrit avant de commencer.",
-  "rangeTitle": "Si ça vit sur un écran, nous le créons",
-  "rangeBody": "En voici huit sortes. La vraie liste est aussi longue que vos idées.",
+  "rangeTitle": "Un logiciel qui doit gagner sa vie",
+  "rangeBody": "Huit problèmes coûteux, huit systèmes. Sous chacun, ce qui mesure son retour.",
+  "gainLabel": "Mesuré par",
   "kinds": {
    "web": {
     "title": "Sites et applications web",
-    "line": "On vient jeter un œil, on reste client."
+    "name": "Système de vente",
+    "line": "Mène la visite jusqu’à la commande et montre quelle publicité rapporte.",
+    "gain": "ventes par visite"
    },
    "mobile": {
     "title": "Applications mobiles",
-    "line": "Une place attitrée dans la poche de vos clients."
+    "name": "Système de retour client",
+    "line": "Vos clients rachètent sans qu’on leur coure après.",
+    "gain": "achats répétés"
    },
    "systems": {
     "title": "Systèmes d’entreprise",
-    "line": "Tout le monde à la même page. Vraiment."
+    "name": "Système d’opérations",
+    "line": "Rien ne se perd entre deux bureaux.",
+    "gain": "travail terminé par personne"
    },
    "data": {
     "title": "Données et tableaux de bord",
-    "line": "Les chiffres arrivent en réunion avant vous."
+    "name": "Système de profit",
+    "line": "Montre où l’argent fuit avant la fin du mois.",
+    "gain": "coûts cachés trouvés"
    },
    "ai": {
     "title": "IA et automatisation",
-    "line": "Elle lit, trie, répond. Sans jamais s’ennuyer."
+    "name": "Système de réponse",
+    "line": "Aucune question sans réponse, même à trois heures du matin.",
+    "gain": "clients non perdus"
    },
    "integration": {
     "title": "Intégration",
-    "line": "Vos logiciels se parlent enfin."
+    "name": "Saisie unique",
+    "line": "Saisissez une fois. C’est juste partout.",
+    "gain": "heures libérées"
    },
    "design": {
     "title": "Design produit et UX",
-    "line": "Si clair que personne ne demande le mode d’emploi."
+    "name": "Design sans abandon",
+    "line": "Personne ne renonce à mi-chemin.",
+    "gain": "achats et inscriptions terminés"
    },
    "rescue": {
     "title": "Refonte et maintenance",
-    "line": "Votre vieux logiciel, de nouveau en forme."
+    "name": "Sauvetage de logiciel",
+    "line": "Le même logiciel, sans les pannes de midi.",
+    "gain": "arrêts évités"
    }
   },
   "otherTitle": "Le vôtre n’y est pas ? Tant mieux.",
@@ -4622,7 +4639,17 @@
    "Clubs de sport",
    "Boutiques"
   ],
-  "gainTitle": "Un bon logiciel ne se remarque pas. Vos soirées libres, si.",
+  "payTitle": "Combien vous coûte cette tâche répétée, par an ?",
+  "payBody": "Pensez à une tâche manuelle qui revient chaque semaine.",
+  "payPeople": "Combien de personnes s’en chargent ?",
+  "payHours": "Heures par semaine, chacune ?",
+  "payCost": "Combien coûte une heure de travail ?",
+  "payMoney": "{n} $",
+  "payYear": "Une année coûte",
+  "payHalf": "Si seule la moitié revenait : {cost} par an.",
+  "payCta": "Réglons cela",
+  "payHow": "Personnes × heures × 52 semaines × coût horaire. Les chiffres sont les vôtres, nous avons seulement multiplié.",
+  "payNeed": "Une tâche occupe {people} personnes {hours} heures par semaine chacune et coûte environ {cost} par an. Je veux réduire ce coût.",
   "gains": [
    [
     "Temps",
@@ -4643,12 +4670,12 @@
   "howTitle": "Quatre verbes, aucune surprise",
   "steps": [
    [
-    "Écouter",
-    "Un appel, sans jargon."
+    "Mesurer",
+    "Combien coûte le problème aujourd’hui ?"
    ],
    [
     "Écrire",
-    "Le prix et les dates, sur papier."
+    "Objectif, prix et dates, sur papier."
    ],
    [
     "Créer",
@@ -4656,7 +4683,7 @@
    ],
    [
     "Rester",
-    "Le lancement n’est pas un au revoir."
+    "Et comparer le résultat à l’objectif."
    ]
   ],
   "closeTitle": "Le premier pas tient en une phrase",
