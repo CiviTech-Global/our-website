@@ -68,7 +68,7 @@ void main() {
     expect(find.text('Choose your language'), findsNothing);
     expect(find.text('Explore'), findsWidgets);
     expect(
-      find.text('We design and build custom software for your business'),
+      find.text('Hand the repetitive work to software and take your time back'),
       findsOneWidget,
     );
   });

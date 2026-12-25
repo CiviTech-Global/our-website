@@ -1026,6 +1026,7 @@ export async function getPublicProduct(shopSlug: string, productSlug: string) {
           address: true,
           phone: true,
           email: true,
+          acceptsOrders: true,
           logoStoredName: true,
         },
       },

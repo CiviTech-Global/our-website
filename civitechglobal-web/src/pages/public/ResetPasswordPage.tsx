@@ -101,7 +101,7 @@ export default function ResetPasswordPage() {
         </FormField>
 
         {serverError && (
-          <p role="alert" className="text-sm text-brand-red-500">
+          <p role="alert" className="text-sm text-status-error">
             {serverError}
           </p>
         )}

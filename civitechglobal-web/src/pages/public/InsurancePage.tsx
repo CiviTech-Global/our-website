@@ -148,7 +148,7 @@ export default function InsurancePage() {
                                 </>
                               ) : (
                                 <>
-                                  <PhoneCall className="size-3.5 text-brand-amber-500" aria-hidden="true" />
+                                  <PhoneCall className="size-3.5 text-brand-amber-500 dark:text-brand-amber-400" aria-hidden="true" />
                                   {t.insurance.callbackBadge}
                                 </>
                               )}

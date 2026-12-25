@@ -2,6 +2,9 @@ import { nowTokens, smsMemberSafely } from './sms/dispatch.js';
 import { timingSafeEqual } from 'node:crypto';
 import { prisma } from '../config/database.js';
 import { AppError } from '../middleware/errorHandler.js';
+import { audit } from './marketplace-ops.service.js';
+import { notifySafely } from './notifications.service.js';
+import { revokeAllUserRefreshTokens } from './auth.service.js';
 import { sha256Hex } from '../utils/hash.js';
 import {
   generateRecoveryCodes,
@@ -14,7 +17,8 @@ import {
  * Two-factor authentication.
  *
  * Opt-in per account, because forcing it on a public registration flow would
- * cost more people than it protects. It matters for staff: an admin session
+ * cost more people than it protects. Staff can turn it on for one account
+ * (`mfaRequired`), and take it off for somebody who lost their phone. It matters for staff: an admin session
  * can read every CV that arrives and every client attachment, much of it under
  * NDA, so a stolen password should not be the whole story.
  *
@@ -94,11 +98,14 @@ export async function confirmEnrolment(userId: string, code: string): Promise<st
 export async function disable(userId: string, code: string): Promise<void> {
   const user = await prisma.user.findFirst({
     where: { id: userId, deletedAt: null },
-    select: { mfaSecret: true, mfaEnabledAt: true, mfaRecoveryCodes: true },
+    select: { mfaSecret: true, mfaEnabledAt: true, mfaRecoveryCodes: true, mfaRequired: true },
   });
 
   if (!user?.mfaEnabledAt || !user.mfaSecret) {
     throw new AppError('ورود دومرحله‌ای فعال نیست.', 409);
+  }
+  if (user.mfaRequired) {
+    throw new AppError('ورود دومرحله‌ای این حساب را مدیر سایت لازم کرده است و فقط او می‌تواند خاموشش کند.', 403);
   }
 
   const accepted =
@@ -159,24 +166,89 @@ export async function verifyChallenge(userId: string, code: string): Promise<voi
   });
 }
 
-/** Whether sign-in must ask for a second factor. */
-export async function isEnabled(userId: string): Promise<boolean> {
+/**
+ * What sign-in still needs once the password is right: a code, setting an
+ * authenticator up because staff require one, or nothing.
+ */
+export async function signInStep(userId: string): Promise<'code' | 'setup' | null> {
   const user = await prisma.user.findFirst({
     where: { id: userId },
-    select: { mfaEnabledAt: true },
+    select: { mfaEnabledAt: true, mfaRequired: true },
   });
-  return Boolean(user?.mfaEnabledAt);
+  if (user?.mfaEnabledAt) return 'code';
+  return user?.mfaRequired ? 'setup' : null;
+}
+
+export type StaffMfaAction = 'require' | 'reset' | 'off';
+
+/**
+ * Two-factor on somebody else's account.
+ *
+ *   require  It must be on. Without an authenticator yet, every session ends
+ *            and the next sign-in leads to setting one up.
+ *   reset    The phone is lost: the old authenticator and recovery codes stop
+ *            working. If it is required, the next sign-in sets up a new one.
+ *   off      Neither set up nor required.
+ *
+ * The last two leave the password as the only thing on the door, so they end
+ * every session, go in the audit log, and the owner is told. An admin may do
+ * this for members; another staff account is the super admin's. Nobody does it
+ * to their own account: an unlocked screen must not be able to remove it.
+ */
+export async function setByStaff(
+  actor: { userId: string; role: string },
+  targetId: string,
+  action: StaffMfaAction,
+): Promise<{ mfaEnabled: boolean; mfaRequired: boolean }> {
+  if (actor.userId === targetId) {
+    throw new AppError('ورود دومرحله‌ای حساب خودتان را از صفحهٔ پروفایل تنظیم کنید.', 403);
+  }
+  const target = await prisma.user.findFirst({
+    where: { id: targetId, deletedAt: null },
+    select: { id: true, role: true, mfaEnabledAt: true, mfaRequired: true },
+  });
+  if (!target) throw new AppError('حساب کاربری پیدا نشد.', 404);
+  if (target.role !== 'USER' && actor.role !== 'SUPER_ADMIN') {
+    throw new AppError('ورود دومرحله‌ای حساب کارکنان را فقط مدیر ارشد تغییر می‌دهد.', 403);
+  }
+
+  const clears = action !== 'require';
+  await prisma.user.update({
+    where: { id: targetId },
+    data: {
+      ...(clears ? { mfaSecret: null, mfaEnabledAt: null, mfaRecoveryCodes: [] } : {}),
+      ...(action === 'reset' ? {} : { mfaRequired: action === 'require' }),
+    },
+  });
+  if (clears || !target.mfaEnabledAt) await revokeAllUserRefreshTokens(targetId);
+
+  await audit(actor.userId, { action: `user.mfa_${action}`, targetType: 'user', targetId });
+  notifySafely(targetId, {
+    type: 'account.mfa',
+    title: clears ? 'ورود دومرحله‌ای شما برداشته شد' : 'ورود دومرحله‌ای برای حساب شما لازم شد',
+    body: 'این تغییر را پشتیبانی سایت انجام داد. اگر از آن خبر ندارید، رمز عبورتان را عوض کنید و با ما تماس بگیرید.',
+    link: '/dashboard/profile',
+  });
+  if (clears && target.mfaEnabledAt) smsMemberSafely(targetId, 'twoStepOff', 'security', nowTokens());
+
+  return {
+    mfaEnabled: !clears && target.mfaEnabledAt !== null,
+    mfaRequired: action === 'reset' ? target.mfaRequired : action === 'require',
+  };
 }
 
 /** How many recovery codes are left, for the profile page to warn on. */
-export async function status(userId: string): Promise<{ enabled: boolean; recoveryCodesLeft: number }> {
+export async function status(
+  userId: string,
+): Promise<{ enabled: boolean; required: boolean; recoveryCodesLeft: number }> {
   const user = await prisma.user.findFirst({
     where: { id: userId },
-    select: { mfaEnabledAt: true, mfaRecoveryCodes: true },
+    select: { mfaEnabledAt: true, mfaRequired: true, mfaRecoveryCodes: true },
   });
 
   return {
     enabled: Boolean(user?.mfaEnabledAt),
+    required: Boolean(user?.mfaRequired),
     recoveryCodesLeft: user?.mfaRecoveryCodes.length ?? 0,
   };
 }

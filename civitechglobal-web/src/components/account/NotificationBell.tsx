@@ -1,6 +1,9 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router';
 import { Bell } from 'lucide-react';
 import { useUnreadCounts } from '@/api/marketplace';
+import { useWebPushKey } from '@/api/capabilities';
+import { refreshWebPush } from '@/lib/webPush';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { toPersianDigits } from '@/i18n/utils';
 import { cn } from '@/lib/utils';
@@ -22,6 +25,14 @@ export function NotificationBell({ to }: NotificationBellProps) {
   const app = useSurface() === 'app';
   const { data } = useUnreadCounts();
   const total = (data?.notifications ?? 0) + (data?.messages ?? 0);
+  const pushKey = useWebPushKey();
+
+  // The bell is on every signed-in page: the one place that keeps the server's
+  // copy of this browser's subscription right.
+  useEffect(() => {
+    if (pushKey) refreshWebPush(pushKey, locale).catch(() => {});
+  }, [pushKey, locale]);
+
   const digits = (value: number) => (locale === 'fa' ? toPersianDigits(value) : value);
 
   return (

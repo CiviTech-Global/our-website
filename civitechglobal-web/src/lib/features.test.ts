@@ -19,11 +19,10 @@ describe('client feature flags', () => {
     expect(features.tradeMaster).toBe(true);
   });
 
-  it('has the purchase path off even outside production', () => {
-    // The module is a catalogue for now. Unlike the module flag there is no
-    // environment where this defaults on — a basket that appears in
-    // development and not in production is a demo that misleads.
-    expect(features.tradeMasterOrders).toBe(false);
+  it('has the purchase path on outside a production build', () => {
+    // The site-wide switch only. Whether a shop sells is the shop's own
+    // setting, which starts as a showcase.
+    expect(features.tradeMasterOrders).toBe(true);
   });
 
   it('exposes flags as a frozen-shaped constant object', () => {

@@ -120,6 +120,7 @@ const ALL_STREAMS: RevenueStream[] = [
   'BOOST',
   'INSURANCE_COMMISSION',
   'SOFTWARE',
+  'TRAINING',
 ];
 
 const RENEWAL_HORIZON_MS = 30 * 24 * 60 * 60 * 1000;

@@ -12,6 +12,8 @@ import { cn } from '@/lib/utils';
 import { PageHeader } from '@/components/app/PageHeader';
 import { Panel } from '@/components/app/Panel';
 import { ShopFormFields } from '@/components/trademaster/ShopFormFields';
+import { ShopOrderingChoice } from '@/components/trademaster/ShopOrdering';
+import { features } from '@/lib/features';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Spinner } from '@/components/ui/Spinner';
@@ -44,6 +46,7 @@ export default function StaffShopCreatePage() {
   const [ownerError, setOwnerError] = useState(false);
   const owners = useShopOwnerSearch(owner ? '' : ownerQuery);
   const [publish, setPublish] = useState(true);
+  const [acceptsOrders, setAcceptsOrders] = useState(false);
 
   const [draft, setDraft] = useState<ShopDraft>(EMPTY_SHOP);
   const [errors, setErrors] = useState<FieldErrors<keyof ShopDraft>>({});
@@ -85,6 +88,7 @@ export default function StaffShopCreatePage() {
           ...shopPayload(draft, false),
           ...(ownerMode === 'member' && owner ? { ownerId: owner.id } : {}),
           publish,
+          acceptsOrders,
         },
         logo: logo ?? undefined,
         cover: cover ?? undefined,
@@ -247,6 +251,12 @@ export default function StaffShopCreatePage() {
             </label>
             <p className="mt-3 text-label text-app-text-3">{desk.manageHint}</p>
           </Panel>
+
+          {features.tradeMasterOrders && (
+            <Panel title={t.trademaster.ordering.label}>
+              <ShopOrderingChoice value={acceptsOrders} onChange={setAcceptsOrders} />
+            </Panel>
+          )}
 
           <Button type="submit" size="lg" isLoading={create.isPending}>
             <Store className="size-4" aria-hidden="true" />

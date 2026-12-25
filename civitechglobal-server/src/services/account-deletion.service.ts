@@ -189,6 +189,16 @@ export async function deleteOwnAccount(userId: string, input: DeleteAccountInput
     await tx.freelanceProject.updateMany({ where: { authorId: userId, state: 'OPEN' }, data: { state: 'CLOSED' } });
     await tx.bookListing.updateMany({ where: { sellerId: userId, state: 'OPEN' }, data: { state: 'CLOSED' } });
     await tx.service.updateMany({ where: { ownerId: userId }, data: { state: 'PAUSED' } });
+    // The registration stays, because its fee is on the books; who it was does
+    // not. An unpaid one gives its seat back.
+    await tx.programEnrollment.updateMany({
+      where: { userId, status: 'PENDING_PAYMENT' },
+      data: { status: 'CANCELLED', cancelledAt: new Date() },
+    });
+    await tx.programEnrollment.updateMany({
+      where: { userId },
+      data: { fullName: DELETED_DISPLAY_NAME, phone: '', note: null },
+    });
     await tx.business.updateMany({ where: { ownerId: userId, state: 'OPEN' }, data: { state: 'CLOSED' } });
     await tx.product.updateMany({
       where: { business: { ownerId: userId }, state: 'OPEN' },
@@ -241,12 +251,14 @@ export async function deleteOwnAccount(userId: string, input: DeleteAccountInput
     await tx.bookListing.updateMany({ where: { sellerId: userId }, data: { coverStoredName: null } });
     await tx.business.updateMany({
       where: { ownerId: userId },
-      data: { logoStoredName: null, coverStoredName: null },
+      data: { logoStoredName: null, coverStoredName: null, payoutIban: null, payoutWallets: Prisma.DbNull },
     });
     await tx.company.updateMany({
       where: { ownerId: userId },
-      data: { logoStoredName: null, coverStoredName: null },
+      data: { logoStoredName: null, coverStoredName: null, payoutIban: null, payoutWallets: Prisma.DbNull },
     });
+
+    await tx.expert.updateMany({ where: { userId }, data: { payoutIban: null, payoutWallets: Prisma.DbNull } });
 
     // The public forms they proved are theirs keep their place in the staff
     // queues, with nothing left in them that says who sent them.
@@ -365,6 +377,8 @@ export async function deleteOwnAccount(userId: string, input: DeleteAccountInput
         mfaSecret: null,
         mfaEnabledAt: null,
         mfaRecoveryCodes: [],
+        payoutIban: null,
+        payoutWallets: Prisma.DbNull,
         emailVerified: false,
         tokenVersion: { increment: 1 },
         deletedAt: now,

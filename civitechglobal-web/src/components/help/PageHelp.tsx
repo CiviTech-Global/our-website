@@ -1,11 +1,10 @@
 import { useEffect } from 'react';
-import { BookOpenText, CircleHelp } from 'lucide-react';
+import { ChevronDown, CircleHelp } from 'lucide-react';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { LOCALE_TAGS } from '@/i18n/locales';
 import { useAuth } from '@/contexts/AuthProvider';
 import { useHelpLibrary } from '@/content/help/load';
 import { faqPageSchema } from '@/lib/structuredData';
-import { AnimatedSection } from '@/components/ui/AnimatedSection';
 import { HelpArticleView } from './HelpArticleView';
 import { useHelp } from './HelpContext';
 
@@ -21,7 +20,8 @@ const OWNED = 'data-help-faq';
 
 /**
  * The written half of every public page: what it is, how to use it, what it
- * connects to, and the questions people ask.
+ * connects to, and the questions people ask. Folded to one line, so it helps
+ * the reader who wants it without standing between the others and the page's end.
  *
  * Rendered once, by the public layout, for whichever guide the address has.
  * That is what puts a guide on every public page without every page having to
@@ -75,32 +75,17 @@ export function PageHelp() {
   const { text } = article;
 
   return (
-    <div className="page-frame !pt-4">
-      <AnimatedSection>
-        <section
-          aria-labelledby="page-help-title"
-          className="aura-card p-6 sm:p-8"
-        >
-          <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <p className="eyebrow mb-3">
-                <BookOpenText className="size-4" aria-hidden="true" />
-                {t.help.inPageEyebrow}
-              </p>
-              <h2 id="page-help-title" className="text-xl font-semibold text-text-primary sm:text-2xl">
-                {text.heading ?? text.title}
-              </h2>
-              <p className="mt-1 max-w-3xl text-sm text-text-secondary">{text.summary}</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => open()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border-default px-3 py-1.5 text-sm text-text-secondary transition-colors hover:border-accent-text hover:text-text-primary"
-            >
-              <CircleHelp className="size-4" aria-hidden="true" />
-              {t.help.openGuideLabel}
-            </button>
-          </div>
+    <div className="page-frame !pb-10 !pt-0">
+      <details className="group border-y border-border-default">
+        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 text-sm font-semibold text-text-secondary hover:text-text-primary [&::-webkit-details-marker]:hidden">
+          <span className="flex items-center gap-2.5">
+            <CircleHelp className="size-4 shrink-0 text-accent-text" aria-hidden="true" />
+            {t.help.inPageEyebrow}: {text.heading ?? text.title}
+          </span>
+          <ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="pb-8 pt-2">
+          <p className="mb-6 max-w-3xl text-text-secondary">{text.summary}</p>
           <HelpArticleView
             entry={pageEntry}
             text={text}
@@ -110,8 +95,8 @@ export function PageHelp() {
             hideTips
             onOpenGuide={(id) => open(id)}
           />
-        </section>
-      </AnimatedSection>
+        </div>
+      </details>
     </div>
   );
 }

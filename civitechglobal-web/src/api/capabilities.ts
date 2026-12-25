@@ -6,6 +6,8 @@ export interface Capabilities {
   email: boolean;
   /** Whether it can deliver a text message to a real phone. */
   sms: boolean;
+  /** What a browser subscribes to notifications with; null while the server sends none. */
+  webPushKey?: string | null;
   /** The Android app: where it can be had (each null until it is live). */
   mobile?: {
     downloads?: {
@@ -41,6 +43,16 @@ export function useCapabilities() {
   });
 
   return query.data ?? { email: true, sms: true };
+}
+
+/** The key for notifications in the browser; null while asking, or when there are none. */
+export function useWebPushKey(): string | null {
+  const query = useQuery({
+    queryKey: ['capabilities'],
+    queryFn: async () => (await api.get<Capabilities>('/capabilities')).data,
+    staleTime: 5 * 60 * 1000,
+  });
+  return query.data?.webPushKey ?? null;
 }
 
 /** Where the Android app can be had; null while asking. */

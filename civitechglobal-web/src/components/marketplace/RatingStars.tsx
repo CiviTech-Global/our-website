@@ -31,7 +31,7 @@ export function RatingStars({ avg, count, className }: RatingStarsProps) {
               'size-3.5',
               index < filled
                 ? 'fill-brand-amber-400 text-brand-amber-400'
-                : 'fill-transparent text-surface-300 dark:text-surface-200'
+                : 'fill-transparent text-surface-400 dark:text-surface-500'
             )}
           />
         ))}

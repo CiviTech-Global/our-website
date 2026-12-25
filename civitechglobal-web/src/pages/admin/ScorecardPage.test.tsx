@@ -52,6 +52,7 @@ function response(over: Partial<ScorecardResponse['numbers']> = {}, source: 'liv
           MARKETPLACE_COMMISSION: '0',
           CONSULTATION_COMMISSION: '0',
           FREELANCE_FEE: '0',
+          TRAINING: '0',
           BOOST: '0',
           INSURANCE_COMMISSION: '2000000',
           SOFTWARE: '0',

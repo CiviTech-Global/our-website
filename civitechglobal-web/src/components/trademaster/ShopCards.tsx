@@ -6,6 +6,7 @@ import { formatCount, formatKm } from '@/lib/marketFormat';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/Badge';
 import { OfferBadges } from '@/components/trademaster/MarketplaceUi';
+import { OrdersOnlineBadge } from '@/components/trademaster/ShopOrdering';
 import type { PublicShopSummary } from '@/types/trademaster';
 
 /**
@@ -135,8 +136,9 @@ export function ShopResultCard({
               <span className="truncate">{where}</span>
             </p>
           )}
-          <div className="mt-0.5 flex items-center gap-2 text-xs text-text-tertiary">
+          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-text-tertiary">
             <OfferBadges kinds={shop.kinds} />
+            <OrdersOnlineBadge acceptsOrders={shop.acceptsOrders} />
             <span className="inline-flex items-center gap-1">
               <Package className="h-3 w-3" aria-hidden="true" />
               {formatCount(shop.productCount, locale)}
@@ -171,6 +173,7 @@ export function ShopPopupCard({ shop }: { shop: PublicShopSummary }) {
         <Subtitle shop={shop} />
         <div className="flex flex-wrap items-center gap-2">
           <OfferBadges kinds={shop.kinds} />
+          <OrdersOnlineBadge acceptsOrders={shop.acceptsOrders} />
           <span className="text-xs text-text-tertiary">
             {t.trademaster.productCount.replace('{count}', formatCount(shop.productCount, locale))}
           </span>

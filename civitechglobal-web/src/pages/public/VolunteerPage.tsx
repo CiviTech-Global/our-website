@@ -314,7 +314,7 @@ export default function VolunteerPage() {
         <AnimatedSection className="mb-8">
           <Card className="border-brand-amber-500/40 bg-brand-amber-500/5">
             <p className="flex items-start gap-2 text-sm text-text-secondary">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-brand-amber-500" aria-hidden="true" />
+              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-brand-amber-500 dark:text-brand-amber-400" aria-hidden="true" />
               {t.join.exhausted}
             </p>
           </Card>
@@ -524,7 +524,7 @@ export default function VolunteerPage() {
           </label>
 
           {errors.resume && (
-            <p className="text-xs text-brand-red-500" role="alert">
+            <p className="text-xs text-status-error" role="alert">
               {errors.resume}
             </p>
           )}
@@ -561,7 +561,7 @@ export default function VolunteerPage() {
 
         {errors.submit && (
           <p
-            className="rounded-lg border border-brand-red-500/40 bg-brand-red-500/5 p-3 text-sm text-brand-red-500"
+            className="rounded-lg border border-brand-red-500/40 bg-brand-red-500/5 p-3 text-sm text-status-error"
             role="alert"
           >
             {errors.submit}

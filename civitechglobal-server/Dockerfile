@@ -26,6 +26,13 @@ RUN npx prisma generate
 
 # --- Runtime stage ---
 FROM node:26-alpine AS runtime
+# Alpine's own fixes, which the Node image picks up only when it is rebuilt.
+# ALPINE_MIRROR is for the production host, as in the web image's Dockerfile.
+ARG ALPINE_MIRROR=""
+RUN if [ -n "$ALPINE_MIRROR" ]; then \
+      sed -i "s#https\?://dl-cdn.alpinelinux.org/alpine#$ALPINE_MIRROR#" /etc/apk/repositories; \
+    fi \
+    && apk upgrade --no-cache
 WORKDIR /app
 ENV NODE_ENV=production
 RUN addgroup -S app && adduser -S app -G app

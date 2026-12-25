@@ -117,6 +117,15 @@ model User {
   /// SHA-256 of each code. They are credentials; a dump must not yield working
   /// ones, and each is deleted from the array as it is spent.
   mfaRecoveryCodes String[]  @default([]) @map("mfa_recovery_codes")
+  /// Staff turned two-factor on for this account. Without an authenticator
+  /// set up, signing in leads to setting one up and to no session until then.
+  mfaRequired      Boolean   @default(false) @map("mfa_required")
+
+  /// Where money they are owed goes, as on Expert.
+  payoutIban    String? @map("payout_iban")
+  payoutWallets Json?   @map("payout_wallets")
+
+  programEnrollments ProgramEnrollment[]
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -126,7 +135,7 @@ model User {
   tokens        UserToken[]
 
   /// Contact tickets this account has answered.
-  contactReplies ContactReply[] @relation("ContactReplyAuthor")
+  contactReplies      ContactReply[]   @relation("ContactReplyAuthor")
   /// Contact tickets this account sent while signed in (W9).
   contactMessagesSent ContactMessage[] @relation("ContactMessageSender")
 
@@ -162,28 +171,28 @@ model User {
 
   /// TradeMaster. A shop belongs to the person who opened it; the reviewer
   /// side is staff, and is the same shape as every other moderation queue.
-  businesses         Business[] @relation("BusinessOwner")
-  businessesReviewed Business[] @relation("BusinessReviewer")
-  businessesOpened   Business[] @relation("BusinessOpener")
+  businesses          Business[]       @relation("BusinessOwner")
+  businessesReviewed  Business[]       @relation("BusinessReviewer")
+  businessesOpened    Business[]       @relation("BusinessOpener")
   /// The businesses whose teams this account sits on.
   businessMemberships BusinessMember[] @relation("BusinessMemberships")
-  productsReviewed   Product[]  @relation("ProductReviewer")
-  orders             Order[]    @relation("OrderBuyer")
+  productsReviewed    Product[]        @relation("ProductReviewer")
+  orders              Order[]          @relation("OrderBuyer")
 
-  bids                  ProjectBid[]          @relation("Bidder")
-  bidsReviewed          ProjectBid[]          @relation("BidReviewer")
-  awardsMade            MarketplaceAward[]    @relation("AwardedBy")
-  paymentRequestsCreated  PaymentRequest[]  @relation("PaymentRequestCreator")
-  paymentRequestsReceived PaymentRequest[]  @relation("PaymentRequestPayer")
+  bids                    ProjectBid[]       @relation("Bidder")
+  bidsReviewed            ProjectBid[]       @relation("BidReviewer")
+  awardsMade              MarketplaceAward[] @relation("AwardedBy")
+  paymentRequestsCreated  PaymentRequest[]   @relation("PaymentRequestCreator")
+  paymentRequestsReceived PaymentRequest[]   @relation("PaymentRequestPayer")
 
   /// Revenue entries naming this account, and the ones it recorded by hand.
   revenueEntries        RevenueEntry[] @relation("RevenueEntryUser")
   revenueEntriesCreated RevenueEntry[] @relation("RevenueEntryCreator")
 
   /// Where this account's sign-up and intakes came from (W7).
-  attributions Attribution[] @relation("UserAttributions")
+  attributions          Attribution[]         @relation("UserAttributions")
   /// Actions this account performed on business pages (W7).
-  businessEvents BusinessEvent[] @relation("BusinessEventActor")
+  businessEvents        BusinessEvent[]       @relation("BusinessEventActor")
   assignedRequests      InsuranceRequest[]    @relation("LeadAssignee")
   consultationsAssigned ConsultationRequest[] @relation("ConsultationAssignee")
 
@@ -478,17 +487,17 @@ model InsuranceRequest {
 
   /// What the policy costs the customer, in IRT (toman) minor units — the
   /// same convention as PaymentIntent.amount. Set once the lead is QUOTED.
-  premiumAmount BigInt? @map("premium_amount")
+  premiumAmount        BigInt?   @map("premium_amount")
   /// Our commission on the policy, IRT. Becomes a RevenueEntry on WON.
-  commissionAmount BigInt? @map("commission_amount")
+  commissionAmount     BigInt?   @map("commission_amount")
   /// When the sold policy lapses; drives the 30/14/3-day renewal reminders.
-  policyExpiresAt DateTime? @map("policy_expires_at")
+  policyExpiresAt      DateTime? @map("policy_expires_at")
   /// When `status` last changed — the pipeline's aging clock. Set by the
   /// service on every transition; null on rows that predate the field.
-  statusChangedAt DateTime? @map("status_changed_at")
+  statusChangedAt      DateTime? @map("status_changed_at")
   /// How many renewal reminders have already gone out for the current
   /// policy, so the worker does not send the 30-day one twice.
-  renewalRemindersSent Int @default(0) @map("renewal_reminders_sent")
+  renewalRemindersSent Int       @default(0) @map("renewal_reminders_sent")
 
   // Row-level ownership: null means the lead sits in the unassigned pool.
   // ADMIN principals only see/act on leads assigned to them or unassigned;
@@ -1015,15 +1024,33 @@ enum ShowcaseProjectStatus {
 
 /// A project on the "our projects" page. Editorial, like the team page: what
 /// appears and what it says is a decision, not a feed of every engagement.
+/// What an example in the collection is, so that a sample is never read as a
+/// customer's project.
+enum ShowcaseProjectKind {
+  /// Built for a customer.
+  CLIENT
+  /// A product of our own.
+  PRODUCT
+  /// A sample we designed to show what is possible.
+  SAMPLE
+}
+
 model ShowcaseProject {
   id String @id @default(cuid())
 
   title       String
   /// One or two sentences for the card.
   summary     String
-  /// The longer account, for the expanded view.
+  /// What we built, at length.
   description String?
   category    String?
+
+  /// Null until somebody says: the page then makes no claim either way.
+  kind      ShowcaseProjectKind?
+  /// What was in the customer's way before.
+  challenge String?
+  /// What changed for them. The card leads with it.
+  outcome   String?
 
   status       ShowcaseProjectStatus @default(IN_PROGRESS)
   technologies String[]              @default([])
@@ -1125,7 +1152,7 @@ model ContactMessage {
   user   User?   @relation("ContactMessageSender", fields: [userId], references: [id], onDelete: SetNull)
 
   /// When a first reply is due — the SLA clock for the queue.
-  slaDueAt DateTime? @map("sla_due_at")
+  slaDueAt         DateTime? @map("sla_due_at")
   /// When staff first replied; with createdAt, the response-time metric.
   firstRespondedAt DateTime? @map("first_responded_at")
 
@@ -1463,17 +1490,17 @@ model UserVerification {
   status VerificationStatus @default(UNVERIFIED)
 
   // ---- The person, always -------------------------------------------------
-  legalFirstName String    @map("legal_first_name")
-  legalLastName  String    @map("legal_last_name")
+  legalFirstName String                @map("legal_first_name")
+  legalLastName  String                @map("legal_last_name")
   /// Iranian national id. Validated by utils/persian.ts before it is stored,
   /// so a check-digit failure never reaches a reviewer's queue.
   residency      VerificationResidency @default(IR_CITIZEN)
-  nationalId     String    @map("national_id")
-  birthDate      DateTime? @map("birth_date")
+  nationalId     String                @map("national_id")
+  birthDate      DateTime?             @map("birth_date")
   phone          String
   province       String?
   city           String?
-  addressLine    String?   @map("address_line")
+  addressLine    String?               @map("address_line")
 
   // ---- The company, when there is one -------------------------------------
   companyName           String? @map("company_name")
@@ -2046,21 +2073,22 @@ model Notification {
   @@map("notifications")
 }
 
-/// A phone that receives this account's notifications as pushes. The token
-/// is the push provider's address for one app install, so it is unique per
-/// provider: an install that signs in as somebody else moves to them rather
-/// than receiving both accounts' notices. Removed on sign-out from that
-/// phone and whenever every session of the account ends.
+/// A phone or browser that receives this account's notifications outside the
+/// page. The token is what reaches it, unique per provider, so a device that
+/// signs in as somebody else moves to them rather than receiving both
+/// accounts' notices. Removed on sign-out from that device and whenever every
+/// session of the account ends.
 model PushDevice {
   id String @id @default(cuid())
 
   userId String @map("user_id")
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  /// pushe today; fcm when it is added. See services/push.
+  /// poll (the app; the token is a hash) or webpush (a browser's
+  /// subscription). See services/push-devices.service.ts.
   provider   String
   token      String
-  /// android; ios if it is ever built.
+  /// android; web for a browser.
   platform   String
   appVersion String? @map("app_version")
   /// The app's language, so a later localised push knows which to use.
@@ -2367,13 +2395,13 @@ model Expert {
   /// The public URL: /experts/<slug>. Stable across name changes.
   slug String @unique
 
-  fullName String  @map("full_name")
+  fullName    String  @map("full_name")
   /// One line under the name: "Backend engineer, 12 years".
-  headline String
+  headline    String
   /// The organisation the expert comes from, shown on their profile — a
   /// partner company whose teams are listed in the club. Set by staff only.
   affiliation String?
-  bio      String?
+  bio         String?
 
   /// What they can actually help with. Free text, because the field's own
   /// vocabulary moves faster than a migration.
@@ -2411,7 +2439,10 @@ model Expert {
 
   /// Where this expert's share of a paid consultation is settled by the
   /// payment gateway (Zibal multiplexing). Sheba, stored normalised.
-  payoutIban String? @map("payout_iban")
+  payoutIban    String? @map("payout_iban")
+  /// Their own crypto wallets, one public address per network: { TRON, TON,
+  /// BTC, BSC }. A share paid in crypto goes straight there.
+  payoutWallets Json?   @map("payout_wallets")
 
   /// Where a self-submitted profile is on its way to the club. Profiles staff
   /// write are APPROVED from the start.
@@ -2587,7 +2618,15 @@ model Business {
   /// gateway (Zibal multiplexing). Sheba, stored normalised: uppercase,
   /// no spaces. Null means every settlement lands with the platform and
   /// the seller is paid out manually.
-  payoutIban String? @map("payout_iban")
+  payoutIban    String? @map("payout_iban")
+  /// Their own crypto wallets, as Expert.payoutWallets.
+  payoutWallets Json?   @map("payout_wallets")
+
+  /// Whether customers may order from this shop on the site. False is a
+  /// showcase: the catalogue is shown and buyers contact the shop directly.
+  /// The owner or the market desk turns it on; FEATURE_TRADEMASTER_ORDERS is
+  /// the site-wide switch above it.
+  acceptsOrders Boolean @default(false) @map("accepts_orders")
 
   logoStoredName   String? @map("logo_stored_name")
   logoOriginalName String? @map("logo_original_name")
@@ -2636,13 +2675,13 @@ model Business {
 
   // The rest of the business's footprint across the platform. All optional
   // links, set at intake or by the backfill; see BusinessMember above.
-  insuranceRequests     InsuranceRequest[]
-  projectRequests       ProjectRequest[]
-  consultationRequests  ConsultationRequest[]
-  services              Service[]
-  contactMessages       ContactMessage[]
-  companies             Company[]
-  revenueEntries        RevenueEntry[]
+  insuranceRequests    InsuranceRequest[]
+  projectRequests      ProjectRequest[]
+  consultationRequests ConsultationRequest[]
+  services             Service[]
+  contactMessages      ContactMessage[]
+  companies            Company[]
+  revenueEntries       RevenueEntry[]
 
   /// Views, calls, messages… on this business's pages (W7).
   events BusinessEvent[]
@@ -3093,7 +3132,7 @@ model PaymentIntent {
   /// Who paid. Scopes confirmation to them, as buyerId does for orders.
   payerUserId String? @map("payer_user_id")
 
-  /// 'sandbox' or 'zibal'. Names which implementation created the row, so a
+  /// 'sandbox', 'zibal' or 'crypto'. Names which implementation created the row, so a
   /// sandbox intent can never be mistaken for a real one.
   driver String
 
@@ -3113,8 +3152,12 @@ model PaymentIntent {
 
   /// The beneficiary shares sent to the gateway for a shared (تسهیم)
   /// payment, as a JSON array of { iban, amount } — amounts as strings,
-  /// because BigInt is not JSON. Null for a regular payment.
+  /// because BigInt is not JSON. Null for a regular payment. For crypto each
+  /// share carries { wallets, name, amount } instead of a Sheba.
   splits Json? @map("splits")
+
+  /// The transfers asked for, when it is paid in crypto.
+  cryptoTransfers CryptoTransfer[]
 
   /// The gateway's reason for a refusal, verbatim. Never translated.
   failureReason String? @map("failure_reason")
@@ -3130,6 +3173,76 @@ model PaymentIntent {
   @@map("payment_intents")
 }
 
+enum CryptoTransferStatus {
+  /// Shown to the payer, nothing has arrived.
+  WAITING
+  /// The network has settled it.
+  CONFIRMED
+  /// Something arrived that does not match: another amount, too late, or a
+  /// second time. A person decides.
+  REVIEW
+  /// A newer price or another coin took its place. Money sent to it is still
+  /// recognised.
+  REPLACED
+  /// Staff looked at what arrived and refused it.
+  REJECTED
+}
+
+enum CryptoRecipient {
+  PLATFORM
+  /// A seller, an expert or another partner, paid to their own wallet.
+  PARTNER
+}
+
+/// One transfer a payer is asked to make: so much of one coin to one address.
+///
+/// A payment that is shared has one per recipient, because this site holds no
+/// keys and cannot divide what arrives. The amount is unique per address, for
+/// good, which is how a transfer is recognised.
+model CryptoTransfer {
+  id String @id @default(cuid())
+
+  intentId String        @map("intent_id")
+  intent   PaymentIntent @relation(fields: [intentId], references: [id], onDelete: Cascade)
+
+  recipient     CryptoRecipient
+  recipientName String?         @map("recipient_name")
+
+  /// A key of COINS, and the network it travels on: see services/crypto/coins.
+  coin    String
+  network String
+  address String
+
+  /// In the coin's smallest unit. Text: BNB's does not fit a bigint.
+  amountUnits String @map("amount_units")
+  /// The share it pays, in toman, and the toman price of one coin it used.
+  amountIrt   BigInt @map("amount_irt")
+  rateIrt     BigInt @map("rate_irt")
+
+  status    CryptoTransferStatus @default(WAITING)
+  expiresAt DateTime             @map("expires_at")
+
+  /// What the payer says they sent. Not evidence, only where to look.
+  claimedTxId String? @map("claimed_tx_id")
+
+  /// What the network says arrived.
+  txId          String?   @map("tx_id")
+  receivedUnits String?   @map("received_units")
+  receivedAt    DateTime? @map("received_at")
+
+  reviewedById String?   @map("reviewed_by_id")
+  reviewedAt   DateTime? @map("reviewed_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([coin, address, amountUnits])
+  @@unique([network, txId, address])
+  @@index([intentId])
+  @@index([status, createdAt])
+  @@map("crypto_transfers")
+}
+
 /**
  * A bill a staff member issues for something the platform arranged — a
  * consultation session, a freelance contract, anything with a price that is
@@ -3138,7 +3251,6 @@ model PaymentIntent {
  * pays through the gateway. A beneficiary share — the expert's or the
  * partner's cut — settles straight to their Sheba at transaction time (Zibal
  * multiplexing) and the rest stays with the platform.
- *
  * Deliberately a sibling of the thing it pays for, not a change to it:
  * ConsultationRequest is not a booking and the award lifecycle keeps money
  * out of scope, by documented decision. Linking a payment request to either
@@ -3173,6 +3285,10 @@ model PaymentRequest {
   /// The partner's share, settled to this Sheba at the gateway. Null: the
   /// whole amount settles to the platform account.
   beneficiaryIban String? @map("beneficiary_iban")
+  /// Whose share it is, when they have an account here: "expert:<id>",
+  /// "shop:<id>", "company:<id>" or "user:<id>". Their wallets are read when
+  /// somebody pays, so one added later still counts.
+  payee           String?
   /// Whose share it is — for the settlement record and the staff list.
   beneficiaryName String? @map("beneficiary_name")
 
@@ -3185,8 +3301,8 @@ model PaymentRequest {
   /// bill per thing.
   consultationRequestId String?              @unique @map("consultation_request_id")
   consultationRequest   ConsultationRequest? @relation(fields: [consultationRequestId], references: [id], onDelete: SetNull)
-  awardId String?            @unique @map("award_id")
-  award   MarketplaceAward?  @relation(fields: [awardId], references: [id], onDelete: SetNull)
+  awardId               String?              @unique @map("award_id")
+  award                 MarketplaceAward?    @relation(fields: [awardId], references: [id], onDelete: SetNull)
 
   /// Set by the confirmation path, guarded, so a paid request is a fact and
   /// not a cached belief.
@@ -3202,6 +3318,26 @@ model PaymentRequest {
 
   /// The invoice lines, when it was issued as an itemised invoice.
   items PaymentRequestItem[]
+
+  /// After this the page shows nothing but that it has ended, and nobody can
+  /// start paying. Null: the link never ends. A payment already begun at the
+  /// gateway is still honoured, because the money has moved.
+  expiresAt   DateTime? @map("expires_at")
+  /// Staff withdrew the link.
+  cancelledAt DateTime? @map("cancelled_at")
+  /// When somebody other than staff first opened the page.
+  openedAt    DateTime? @map("opened_at")
+
+  /// Who the link was made for, as staff wrote it down.
+  customerName  String? @map("customer_name")
+  customerPhone String? @map("customer_phone")
+  /// Whether the customer may send files back from the page.
+  allowUploads  Boolean @default(false) @map("allow_uploads")
+
+  files PaymentRequestFile[]
+
+  /// Set when the bill is a registration fee.
+  enrollment ProgramEnrollment?
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -3231,6 +3367,143 @@ model PaymentRequestItem {
 
   @@index([paymentRequestId])
   @@map("payment_request_items")
+}
+
+/// A document on a payment page: ours for the customer, or theirs for us.
+model PaymentRequestFile {
+  id String @id @default(cuid())
+
+  paymentRequestId String         @map("payment_request_id")
+  paymentRequest   PaymentRequest @relation(fields: [paymentRequestId], references: [id], onDelete: Cascade)
+
+  /// True when it was sent from the page, by whoever holds the link.
+  fromCustomer Boolean @map("from_customer")
+
+  originalName String @map("original_name")
+  storedName   String @unique @map("stored_name")
+  mimeType     String @map("mime_type")
+  sizeBytes    Int    @map("size_bytes")
+  checksum     String
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([paymentRequestId])
+  @@map("payment_request_files")
+}
+
+// ---------------------------------------------------------------------------
+// Programs: courses, internships, projects and workshops the company runs
+//
+// Staff write them, the public reads them, members register. A paid
+// registration is billed with a PaymentRequest, so its payment, its books and
+// its place in the transactions list are the ones every other bill has.
+// ---------------------------------------------------------------------------
+
+enum ProgramKind {
+  COURSE
+  INTERNSHIP
+  PROJECT
+  WORKSHOP
+  OTHER
+}
+
+enum ProgramFormat {
+  ONLINE
+  IN_PERSON
+  HYBRID
+}
+
+enum ProgramStatus {
+  /// Staff only.
+  DRAFT
+  /// Public, and taking registrations.
+  OPEN
+  /// Public, and full stop on registrations.
+  CLOSED
+  /// Over: out of the public list. Its registrations stay on record.
+  ARCHIVED
+}
+
+enum ProgramEnrollmentStatus {
+  /// Waiting for the fee. Holds a seat until the bill's `expiresAt`.
+  PENDING_PAYMENT
+  CONFIRMED
+  CANCELLED
+}
+
+model Program {
+  id   String @id @default(cuid())
+  slug String @unique
+
+  kind   ProgramKind
+  format ProgramFormat @default(ONLINE)
+  status ProgramStatus @default(DRAFT)
+
+  title       String
+  summary     String
+  description String?
+  instructor  String?
+  location    String?
+  /// In words, e.g. "Saturdays 17:00 to 19:00".
+  schedule    String?
+
+  startsAt             DateTime? @map("starts_at")
+  endsAt               DateTime? @map("ends_at")
+  registrationClosesAt DateTime? @map("registration_closes_at")
+
+  /// IRT (toman). Zero is free.
+  price    BigInt @default(0)
+  /// Null: no limit.
+  capacity Int?
+
+  coverStoredName   String? @map("cover_stored_name")
+  coverOriginalName String? @map("cover_original_name")
+  coverMimeType     String? @map("cover_mime_type")
+
+  createdById String? @map("created_by_id")
+
+  enrollments ProgramEnrollment[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([status, startsAt])
+  @@map("programs")
+}
+
+/// One member in one program. One row for life: registering again after a
+/// cancellation or a lapsed bill reuses it.
+model ProgramEnrollment {
+  id String @id @default(cuid())
+
+  programId String  @map("program_id")
+  /// Restrict: a program people registered for is archived, never deleted.
+  program   Program @relation(fields: [programId], references: [id], onDelete: Restrict)
+
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  status ProgramEnrollmentStatus
+
+  fullName String  @map("full_name")
+  phone    String
+  note     String?
+
+  /// The fee as it was at registration.
+  price BigInt
+
+  paymentRequestId String?         @unique @map("payment_request_id")
+  paymentRequest   PaymentRequest? @relation(fields: [paymentRequestId], references: [id], onDelete: SetNull)
+
+  confirmedAt DateTime? @map("confirmed_at")
+  cancelledAt DateTime? @map("cancelled_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([programId, userId])
+  @@index([userId])
+  @@map("program_enrollments")
 }
 
 // ---------------------------------------------------------------------------
@@ -3396,6 +3669,10 @@ model Company {
 
   /// «شناسهٔ ملی» of the legal entity. Unique: one company, one account.
   nationalId String? @unique @map("national_id")
+
+  /// Where money they are owed goes, as on Expert.
+  payoutIban    String? @map("payout_iban")
+  payoutWallets Json?   @map("payout_wallets")
 
   /// The employer's public company page. One per account.
   jobs              JobPost[]
@@ -4241,7 +4518,6 @@ model SmsMessage {
   @@map("sms_messages")
 }
 
-
 // ---------------------------------------------------------------------------
 // Site settings
 // ---------------------------------------------------------------------------
@@ -4258,14 +4534,13 @@ model SiteSetting {
   key   String @id
   value Json
 
-  updatedAt DateTime @updatedAt @map("updated_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
   /// Who last changed it. A plain id, like SmsMessage.userId: nothing joins
   /// on it, and the setting must outlive the account that last touched it.
-  updatedById String? @map("updated_by_id")
+  updatedById String?  @map("updated_by_id")
 
   @@map("site_settings")
 }
-
 
 // ---------------------------------------------------------------------------
 // Revenue record + double-entry ledger (W5)
@@ -4290,6 +4565,8 @@ enum RevenueStream {
   BOOST
   INSURANCE_COMMISSION
   SOFTWARE
+  /// Registration fees for courses, internships and other programs.
+  TRAINING
 }
 
 /// One recognised piece of revenue — hand-entered by staff today, posted
@@ -4344,7 +4621,7 @@ enum LedgerAccountType {
 model LedgerAccount {
   id String @id @default(cuid())
 
-  code String @unique
+  code String            @unique
   name String
   type LedgerAccountType
 
@@ -4391,7 +4668,7 @@ model LedgerEntry {
   transactionId String            @map("transaction_id")
   transaction   LedgerTransaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
 
-  accountId String         @map("account_id")
+  accountId String        @map("account_id")
   account   LedgerAccount @relation(fields: [accountId], references: [id], onDelete: Restrict)
 
   direction LedgerDirection
@@ -4403,7 +4680,6 @@ model LedgerEntry {
   @@index([transactionId])
   @@map("ledger_entries")
 }
-
 
 // ---------------------------------------------------------------------------
 // Attribution + business events (W7)
@@ -4483,7 +4759,6 @@ model BusinessEvent {
   @@index([businessId, kind, createdAt])
   @@map("business_events")
 }
-
 
 // ---------------------------------------------------------------------------
 // The weekly scorecard (W8)

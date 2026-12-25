@@ -43,29 +43,30 @@ export interface ProjectRequestPayload {
   contactRole?: string;
   organizationName?: string;
   website?: string;
-  email: string;
+  email?: string;
   phone: string;
 
-  title: string;
+  /** Left out, the server lists the request by its summary. */
+  title?: string;
   summary: string;
   projectType: ProjectType;
-  platforms: Platform[];
+  platforms?: Platform[];
   goals?: string;
   targetUsers?: string;
   existingSystems?: string;
   constraints?: string;
   outOfScope?: string;
 
-  urgency: ProjectUrgency;
+  urgency?: ProjectUrgency;
   desiredStartAt?: string;
   deadlineAt?: string;
   deadlineReason?: string;
 
-  budgetUnknown: boolean;
+  budgetUnknown?: boolean;
   budgetMin?: string;
   budgetMax?: string;
   suggestedPrice?: string;
-  engagementModel: EngagementModel;
+  engagementModel?: EngagementModel;
 
   ndaRequired: boolean;
   clientNotes?: string;

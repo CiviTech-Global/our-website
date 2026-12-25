@@ -20,7 +20,7 @@ import { Card } from '@/components/ui/Card';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { TextArea } from '@/components/ui/TextArea';
-import { formatThousands } from '@/lib/persian';
+import { formatThousands, normalizePersianDigits } from '@/lib/persian';
 import type { PublicProposal } from '@/types/project';
 
 /**
@@ -44,7 +44,7 @@ export function ProposalView({
   const { t, locale } = useLocale();
   const respond = useRespondToProposal();
 
-  const [email, setEmail] = useState('');
+  const [contact, setContact] = useState('');
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [decision, setDecision] = useState<'ACCEPTED' | 'DECLINED' | null>(null);
@@ -54,12 +54,12 @@ export function ProposalView({
 
   async function send(choice: 'ACCEPTED' | 'DECLINED') {
     setError(null);
-    if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
-      setError(t.proposal.errEmail);
+    if (!/^\S+@\S+\.\S+$/.test(contact.trim()) && contact.replace(/\D/g, '').length < 10) {
+      setError(t.studio.errContactProof);
       return;
     }
     try {
-      await respond.mutateAsync({ trackingCode, email: email.trim(), decision: choice, note });
+      await respond.mutateAsync({ trackingCode, email: contact.trim(), decision: choice, note });
       setDecision(choice);
       onResponded();
     } catch (err) {
@@ -114,7 +114,7 @@ export function ProposalView({
         />
         {/* Equal billing with the deliverables, deliberately. */}
         <List
-          icon={<XCircle className="size-4 text-brand-red-500" />}
+          icon={<XCircle className="size-4 text-status-error" />}
           title={t.proposal.exclusions}
           hint={t.proposal.exclusionsHint}
           items={proposal.exclusions}
@@ -124,7 +124,7 @@ export function ProposalView({
 
       {proposal.assumptions.length > 0 && (
         <List
-          icon={<AlertTriangle className="size-4 text-brand-amber-500" />}
+          icon={<AlertTriangle className="size-4 text-brand-amber-500 dark:text-brand-amber-400" />}
           title={t.proposal.assumptions}
           hint={t.proposal.assumptionsHint}
           items={proposal.assumptions}
@@ -186,7 +186,7 @@ export function ProposalView({
       {proposal.discoveryRequired && (
         <Card className="border-brand-amber-500/40 bg-brand-amber-500/5">
           <h3 className="mb-1 flex items-center gap-2 text-sm font-semibold text-text-primary">
-            <Compass className="size-4 text-brand-amber-500" aria-hidden="true" />
+            <Compass className="size-4 text-brand-amber-500 dark:text-brand-amber-400" aria-hidden="true" />
             {t.proposal.discovery}
           </h3>
           <p className="text-sm leading-6 text-text-secondary">{t.proposal.discoveryHint}</p>
@@ -250,22 +250,21 @@ export function ProposalView({
           {answerable ? (
             <div className="mt-4 flex flex-col gap-4">
               {/* The tracking code alone must not be enough to accept a
-                  contract, so the email the brief was filed under is asked
-                  for as a second factor. */}
+                  contract, so the email or phone the brief was filed under
+                  is asked for as a second factor. */}
               <FormField
-                label={t.proposal.confirmEmail}
+                label={t.studio.contactProof}
                 htmlFor="respond-email"
                 hint={t.proposal.confirmEmailHint}
                 error={error ?? undefined}
               >
                 <Input
                   id="respond-email"
-                  type="email"
                   dir="ltr"
                   className="ltr text-start"
-                  value={email}
+                  value={contact}
                   invalid={!!error}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => setContact(normalizePersianDigits(e.target.value))}
                 />
               </FormField>
 
@@ -325,7 +324,7 @@ function List({
     tone === 'ok'
       ? 'text-accent-text'
       : tone === 'bad'
-        ? 'text-brand-red-500'
+        ? 'text-status-error'
         : 'text-text-muted';
 
   return (

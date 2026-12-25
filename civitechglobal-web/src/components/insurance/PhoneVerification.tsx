@@ -186,7 +186,7 @@ export function PhoneVerification({ onVerified, verifiedPhone }: PhoneVerificati
       )}
 
       {error && (
-        <p className="text-xs text-brand-red-500" role="alert">
+        <p className="text-xs text-status-error" role="alert">
           {error}
         </p>
       )}

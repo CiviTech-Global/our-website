@@ -44,8 +44,8 @@ export default function SavedJobsPage() {
 
       <div className="flex flex-col gap-4">
         {data?.map((entry) => (
-          <div key={entry.job.id} className={entry.open ? undefined : 'opacity-70'}>
-            <div className="mb-1 flex items-center gap-2 text-label text-app-text-4">
+          <div key={entry.job.id} className={entry.open ? undefined : 'opacity-85'}>
+            <div className="mb-1 flex items-center gap-2 text-label text-app-text-3">
               {fill(t.jobs.savedOn, { date: formatDate(entry.savedAt, locale) })}
               {!entry.open && <Badge>{t.jobs.closedBadge}</Badge>}
             </div>

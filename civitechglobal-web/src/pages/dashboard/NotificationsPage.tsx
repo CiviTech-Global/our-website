@@ -1,3 +1,4 @@
+import { BrowserPush } from '@/components/account/BrowserPush';
 import { PageHeader } from '@/components/app/PageHeader';
 import type { Locale } from '@/i18n/locales';
 import { Link } from 'react-router';
@@ -56,6 +57,8 @@ export default function NotificationsPage() {
           )
         }
       />
+
+      <BrowserPush />
 
       {isLoading && (
         <div className="flex justify-center py-16">
@@ -116,14 +119,14 @@ function NotificationRow({
     <Card
       className={cn(
         'transition',
-        notification.readAt ? 'opacity-70' : 'border-app-primary/40',
+        notification.readAt ? 'opacity-85' : 'border-app-primary/40',
       )}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-medium text-app-text">{notification.title}</p>
           <p className="mt-0.5 text-body text-app-text-3">{notification.body}</p>
-          <p className="mt-1 text-label text-app-text-4">
+          <p className="mt-1 text-label text-app-text-3">
             {formatDate(notification.createdAt, locale)}
           </p>
         </div>

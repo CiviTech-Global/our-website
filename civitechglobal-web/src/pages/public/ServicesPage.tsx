@@ -1,39 +1,15 @@
-import {
-  Activity,
-  ArrowLeft,
-  ArrowRight,
-  BadgeCheck,
-  BarChart3,
-  ClipboardList,
-  Code2,
-  Headset,
-  Landmark,
-  Lightbulb,
-  LockOpen,
-  PenTool,
-  Rocket,
-  Smartphone,
-  UserCheck,
-  Wallet,
-  Zap,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { localeHref } from '@/i18n/localePath';
-import { toPersianDigits } from '@/i18n/utils';
 import { CANONICAL_ORIGIN, useDocumentTitle } from '@/lib/documentTitle';
 import { breadcrumbSchema } from '@/lib/structuredData';
-import { AnimatedSection } from '@/components/ui/AnimatedSection';
-import { SectionHead } from '@/components/ui/SectionHead';
-import { SpotlightCard } from '@/components/ui/SpotlightCard';
 import { PageHeroStage } from '@/components/ui/PageHeroStage';
-import { BandCta } from '@/components/marketing/BandCta';
+import { HowWeWork } from '@/components/studio/HowWeWork';
+import { NeedBand } from '@/components/studio/NeedBand';
+import { WhatWeBuild } from '@/components/studio/WhatWeBuild';
 
-/**
- * Services, in the 2026 rebrand language: software engineering leads, the
- * page-head is a garden-lit stage, cards wear the gradient hairline edge, and
- * insurance is clearly the secondary group it is.
- */
+/** What we build, how a project runs, and the first step. */
 export default function ServicesPage() {
   const { t, locale } = useLocale();
   // The tab and the search result name the service, not just the section.
@@ -48,36 +24,6 @@ export default function ServicesPage() {
   });
   const ArrowIcon = locale === 'fa' ? ArrowLeft : ArrowRight;
 
-  // The bento anatomy from the home page: the core offer opens large on the
-  // gradient edge, the strategy line closes the grid, so no cell sits empty.
-  const softwareServices = [
-    { icon: Code2, title: t.services.software1Title, desc: t.services.software1Desc, span: true, hero: true },
-    { icon: Smartphone, title: t.services.software2Title, desc: t.services.software2Desc, span: false },
-    { icon: Landmark, title: t.services.software3Title, desc: t.services.software3Desc, span: false },
-    { icon: BarChart3, title: t.services.software4Title, desc: t.services.software4Desc, span: true },
-  ];
-
-  const process = [
-    { icon: Lightbulb, title: t.services.process1Title, desc: t.services.process1Desc },
-    { icon: PenTool, title: t.services.process2Title, desc: t.services.process2Desc },
-    { icon: Code2, title: t.services.process3Title, desc: t.services.process3Desc },
-    { icon: Rocket, title: t.services.process4Title, desc: t.services.process4Desc },
-  ];
-
-  const reasons = [
-    { icon: BadgeCheck, title: t.services.why1Title, desc: t.services.why1Desc },
-    { icon: Zap, title: t.services.why2Title, desc: t.services.why2Desc },
-    { icon: Wallet, title: t.services.why3Title, desc: t.services.why3Desc },
-    { icon: LockOpen, title: t.services.why4Title, desc: t.services.why4Desc },
-  ];
-
-  const insuranceServices = [
-    { icon: UserCheck, title: t.services.service1Title, desc: t.services.service1Desc },
-    { icon: ClipboardList, title: t.services.service2Title, desc: t.services.service2Desc },
-    { icon: Activity, title: t.services.service3Title, desc: t.services.service3Desc },
-    { icon: Headset, title: t.services.service4Title, desc: t.services.service4Desc },
-  ];
-
   return (
     <div className="page-frame !pt-0">
       {/* Page head: the unified Noor stage every core page shares. */}
@@ -91,124 +37,16 @@ export default function ServicesPage() {
           actions={
             <Link to="/start-project" className="primary-pill">
               {t.nav.startProject}
-              <ArrowIcon className="size-4 rtl:-scale-x-100" aria-hidden="true" />
+              <ArrowIcon className="size-4" aria-hidden="true" />
             </Link>
           }
         />
       </div>
 
-      {/* Software development */}
-      <section className="mb-16">
-        <SectionHead title={t.services.groupSoftwareTitle} subtitle={t.services.groupSoftwareSubtitle} />
+      <WhatWeBuild />
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {softwareServices.map((service, i) => (
-            <AnimatedSection
-              key={service.title}
-              delay={i * 0.08}
-              className={`h-full ${service.span ? 'lg:col-span-2' : ''}`}
-            >
-              <SpotlightCard
-                as="article"
-                className={`ct-lift flex h-full flex-col rounded-3xl p-7 ${
-                  service.hero
-                    ? 'card-edge sm:p-9'
-                    : 'border border-border-default bg-surface-50 shadow-soft'
-                }`}
-              >
-                <span className="aura-tile">
-                  <service.icon className="size-6" aria-hidden="true" />
-                </span>
-                <h3
-                  className={`mt-5 font-bold text-text-primary ${
-                    service.hero ? 'text-2xl sm:text-3xl' : 'text-xl'
-                  }`}
-                >
-                  {service.title}
-                </h3>
-                <p className="mt-2 flex-1 text-sm leading-7 text-text-secondary">{service.desc}</p>
-              </SpotlightCard>
-            </AnimatedSection>
-          ))}
-        </div>
-      </section>
-
-      {/* How a project runs: idea to maintenance, in order. */}
-      <section className="mb-16">
-        <SectionHead title={t.services.processTitle} subtitle={t.services.processSubtitle} />
-        {/* One animation for the list: an <ol> may hold only <li> children. */}
-        <AnimatedSection>
-          <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {process.map((step, index) => (
-              <li
-                key={step.title}
-                className="glass relative flex h-full flex-col gap-2 rounded-3xl p-5 shadow-soft"
-              >
-                {/* The same numbered-circle language as the home timeline. */}
-                <span className="absolute top-4 flex size-9 items-center justify-center rounded-full border border-accent-text bg-accent-soft text-sm font-bold tabular-nums text-accent-text ltr:right-4 rtl:left-4 dark:bg-surface-100">
-                  {locale === 'fa' ? toPersianDigits(index + 1) : index + 1}
-                </span>
-                <step.icon className="size-6 text-accent-text" aria-hidden="true" />
-                <h3 className="mt-1 font-bold text-text-primary">{step.title}</h3>
-                <p className="text-sm leading-6 text-text-secondary">{step.desc}</p>
-              </li>
-            ))}
-          </ol>
-        </AnimatedSection>
-      </section>
-
-      {/* Why us */}
-      <section className="mb-16">
-        <SectionHead title={t.services.whyTitle} />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {reasons.map((reason, i) => (
-            <AnimatedSection key={reason.title} delay={i * 0.06} className="h-full">
-              <div className="flex h-full items-start gap-3 rounded-3xl border border-border-subtle p-5">
-                <reason.icon className="mt-0.5 size-6 shrink-0 text-accent-text" aria-hidden="true" />
-                <div>
-                  <h3 className="font-bold text-text-primary">{reason.title}</h3>
-                  <p className="mt-1 text-sm leading-6 text-text-secondary">{reason.desc}</p>
-                </div>
-              </div>
-            </AnimatedSection>
-          ))}
-        </div>
-      </section>
-
-      {/* Insurance services: the secondary group, visually quieter. */}
-      <section className="mb-16">
-        <SectionHead title={t.services.groupInsuranceTitle} subtitle={t.services.groupInsuranceSubtitle}>
-          <Link
-            to="/insurance"
-            className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-accent-text underline-offset-4 hover:underline"
-          >
-            {t.home.alsoInsuranceCta}
-            <ArrowIcon className="size-4 rtl:-scale-x-100" aria-hidden="true" />
-          </Link>
-        </SectionHead>
-
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {insuranceServices.map((service, i) => (
-            <AnimatedSection key={service.title} delay={i * 0.06} className="h-full">
-              <article className="ct-lift h-full aura-card p-6 dark:bg-surface-100">
-                <service.icon className="size-7 text-accent-text" aria-hidden="true" />
-                <h3 className="mt-3 text-lg font-bold text-text-primary">{service.title}</h3>
-                <p className="mt-2 text-sm leading-7 text-text-secondary">{service.desc}</p>
-              </article>
-            </AnimatedSection>
-          ))}
-        </div>
-      </section>
-
-      {/* The closer: the same deep band every public page ends on. */}
-      <BandCta
-        title={t.services.ctaTitle}
-        body={t.services.ctaSubtitle}
-        primaryLabel={t.nav.startProject}
-        primaryTo="/start-project"
-        secondaryLabel={t.home.heroCtaSecondary}
-        secondaryTo="/contact"
-      />
+      <HowWeWork />
+      <NeedBand />
     </div>
   );
 }

@@ -81,15 +81,18 @@ const _screens = [
   '/help/consult',
   '/contact',
   '/start-project',
-  '/start-project?step=1',
-  '/start-project?step=2',
-  '/start-project?step=3',
-  '/start-project?step=4',
+  '/start-project?more=1',
   '/consult',
   '/consult?expert=gone',
   '/experts',
   '/experts/x',
   '/experts/missing',
+  '/programs',
+  '/programs/x',
+  '/programs/missing',
+  '/pay?code=BILL1',
+  '/pay?code=ENDED1',
+  '/pay?code=PAID1',
   '/proposal/PROJ1234',
   '/en/team',
   '/track?code=PROJ1234',
@@ -139,7 +142,9 @@ const _screens = [
 
 /// Screens a member sees: audited signed in only.
 const _memberScreens = [
+  '/dashboard/payouts',
   '/dashboard/billing',
+  '/dashboard/programs',
   '/dashboard/expert',
   '/dashboard/requests',
   '/dashboard/applications',
@@ -309,6 +314,25 @@ Future<(int, Object?)> _fakeApi(RequestOptions o) async {
     'acceptsConsultations': true,
     'featured': true,
     'photoUrl': null,
+  };
+  final program = {
+    'id': 'g1',
+    'slug': 'x',
+    'kind': 'INTERNSHIP',
+    'format': 'IN_PERSON',
+    'status': 'OPEN',
+    'title': 'Full-stack web development internship with a real client project',
+    'summary': long,
+    'description': long,
+    'instructor': member['name'],
+    'location': 'Qazvin, Science and Technology Park, building two',
+    'schedule': 'Saturdays and Tuesdays, 16:00 to 19:00',
+    'startsAt': '2027-01-10T00:00:00Z',
+    'endsAt': '2027-03-10T00:00:00Z',
+    'registrationClosesAt': '2027-01-05T00:00:00Z',
+    'price': '125000000',
+    'seatsLeft': 12,
+    'canRegister': true,
   };
   final conversation = {
     'threadId': 't1',
@@ -557,6 +581,99 @@ Future<(int, Object?)> _fakeApi(RequestOptions o) async {
       },
     ),
     '/consult/experts/x' => (200, {'data': expert}),
+    '/programs' => (
+      200,
+      {
+        'data': {
+          'items': [
+            program,
+            {...program, 'id': 'g2', 'price': '0', 'canRegister': false},
+          ],
+          'total': 30,
+          'page': 1,
+          'totalPages': 2,
+        },
+      },
+    ),
+    '/programs/x' => (200, {'data': program}),
+    '/programs/missing' => (404, {'success': false, 'message': 'Not found'}),
+    '/programs/me/enrollments' => (
+      200,
+      {
+        'data': [
+          for (final (i, status) in const [
+            'PENDING_PAYMENT',
+            'CONFIRMED',
+            'CANCELLED',
+          ].indexed)
+            {
+              'id': 'en$i',
+              'status': status,
+              'lapsed': false,
+              'price': '125000000',
+              'payCode': i == 0 ? 'BILL1' : null,
+              'payBefore': i == 0 ? '2026-12-25T10:00:00Z' : null,
+              'program': {...program, 'id': 'other$i'},
+            },
+        ],
+      },
+    ),
+    '/payments/requests/BILL1' => (
+      200,
+      {
+        'data': {
+          'code': 'BILL1',
+          'state': 'ACTIVE',
+          'expiresAt': '2026-12-25T10:00:00Z',
+          'title': project['title'],
+          'description': long,
+          'amount': '125000000',
+          'currency': 'IRT',
+          'paid': false,
+          'allowUploads': true,
+          'files': [
+            {
+              'id': 'f1',
+              'originalName':
+                  'Service-agreement-and-scope-of-work-final-version.pdf',
+              'sizeBytes': 2400000,
+              'fromCustomer': false,
+            },
+            {
+              'id': 'f2',
+              'originalName': 'passport.jpg',
+              'sizeBytes': 90000,
+              'fromCustomer': true,
+            },
+          ],
+        },
+      },
+    ),
+    '/payments/requests/PAID1' => (
+      200,
+      {
+        'data': {
+          'code': 'PAID1',
+          'state': 'PAID',
+          'title': project['title'],
+          'amount': '125000000',
+          'paid': true,
+          'paidAt': '2026-12-24T10:00:00Z',
+        },
+      },
+    ),
+    '/payments/requests/ENDED1' => (
+      200,
+      {
+        'data': {
+          'code': 'ENDED1',
+          'state': 'EXPIRED',
+          'title': 'x',
+          'amount': '1',
+          'paid': false,
+        },
+      },
+    ),
     '/consult/experts/missing' => (
       404,
       {'success': false, 'message': 'Not found'},
@@ -1077,6 +1194,33 @@ Future<(int, Object?)> _fakeApi(RequestOptions o) async {
               },
           ],
         },
+      },
+    ),
+    '/crypto/offer' => (
+      200,
+      {
+        'data': {'offered': true},
+      },
+    ),
+    '/crypto/payees/mine' => (
+      200,
+      {
+        'data': [
+          {
+            'kind': 'user',
+            'id': 'u1',
+            'name': 'Sara Mohammadi',
+            'iban': null,
+            'wallets': {'TRON': 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t'},
+          },
+          {
+            'kind': 'company',
+            'id': 'c1',
+            'name': 'Donaudampfschifffahrtsgesellschaft Rayan Tamaddon',
+            'iban': 'IR062960000000100324200001',
+            'wallets': <String, String>{},
+          },
+        ],
       },
     ),
     '/billing/plans' => (200, {'data': _planCatalog}),

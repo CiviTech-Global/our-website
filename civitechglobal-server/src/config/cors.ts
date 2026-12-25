@@ -13,5 +13,5 @@ export const corsOptions: CorsOptions = {
   // X-Client is how the mobile app asks for its tokens in the body (see
   // auth.controller.ts). Listed for completeness: native apps are not subject
   // to CORS, and a browser page on another origin cannot read the response.
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Client'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Client', 'X-Locale'],
 };

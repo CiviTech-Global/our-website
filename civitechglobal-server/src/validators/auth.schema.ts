@@ -87,6 +87,10 @@ export const deleteAccountSchema = z.object({
   code: mfaCode.optional(),
 });
 
+const setupToken = z.string().trim().min(1).max(200);
+export const mfaSetupBeginSchema = z.object({ setupToken });
+export const mfaSetupConfirmSchema = z.object({ setupToken, code: mfaCode });
+
 export const mfaVerifySchema = z.object({
   challengeToken: z.string().trim().min(1),
   code: mfaCode,

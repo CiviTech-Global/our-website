@@ -274,6 +274,31 @@ describe('subscriptions', () => {
     expect(await entitlementFor({ subject: 'USER', userId }, 'user.project_bids')).toMatchObject({ limit: 20 });
   });
 
+  it('gives the plan when the money turns out to have arrived after all', async () => {
+    const buy = (userId: string) =>
+      checkout(userId, { subject: 'USER', months: 1, items: [{ featureKey: 'user.project_bids', tier: 'PRO' }] }, 'http://localhost/return');
+    const statusOf = async (id: string) => (await prisma.planSubscription.findUniqueOrThrow({ where: { id } })).status;
+
+    // The gateway first says it was not paid, then that it was.
+    const userId = await newUser();
+    const refused = await buy(userId);
+    await prisma.paymentIntent.updateMany({ where: { reference: refused.reference }, data: { status: 'FAILED' } });
+    await prisma.planSubscription.update({ where: { id: refused.subscriptionId }, data: { status: 'CANCELLED' } });
+    await confirmPayment(refused.reference, userId);
+    expect(await statusOf(refused.subscriptionId)).toBe('ACTIVE');
+
+    // The payment was recorded and the plan was not: the next look finishes it.
+    const halfway = await buy(userId);
+    await prisma.paymentIntent.updateMany({ where: { reference: halfway.reference }, data: { status: 'SUCCEEDED' } });
+    await confirmPayment(halfway.reference, userId);
+    expect(await statusOf(halfway.subscriptionId)).toBe('ACTIVE');
+
+    // One that ran and was cancelled by the desk stays cancelled.
+    await prisma.planSubscription.update({ where: { id: halfway.subscriptionId }, data: { status: 'CANCELLED' } });
+    await confirmPayment(halfway.reference, userId);
+    expect(await statusOf(halfway.subscriptionId)).toBe('CANCELLED');
+  });
+
   it('will not confirm somebody else\'s payment', async () => {
     const payer = await newUser();
     const stranger = await newUser();

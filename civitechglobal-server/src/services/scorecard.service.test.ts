@@ -247,7 +247,7 @@ describe('computeScorecard', () => {
     expect(numbers.money.revenuePerActiveBusinessIrt).toBe('47'); // 141 / 3, integer
     expect(numbers.money.revenueByStreamIrt.SOFTWARE).toBe('100');
     expect(numbers.money.revenueByStreamIrt.INSURANCE_COMMISSION).toBe('0');
-    expect(Object.keys(numbers.money.revenueByStreamIrt)).toHaveLength(8);
+    expect(Object.keys(numbers.money.revenueByStreamIrt)).toHaveLength(9);
     expect(numbers.service).toEqual({ ticketsOpened: 5, slaBreached: 1 });
     expect(numbers.plans).toEqual({
       quotaEventsByFeature: { 'market.products': 4 },

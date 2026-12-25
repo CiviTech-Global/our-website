@@ -280,7 +280,7 @@ export default function AdminExpertsPage() {
       <ul className="flex flex-col gap-3">
         {filtered.items.map((expert, index) => (
           <li key={expert.id}>
-            <Card className={expert.published ? undefined : 'opacity-70'}>
+            <Card className={expert.published ? undefined : 'opacity-85'}>
               <div className="flex flex-wrap items-center gap-4">
                 <div className="flex shrink-0 flex-col gap-1">
                   <button

@@ -2,6 +2,7 @@ import type { PaymentStatus } from '@prisma/client';
 import { AppError } from '../../middleware/errorHandler.js';
 import { sandboxDriver } from './sandbox.js';
 import { zibalDriver } from './zibal.js';
+import { cryptoDriver } from './crypto.js';
 import { partnerCommissionPercent } from './partner-split.js';
 
 /**
@@ -77,9 +78,14 @@ export interface VerifiedPayment {
   failureReason?: string;
 }
 
+/** Where a payment stands at the gateway, read without changing anything there. */
+export type PaymentProgress = 'PAID' | 'OPEN' | 'NOT_PAID';
+
 export interface PaymentDriver {
   /** Matches PaymentIntent.driver, so a stored row says which of these made it. */
   readonly name: string;
+  /** Throws when this deployment has not been given what the gateway needs. */
+  assertConfigured?(): void;
   start(input: StartPaymentInput): Promise<StartedPayment>;
   /**
    * Ask the gateway whether the money arrived.
@@ -89,13 +95,27 @@ export interface PaymentDriver {
    * here.
    */
   verify(reference: string): Promise<VerifiedPayment>;
+  /**
+   * How the payment stands, for a buyer who never came back. Unlike verify it
+   * tells "still on the gateway's page" from "did not pay", so asking early
+   * cannot fail a payment somebody is in the middle of.
+   */
+  inspect?(reference: string): Promise<PaymentProgress>;
   refund?(reference: string, amount: bigint): Promise<VerifiedPayment>;
 }
 
 const DRIVERS: Record<string, PaymentDriver> = {
   [sandboxDriver.name]: sandboxDriver,
   [zibalDriver.name]: zibalDriver,
+  [cryptoDriver.name]: cryptoDriver,
 };
+
+/** How a payer chooses to pay. The card gateway is the deployment's; crypto is ours. */
+export type PayMethod = 'card' | 'crypto';
+
+export function driverFor(method: PayMethod): PaymentDriver {
+  return method === 'crypto' ? cryptoDriver : activeDriver();
+}
 
 /**
  * The driver a new payment should use.
@@ -137,6 +157,34 @@ export function activeDriver(): PaymentDriver {
     throw new AppError(`Unknown payment driver: ${name}`, 500);
   }
   return driver;
+}
+
+/**
+ * Refuse before anything is promised to a buyer.
+ *
+ * An order holds stock from the moment it is placed, so finding out at the
+ * payment step that the site has no gateway leaves goods locked behind an
+ * order nobody can pay for.
+ *
+ * Zibal's public test merchant counts as no gateway in production: it answers
+ * "paid" without moving money, and a shop would send its goods for nothing.
+ *
+ * `otherWay`: this buyer can pay without the card gateway.
+ */
+export function assertPaymentsReady(otherWay = false): void {
+  if (otherWay) return;
+  const driver = activeDriver();
+  driver.assertConfigured?.();
+  if (
+    driver.name === 'zibal' &&
+    (process.env.ZIBAL_MERCHANT_ID ?? '').trim().toLowerCase() === 'zibal' &&
+    process.env.NODE_ENV === 'production' &&
+    (process.env.PAYMENT_ALLOW_SANDBOX ?? '').trim().toLowerCase() !== 'true'
+  ) {
+    throw new AppError('پرداخت آنلاین هنوز فعال نشده است. به‌زودی امکان خرید فراهم می‌شود.', 503, undefined, {
+      code: 'PAYMENTS_UNAVAILABLE',
+    });
+  }
 }
 
 /** The driver a stored intent was created with, so verification matches start. */

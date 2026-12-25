@@ -5,7 +5,9 @@ import { toPage } from '../utils/page.js';
 import { generateTrackingCode } from './insurance-request.service.js';
 import { PUBLIC_LISTING_WHERE } from './moderation.js';
 import { notifySafely } from './notifications.service.js';
-import { activeDriver, driverByName } from './payment/index.js';
+import { cryptoShare, sharesJson } from './crypto/checkout.service.js';
+import { findPayee } from './crypto/wallets.service.js';
+import { assertPaymentsReady, driverByName, driverFor, type PayMethod } from './payment/index.js';
 import { postSettlementForReference } from './payment/settlement.service.js';
 import { beneficiarySplit, partnerCommissionPercent } from './payment/partner-split.js';
 
@@ -123,7 +125,7 @@ function trimmed(value: string | undefined): string | undefined {
  * having paid attention to a checkout that half happened, with stock held for
  * goods they were never told they had bought.
  */
-export async function checkout(userId: string, lines: BasketLine[], delivery: DeliveryInput) {
+export async function checkout(userId: string, lines: BasketLine[], delivery: DeliveryInput, canPayInCrypto = false) {
   if (lines.length === 0) throw new AppError('سبد خرید خالی است.', 400);
   if (lines.length > MAX_LINES) throw new AppError('تعداد اقلام سبد خرید بیش از حد مجاز است.', 400);
 
@@ -132,6 +134,8 @@ export async function checkout(userId: string, lines: BasketLine[], delivery: De
       throw new AppError('تعداد واردشده معتبر نیست.', 400);
     }
   }
+
+  assertPaymentsReady(canPayInCrypto);
 
   // Two lines for the same product and variant are merged rather than refused:
   // a basket that accumulated the same item twice is a UI detail, not an error
@@ -161,7 +165,7 @@ export async function checkout(userId: string, lines: BasketLine[], delivery: De
         currency: true,
         stock: true,
         businessId: true,
-        business: { select: { id: true, name: true, ownerId: true } },
+        business: { select: { id: true, name: true, ownerId: true, acceptsOrders: true } },
         variants: { select: { id: true, label: true, price: true, stock: true } },
       },
     });
@@ -185,6 +189,18 @@ export async function checkout(userId: string, lines: BasketLine[], delivery: De
       // ship — could never be performed on it.
       if (product.business.ownerId === userId) {
         throw new AppError('امکان سفارش از فروشگاه خودتان وجود ندارد.', 409);
+      }
+
+      // A showcase shop shows its catalogue and sells in person. The page hides
+      // the button; this is what actually refuses, including a basket filled
+      // before the shop turned ordering off.
+      if (!product.business.acceptsOrders) {
+        throw new AppError(
+          `فروشگاه «${product.business.name}» سفارش آنلاین نمی‌پذیرد؛ کالاهای آن را از سبد حذف کنید و با خود فروشگاه تماس بگیرید.`,
+          409,
+          undefined,
+          { code: 'SHOP_SHOWCASE_ONLY' }
+        );
       }
 
       // A service has no stock to hold, and is not something this checkout
@@ -356,7 +372,7 @@ async function orderSplits(businessId: string, total: bigint) {
   return beneficiarySplit(total, percent, business?.payoutIban);
 }
 
-export async function startPayment(userId: string, orderId: string, returnUrl: string) {
+export async function startPayment(userId: string, orderId: string, returnUrl: string, method: PayMethod = 'card') {
   const order = await prisma.order.findFirst({
     where: { id: orderId, buyerId: userId },
     select: { id: true, code: true, status: true, total: true, currency: true, businessId: true },
@@ -367,9 +383,16 @@ export async function startPayment(userId: string, orderId: string, returnUrl: s
     throw new AppError('این سفارش در وضعیت پرداخت نیست.', 409);
   }
 
-  const splits = await orderSplits(order.businessId, order.total);
+  // The order may have been placed by somebody who could pay in crypto while
+  // the card gateway was not ready to take money.
+  assertPaymentsReady(method === 'crypto');
+  const splits = method === 'card' ? await orderSplits(order.businessId, order.total) : undefined;
+  const shares =
+    method === 'crypto'
+      ? cryptoShare(order.total, partnerCommissionPercent(), await findPayee(`shop:${order.businessId}`))
+      : undefined;
 
-  const driver = activeDriver();
+  const driver = driverFor(method);
   const started = await driver.start({
     orderCode: order.code,
     amount: order.total,
@@ -379,8 +402,17 @@ export async function startPayment(userId: string, orderId: string, returnUrl: s
     splits,
   });
 
-  await prisma.$transaction([
-    prisma.paymentIntent.create({
+  await prisma.$transaction(async (tx) => {
+    // Conditional, because the gateway call above takes seconds: the order can
+    // be cancelled meanwhile, its stock already given back, and an
+    // unconditional write would bring it back to life.
+    const { count } = await tx.order.updateMany({
+      where: { id: order.id, status: { in: ['PENDING', 'AWAITING_PAYMENT'] } },
+      data: { status: 'AWAITING_PAYMENT' },
+    });
+    if (count === 0) throw new AppError('این سفارش در وضعیت پرداخت نیست.', 409);
+
+    await tx.paymentIntent.create({
       data: {
         orderId: order.id,
         driver: driver.name,
@@ -396,14 +428,10 @@ export async function startPayment(userId: string, orderId: string, returnUrl: s
         // BigInt is not JSON: amounts are stored as strings.
         splits: splits
           ? (splits.map((s) => ({ iban: s.iban, amount: s.amount.toString() })) as Prisma.InputJsonValue)
-          : undefined,
+          : shares && sharesJson(shares),
       },
-    }),
-    prisma.order.update({
-      where: { id: order.id },
-      data: { status: 'AWAITING_PAYMENT' },
-    }),
-  ]);
+    });
+  });
 
   return { redirectUrl: started.redirectUrl, reference: started.reference };
 }
@@ -436,6 +464,10 @@ export async function confirmPayment(reference: string, buyerId?: string) {
   const order = intent.order;
 
   if (intent.status === 'SUCCEEDED') {
+    // Normally already done. It is not when the first confirmation stopped
+    // between recording the payment and moving the order, which would leave a
+    // paid order waiting for payment for good.
+    await markPaid(order);
     // Idempotent no-op after the first posting; covers a settlement the
     // gateway callback already recorded as paid without posting the books.
     await postSettlementForReference(reference);
@@ -454,26 +486,7 @@ export async function confirmPayment(reference: string, buyerId?: string) {
   });
 
   if (result.status === 'SUCCEEDED') {
-    await postSettlementForReference(reference);
-
-    // Conditional on the status at the moment of writing, not the one read
-    // before the gateway call. The buyer can cancel in another tab while the
-    // gateway is answering; an unconditional write would then mark a cancelled
-    // order paid — with its stock already released — or drag one the seller
-    // has since moved back to PAID.
-    const { count } = await prisma.order.updateMany({
-      where: { id: order.id, status: 'AWAITING_PAYMENT' },
-      data: { status: 'PAID', paidAt: new Date() },
-    });
-
-    if (count === 1) {
-      notifySafely(order.buyerId, {
-        type: 'order.paid',
-        title: 'پرداخت انجام شد',
-        body: order.code,
-        link: '/dashboard/orders',
-      });
-    } else {
+    if (!(await markPaid(order))) {
       // Money arrived for an order that is no longer waiting for it. Nothing
       // here can send it back, so it is written where staff will see it rather
       // than lost: the order keeps its status and gains a note.
@@ -482,9 +495,38 @@ export async function confirmPayment(reference: string, buyerId?: string) {
         data: { internalNote: `پرداخت ${reference} پس از لغو سفارش تأیید شد؛ نیاز به بازپرداخت.` },
       });
     }
+
+    // After the order: the buyer's paid order must not wait on bookkeeping,
+    // and a posting that fails is retried by the next confirm.
+    await postSettlementForReference(reference);
   }
 
   return { status: result.status, orderId: intent.orderId };
+}
+
+/**
+ * Move an order to PAID, and say whether it moved.
+ *
+ * Conditional on the status at the moment of writing, not the one read before
+ * the gateway call. The buyer can cancel in another tab while the gateway is
+ * answering; an unconditional write would then mark a cancelled order paid —
+ * with its stock already released — or drag one the seller has since moved
+ * back to PAID.
+ */
+async function markPaid(order: { id: string; code: string; buyerId: string }): Promise<boolean> {
+  const { count } = await prisma.order.updateMany({
+    where: { id: order.id, status: 'AWAITING_PAYMENT' },
+    data: { status: 'PAID', paidAt: new Date() },
+  });
+  if (count === 0) return false;
+
+  notifySafely(order.buyerId, {
+    type: 'order.paid',
+    title: 'پرداخت انجام شد',
+    body: order.code,
+    link: '/dashboard/orders',
+  });
+  return true;
 }
 
 // ---------------------------------------------------------------------------
@@ -535,7 +577,7 @@ export async function moveOrder(
     const actor = order.buyerId === userId ? 'buyer' : 'seller';
     assertTransition(order.status, to, actor);
 
-    const patch: Prisma.OrderUpdateInput = { status: to };
+    const patch: Prisma.OrderUpdateManyMutationInput = { status: to };
 
     if (to === 'CONFIRMED') {
       // Shipping is set here and nowhere else, so the total is only ever
@@ -558,15 +600,24 @@ export async function moveOrder(
     if (to === 'CANCELLED' || to === 'REFUNDED') {
       patch.cancelledAt = new Date();
       patch.cancelReason = trimmed(input.note);
-      // Only if it was still held. Cancelling something already cancelled
-      // cannot happen — the transition table forbids it — but returning stock
-      // twice would be silent and permanent, so the condition is explicit.
-      if (HOLDS_STOCK.includes(order.status)) await releaseStock(tx, order.id);
     }
 
-    const updated = await tx.order.update({
-      where: { id: order.id },
+    // From the status that was checked, or not at all. Two presses of cancel,
+    // or a cancel racing the gateway's confirmation, both read the order before
+    // either writes: unconditional, the first returned the stock twice and the
+    // second cancelled an order that had just been paid for.
+    const { count } = await tx.order.updateMany({
+      where: { id: order.id, status: order.status },
       data: patch,
+    });
+    if (count === 0) throw new AppError('وضعیت این سفارش هم‌زمان تغییر کرد؛ صفحه را تازه کنید.', 409);
+
+    if ((to === 'CANCELLED' || to === 'REFUNDED') && HOLDS_STOCK.includes(order.status)) {
+      await releaseStock(tx, order.id);
+    }
+
+    const updated = await tx.order.findUniqueOrThrow({
+      where: { id: order.id },
       select: { id: true, code: true, status: true, total: true, shipping: true },
     });
 

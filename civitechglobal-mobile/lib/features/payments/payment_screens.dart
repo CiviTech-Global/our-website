@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/format.dart';
 import '../../core/links.dart';
-import '../../design/palette.dart';
 import '../../design/widgets/async_view.dart';
+import '../../design/widgets/attachments_field.dart';
 import '../../design/widgets/bagh_key.dart';
+import '../../design/widgets/home_leading.dart';
 import '../../design/widgets/soft_surface.dart';
 import '../../l10n/l10n.dart';
 import '../account/account_page.dart' show describeError;
@@ -32,12 +34,18 @@ class _PaymentRequestScreenState extends ConsumerState<PaymentRequestScreen> {
   Object? _confirmError;
   bool _confirming = false;
 
+  /// The gateway said the attempt this screen came back from took no money.
+  bool _failed = false;
+
   Future<void> _confirm() async {
     final reference = widget.reference;
     if (reference == null || reference.isEmpty || _confirming) return;
     setState(() => _confirming = true);
     try {
-      await ref.read(paymentActionsProvider).confirmRequest(reference);
+      final result = await ref
+          .read(paymentActionsProvider)
+          .confirmRequest(reference);
+      if (mounted) setState(() => _failed = result.status == 'FAILED');
       ref.invalidate(paymentRequestProvider(widget.code));
       ref.invalidate(transactionsProvider);
     } catch (error) {
@@ -53,12 +61,16 @@ class _PaymentRequestScreenState extends ConsumerState<PaymentRequestScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _confirm());
   }
 
-  Future<void> _pay() async {
+  Future<void> _pay({bool crypto = false}) async {
     final s = ref.read(stringsProvider);
     try {
       final result = await ref
           .read(paymentActionsProvider)
-          .payRequest(widget.code);
+          .payRequest(
+            widget.code,
+            language: ref.read(l10nProvider).language,
+            crypto: crypto,
+          );
       if (result.redirectUrl.isEmpty) throw ApiException(message: s.pay.error);
       await openExternal(result.redirectUrl);
     } catch (error) {
@@ -72,13 +84,12 @@ class _PaymentRequestScreenState extends ConsumerState<PaymentRequestScreen> {
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
-    final c = BaghColors.of(context);
     final language = ref.watch(l10nProvider).language;
     final request = ref.watch(paymentRequestProvider(widget.code));
     final text = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: Text(s.pay.title)),
+      appBar: AppBar(leading: homeLeading(context), title: Text(s.pay.title)),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -88,43 +99,80 @@ class _PaymentRequestScreenState extends ConsumerState<PaymentRequestScreen> {
               value: request,
               onRetry: () =>
                   ref.invalidate(paymentRequestProvider(widget.code)),
-              data: (info) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 12,
-                children: [
-                  Text(info.title, style: text.titleLarge),
-                  if (info.description != null)
-                    Text(info.description!, style: text.bodyMedium),
-                  _Row(label: s.pay.codeLabel, value: info.code),
-                  _Row(
-                    label: s.pay.amountLabel,
-                    value: '${toman(info.amount, language)} ${s.pay.irt}',
-                  ),
-                  Row(
-                    children: [
-                      StatusPill(
-                        info.paid ? s.pay.paidBadge : s.pay.unpaidBadge,
-                        tone: info.paid ? 0 : 1,
-                      ),
-                      if (info.paidAt != null) ...[
-                        const SizedBox(width: 12),
-                        Text(info.paidAt!, style: text.bodySmall),
+              data: (info) =>
+                  info.state == 'EXPIRED' || info.state == 'CANCELLED'
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 12,
+                      children: [
+                        Text(s.pay.expiredTitle, style: text.titleLarge),
+                        Text(s.pay.expiredBody, style: text.bodyMedium),
                       ],
-                    ],
-                  ),
-                  if (info.paid)
-                    Text(s.pay.paidBody, style: text.bodyMedium)
-                  else
-                    BaghKey(
-                      label: s.pay.payButton,
-                      onPressed: _confirming ? null : _pay,
-                      loading: _confirming || request.isLoading,
-                      expand: true,
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 12,
+                      children: [
+                        Text(info.title, style: text.titleLarge),
+                        if (info.description != null)
+                          Text(info.description!, style: text.bodyMedium),
+                        _Row(label: s.pay.codeLabel, value: info.code),
+                        _Row(
+                          label: s.pay.amountLabel,
+                          value: '${toman(info.amount, language)} ${s.pay.irt}',
+                        ),
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            StatusPill(
+                              info.paid ? s.pay.paidBadge : s.pay.unpaidBadge,
+                              tone: info.paid ? 0 : 1,
+                            ),
+                            if (info.paidAt != null)
+                              Text(
+                                _moment(info.paidAt!, language),
+                                style: text.bodySmall,
+                              ),
+                          ],
+                        ),
+                        if (info.receipt != null)
+                          _Row(label: s.pay.receipt, value: info.receipt!),
+                        _Documents(info),
+                        if (!info.paid && info.expiresAt != null)
+                          Text(
+                            s.pay.worksUntil.fill({
+                              'date': _moment(info.expiresAt!, language),
+                            }),
+                            style: text.bodySmall,
+                          ),
+                        if (info.paid)
+                          Text(s.pay.paidBody, style: text.bodyMedium)
+                        else ...[
+                          BaghKey(
+                            label: s.pay.payButton,
+                            onPressed: _confirming ? null : _pay,
+                            loading: _confirming || request.isLoading,
+                            expand: true,
+                          ),
+                          CryptoPayKey(
+                            onPressed: _confirming
+                                ? null
+                                : () => _pay(crypto: true),
+                          ),
+                        ],
+                      ],
                     ),
-                ],
-              ),
             ),
           ),
+          if (_failed && request.value?.paid != true)
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: EmptyNote(
+                message: '${s.pay.failedTitle}. ${s.pay.failedBody}',
+              ),
+            ),
           if (_confirmError != null)
             Padding(
               padding: const EdgeInsets.only(top: 16),
@@ -133,13 +181,127 @@ class _PaymentRequestScreenState extends ConsumerState<PaymentRequestScreen> {
                 action: (s.pay.tryAgain, _confirm),
               ),
             ),
-          const SizedBox(height: 16),
-          Text(
-            s.trademaster.paymentSandboxNote,
-            style: text.bodySmall?.copyWith(color: c.ink2),
-          ),
         ],
       ),
+    );
+  }
+}
+
+/// "Pay with crypto", under the usual key, for whoever the server offers it
+/// to. The coin, the address and the exact amount are on the website's page.
+class CryptoPayKey extends ConsumerWidget {
+  const CryptoPayKey({required this.onPressed, super.key});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(cryptoOfferProvider).value != true) {
+      return const SizedBox.shrink();
+    }
+    return BaghKey(
+      label: ref.watch(stringsProvider).crypto.payButton,
+      kind: BaghKeyKind.outline,
+      icon: Icons.currency_bitcoin_rounded,
+      onPressed: onPressed,
+      expand: true,
+    );
+  }
+}
+
+/// A date with its time: for a deadline, the hour matters.
+String _moment(String iso, String language) {
+  final date = DateTime.tryParse(iso);
+  if (date == null) return iso;
+  return '${formatDate(date, language)} ${formatTime(date, language)}';
+}
+
+/// The papers that go with the service: ours to download, theirs to send.
+class _Documents extends ConsumerStatefulWidget {
+  const _Documents(this.info);
+
+  final PaymentRequestInfo info;
+
+  @override
+  ConsumerState<_Documents> createState() => _DocumentsState();
+}
+
+class _DocumentsState extends ConsumerState<_Documents> {
+  List<PickedFile> _files = const [];
+  bool _busy = false;
+
+  Future<void> _send() async {
+    final s = ref.read(stringsProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(paymentActionsProvider)
+          .sendFiles(widget.info.code, _files);
+      ref.invalidate(paymentRequestProvider(widget.info.code));
+      if (mounted) setState(() => _files = const []);
+      messenger.showSnackBar(SnackBar(content: Text(s.pay.uploaded)));
+    } catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(describeError(s, error))));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ref.watch(stringsProvider);
+    final p = s.project;
+    final language = ref.watch(l10nProvider).language;
+    final text = Theme.of(context).textTheme;
+    final info = widget.info;
+    if (info.files.isEmpty && !info.allowUploads) {
+      return const SizedBox.shrink();
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        Text(s.pay.documentsTitle, style: text.titleMedium),
+        for (final file in info.files)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.description_outlined),
+            title: Text(file.name),
+            subtitle: Text(
+              [
+                formatBytes(file.bytes, language),
+                if (file.fromCustomer) s.pay.fromYou,
+              ].join(' · '),
+            ),
+            trailing: const Icon(Icons.download_rounded),
+            onTap: () => openExternal(
+              apiAsset(
+                '/payments/requests/${Uri.encodeComponent(info.code)}/files/${file.id}',
+              )!,
+            ),
+          ),
+        if (info.allowUploads)
+          AttachmentsField(
+            files: _files,
+            onChanged: (files) => setState(() => _files = files),
+            chooseLabel: s.pay.uploadLabel,
+            rulesText: s.pay.uploadHint,
+            removeLabel: p.removeFile,
+            tooManyText: p.fileTooMany,
+            tooBigText: p.fileTooBig,
+            totalTooBigText: p.filesTooBig,
+            language: language,
+          ),
+        if (_files.isNotEmpty)
+          BaghKey(
+            label: s.pay.uploadButton,
+            kind: BaghKeyKind.tonal,
+            loading: _busy,
+            expand: true,
+            onPressed: _send,
+          ),
+      ],
     );
   }
 }
@@ -173,7 +335,10 @@ class _PaymentReturnScreenState extends ConsumerState<PaymentReturnScreen> {
     final s = ref.watch(stringsProvider);
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: Text(s.pay.checkoutTitle)),
+      appBar: AppBar(
+        leading: homeLeading(context),
+        title: Text(s.pay.checkoutTitle),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -254,7 +419,10 @@ class TransactionsScreen extends ConsumerWidget {
     final items = ref.watch(transactionsProvider);
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: Text(s.pay.transactionsTitle)),
+      appBar: AppBar(
+        leading: homeLeading(context),
+        title: Text(s.pay.transactionsTitle),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [

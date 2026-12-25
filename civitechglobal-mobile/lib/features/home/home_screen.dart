@@ -8,16 +8,17 @@ import '../../core/auth/session.dart';
 import '../../core/capabilities.dart';
 import '../../core/geo.dart';
 import '../../design/palette.dart';
+import '../../design/theme.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/aura.dart';
 import '../../l10n/l10n.dart';
+import '../company/systems.dart';
 import '../freelance/freelance_data.dart' show ProjectSummary;
 import '../freelance/freelance_ui.dart' show ProjectCard;
 import '../help/help_sheet.dart';
 import '../jobs/job_card.dart' show JobCard;
 import '../jobs/jobs_data.dart' show JobSummary;
 import '../start/modules.dart';
-import '../start/start_sheet.dart';
 
 /// Home: the way in, not a brochure.
 ///
@@ -37,80 +38,87 @@ class HomeScreen extends ConsumerWidget {
     final quick = visibleModules(exploreModules, caps).take(4).toList();
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      // Light status-bar icons over the picture.
-      value: NightHeader.overlay,
+      // Dark icons over the light page by day; the picture has its own.
+      value: systemBarsFor(Theme.of(context).brightness),
       child: Scaffold(
         body: ListView(
           padding: const EdgeInsets.only(bottom: 120),
           children: [
-            PhotoHero(
-              image: const AssetImage('assets/brand/hero_city.webp'),
-              height: 500,
-              top: Row(
-                spacing: 10,
-                children: [
-                  _Avatar(
-                    initials: user == null
-                        ? null
-                        : [user.firstName, user.lastName]
-                              .where((n) => n.isNotEmpty)
-                              .map((n) => n.characters.first)
-                              .join(),
-                  ),
-                  Expanded(
-                    child: Text(
-                      user == null
-                          ? s.common.brand
-                          : s.mobile.welcomeName.fill({'name': user.firstName}),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: BaghType.weight(
-                        text.titleSmall!,
-                        700,
-                      ).copyWith(color: const Color(0xFFFFFFFF)),
+            // Light icons for as long as the picture is under them.
+            AnnotatedRegion<SystemUiOverlayStyle>(
+              value: NightHeader.overlay,
+              child: PhotoHero(
+                image: const AssetImage('assets/brand/hero_city.webp'),
+                height: 500,
+                top: Row(
+                  spacing: 10,
+                  children: [
+                    _Avatar(
+                      initials: user == null
+                          ? null
+                          : [user.firstName, user.lastName]
+                                .where((n) => n.isNotEmpty)
+                                .map((n) => n.characters.first)
+                                .join(),
                     ),
-                  ),
-                  GlassButton(
-                    icon: Icons.help_outline_rounded,
-                    label: s.help.openGuideLabel,
-                    onTap: () => showHelp(context, 'home'),
-                  ),
-                  if (user != null)
+                    Expanded(
+                      child: Text(
+                        user == null
+                            ? s.common.brand
+                            : s.mobile.welcomeName.fill({
+                                'name': user.firstName,
+                              }),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: BaghType.weight(
+                          text.titleSmall!,
+                          700,
+                        ).copyWith(color: const Color(0xFFFFFFFF)),
+                      ),
+                    ),
                     GlassButton(
-                      icon: Icons.notifications_none_rounded,
-                      label: s.market.notificationsNav,
-                      onTap: () => context.go('/inbox?tab=notifications'),
+                      icon: Icons.help_outline_rounded,
+                      label: s.help.openGuideLabel,
+                      onTap: () => showHelp(context, 'home'),
                     ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 10,
-                children: [
-                  Text(
-                    s.home.heroEyebrow,
-                    style: BaghType.weight(
-                      text.labelLarge!,
-                      600,
-                    ).copyWith(color: const Color(0xD9FFFFFF)),
-                  ),
-                  Text(
-                    s.home.heroTitle,
-                    style: BaghType.weight(
-                      text.headlineLarge!,
-                      800,
-                    ).copyWith(color: const Color(0xFFFFFFFF), height: 1.25),
-                  ),
-                  const SizedBox(height: 6),
-                  SlidePill(
-                    label: s.mobile.startProject,
-                    icon: Icons.rocket_launch_rounded,
-                    onPicture: true,
-                    onTap: () => showStartSheet(context),
-                  ),
-                ],
+                    if (user != null)
+                      GlassButton(
+                        icon: Icons.notifications_none_rounded,
+                        label: s.market.notificationsNav,
+                        onTap: () => context.go('/inbox?tab=notifications'),
+                      ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 10,
+                  children: [
+                    Text(
+                      s.studio.heroEyebrow,
+                      style: BaghType.weight(
+                        text.labelLarge!,
+                        600,
+                      ).copyWith(color: const Color(0xD9FFFFFF)),
+                    ),
+                    Text(
+                      s.studio.heroTitle,
+                      style: BaghType.weight(
+                        text.headlineLarge!,
+                        800,
+                      ).copyWith(color: const Color(0xFFFFFFFF), height: 1.25),
+                    ),
+                    const SizedBox(height: 6),
+                    SlidePill(
+                      label: s.mobile.startProject,
+                      icon: Icons.rocket_launch_rounded,
+                      onPicture: true,
+                      onTap: () => context.push('/start-project'),
+                    ),
+                  ],
+                ),
               ),
             ),
+            const _Systems(),
             Padding(
               padding: BaghLayout.readablePadding(context, top: 8),
               child: Column(
@@ -190,6 +198,53 @@ class HomeScreen extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// What we build, one swipe wide: the reason most people open the app for
+/// the first time, straight after the headline.
+class _Systems extends ConsumerWidget {
+  const _Systems();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    final kinds = systemKinds(s);
+    final padding = BaghLayout.readablePadding(context);
+    // The next card always peeks in, so the row reads as one that moves.
+    final width = (MediaQuery.sizeOf(context).width * 0.78).clamp(230.0, 320.0);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: padding,
+          child: SectionHeading(
+            s.studio.rangeTitle,
+            action: s.app.viewAll,
+            onAction: () => context.push('/services'),
+          ),
+        ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: padding,
+          // As tall as the tallest card, at any text size.
+          child: IntrinsicHeight(
+            child: Row(
+              spacing: 12,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, kind) in kinds.indexed)
+                  SizedBox(
+                    width: width,
+                    child: SystemCard(kind: kind, tint: i),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: BaghSpace.section),
+      ],
     );
   }
 }

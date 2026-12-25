@@ -146,6 +146,37 @@ void main() {
     },
   );
 
+  test('paying in crypto says so, in the language it was offered in', () async {
+    final server = FakeServer(
+      (o) async => (
+        200,
+        {
+          'data': {
+            'offered': true,
+            'redirectUrl': 'https://site.test/en/pay/crypto?ref=cr_1',
+            'reference': 'cr_1',
+          },
+        },
+      ),
+    );
+    final container = _container(server);
+    addTearDown(container.dispose);
+
+    expect(await container.read(cryptoOfferProvider.future), isTrue);
+    final actions = container.read(paymentActionsProvider);
+    await actions.payRequest('BILL-1', language: 'en', crypto: true);
+    expect(server.requests.first.headers['X-Locale'], 'en');
+    expect(server.requests.last.data, {'locale': 'en', 'method': 'crypto'});
+  });
+
+  test('a server that cannot answer offers no crypto', () async {
+    final container = _container(
+      FakeServer((o) async => (500, <String, Object?>{})),
+    );
+    addTearDown(container.dispose);
+    expect(await container.read(cryptoOfferProvider.future), isFalse);
+  });
+
   test('transactions parse the paged envelope', () async {
     final server = FakeServer(
       (o) async => (
@@ -213,5 +244,56 @@ void main() {
 
     expect(find.text(_strings.trademaster.paymentSucceeded), findsOneWidget);
     expect(server.requests.single.path, '/billing/confirm');
+  });
+
+  testWidgets('a bill says when its payment did not go through', (
+    tester,
+  ) async {
+    final server = FakeServer(
+      (o) async => (
+        200,
+        {
+          'data': o.path.endsWith('/confirm')
+              ? {'status': 'FAILED', 'code': 'ABCD'}
+              : {
+                  'code': 'ABCD',
+                  'state': 'ACTIVE',
+                  'title': 'Logo design',
+                  'amount': '1000000',
+                  'files': <Object>[],
+                },
+        },
+      ),
+    );
+    SharedPreferences.setMockInitialValues(const {});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          apiClientProvider.overrideWithValue(
+            ApiClient(
+              tokens: MemoryTokens(),
+              language: () => 'en',
+              dio: Dio(BaseOptions(baseUrl: 'https://api.test/api/v1'))
+                ..httpClientAdapter = server,
+            ),
+          ),
+          l10nProvider.overrideWith(
+            () => L10nController(L10nState('en', _strings)),
+          ),
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: const PaymentRequestScreen(code: 'ABCD', reference: '123'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining(_strings.pay.failedTitle), findsOneWidget);
+    expect(find.text(_strings.pay.payButton), findsOneWidget);
+    // The gateway is real, so nothing here may say that no money moves.
+    expect(find.text(_strings.trademaster.paymentSandboxNote), findsNothing);
   });
 }

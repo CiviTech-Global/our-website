@@ -225,7 +225,7 @@ const de: typeof fa = {
 
   // ---- Staff ----------------------------------------------------------------------------------
   catalogTitle: 'Buchkatalog',
-  catalogIntro: 'Prüfen Sie die Angaben der Verkäufer, markieren Sie Bücher als geprüft und führen Sie Dubletten zusammen, damit jedes Exemplar auf einer Seite steht.',
+  catalogIntro: 'Prüfen Sie die Angaben der Verkäufer, markieren Sie Bücher als geprüft und führen Sie Dubletten zusammen. Ein geprüftes Buch erscheint auf der Seite; kaufen lassen sich Exemplare erst, wenn ihr Angebot in der Angebotsprüfung freigegeben ist.',
   unverifiedOnly: 'Ungeprüft',
   allEntries: 'Alle',
   verifiedOnly: 'Geprüft',
@@ -236,6 +236,12 @@ const de: typeof fa = {
   merged: 'Zusammengeführt',
   saved: 'Gespeichert',
   offersCountShort: '{n} Angebote',
+  offersLive: '{n} auf der Seite im Verkauf',
+  offersPending: '{n} warten auf Prüfung',
+  offersDraft: '{n} noch beim Verkäufer',
+  listedNoCopies: 'Auf der Seite, ohne Exemplare im Verkauf',
+  notOnSite: 'Noch nicht auf der Seite',
+  viewOnSite: 'Auf der Seite ansehen',
   createdBy: 'Angelegt von',
   coverLabel: 'Titelbild',
 };

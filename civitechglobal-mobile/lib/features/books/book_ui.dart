@@ -254,9 +254,13 @@ class BookTile extends ConsumerWidget {
               children: [
                 Text(
                   [
-                    b.offersCount.fill({
-                      'count': localDigits(book.offerCount, language),
-                    }),
+                    // A verified book is listed even with no copy for sale.
+                    if (book.offerCount == 0)
+                      b.noCopies
+                    else
+                      b.offersCount.fill({
+                        'count': localDigits(book.offerCount, language),
+                      }),
                     if (book.bestGrade case final g?) b.grades.label(g),
                   ].join(factSep(language)),
                   style: small,

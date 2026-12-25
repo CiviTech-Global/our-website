@@ -25,13 +25,12 @@ const LOW_STOCK_THRESHOLD = 5;
 /**
  * One product.
  *
- * There is no basket and no checkout, because there is no payment yet, and a
- * button that looks like it buys something is worse than no button. The page
- * says plainly that the purchase happens off the site and gives the seller's
- * details to make that possible.
+ * The basket appears only for a shop that takes orders. A showcase shop gets no
+ * button — one that looks like it buys something is worse than none — but a
+ * plain word that the purchase is arranged with the seller, whose details are
+ * below it.
  *
- * The variant picker changes the displayed price and stock but submits
- * nothing; a variant with no price of its own means "same as the product",
+ * The variant picker changes the displayed price and stock; a variant with no price of its own means "same as the product",
  * which is the common case.
  */
 export default function MarketProductDetailPage() {
@@ -89,6 +88,8 @@ export default function MarketProductDetailPage() {
   // A variant's null price means "same as the product" rather than free.
   const shownPrice = formatMoney(variant?.price ?? product.price, locale);
   const isService = product.kind === 'SERVICE';
+  // A service is booked with the shop, whether or not it takes orders.
+  const orderable = features.tradeMasterOrders && product.shop.acceptsOrders && !isService;
   const shownStock = variant ? variant.stock : product.stock;
 
   // The server's own answer — options counted, services always available — so
@@ -253,10 +254,7 @@ export default function MarketProductDetailPage() {
             </fieldset>
           )}
 
-          {/* Add to the basket, while buying exists at all. The seller block
-              below carries their phone and email, which is how a buyer reaches
-              them while the module is a catalogue. */}
-          {features.tradeMasterOrders && !isService && (
+          {orderable && (
           <div className="flex flex-wrap items-end gap-3">
             <label className="flex flex-col gap-1">
               <span className="text-sm text-text-secondary">{t.trademaster.quantity}</span>
@@ -298,11 +296,9 @@ export default function MarketProductDetailPage() {
           </div>
           )}
 
-          {/* Money still does not move on the site; the basket ends in an order
-              the seller fulfils and is paid for off-platform for now. */}
           <div className="flex items-start gap-2 rounded-lg border border-border-default bg-surface-muted p-3 text-sm text-text-secondary">
             <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <p>{isService ? t.trademaster.hub.bookService : t.trademaster.noPaymentYet}</p>
+            <p>{isService ? t.trademaster.hub.bookService : orderable ? t.trademaster.ordering.onlineNote : t.trademaster.noPaymentYet}</p>
           </div>
 
           {/* The seller */}

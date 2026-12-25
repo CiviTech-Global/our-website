@@ -18,9 +18,18 @@ final _strings = Strings(
 );
 
 class _Source extends NoPushTokenSource {
-  const _Source(this.value);
+  _Source(this.value);
 
   final String? value;
+
+  /// What the phone was told, in order.
+  final log = <String>[];
+
+  @override
+  Future<void> start(String channelName) async => log.add('start $channelName');
+
+  @override
+  Future<void> stop() async => log.add('stop');
 
   @override
   Future<String?> token() async => value;
@@ -28,7 +37,11 @@ class _Source extends NoPushTokenSource {
 
 /// Signed in as u1 (the refresh answers, then /auth/me), with [token] as
 /// this install's push address.
-ProviderContainer _container(FakeServer server, String? token) {
+ProviderContainer _container(
+  FakeServer server,
+  String? token, [
+  _Source? source,
+]) {
   final container = ProviderContainer(
     overrides: [
       apiClientProvider.overrideWithValue(
@@ -42,7 +55,7 @@ ProviderContainer _container(FakeServer server, String? token) {
       l10nProvider.overrideWith(
         () => L10nController(L10nState('en', _strings)),
       ),
-      pushTokenSourceProvider.overrideWithValue(_Source(token)),
+      pushTokenSourceProvider.overrideWithValue(source ?? _Source(token)),
     ],
   );
   addTearDown(container.dispose);
@@ -80,6 +93,21 @@ List<String> _calls(FakeServer server) => [
 ];
 
 void main() {
+  // Android answers a missing one with an exception when the check is
+  // scheduled, which only a phone shows.
+  test('the manifest asks for all the background check needs', () {
+    final manifest = File(
+      'android/app/src/main/AndroidManifest.xml',
+    ).readAsStringSync();
+    for (final permission in [
+      'POST_NOTIFICATIONS',
+      'RECEIVE_BOOT_COMPLETED',
+      'ACCESS_NETWORK_STATE',
+    ]) {
+      expect(manifest, contains('"android.permission.$permission"'));
+    }
+  });
+
   setUp(
     () => PackageInfo.setMockInitialValues(
       appName: 'app',
@@ -105,7 +133,7 @@ void main() {
           .firstWhere((o) => o.path == '/push/devices')
           .data;
       expect(body, {
-        'provider': 'pushe',
+        'provider': 'poll',
         'token': 'pid_1',
         'platform': 'android',
         'appVersion': '1.2.3',
@@ -114,7 +142,7 @@ void main() {
     },
   );
 
-  test('without a push address (no SDK yet), nothing is registered', () async {
+  test('where notices cannot be shown, nothing is registered', () async {
     final server = _server();
     final container = _container(server, null);
     await container.read(sessionProvider.future);
@@ -138,9 +166,48 @@ void main() {
     ]);
   });
 
+  test('the phone listens once the server knows it, and stops for good '
+      'when the session is refused', () async {
+    var refused = false;
+    final server = FakeServer((o) async {
+      if (refused) return (401, {'message': 'no'});
+      return (
+        200,
+        {
+          'data': switch (o.path) {
+            '/auth/refresh' => {'accessToken': 'a', 'refreshToken': 'r'},
+            '/auth/me' => {
+              'user': {
+                'id': 'u1',
+                'email': 'a@b.c',
+                'firstName': 'M',
+                'lastName': 'A',
+              },
+            },
+            _ => null,
+          },
+        },
+      );
+    });
+    final source = _Source('pid_1');
+    final container = _container(server, null, source);
+    await container.read(sessionProvider.future);
+    await pumpEventQueue();
+    expect(source.log, ['start Notifications']);
+
+    refused = true;
+    await expectLater(
+      container.read(sessionProvider.notifier).reload(),
+      throwsA(isA<Object>()),
+    );
+    await pumpEventQueue();
+    expect(source.log, ['start Notifications', 'stop']);
+  });
+
   test('signing out removes this phone first, while the session can', () async {
     final server = _server();
-    final container = _container(server, 'pid_1');
+    final source = _Source('pid_1');
+    final container = _container(server, null, source);
     await container.read(sessionProvider.future);
     await pumpEventQueue();
 
@@ -151,5 +218,6 @@ void main() {
       'DELETE /push/devices/pid_1',
       'POST /auth/logout',
     ]);
+    expect(source.log, ['start Notifications', 'stop']);
   });
 }

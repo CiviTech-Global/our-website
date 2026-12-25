@@ -24,7 +24,7 @@ export function FormField({ label, htmlFor, error, hint, children, className }: 
       </label>
       {children}
       {error ? (
-        <p className={app ? 'text-caption text-status-error' : 'text-xs text-brand-red-500'} role="alert">
+        <p className={app ? 'text-caption text-status-error' : 'text-xs text-status-error'} role="alert">
           {error}
         </p>
       ) : hint ? (

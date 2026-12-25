@@ -3,6 +3,7 @@ import {
   Package,
   BarChart3,
   BookOpen,
+  Bitcoin,
   Briefcase,
   Building2,
   ClipboardList,
@@ -34,6 +35,8 @@ import {
   UsersRound,
   Layers,
   Library,
+  Link2,
+  School,
   BadgeDollarSign,
   CalendarCheck,
   CreditCard,
@@ -50,8 +53,8 @@ import type { QueueKey } from '@/types/admin';
 import { features } from '@/lib/features';
 
 /**
- * The admin panel's navigation, as modules on the rail and screens in the
- * sidebar.
+ * The admin panel's navigation, as areas of work and the
+ * screens inside them.
  *
  * A super admin reaches everything; an admin reaches what it was granted. A
  * screen the reader cannot open is not listed, and a module left with nothing
@@ -68,7 +71,7 @@ export function AdminLayout() {
   const can = (permission: string) => isSuper || (user?.permissions ?? []).includes(permission);
   const open = (key: QueueKey) => workload?.queues[key]?.open;
 
-  /** One entry per queue, used both in its own module and in "waiting on you". */
+  /** One entry per queue. What waits across all of them is the overview's own list. */
   const queue = {
     projects: { to: '/admin/projects', label: t.proposal.adminTitle, icon: <Code2 />, count: open('projects') },
     resumes: { to: '/admin/resumes', label: t.join.adminTitle, icon: <UserPlus />, count: open('resumes') },
@@ -124,9 +127,8 @@ export function AdminLayout() {
   } satisfies Partial<Record<QueueKey, NavItem>>;
 
   /**
-   * Not a queue, so not in the map above: that one is keyed by QueueKey and
-   * feeds "waiting on you", and a screen with no backlog would sit there
-   * forever at zero. It still belongs beside the two queues in the sidebar —
+   * Not a queue, so not in the map above, which is keyed by QueueKey. It still
+   * belongs beside the two queues in the sidebar —
    * filing the catalogue and judging what goes in it are the same desk's job.
    */
   const tradeMasterCategories: NavItem = {
@@ -165,22 +167,13 @@ export function AdminLayout() {
 
   const when = (condition: boolean, ...items: NavItem[]) => (condition ? items : []);
 
-  // Everything with work waiting, busiest first — the overview module's
-  // sidebar doubles as a to-do list across every desk the reader holds.
-  const waiting = Object.values(queue)
-    .filter((item) => (item.count ?? 0) > 0)
-    .sort((a, b) => (b.count ?? 0) - (a.count ?? 0))
-    .map((item) => ({ ...item, shortcut: true }));
-
   // A labelled section with nothing the reader may open is left out, so a
   // partly-granted admin never sees a heading over an empty list.
   const sections = (...list: NavSection[]) => list.filter((section) => section.items.length > 0);
 
   /**
-   * Six modules on the rail, each split into a few labelled sections of two to
-   * five screens. The marketplace used to be one unlabelled list of fifteen
-   * screens; it is now one section per board, and the local market's desk —
-   * five screens of its own — has a module of its own.
+   * Areas by desk. Only the marketplace is long enough to need headings inside
+   * it; every other area is one short list.
    */
   const modules: NavModule[] = [
     {
@@ -189,7 +182,6 @@ export function AdminLayout() {
       icon: <LayoutDashboard />,
       sections: [
         { id: 'main', items: [{ to: '/admin', label: t.admin.dashboard, icon: <LayoutDashboard />, end: true }] },
-        { id: 'waiting', label: t.app.waitingOnYou, hint: n.staffWaitingHint, items: waiting },
       ],
     },
     {
@@ -199,7 +191,6 @@ export function AdminLayout() {
       sections: sections(
         {
           id: 'clients',
-          label: t.admin.navClientRequests,
           hint: n.staffClientsHint,
           items: [
             ...when(can('projects'), queue.projects),
@@ -209,11 +200,10 @@ export function AdminLayout() {
         },
         {
           id: 'recruitment',
-          label: t.admin.navRecruitment,
           hint: n.staffRecruitmentHint,
           items: when(can('resumes'), queue.resumes, queue.programme),
         },
-        { id: 'contact', label: t.admin.navContact, hint: n.staffContactHint, items: when(can('messages'), queue.messages) }
+        { id: 'contact', hint: n.staffContactHint, items: when(can('messages'), queue.messages) }
       ),
     },
     {
@@ -276,13 +266,11 @@ export function AdminLayout() {
       sections: sections(
         {
           id: 'review',
-          label: t.admin.navReview,
           hint: n.staffReviewHint,
           items: when(features.tradeMaster && can('trademaster'), queue.tradeMasterShops, queue.tradeMasterProducts),
         },
         {
           id: 'setup',
-          label: t.admin.navSetup,
           hint: n.staffSetupHint,
           items: when(
             features.tradeMaster && can('trademaster'),
@@ -303,7 +291,6 @@ export function AdminLayout() {
       sections: sections(
         {
           id: 'showcase',
-          label: n.staffShowcase,
           hint: n.staffShowcaseHint,
           items: [
             ...when(
@@ -312,6 +299,7 @@ export function AdminLayout() {
               { to: '/admin/partners', label: t.showcase.adminPartnersTitle, icon: <Handshake /> },
               { to: '/admin/portfolio', label: t.showcase.adminProjectsTitle, icon: <FolderGit2 /> }
             ),
+            ...when(can('programs'), { to: '/admin/programs', label: t.nav.programs, icon: <School /> }),
             // Super admin only, and not a grantable permission — like the team
             // page: what the company's own site shows is not delegated.
             ...when(isSuper, { to: '/admin/social-rail', label: t.socialRail.adminTitle, icon: <Share2 /> }),
@@ -319,7 +307,6 @@ export function AdminLayout() {
         },
         {
           id: 'people',
-          label: n.staffSitePeople,
           hint: n.staffSitePeopleHint,
           items: [
             // The club is editorial too, but its own permission: who we vouch
@@ -333,45 +320,45 @@ export function AdminLayout() {
       ),
     },
     {
-      // Who can sign in and what they hold: access, the accounts the desk
-      // opened in person, and the plans and texts that cost money.
-      id: 'people-plans',
-      label: n.staffPeoplePlans,
+      id: 'money',
+      label: n.staffMoney,
+      icon: <HandCoins />,
+      sections: sections({
+        id: 'billing',
+        hint: n.staffBillingHint,
+        items: when(
+          can('billing'),
+          { to: '/admin/payments', label: t.payments.adminTitle, icon: <CreditCard /> },
+          { to: '/admin/payment-links', label: t.payLinks.title, icon: <Link2 /> },
+          { to: '/admin/crypto', label: t.crypto.adminTitle, icon: <Bitcoin /> },
+          { to: '/admin/plans', label: t.plans.adminPlansTitle, icon: <BadgeDollarSign /> },
+          { to: '/admin/revenue', label: t.revenue.adminTitle, icon: <HandCoins /> },
+        ),
+      }),
+    },
+    {
+      // Who can sign in and what they may do, and what the system did.
+      id: 'people',
+      label: n.staffPeople,
       icon: <Settings />,
       sections: sections(
         {
           id: 'access',
-          label: t.admin.navAccess,
           hint: n.staffAccessHint,
-          items: when(
-            can('users'),
-            { to: '/admin/users', label: t.admin.users, icon: <Users /> },
-            { to: '/admin/roles', label: t.admin.roles, icon: <Shield /> }
-          ),
-        },
-        {
-          id: 'accounts',
-          label: n.staffAccounts,
-          hint: n.staffAccountsHint,
-          items: when(can('accounts'), { to: '/admin/accounts', label: t.plans.adminAccountsTitle, icon: <KeyRound /> }),
-        },
-        {
-          id: 'billing',
-          label: n.staffBilling,
-          hint: n.staffBillingHint,
-          items: when(
-            can('billing'),
-            { to: '/admin/plans', label: t.plans.adminPlansTitle, icon: <BadgeDollarSign /> },
-            { to: '/admin/payments', label: t.payments.adminTitle, icon: <CreditCard /> },
-            { to: '/admin/revenue', label: t.revenue.adminTitle, icon: <HandCoins /> },
-            { to: '/admin/sms', label: t.sms.adminTitle, icon: <MessageSquareText /> },
-          ),
+          items: [
+            ...when(
+              can('users'),
+              { to: '/admin/users', label: t.admin.users, icon: <Users /> },
+              { to: '/admin/roles', label: t.admin.roles, icon: <Shield /> }
+            ),
+            ...when(can('accounts'), { to: '/admin/accounts', label: t.plans.adminAccountsTitle, icon: <KeyRound /> }),
+          ],
         },
         {
           id: 'system',
-          label: t.admin.navSystem,
           hint: n.staffSystemHint,
           items: [
+            ...when(can('billing'), { to: '/admin/sms', label: t.sms.adminTitle, icon: <MessageSquareText /> }),
             ...when(isSuper, { to: '/admin/audit', label: t.audit.title, icon: <ScrollText /> }),
             // Only in development: features.demoData is false in a production
             // build, so this link cannot appear on the live site even for the

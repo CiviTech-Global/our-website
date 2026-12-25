@@ -31,6 +31,10 @@ export const PARTNERSHIP_TYPES: PartnershipType[] = [
 
 export type ShowcaseProjectStatus = 'PLANNING' | 'IN_PROGRESS' | 'LAUNCHED' | 'MAINTAINED' | 'ARCHIVED';
 
+export type ShowcaseProjectKind = 'CLIENT' | 'PRODUCT' | 'SAMPLE';
+
+export const PROJECT_KINDS: ShowcaseProjectKind[] = ['CLIENT', 'PRODUCT', 'SAMPLE'];
+
 export const PROJECT_STATUSES: ShowcaseProjectStatus[] = [
   'PLANNING',
   'IN_PROGRESS',
@@ -100,6 +104,10 @@ export interface ShowcaseProject {
   summary: string;
   description: string | null;
   category: string | null;
+  /** Null until staff say what it is; the page then makes no claim. */
+  kind: ShowcaseProjectKind | null;
+  challenge: string | null;
+  outcome: string | null;
   status: ShowcaseProjectStatus;
   technologies: string[];
   projectUrl: string | null;
@@ -124,6 +132,9 @@ export interface ProjectPayload {
   summary: string;
   description?: string;
   category?: string;
+  kind?: ShowcaseProjectKind | null;
+  challenge?: string;
+  outcome?: string;
   status?: ShowcaseProjectStatus;
   technologies?: string[];
   projectUrl?: string;

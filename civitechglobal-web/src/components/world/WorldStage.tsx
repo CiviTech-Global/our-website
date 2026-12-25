@@ -1,9 +1,8 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { isWebGLAvailable } from '@/components/three/webgl';
 import { cn } from '@/lib/utils';
-import { WorldPin } from './WorldPin';
-import { bandOf, FRAMES, PINS, type Band, type FrameKey } from './worldPins';
+import { FRAMES, type FrameKey } from './worldFrames';
 
 const EmblemCanvas = lazy(() => import('./EmblemCanvas'));
 
@@ -11,9 +10,8 @@ const EmblemCanvas = lazy(() => import('./EmblemCanvas'));
  * The world hero's stage: the city of the Blender scene, in depth layers.
  *
  * The frame is the render's own aspect (16:9 on landscape screens, 9:16 on
- * portrait ones) scaled to cover the hero, so every layer, the live emblem and
- * every pin share one coordinate system: a pin at 35% of the frame is at 35%
- * of every image. The layers drift with the pointer and sink as the page
+ * portrait ones) scaled to cover the hero, so every layer and the live emblem
+ * share one coordinate system. The layers drift with the pointer and sink as the page
  * scrolls, each by its depth — near things move most.
  *
  * Loading order: the three images first (the back layer is the LCP), the
@@ -23,6 +21,8 @@ const EmblemCanvas = lazy(() => import('./EmblemCanvas'));
  */
 
 const PORTRAIT = '(max-aspect-ratio: 1/1)';
+
+type Band = 'back' | 'mid' | 'front';
 
 /** How far each band moves, relative to the others. */
 const DEPTH: Record<Band, number> = { back: 0.35, mid: 0.7, front: 1.25 };
@@ -47,26 +47,16 @@ function wantsLiveEmblem(): boolean {
   return !connection?.saveData;
 }
 
-interface WorldStageProps {
-  /** The hero's copy panel: pins it would cover are hidden. */
-  avoidRef: React.RefObject<HTMLElement | null>;
-}
-
-export function WorldStage({ avoidRef }: WorldStageProps) {
+export function WorldStage() {
   const { t } = useLocale();
   const frameKey = useFrameKey();
   const frame = FRAMES[frameKey];
   const stageRef = useRef<HTMLDivElement>(null);
-  const frameRef = useRef<HTMLDivElement>(null);
   const pointer = useRef({ x: 0, y: 0 });
   const [live, setLive] = useState(false);
   const [emblemReady, setEmblemReady] = useState(false);
   // Stable: the canvas rebuilds its renderer when a prop changes identity.
   const onEmblemReady = useCallback(() => setEmblemReady(true), []);
-  const [openPin, setOpenPin] = useState<string | null>(null);
-  const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
-  // Pins in the upper part of the visible stage open their card downward.
-  const [opensDown, setOpensDown] = useState<ReadonlySet<string>>(new Set());
 
   // The canvas covers the emblem's box with a margin for its lean and glow.
   const region = useMemo(() => {
@@ -75,25 +65,6 @@ export function WorldStage({ avoidRef }: WorldStageProps) {
     const my = (e.y1 - e.y0) * 0.12;
     return { x0: e.x0 - mx, x1: e.x1 + mx, y0: e.y0 - my, y1: e.y1 + my };
   }, [frame]);
-
-  const pins = useMemo(
-    () =>
-      PINS.flatMap((pin) => {
-        const point = frame.pins[pin.id];
-        return point ? [{ pin, point, band: bandOf(point.depth) }] : [];
-      }),
-    [frame]
-  );
-
-  // ---- a tap anywhere but on a pin closes the open card
-  useEffect(() => {
-    if (!openPin) return;
-    const onDown = (e: PointerEvent) => {
-      if (!(e.target instanceof Element) || !e.target.closest('.world-pin')) setOpenPin(null);
-    };
-    document.addEventListener('pointerdown', onDown);
-    return () => document.removeEventListener('pointerdown', onDown);
-  }, [openPin]);
 
   // ---- start the live emblem once the page has settled
   useEffect(() => {
@@ -106,50 +77,6 @@ export function WorldStage({ avoidRef }: WorldStageProps) {
     const id = setTimeout(start, 1200);
     return () => clearTimeout(id);
   }, []);
-
-  // ---- hide pins outside the visible part of the frame or under the copy
-  useLayoutEffect(() => {
-    const stage = stageRef.current;
-    const frameEl = frameRef.current;
-    if (!stage || !frameEl) return;
-    const measure = () => {
-      const s = stage.getBoundingClientRect();
-      const f = frameEl.getBoundingClientRect();
-      const avoid = avoidRef.current?.getBoundingClientRect();
-      const next = new Set<string>();
-      const down = new Set<string>();
-      // Pins already standing, to keep later ones from overlapping them.
-      // PINS lists the interactive pins first, so they win every collision.
-      const shown: { x: number; y: number; r: number }[] = [];
-      for (const { pin, point } of pins) {
-        const x = f.left + point.x * f.width;
-        const y = f.top + point.y * f.height;
-        // The drawn bulb's radius (the CSS clamps it to 30–62px), plus air.
-        const bulb = Math.min(62, Math.max(30, point.size * f.height)) / 2;
-        const r = bulb + 10;
-        const crowded = shown.some((o) => Math.hypot(o.x - x, o.y - y) < (o.r + bulb) * 1.05);
-        const outside = x - r < s.left || x + r > s.right || y - r < s.top + 72 || y + r > s.bottom;
-        const covered =
-          avoid !== undefined &&
-          avoid.width > 0 &&
-          x + r > avoid.left - 12 &&
-          x - r < avoid.right + 12 &&
-          y + r > avoid.top - 12 &&
-          y - r < avoid.bottom + 12;
-        if (outside || covered || crowded) next.add(pin.id);
-        else shown.push({ x, y, r: bulb });
-        if (y - s.top < s.height * 0.45) down.add(pin.id);
-      }
-      setHidden(next);
-      setOpensDown(down);
-    };
-    measure();
-    if (typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(measure);
-    ro.observe(stage);
-    if (avoidRef.current) ro.observe(avoidRef.current);
-    return () => ro.disconnect();
-  }, [pins, avoidRef]);
 
   // ---- parallax: pointer drift + scroll sink, one rAF, idle when still
   useEffect(() => {
@@ -230,7 +157,6 @@ export function WorldStage({ avoidRef }: WorldStageProps) {
   return (
     <div ref={stageRef} className="world-stage">
       <div
-        ref={frameRef}
         className="world-frame"
         style={{ '--ar': frame.width / frame.height } as React.CSSProperties}
       >
@@ -273,32 +199,8 @@ export function WorldStage({ avoidRef }: WorldStageProps) {
         </div>
       </div>
 
-      {/* The scrim darkens the picture behind the copy; it sits between the
-          images and the pins, so the pins stay at full glow. */}
+      {/* Darkens the picture behind the copy. */}
       <div className="world-scrim" aria-hidden="true" />
-
-      {/* Pins ride above every image in a second frame of the same geometry,
-          each group moving with its band. */}
-      <div className="world-frame" style={{ '--ar': frame.width / frame.height } as React.CSSProperties}>
-        <div role="group" aria-label={t.home.world.pinsLabel} className="world-layer world-pins">
-          {(['back', 'mid', 'front'] as Band[]).map((band) => (
-            <div key={band} data-band={band} className="world-layer world-pins">
-              {pins
-                .filter((p) => p.band === band && !hidden.has(p.pin.id))
-                .map(({ pin, point }) => (
-                  <WorldPin
-                    key={pin.id}
-                    pin={pin}
-                    point={point}
-                    below={opensDown.has(pin.id)}
-                    open={openPin === pin.id}
-                    onOpen={setOpenPin}
-                  />
-                ))}
-            </div>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }

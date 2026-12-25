@@ -53,7 +53,8 @@ export interface BookFactsSummary {
 export interface BookCard extends BookFactsSummary {
   viewCount: number;
   category: { id: string; slug: string; name: string; nameEn: string } | null;
-  lowestPrice: string;
+  /** Null when nobody is selling a copy: a verified book, listed without a price. */
+  lowestPrice: string | null;
   offerCount: number;
   copies: number;
   sellerCount: number;
@@ -237,6 +238,8 @@ export interface StaffCatalogRow extends BookFactsSummary {
   tags: string[];
   createdBy: { email: string; firstName: string; lastName: string } | null;
   _count: { listings: number };
+  /** Copies on the site, waiting for the review desk, and still with their seller. */
+  offers: { live: number; pending: number; draft: number };
 }
 
 export interface StaffOfferRow {

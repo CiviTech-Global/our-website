@@ -246,7 +246,7 @@ export default function AdminTeamPage() {
         <ul className="flex flex-col gap-3">
           {shownMembers.items.map((member, index) => (
             <li key={member.id}>
-              <Card className={member.published ? undefined : 'opacity-70'}>
+              <Card className={member.published ? undefined : 'opacity-85'}>
                 <div className="flex flex-wrap items-center gap-4">
                   <MoveButtons
                     index={index}

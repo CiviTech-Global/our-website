@@ -5,7 +5,7 @@ const marketplace: Record<string, HelpArticleText> = {
     title: 'Local market',
     summary: 'Find shops, products and services near you on the map, and contact the shop directly.',
     intro:
-      'The local market shows shops and businesses around you on a map: their products, services, pictures and how to contact them. For now it is a shop window, not an online store; buying, booking and arranging happen directly with the shop itself.',
+      'The local market shows shops and businesses around you on a map: their products, services, pictures and how to contact them. Some shops are a showcase only, and you buy by contacting them; shops marked “Order online” also take orders and payment on the site. Services are always arranged with the shop.',
     steps: [
       ['Set your point', 'Allow access to your location, or click on the map so the search centres on that point.'],
       ['Search', 'Search for a shop name, a trade, or the product or service you want; set the search radius and choose Nearest to sort.'],
@@ -16,7 +16,7 @@ const marketplace: Record<string, HelpArticleText> = {
       ['Location not available?', 'Browsers only share location over a secure connection, and you may not have allowed it; in that case choose a point on the map.'],
     ],
     faqs: [
-      ['Can I buy and pay here?', 'Not yet. The basket and online payment are not switched on; contact the shop.'],
+      ['Can I buy and pay here?', 'Yes, on the website, from shops marked “Order online”: add products to your basket, place the order and pay. The other shops only show what they sell; contact them to buy.'],
       ['Are shops checked?', 'Yes. Each shop owner has verified their identity and every shop is reviewed before it appears.'],
       ['My shop is not here.', 'Add it in four steps from the List your shop page.'],
     ],

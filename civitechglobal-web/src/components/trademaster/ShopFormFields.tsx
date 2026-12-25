@@ -153,7 +153,9 @@ export function ShopFormFields({
         />
       </FormField>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      {/* One above the other: a picker is a preview beside its buttons, and two
+          abreast ran out of the panel and over each other. */}
+      <div className="grid gap-4">
         <div className="flex flex-col gap-1">
           <span className="text-label text-app-text-2">{t.trademaster.logo}</span>
           <CoverField

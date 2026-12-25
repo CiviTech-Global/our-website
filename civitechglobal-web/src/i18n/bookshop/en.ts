@@ -225,7 +225,7 @@ const en: typeof fa = {
 
   // ---- Staff ----------------------------------------------------------------------------------
   catalogTitle: 'Book catalogue',
-  catalogIntro: 'Check the facts sellers entered, mark books verified, and merge duplicates so every copy is on one page.',
+  catalogIntro: 'Check the facts sellers entered, mark books verified, and merge duplicates. A verified book appears on the site, but its copies can only be bought once each offer is approved in the offer queue.',
   unverifiedOnly: 'Unverified',
   allEntries: 'All',
   verifiedOnly: 'Verified',
@@ -236,6 +236,12 @@ const en: typeof fa = {
   merged: 'Merged',
   saved: 'Saved',
   offersCountShort: '{n} offers',
+  offersLive: '{n} on sale on the site',
+  offersPending: '{n} waiting for review',
+  offersDraft: '{n} still with the seller',
+  listedNoCopies: 'On the site, with no copies for sale',
+  notOnSite: 'Not on the site yet',
+  viewOnSite: 'View on the site',
   createdBy: 'Added by',
   coverLabel: 'Cover image',
 };

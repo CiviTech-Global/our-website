@@ -31,6 +31,7 @@ vi.mock('../config/database.js', () => {
   };
   return { prisma };
 });
+vi.mock('./notifications.service.js', () => ({ notifyStaffSafely: vi.fn() }));
 vi.mock('../config/logger.js', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));

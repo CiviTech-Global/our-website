@@ -215,8 +215,16 @@ class SecurityScreen extends ConsumerWidget {
 
 /// Turning two-factor on: add the key to an authenticator, confirm a code,
 /// then keep the recovery codes, which are shown once and never again.
+///
+/// With a [setupToken] it is part of signing in, for an account staff require
+/// it on: the token stands in for the session, and finishing starts one.
 class TwoFactorSetupScreen extends ConsumerStatefulWidget {
-  const TwoFactorSetupScreen({super.key});
+  const TwoFactorSetupScreen({this.setupToken, this.from, super.key});
+
+  final String? setupToken;
+
+  /// Where a sign-in was going.
+  final String? from;
 
   @override
   ConsumerState<TwoFactorSetupScreen> createState() =>
@@ -227,7 +235,8 @@ class _TwoFactorSetupScreenState extends ConsumerState<TwoFactorSetupScreen> {
   late final Future<({String secret, String uri})> _start = ref
       .read(apiClientProvider)
       .post(
-        '/auth/mfa/begin',
+        widget.setupToken == null ? '/auth/mfa/begin' : '/auth/mfa/setup/begin',
+        body: {'setupToken': ?widget.setupToken},
         parse: (d) {
           final m = d! as Map;
           return (secret: '${m['secret']}', uri: '${m['otpauthUri']}');
@@ -280,11 +289,17 @@ class _TwoFactorSetupScreenState extends ConsumerState<TwoFactorSetupScreen> {
                   _copy(codes.join('\n'), s.auth.mfaRecoveryCopied),
             ),
             BaghKey(
-              label: s.auth.mfaRecoveryStored,
+              label: widget.setupToken == null
+                  ? s.auth.mfaRecoveryStored
+                  : s.auth.mfaContinue,
               expand: true,
               onPressed: () {
                 ref.invalidate(mfaStatusProvider);
-                context.pop();
+                if (widget.setupToken == null) {
+                  context.pop();
+                } else {
+                  context.go(widget.from ?? '/me');
+                }
               },
             ),
           ],
@@ -306,7 +321,10 @@ class _TwoFactorSetupScreenState extends ConsumerState<TwoFactorSetupScreen> {
           return const Scaffold(body: Center(child: GirihSpinner()));
         }
         return AccountPage(
-          title: s.auth.mfaTitle,
+          title: widget.setupToken == null
+              ? s.auth.mfaTitle
+              : s.auth.mfaSetupTitle,
+          subtitle: widget.setupToken == null ? null : s.auth.mfaSetupSubtitle,
           children: [
             Text(s.auth.mfaStep1),
             SoftSurface(
@@ -347,16 +365,22 @@ class _TwoFactorSetupScreenState extends ConsumerState<TwoFactorSetupScreen> {
               label: s.auth.mfaCode,
               submit: s.auth.mfaConfirm,
               onSubmit: (value) async {
-                final codes = await ref
-                    .read(apiClientProvider)
-                    .post(
-                      '/auth/mfa/confirm',
-                      body: {'code': value},
-                      parse: (d) => [
-                        for (final c in ((d! as Map)['recoveryCodes'] as List))
-                          '$c',
-                      ],
-                    );
+                final token = widget.setupToken;
+                final codes = token != null
+                    ? await ref
+                          .read(sessionProvider.notifier)
+                          .confirmSecondFactorSetup(token, value)
+                    : await ref
+                          .read(apiClientProvider)
+                          .post(
+                            '/auth/mfa/confirm',
+                            body: {'code': value},
+                            parse: (d) => [
+                              for (final c
+                                  in ((d! as Map)['recoveryCodes'] as List))
+                                '$c',
+                            ],
+                          );
                 await ref.read(hapticsProvider).success();
                 setState(() => _recovery = codes);
               },

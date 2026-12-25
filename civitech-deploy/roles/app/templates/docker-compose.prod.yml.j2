@@ -127,11 +127,11 @@ services:
       OTP_RESEND_COOLDOWN_SECONDS: "{{ otp_resend_cooldown_seconds }}"
       OTP_MAX_ATTEMPTS: "{{ otp_max_attempts }}"
       PHONE_TOKEN_TTL_SECONDS: "{{ phone_token_ttl_seconds }}"
-      # Pushes to the mobile app. 'none' until a Pushe account exists; the
-      # token lives in the vault once there is one (default '' until then).
+      # Notifications to browsers, signed with our own keys; the app fetches
+      # its own.
       PUSH_PROVIDER: "{{ push_provider }}"
-      PUSHE_API_TOKEN: "{{ vault_pushe_api_token | default('') }}"
-      PUSHE_APP_ID: "{{ pushe_app_id }}"
+      VAPID_PUBLIC_KEY: "{{ vapid_public_key }}"
+      VAPID_PRIVATE_KEY: "{{ vault_vapid_private_key | default('') }}"
       # Payments (services/payment in the API). 'zibal' is the real gateway;
       # the merchant id lives in the vault. 'sandbox' is refused by the server
       # in production unless payment_allow_sandbox says so on purpose.

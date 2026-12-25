@@ -15,6 +15,7 @@ export const REVENUE_STREAMS = [
   'BOOST',
   'INSURANCE_COMMISSION',
   'SOFTWARE',
+  'TRAINING',
 ] as const;
 
 /** A hand-entered revenue row: an insurance commission, a software invoice paid by transfer. */

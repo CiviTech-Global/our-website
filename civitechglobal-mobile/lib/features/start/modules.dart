@@ -35,6 +35,12 @@ class AppModule {
 /// The marketplaces Explore lists, in the order the web's menu has them.
 final exploreModules = <AppModule>[
   AppModule(
+    label: (s) => s.nav.programs,
+    icon: Icons.school_outlined,
+    tint: 3,
+    webPath: '/programs',
+  ),
+  AppModule(
     label: (s) => s.nav.jobs,
     icon: Icons.work_outline_rounded,
     tint: 0,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
@@ -20,6 +22,13 @@ class NeedsSecondFactor extends SignInResult {
   final String challengeToken;
 }
 
+/// The password was right, but staff require a second factor and this account
+/// has none yet: it is set up before there is a session.
+class NeedsSecondFactorSetup extends SignInResult {
+  const NeedsSecondFactorSetup(this.setupToken);
+  final String setupToken;
+}
+
 /// The session: null while signed out, the user while signed in.
 ///
 /// Starts by trying the stored refresh token, the way the web's AuthProvider
@@ -35,7 +44,12 @@ class SessionController extends AsyncNotifier<AuthUser?> {
 
   @override
   Future<AuthUser?> build() async {
-    _api.onSessionLost = () => state = const AsyncData(null);
+    _api.onSessionLost = () {
+      state = const AsyncData(null);
+      // Refused by the server, not merely offline: nobody is signed in here,
+      // so the phone stops showing the account's notices.
+      unawaited(ref.read(pushRegistrarProvider).signedOut());
+    };
     if (!await _api.refresh()) return null;
     try {
       return await _me();
@@ -77,7 +91,25 @@ class SessionController extends AsyncNotifier<AuthUser?> {
     if (map['mfaRequired'] == true) {
       return NeedsSecondFactor(map['challengeToken'] as String);
     }
+    if (map['mfaSetupRequired'] == true) {
+      return NeedsSecondFactorSetup(map['setupToken'] as String);
+    }
     return SignedIn(await _adopt(map));
+  }
+
+  /// Finishes a required setup with a code from the authenticator. The
+  /// session is adopted at once; the recovery codes are for the screen to
+  /// show, the only time they can be.
+  Future<List<String>> confirmSecondFactorSetup(
+    String setupToken,
+    String code,
+  ) async {
+    final data = await _api.post<Object?>(
+      '/auth/mfa/setup/confirm',
+      body: {'setupToken': setupToken, 'code': code.trim()},
+    );
+    await _adopt(data);
+    return [for (final c in ((data! as Map)['recoveryCodes'] as List)) '$c'];
   }
 
   /// The second step: a code from the authenticator app, or a recovery code.

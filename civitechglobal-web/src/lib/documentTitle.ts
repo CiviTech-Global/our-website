@@ -67,7 +67,7 @@ const FAVICON_IMAGE = '/favicon.png';
  * and a noindex tag is what keeps it out of the index when somebody links to
  * it anyway.
  */
-const PRIVATE_PREFIXES = ['/admin', '/dashboard', '/track', '/proposal', '/login', '/register', '/forgot-password', '/reset-password', '/verify-email'];
+const PRIVATE_PREFIXES = ['/admin', '/dashboard', '/track', '/proposal', '/pay/crypto', '/login', '/register', '/forgot-password', '/reset-password', '/verify-email'];
 
 function isPrivatePath(pathname: string): boolean {
   return PRIVATE_PREFIXES.some(

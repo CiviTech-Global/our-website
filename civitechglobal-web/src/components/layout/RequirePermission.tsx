@@ -49,7 +49,7 @@ export function RequirePermission({ children, permission, superAdminOnly }: Requ
     <div className="flex min-h-[60vh] items-center justify-center">
       <Card className="max-w-md text-center">
         <div className="flex flex-col items-center gap-3 py-6">
-          <ShieldAlert className="size-10 text-brand-amber-500" aria-hidden="true" />
+          <ShieldAlert className="size-10 text-brand-amber-500 dark:text-brand-amber-400" aria-hidden="true" />
           <h1 className="text-lg font-semibold text-text-primary">{t.admin.noAccessTitle}</h1>
           <p className="text-sm text-text-secondary">
             {superAdminOnly ? t.admin.noAccessSuperAdmin : t.admin.noAccessBody}

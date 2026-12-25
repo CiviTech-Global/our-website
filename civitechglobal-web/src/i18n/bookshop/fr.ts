@@ -225,7 +225,7 @@ const fr: typeof fa = {
 
   // ---- Staff ----------------------------------------------------------------------------------
   catalogTitle: 'Catalogue des livres',
-  catalogIntro: 'Vérifiez les informations saisies par les vendeurs, marquez les livres comme vérifiés et fusionnez les doublons pour que chaque exemplaire soit sur une seule page.',
+  catalogIntro: 'Vérifiez les informations saisies par les vendeurs, marquez les livres comme vérifiés et fusionnez les doublons. Un livre vérifié apparaît sur le site, mais ses exemplaires ne peuvent être achetés qu’une fois leur offre approuvée dans la file des offres.',
   unverifiedOnly: 'Non vérifiés',
   allEntries: 'Tous',
   verifiedOnly: 'Vérifiés',
@@ -236,6 +236,12 @@ const fr: typeof fa = {
   merged: 'Fusionné',
   saved: 'Enregistré',
   offersCountShort: '{n} offres',
+  offersLive: '{n} en vente sur le site',
+  offersPending: '{n} en attente de vérification',
+  offersDraft: '{n} encore chez le vendeur',
+  listedNoCopies: 'Sur le site, sans exemplaire en vente',
+  notOnSite: 'Pas encore sur le site',
+  viewOnSite: 'Voir sur le site',
   createdBy: 'Ajouté par',
   coverLabel: 'Image de couverture',
 };

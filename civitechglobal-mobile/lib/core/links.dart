@@ -45,7 +45,10 @@ const appPaths = <String>{
   // Hosted checkout and public invoice links come back into these screens.
   '/dashboard/billing/return',
   '/dashboard/transactions',
+  '/dashboard/payouts',
   '/pay',
+  '/programs',
+  '/dashboard/programs',
   '/pricing',
   '/jobs',
   '/companies',
@@ -80,6 +83,7 @@ const appPrefixes = <String>[
   '/blog/',
   '/help/',
   '/experts/',
+  '/programs/',
   '/insurance/',
   '/dashboard/messages/',
   '/profiles/',

@@ -129,17 +129,14 @@ db_app_user: civitech_app
 # (services/sms/templates.ts) and approved on the account.
 sms_provider: kavenegar
 
-# Push notifications to the mobile app (services/push in the API). "none"
-# registers phones and sends nothing.
-# 2026-11-29 decision: Pushe is out of service, so "pushe" is off the table.
-# Alternatives to evaluate before re-enabling: FCM (unreliable from Iranian
-# server IPs and absent on GMS-less devices — the Bazaar/Myket audience), or
-# another domestic provider. Until then the in-app notification center and
-# Kavenegar SMS carry every alert; push stays "none".
-# "pushe" needs vault_pushe_api_token and pushe_app_id; deploy.yml
-# refuses it with either missing. "console" is refused in production.
-push_provider: none
-pushe_app_id: ""
+# Push notifications to browsers (services/push in the API), sent by our own
+# server and signed with our own key pair: no provider, no account. The private
+# half is vault_vapid_private_key. Keep the pair: with a new one every browser
+# has to subscribe again. "none" sends nothing, and the site then does not
+# offer it. The Android app does not depend on this: it asks the API itself.
+# (Pushe went out of service; the other Iranian services resell Google's FCM.)
+push_provider: webpush
+vapid_public_key: "BKS7B588qibogR7r4jcS3ou33c8YKxJEVuRAHCRYNgUiSt4DaPCmdjOh2IYjF-RScWDhAWvH-rrE9yOD77lzByU"
 
 # Payments (civitechglobal-server/src/services/payment). "zibal" is the real
 # gateway and needs vault_zibal_merchant_id. "sandbox" marks every payment
@@ -159,7 +156,7 @@ payment_partner_commission_percent: "0"
 # live: the website's /app page and the app's update screen offer only what
 # is set.
 mobile_min_version: "1.2.2"
-mobile_latest_version: "1.3.0"
+mobile_latest_version: "1.5.0"
 mobile_bazaar_url: "https://cafebazaar.ir/app/ir.rayantamaddonjahangostar.app"
 mobile_myket_url: ""
 mobile_play_url: ""
@@ -167,8 +164,8 @@ mobile_play_url: ""
 # that names them (a link to a missing file is a 404 on the /app page). Keep
 # only the current version there; the old files are dead weight.
 mobile_downloads_dir: /var/www/civitech-downloads
-mobile_apk_arm64_url: "/downloads/rayan-1.3.0.apk"
-mobile_apk_armv7_url: "/downloads/rayan-1.3.0.apk"
+mobile_apk_arm64_url: "/downloads/rayan-1.5.0.apk"
+mobile_apk_armv7_url: "/downloads/rayan-1.5.0.apk"
 
 otp_ttl_seconds: 300
 # Per-number cooldown. The API also rate-limits per caller; this bounds many
@@ -404,10 +401,12 @@ app_pre_deploy_backup: true
 # a page whose every request answers 404.
 #
 # Turned on 2026-10-09 at the owner's request: production carries everything
-# development does. Ordering in the market stays off (it is off in development
-# too: there are no orders or payments behind it).
+# development does. Market ordering was turned on 2026-12-23 at the owner's
+# request: this is the site-wide switch, and each shop stays a showcase until
+# its owner or the market desk opens it for orders. Needs a payment gateway
+# (vault_zibal_merchant_id); without one the API refuses to open a shop.
 feature_trademaster: true
-feature_trademaster_orders: false
+feature_trademaster_orders: true
 feature_jobs_v2: true
 feature_projects_v2: true
 feature_books_v2: true

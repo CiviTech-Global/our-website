@@ -208,6 +208,30 @@ export async function issueMfaChallenge(userId: string): Promise<string> {
   return token;
 }
 
+/**
+ * The same kind of proof for an account that must set up its second factor
+ * before it gets a session. Its own key, so neither token works as the other,
+ * and longer: installing an authenticator takes more than five minutes.
+ */
+const MFA_SETUP_TTL_SECONDS = 20 * 60;
+const mfaSetupKey = (token: string) => `mfa:setup:${sha256Hex(token)}`;
+
+export async function issueMfaSetup(userId: string): Promise<string> {
+  const token = randomBytes(32).toString('base64url');
+  await redis.set(mfaSetupKey(token), userId, 'EX', MFA_SETUP_TTL_SECONDS);
+  return token;
+}
+
+export async function mfaSetupUser(token: string): Promise<string> {
+  const userId = await redis.get(mfaSetupKey(token));
+  if (!userId) throw new AppError('این درخواست معتبر نیست. دوباره وارد شوید.', 401);
+  return userId;
+}
+
+export async function spendMfaSetup(token: string): Promise<void> {
+  await redis.del(mfaSetupKey(token));
+}
+
 /** How many wrong codes a challenge survives before it is thrown away. */
 const MFA_CHALLENGE_MAX_ATTEMPTS = 5;
 

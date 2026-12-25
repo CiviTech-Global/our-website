@@ -1,4 +1,4 @@
-import type { OrganizationKind, PartnershipType, ShowcaseProjectStatus } from '@prisma/client';
+import type { OrganizationKind, PartnershipType, ShowcaseProjectKind, ShowcaseProjectStatus } from '@prisma/client';
 import { prisma } from '../config/database.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { IMAGE_EXTENSIONS, removeFile, storeFiles, type IncomingFile } from './attachment.service.js';
@@ -237,6 +237,9 @@ export interface ProjectInput {
   summary: string;
   description?: string;
   category?: string;
+  kind?: ShowcaseProjectKind | null;
+  challenge?: string;
+  outcome?: string;
   status?: ShowcaseProjectStatus;
   technologies?: string[];
   projectUrl?: string;
@@ -268,6 +271,9 @@ export async function listPublicProjects(filter: 'current' | 'completed' | 'all'
       summary: true,
       description: true,
       category: true,
+      kind: true,
+      challenge: true,
+      outcome: true,
       status: true,
       technologies: true,
       projectUrl: true,

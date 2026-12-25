@@ -357,7 +357,7 @@ function OfferRow({ offer, book, onRequest }: { offer: BookOffer; book: BookDeta
         <div className="sm:text-end">
           <p className="text-xl font-bold text-text-primary">{money(offer.price, offer.currency, locale, t)}</p>
           {discount > 0 && (
-            <p className="text-xs font-semibold text-brand-red-600">{fill(t.bookshop.discountOff, { percent: number(discount) })}</p>
+            <p className="text-xs font-semibold text-status-error">{fill(t.bookshop.discountOff, { percent: number(discount) })}</p>
           )}
         </div>
         {own ? (

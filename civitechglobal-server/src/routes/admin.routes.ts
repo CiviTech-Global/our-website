@@ -9,6 +9,7 @@ import {
   createAdminSchema,
   identityStandingSchema,
   setPermissionsSchema,
+  staffMfaSchema,
   updateUserAdminRoleSchema,
   updateUserRoleSchema,
   userListQuerySchema,
@@ -18,7 +19,9 @@ import { cuidParamSchema } from '../validators/common.schema.js';
 const router = Router();
 
 // Reading the staff list needs the users module; everything that CHANGES a
-// staff account or a client's standing stays SUPER_ADMIN, below.
+// staff account or a client's standing stays SUPER_ADMIN, below. The one
+// exception is two-factor on a MEMBER's account, which an admin may set: the
+// service draws that line, because it depends on whose account it is.
 router.use(authenticate, requirePermission(PERMISSIONS.users));
 router.get('/users', validate({ query: userListQuerySchema }), adminController.getUsers);
 router.get('/roles', adminController.getRoles);
@@ -65,6 +68,12 @@ router.patch(
   authorize('SUPER_ADMIN'),
   validate({ params: cuidParamSchema }),
   adminController.reactivateUser,
+);
+
+router.patch(
+  '/users/:id/mfa',
+  validate({ params: cuidParamSchema, body: staffMfaSchema }),
+  adminController.setUserMfa,
 );
 
 // Client identities — the (email, phone) pair shared by the project and CV

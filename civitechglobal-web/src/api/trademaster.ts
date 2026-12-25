@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { PayMethod } from '@/api/crypto';
 import { api } from '@/config/api';
 import type {
   AdminBusinessCategory,
@@ -277,6 +278,29 @@ export function useWithdrawShop() {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: keys.ownShops });
       void qc.invalidateQueries({ queryKey: keys.ownProducts });
+    },
+  });
+}
+
+/**
+ * Showcase, or open for orders. The owner's route by default; the desk's with
+ * `asStaff`, which works on any shop.
+ */
+export function useSetShopOrdering(asStaff = false) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { id: string; acceptsOrders: boolean }) => {
+      await api.patch(`/trademaster/${asStaff ? 'admin' : 'me'}/shops/${input.id}/ordering`, {
+        acceptsOrders: input.acceptsOrders,
+      });
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: keys.ownShops });
+      void qc.invalidateQueries({ queryKey: keys.shopQueue });
+      // The shop's page and its products show or hide the basket.
+      void qc.invalidateQueries({ queryKey: keys.shops });
+      void qc.invalidateQueries({ queryKey: keys.products });
+      void qc.invalidateQueries({ queryKey: keys.map });
     },
   });
 }
@@ -574,7 +598,7 @@ export function useStaffCreateShop() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: {
-      payload: ShopPayload & { ownerId?: string; publish: boolean };
+      payload: ShopPayload & { ownerId?: string; publish: boolean; acceptsOrders?: boolean };
       logo?: File;
       cover?: File;
       onProgress?: (percent: number) => void;
@@ -654,8 +678,8 @@ export function useReviewShop() {
     mutationFn: async (input: { id: string; payload: ReviewDecisionPayload }) => {
       await api.post(`/trademaster/admin/shops/${input.id}/review`, input.payload);
     },
-    // Refusing a shop pushes its products back into review, so that queue
-    // changed too.
+    // Whether a product may be approved depends on its shop, which the
+    // product queue shows.
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: keys.shopQueue });
       void qc.invalidateQueries({ queryKey: keys.productQueue });
@@ -849,10 +873,10 @@ export function useShopOrders(shopId: string | undefined, query: OrderListQuery)
 
 export function useStartPayment() {
   return useMutation({
-    mutationFn: async (input: { orderId: string; returnPath?: string }) => {
+    mutationFn: async (input: { orderId: string; returnPath?: string; method?: PayMethod }) => {
       const res = await api.post<{ redirectUrl: string | null; reference: string }>(
         `/trademaster/me/orders/${input.orderId}/pay`,
-        { returnPath: input.returnPath }
+        { returnPath: input.returnPath, method: input.method }
       );
       return res.data;
     },

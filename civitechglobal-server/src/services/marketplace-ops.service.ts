@@ -19,7 +19,7 @@ import { AppError } from '../middleware/errorHandler.js';
 
 export interface AuditInput {
   action: string;
-  targetType: 'job' | 'project' | 'user' | 'award';
+  targetType: 'job' | 'project' | 'user' | 'award' | 'enrollment' | 'payment';
   targetId: string;
   meta?: Prisma.InputJsonValue;
 }

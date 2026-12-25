@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
 import * as adminService from '../services/admin.service.js';
+import * as mfaService from '../services/mfa.service.js';
 import * as identityService from '../services/identity-admin.service.js';
 import { ALL_PERMISSIONS } from '../auth/permissions.js';
 import { successResponse } from '../utils/apiResponse.js';
@@ -43,6 +44,15 @@ export async function deactivateUser(req: Request, res: Response, next: NextFunc
   try {
     const user = await adminService.deactivateUser(req.params.id as string);
     successResponse(res, user, 'User deactivated');
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function setUserMfa(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const result = await mfaService.setByStaff(req.user!, req.params.id as string, req.body.action);
+    successResponse(res, result, 'ذخیره شد.');
   } catch (error) {
     next(error);
   }

@@ -1,5 +1,5 @@
 import { scheduledTokens, sendSmsSafely } from './sms/dispatch.js';
-import { notifySafely } from './notifications.service.js';
+import { notifySafely, notifyStaffSafely } from './notifications.service.js';
 import type { ConsultationStatus, DayPart, Prisma } from '@prisma/client';
 import { prisma } from '../config/database.js';
 import { searchWhere } from './list-search.js';
@@ -126,6 +126,12 @@ export async function createRequest(input: ConsultationInput, now = new Date(), 
   // Where this lead came from (W7); non-fatal by design — see captureAttribution.
   await captureAttribution(input.attribution, { consultationRequestId: created.id }, userId);
   sendSmsSafely('received', { phone }, { token: created.trackingCode, token2: 'مشاوره' });
+  notifyStaffSafely('consultations', {
+    type: 'consultation.lead',
+    title: 'درخواست مشاورهٔ تازه',
+    body: `کد ${created.trackingCode}`,
+    link: '/admin/consultations',
+  });
   // An expert with an account hears that somebody asked for them by name.
   if (expertUserId) {
     notifySafely(expertUserId, {

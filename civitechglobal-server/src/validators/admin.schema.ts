@@ -42,6 +42,9 @@ export const createAdminSchema = z.object({
   permissions: permissionList.default([]),
 });
 
+/** See setByStaff in mfa.service. */
+export const staffMfaSchema = z.object({ action: z.enum(['require', 'reset', 'off']) }).strict();
+
 export const setPermissionsSchema = z.object({
   permissions: permissionList,
 });

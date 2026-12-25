@@ -1,8 +1,8 @@
-import type { PlanSubject, PlanTier, Prisma } from '@prisma/client';
+import type { PaymentStatus, PlanSubject, PlanTier, Prisma } from '@prisma/client';
 import { prisma } from '../../config/database.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { generateTrackingCode } from '../insurance-request.service.js';
-import { activeDriver, driverByName } from '../payment/index.js';
+import { driverByName, driverFor, type PayMethod } from '../payment/index.js';
 import { notifySafely } from '../notifications.service.js';
 import { postSettlementForReference } from '../payment/settlement.service.js';
 import {
@@ -23,7 +23,7 @@ import { countLive, isStockFeature } from './stock-counters.js';
  * a server-side verify activates it. Activation is a guarded transition, so a
  * refreshed return page or a second confirm cannot extend anything twice.
  *
- * The sandbox driver is the only gateway today; ZarinPal joins as a driver.
+ * Which gateway takes the money is the deployment's setting: see services/payment.
  */
 
 export interface PlanSelection {
@@ -137,7 +137,7 @@ function itemRows(q: Quote): Prisma.PlanSubscriptionItemCreateWithoutSubscriptio
   }));
 }
 
-export async function checkout(userId: string, selection: PlanSelection, returnUrl: string) {
+export async function checkout(userId: string, selection: PlanSelection, returnUrl: string, method: PayMethod = 'card') {
   const holder = await resolveHolder(userId, selection.subject);
   const q = await quote(selection);
 
@@ -156,7 +156,7 @@ export async function checkout(userId: string, selection: PlanSelection, returnU
     select: { id: true, code: true },
   });
 
-  const driver = activeDriver();
+  const driver = driverFor(method);
   const started = await driver.start({
     orderCode: subscription.code,
     amount: q.total,
@@ -191,10 +191,15 @@ export async function checkout(userId: string, selection: PlanSelection, returnU
   };
 }
 
-/** Starts the paid period now. Guarded: only a PENDING_PAYMENT row moves. */
+/**
+ * Starts the paid period now. Guarded: only a plan that has never run moves.
+ * That includes one cancelled because an earlier answer said "not paid": when
+ * the gateway later says the money did arrive, the member gets what they
+ * bought. A plan that ran and was cancelled has a start date and stays put.
+ */
 async function activate(subscriptionId: string, months: number, now = new Date()) {
   const { count } = await prisma.planSubscription.updateMany({
-    where: { id: subscriptionId, status: 'PENDING_PAYMENT' },
+    where: { id: subscriptionId, status: { in: ['PENDING_PAYMENT', 'CANCELLED'] }, startsAt: null },
     data: {
       status: 'ACTIVE',
       startsAt: now,
@@ -220,22 +225,21 @@ export async function confirmPayment(reference: string, payerUserId: string) {
   });
   if (!intent?.subscription) throw new AppError('این پرداخت پیدا نشد.', 404);
 
-  if (intent.status === 'SUCCEEDED') {
-    // Idempotent no-op after the first posting; covers a settlement the
-    // gateway callback already recorded as paid without posting the books.
-    await postSettlementForReference(reference);
-    return { status: intent.status, subscriptionId: intent.subscription.id, code: intent.subscription.code };
+  // An attempt already known to have succeeded is not asked about again, but
+  // the steps after it still run: each is a no-op once done, and that is what
+  // finishes a confirmation that stopped between the money and the plan.
+  const result: { status: PaymentStatus; failureReason?: string } =
+    intent.status === 'SUCCEEDED' ? { status: 'SUCCEEDED' } : await driverByName(intent.driver).verify(reference);
+  if (intent.status !== 'SUCCEEDED') {
+    await prisma.paymentIntent.update({
+      where: { id: intent.id },
+      data: {
+        status: result.status,
+        failureReason: result.failureReason,
+        settledAt: result.status === 'SUCCEEDED' ? new Date() : null,
+      },
+    });
   }
-
-  const result = await driverByName(intent.driver).verify(reference);
-  await prisma.paymentIntent.update({
-    where: { id: intent.id },
-    data: {
-      status: result.status,
-      failureReason: result.failureReason,
-      settledAt: result.status === 'SUCCEEDED' ? new Date() : null,
-    },
-  });
 
   if (result.status === 'SUCCEEDED') {
     await postSettlementForReference(reference);

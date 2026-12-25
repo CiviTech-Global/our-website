@@ -108,6 +108,7 @@ export default function AdminDashboardPage() {
   return (
     <div>
       <PageHeader
+        greeting
         // The Persian comma in Persian: a Latin one reads as a typo mid-sentence.
         title={user ? `${t.app.welcomeBack}${locale === 'fa' ? '،' : ','} ${user.firstName}` : t.admin.dashboard}
         description={t.app.adminOverviewDescription}

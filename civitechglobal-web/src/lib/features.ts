@@ -36,15 +36,11 @@ export const features = {
   /**
    * Buying things: the basket, checkout and orders.
    *
-   * OFF EVERYWHERE, matching config/features.ts on the server. The module is a
-   * catalogue for now — shops show what they sell and buyers contact them
-   * directly — so the basket must not appear in navigation, on a product page,
-   * or as a route that loads and then finds every endpoint answering 404.
-   *
-   * Second argument false, not true: unlike the module flag there is no
-   * environment where this should be on by default, including development.
+   * The site-wide switch, matching config/features.ts on the server. With it
+   * on, each shop still chooses between a showcase and taking orders, and is a
+   * showcase until it says otherwise. With it off there is no basket anywhere.
    */
-  tradeMasterOrders: flag(import.meta.env.VITE_FEATURE_TRADEMASTER_ORDERS, false),
+  tradeMasterOrders: flag(import.meta.env.VITE_FEATURE_TRADEMASTER_ORDERS, true),
 
   /**
    * The job board's second generation: fixed categories, richer postings,

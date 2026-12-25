@@ -1,4 +1,5 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { Link } from 'react-router';
 import { BadgeCheck, BookOpen, GitMerge, Pencil } from 'lucide-react';
 import { useBookCategories, useMergeBooks, useStaffCatalog, useUpdateCatalogBook } from '@/api/bookshop';
 import { useToast } from '@/contexts/ToastContext';
@@ -137,7 +138,6 @@ function CatalogRow({ row }: { row: StaffCatalogRow }) {
               <Badge variant="warning">{t.bookshop.unverifiedOnly}</Badge>
             )}
             <span className="ltr font-mono text-xs text-text-tertiary">{row.code}</span>
-            <span className="text-xs text-text-tertiary">{fill(t.bookshop.offersCountShort, { n: formatNumber(row._count.listings, locale) })}</span>
           </div>
           <h2 className="font-semibold text-text-primary">
             {row.title}
@@ -148,6 +148,7 @@ function CatalogRow({ row }: { row: StaffCatalogRow }) {
             {row.translators.length > 0 && ` · ${fill(t.bookshop.translatedBy, { names: namesText(row.translators, locale) })}`}
           </p>
           <p className="mt-1 text-xs text-text-tertiary">{facts.join(' · ')}</p>
+          <OnTheSite row={row} />
           {row.isbn && <p className="ltr mt-0.5 text-start font-mono text-xs text-text-tertiary">ISBN {row.isbn}</p>}
           {row.createdBy && (
             <p className="mt-1 text-xs text-text-tertiary">
@@ -173,6 +174,35 @@ function CatalogRow({ row }: { row: StaffCatalogRow }) {
       {editing && <EditModal row={row} onClose={() => setEditing(false)} />}
       {merging && <MergeModal row={row} onClose={() => setMerging(false)} />}
     </li>
+  );
+}
+
+/**
+ * What a visitor sees of this book, and what stands between them and a copy.
+ *
+ * Verifying checks the facts; it does not put anybody's copy up for sale. That
+ * is the offer's own review, on another page, and nothing here used to say so.
+ */
+function OnTheSite({ row }: { row: StaffCatalogRow }) {
+  const { t, locale } = useLocale();
+  const { live, pending, draft } = row.offers;
+  const count = (text: string, n: number) => fill(text, { n: formatNumber(n, locale) });
+  const visible = row.verified || live > 0;
+  return (
+    <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-secondary">
+      <span>{live > 0 ? count(t.bookshop.offersLive, live) : visible ? t.bookshop.listedNoCopies : t.bookshop.notOnSite}</span>
+      {pending > 0 && (
+        <Link to="/admin/books" className="font-semibold text-accent-text underline">
+          {count(t.bookshop.offersPending, pending)}
+        </Link>
+      )}
+      {draft > 0 && <span>{count(t.bookshop.offersDraft, draft)}</span>}
+      {visible && (
+        <Link to={`/books/${row.code}`} className="underline hover:text-text-primary">
+          {t.bookshop.viewOnSite}
+        </Link>
+      )}
+    </p>
   );
 }
 

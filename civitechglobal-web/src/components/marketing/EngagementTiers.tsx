@@ -50,7 +50,7 @@ export function EngagementTiers() {
                   className={cn(featured ? 'aura-invert-pill' : 'glass-pill', 'mt-7 justify-center')}
                 >
                   {t.home.packagesCta}
-                  <ArrowIcon className="size-4 rtl:-scale-x-100" aria-hidden="true" />
+                  <ArrowIcon className="size-4" aria-hidden="true" />
                 </Link>
               </article>
             </AnimatedSection>

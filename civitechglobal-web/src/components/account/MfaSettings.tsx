@@ -1,15 +1,16 @@
 import { useState } from 'react';
-import { QRCodeSVG } from 'qrcode.react';
-import { Copy, ShieldCheck, ShieldOff } from 'lucide-react';
+import { ShieldCheck, ShieldOff } from 'lucide-react';
 import {
   useBeginMfaEnrolment,
   useConfirmMfaEnrolment,
   useDisableMfa,
   useMfaStatus,
+  type MfaEnrolment,
 } from '@/api/mfa';
 import { apiMessage } from '@/lib/apiMessage';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { useToast } from '@/contexts/ToastContext';
+import { MfaSetupForm, RecoveryCodes } from './MfaSetup';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
@@ -24,10 +25,6 @@ import { Spinner } from '@/components/ui/Spinner';
  * then only switches MFA on once a code proves the authenticator actually took
  * it. Without that, anyone whose app silently failed to save the secret locks
  * themselves out.
- *
- * The QR code is drawn here in the browser, so the secret goes to no outside
- * service. The typed key and the otpauth:// link stay beside it, for someone
- * enrolling on the phone that holds the authenticator, with nothing to scan.
  */
 export function MfaSettings() {
   const { t } = useLocale();
@@ -38,20 +35,10 @@ export function MfaSettings() {
   const confirm = useConfirmMfaEnrolment();
   const disable = useDisableMfa();
 
-  const [secret, setSecret] = useState<string | null>(null);
-  const [otpauth, setOtpauth] = useState<string | null>(null);
+  const [enrolment, setEnrolment] = useState<MfaEnrolment | null>(null);
   const [code, setCode] = useState('');
   const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  async function copy(value: string, message: string) {
-    try {
-      await navigator.clipboard.writeText(value);
-      showToast(message, 'success');
-    } catch {
-      showToast(t.common.error, 'error');
-    }
-  }
 
   if (isLoading) {
     return (
@@ -73,30 +60,7 @@ export function MfaSettings() {
           <CardDescription>{t.auth.mfaRecoveryBody}</CardDescription>
         </CardHeader>
 
-        <ul className="grid grid-cols-2 gap-2 rounded bg-app-fill p-4 sm:grid-cols-4">
-          {recoveryCodes.map((recoveryCode) => (
-            <li
-              key={recoveryCode}
-              className="ltr text-center font-mono text-body tracking-wider text-app-text"
-            >
-              {recoveryCode}
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => copy(recoveryCodes.join('\n'), t.auth.mfaRecoveryCopied)}
-          >
-            <Copy className="size-4" />
-            {t.auth.mfaRecoveryCopy}
-          </Button>
-          <Button type="button" onClick={() => setRecoveryCodes(null)}>
-            {t.auth.mfaRecoveryStored}
-          </Button>
-        </div>
+        <RecoveryCodes codes={recoveryCodes} doneLabel={t.auth.mfaRecoveryStored} onDone={() => setRecoveryCodes(null)} />
       </Card>
     );
   }
@@ -121,6 +85,9 @@ export function MfaSettings() {
           </p>
         )}
 
+        {status.required ? (
+          <p className="text-body text-app-text-3">{t.auth.mfaRequiredNote}</p>
+        ) : (
         <form
           className="flex flex-col gap-3"
           onSubmit={async (event) => {
@@ -152,6 +119,7 @@ export function MfaSettings() {
             {t.auth.mfaDisable}
           </Button>
         </form>
+        )}
       </Card>
     );
   }
@@ -163,7 +131,7 @@ export function MfaSettings() {
         <CardDescription>{t.auth.mfaOffBody}</CardDescription>
       </CardHeader>
 
-      {!secret ? (
+      {!enrolment ? (
         <Button
           type="button"
           isLoading={begin.isPending}
@@ -171,9 +139,7 @@ export function MfaSettings() {
           onClick={async () => {
             setError(null);
             try {
-              const enrolment = await begin.mutateAsync();
-              setSecret(enrolment.secret);
-              setOtpauth(enrolment.otpauthUri);
+              setEnrolment(await begin.mutateAsync());
             } catch (err) {
               setError(apiMessage(err, t.common.error));
             }
@@ -183,76 +149,16 @@ export function MfaSettings() {
           {t.auth.mfaEnable}
         </Button>
       ) : (
-        <div className="flex flex-col gap-4">
-          <div>
-            <p className="text-body text-app-text-3">{t.auth.mfaStep1}</p>
-            {otpauth && (
-              <div className="mt-3 w-fit rounded-lg bg-white p-3">
-                <QRCodeSVG value={otpauth} size={168} level="M" title={t.auth.mfaStep1} />
-              </div>
-            )}
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <code className="ltr select-all break-all rounded bg-app-fill px-3 py-2 font-mono text-body tracking-wider text-app-text">
-                {secret}
-              </code>
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => copy(secret, t.auth.mfaSecretCopied)}
-              >
-                <Copy className="size-4" />
-                {t.auth.mfaCopyKey}
-              </Button>
-            </div>
-            {otpauth && (
-              <a
-                href={otpauth}
-                className="mt-2 inline-block text-body font-medium text-app-primary hover:underline"
-              >
-                {t.auth.mfaOpenInApp}
-              </a>
-            )}
-          </div>
-
-          <form
-            className="flex flex-col gap-3"
-            onSubmit={async (event) => {
-              event.preventDefault();
-              setError(null);
-              try {
-                const codes = await confirm.mutateAsync(code);
-                setRecoveryCodes(codes);
-                setSecret(null);
-                setOtpauth(null);
-                setCode('');
-              } catch (err) {
-                setError(apiMessage(err, t.auth.mfaCodeWrong));
-              }
-            }}
-          >
-            <FormField
-              label={t.auth.mfaStep2}
-              htmlFor="mfa-confirm"
-              hint={t.auth.mfaCodeHint}
-              error={error ?? undefined}
-            >
-              <Input
-                id="mfa-confirm"
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                autoComplete="one-time-code"
-                inputMode="numeric"
-                className="ltr text-start font-mono tracking-[0.4em]"
-              />
-            </FormField>
-            <Button type="submit" isLoading={confirm.isPending} className="w-fit">
-              {t.auth.mfaConfirm}
-            </Button>
-          </form>
-        </div>
+        <MfaSetupForm
+          enrolment={enrolment}
+          onConfirm={async (value) => {
+            setRecoveryCodes(await confirm.mutateAsync(value));
+            setEnrolment(null);
+          }}
+        />
       )}
 
-      {error && !secret && (
+      {error && !enrolment && (
         <p role="alert" className="mt-3 text-body text-status-error">
           {error}
         </p>

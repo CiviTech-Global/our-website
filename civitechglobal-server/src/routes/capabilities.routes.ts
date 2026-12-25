@@ -3,7 +3,7 @@ import { publicCache } from '../middleware/cacheControl.js';
 import { successResponse } from '../utils/apiResponse.js';
 import { canSendEmail } from '../services/email/index.js';
 import { canSendSms } from '../services/sms/index.js';
-import { canSendPush } from '../services/push/index.js';
+import { webPushKey } from '../services/push/index.js';
 import { features } from '../config/features.js';
 
 /**
@@ -89,6 +89,15 @@ function safely(check: () => boolean): boolean {
   }
 }
 
+/** The same rule for something published by value rather than as a yes. */
+function orNull(read: () => string | null): string | null {
+  try {
+    return read();
+  } catch {
+    return null;
+  }
+}
+
 const router = Router();
 
 router.get(
@@ -100,9 +109,10 @@ router.get(
     successResponse(res, {
       email: safely(canSendEmail),
       sms: safely(canSendSms),
-      // Whether a registered phone is actually reached. The app registers
-      // either way, so turning a provider on reaches it without a release.
-      push: safely(canSendPush),
+      // The app's phones fetch their own notices, whatever the provider.
+      push: true,
+      // What a browser subscribes with; null while none can be reached.
+      webPushKey: orNull(webPushKey),
       // The module switches, so the app follows production's without a new
       // release; the web reads the same switches at build time.
       features: { ...features },

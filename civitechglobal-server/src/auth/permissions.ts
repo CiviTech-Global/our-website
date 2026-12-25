@@ -102,6 +102,12 @@ export const PERMISSIONS = {
    * handing over the credentials. Not staff accounts: those stay with `users`.
    */
   accounts: 'accounts',
+
+  /**
+   * Courses, internships and other programs: writing them, and the people
+   * registered in them.
+   */
+  programs: 'programs',
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];

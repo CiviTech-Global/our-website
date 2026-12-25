@@ -13,6 +13,8 @@ import { MAX_FILE_BYTES, MAX_FILES, openStoredFile } from '../services/attachmen
 import { serveStoredFile } from '../services/file-response.js';
 import * as shops from '../services/trademaster-shop.service.js';
 import * as products from '../services/trademaster-product.service.js';
+import { allowedMethod, canPayInCrypto } from '../services/crypto/visitor.js';
+import { forClient } from '../services/payment/gateway-hop.js';
 import * as orders from '../services/trademaster-order.service.js';
 import * as categories from '../services/trademaster-category.service.js';
 import * as guilds from '../services/business-category.service.js';
@@ -24,6 +26,7 @@ import {
   shopSchema,
   shopUpdateSchema,
   staffShopSchema,
+  shopOrderingSchema,
   shopOwnerSearchSchema,
   shopOwnerTransferSchema,
   productSchema,
@@ -79,6 +82,15 @@ router.use((_req: Request, _res: Response, next: NextFunction) => {
   }
   next();
 });
+
+/** The site-wide switch for buying; see the note above the order routes. */
+const ordersEnabled = (_req: Request, _res: Response, next: NextFunction): void => {
+  if (!features.tradeMasterOrders) {
+    next(new AppError('یافت نشد.', 404));
+    return;
+  }
+  next();
+};
 
 const canReview = [authenticate, requirePermission(PERMISSIONS.tradeMaster)] as const;
 
@@ -337,9 +349,32 @@ router.post(
   })
 );
 
+/** Showcase or open for orders. Works on a published shop, unlike the edit form. */
+router.patch(
+  '/me/shops/:id/ordering',
+  ordersEnabled,
+  authenticate,
+  wrap(async (req, res) => {
+    const { acceptsOrders } = shopOrderingSchema.parse(req.body);
+    const result = await shops.setShopOrdering(param(req, 'id'), acceptsOrders, req.user!.userId);
+    successResponse(res, serialize(result), 'ذخیره شد.');
+  })
+);
+
 // ---------------------------------------------------------------------------
 // The review desk
 // ---------------------------------------------------------------------------
+
+router.patch(
+  '/admin/shops/:id/ordering',
+  ordersEnabled,
+  ...canReview,
+  wrap(async (req, res) => {
+    const { acceptsOrders } = shopOrderingSchema.parse(req.body);
+    const result = await shops.setShopOrdering(param(req, 'id'), acceptsOrders);
+    successResponse(res, serialize(result), 'ذخیره شد.');
+  })
+);
 
 router.get(
   '/admin/shops',
@@ -368,8 +403,11 @@ router.post(
   ...canReview,
   shopImageFields,
   wrap(async (req, res) => {
-    const { ownerId, publish, ...input } = staffShopSchema.parse(payloadOf(req));
-    const result = await shops.createShopAsStaff(req.user!.userId, ownerId, input, shopImagesOf(req), { publish });
+    const { ownerId, publish, acceptsOrders, ...input } = staffShopSchema.parse(payloadOf(req));
+    const result = await shops.createShopAsStaff(req.user!.userId, ownerId, input, shopImagesOf(req), {
+      publish,
+      acceptsOrders,
+    });
     successResponse(res, serialize(result), publish ? 'فروشگاه ساخته و منتشر شد.' : 'پیش‌نویس فروشگاه ساخته شد.', 201);
   })
 );
@@ -810,9 +848,9 @@ router.post(
 // ---------------------------------------------------------------------------
 // Orders
 //
-// Everything below is behind a second gate, off in every environment including
-// development. The module is a catalogue for now: shops show what they sell and
-// buyers contact them directly.
+// Everything below is behind a second gate, the site-wide switch for buying.
+// With it on, each shop still decides for itself (Business.acceptsOrders) and
+// is a showcase until it says otherwise.
 //
 // 404 rather than 403, for the same reason the module gate does it — an
 // unfinished checkout should be indistinguishable from one that was never
@@ -820,15 +858,6 @@ router.post(
 // here would also catch the catalogue routes declared above it in the file
 // order Express cares about.
 // ---------------------------------------------------------------------------
-
-const ordersEnabled = (_req: Request, _res: Response, next: NextFunction): void => {
-  if (!features.tradeMasterOrders) {
-    next(new AppError('یافت نشد.', 404));
-    return;
-  }
-  next();
-};
-
 
 router.post(
   '/checkout',
@@ -840,7 +869,7 @@ router.post(
   wrap(async (req, res) => {
     const body = checkoutSchema.parse(req.body);
     const { lines, ...delivery } = body;
-    const created = await orders.checkout(req.user!.userId, lines, delivery);
+    const created = await orders.checkout(req.user!.userId, lines, delivery, await canPayInCrypto(req));
     successResponse(res, serialize(created), 'سفارش ثبت شد.', 201);
   })
 );
@@ -885,8 +914,13 @@ router.post(
     const origin = env.APP_URL.replace(/\/+$/, '');
     const returnUrl = `${origin}${body.returnPath ?? '/dashboard/orders'}`;
 
-    const result = await orders.startPayment(req.user!.userId, param(req, 'id'), returnUrl);
-    successResponse(res, serialize(result));
+    const result = await orders.startPayment(
+      req.user!.userId,
+      param(req, 'id'),
+      returnUrl,
+      await allowedMethod(req, body.method),
+    );
+    successResponse(res, serialize(forClient(req, result)));
   })
 );
 

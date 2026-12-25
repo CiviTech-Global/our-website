@@ -5,7 +5,7 @@ const marketplace: Record<string, HelpArticleText> = {
     title: 'Lokaler Markt',
     summary: 'Geschäfte, Produkte und Dienstleistungen in Ihrer Nähe auf der Karte finden und das Geschäft direkt kontaktieren.',
     intro:
-      'Der lokale Markt zeigt Geschäfte und Betriebe in Ihrer Umgebung auf einer Karte: ihre Produkte, Dienstleistungen, Bilder und Kontaktwege. Vorerst ist er ein Schaufenster, kein Onlineshop; Kauf, Buchung und Absprache laufen direkt mit dem Geschäft.',
+      'Der lokale Markt zeigt Geschäfte und Betriebe in Ihrer Umgebung auf einer Karte: ihre Produkte, Dienstleistungen, Bilder und Kontaktwege. Manche Geschäfte sind nur ein Schaufenster, dort kaufen Sie nach Kontaktaufnahme; Geschäfte mit dem Hinweis „Online bestellbar“ nehmen auch Bestellungen und Zahlungen auf der Seite an. Dienstleistungen werden immer mit dem Geschäft vereinbart.',
     steps: [
       ['Ihren Punkt festlegen', 'Erlauben Sie den Zugriff auf Ihren Standort oder klicken Sie auf die Karte, damit die Suche um diesen Punkt läuft.'],
       ['Suchen', 'Suchen Sie nach Geschäftsnamen, Branche oder dem gewünschten Produkt oder der Dienstleistung; legen Sie den Suchradius fest und sortieren Sie nach „Am nächsten“.'],
@@ -16,7 +16,7 @@ const marketplace: Record<string, HelpArticleText> = {
       ['Standort nicht verfügbar?', 'Browser geben den Standort nur über eine sichere Verbindung weiter, und vielleicht haben Sie es nicht erlaubt; wählen Sie dann einen Punkt auf der Karte.'],
     ],
     faqs: [
-      ['Kann ich hier kaufen und bezahlen?', 'Noch nicht. Warenkorb und Onlinezahlung sind nicht freigeschaltet; kontaktieren Sie das Geschäft.'],
+      ['Kann ich hier kaufen und bezahlen?', 'Ja, auf der Website bei Geschäften mit dem Hinweis „Online bestellbar“: Produkte in den Warenkorb legen, bestellen und bezahlen. Die übrigen Geschäfte zeigen nur ihr Angebot; zum Kaufen kontaktieren Sie sie.'],
       ['Werden Geschäfte geprüft?', 'Ja. Jeder Inhaber hat seine Identität verifiziert, und jedes Geschäft wird geprüft, bevor es erscheint.'],
       ['Mein Geschäft ist nicht hier.', 'Tragen Sie es über die Seite Geschäft eintragen in vier Schritten ein.'],
     ],

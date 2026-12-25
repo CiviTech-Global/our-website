@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { AnimatedSection } from './AnimatedSection';
+import { Floaters } from '@/components/studio/Live';
 import { cn } from '@/lib/utils';
 
 /**
@@ -34,11 +35,14 @@ export function PageHeroStage({
   return (
     <section
       className={cn(
-        'bagh-noor-stage bagh-ground relative mb-12 overflow-hidden rounded-[var(--radius-feature)] border border-border-subtle px-6 py-12 sm:px-10 sm:py-16',
+        'bagh-noor-stage bagh-ground relative isolate mb-12 overflow-hidden rounded-[var(--radius-feature)] border border-border-subtle px-6 py-12 sm:px-10 sm:py-16',
         className
       )}
     >
-      <AnimatedSection className={cn(centered && 'mx-auto max-w-3xl text-center')}>
+      {centered && (
+        <Floaters places={[[9, 26, -13], [17, 72, 9], [91, 22, 12], [83, 70, -10]]} className="max-xl:hidden" />
+      )}
+      <AnimatedSection className={cn('relative', centered && 'mx-auto max-w-3xl text-center')}>
         {eyebrow && <p className={cn('eyebrow', centered && 'justify-center')}>{eyebrow}</p>}
         <h1 className="mt-4 text-3xl font-extrabold leading-tight text-text-primary sm:text-4xl lg:text-5xl">
           {title}

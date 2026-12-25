@@ -193,6 +193,12 @@ class MeScreen extends ConsumerWidget {
                     ),
                   if (user != null)
                     row(
+                      Icons.school_outlined,
+                      s.programs.myTitle,
+                      () => context.push('/dashboard/programs'),
+                    ),
+                  if (user != null)
+                    row(
                       Icons.co_present_outlined,
                       s.plans.navExpert,
                       hint: s.dashNav.hintExpert,
@@ -209,6 +215,12 @@ class MeScreen extends ConsumerWidget {
                       Icons.workspace_premium_outlined,
                       s.plans.pricingTitle,
                       () => context.push('/pricing'),
+                    ),
+                  if (user != null)
+                    row(
+                      Icons.account_balance_wallet_outlined,
+                      s.crypto.payoutsTitle,
+                      () => context.push('/dashboard/payouts'),
                     ),
                   if (user != null)
                     row(

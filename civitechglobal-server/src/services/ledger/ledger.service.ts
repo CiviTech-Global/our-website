@@ -24,6 +24,7 @@ type Db = Pick<typeof prisma, 'ledgerAccount' | 'ledgerTransaction' | 'ledgerEnt
 export const ACCOUNT_CODES = {
   cash: 'asset:cash',
   gatewayClearing: 'asset:gateway-clearing',
+  cryptoWallets: 'asset:crypto-wallets',
   partnerPayable: 'liability:partner-payable',
   revenueBusinessPlan: 'revenue:business-plan',
   revenueUserPlan: 'revenue:user-plan',
@@ -33,6 +34,7 @@ export const ACCOUNT_CODES = {
   revenueBoost: 'revenue:boost',
   revenueInsuranceCommission: 'revenue:insurance-commission',
   revenueSoftware: 'revenue:software',
+  revenueTraining: 'revenue:training',
   equityOpening: 'equity:opening',
 } as const;
 
@@ -42,6 +44,7 @@ export type AccountCode = (typeof ACCOUNT_CODES)[keyof typeof ACCOUNT_CODES];
 export const CHART_OF_ACCOUNTS: ReadonlyArray<{ code: AccountCode; name: string; type: LedgerAccountType }> = [
   { code: ACCOUNT_CODES.cash, name: 'صندوق / بانک', type: 'ASSET' },
   { code: ACCOUNT_CODES.gatewayClearing, name: 'دریافتنی درگاه پرداخت', type: 'ASSET' },
+  { code: ACCOUNT_CODES.cryptoWallets, name: 'کیف پول‌های رمزارز', type: 'ASSET' },
   { code: ACCOUNT_CODES.partnerPayable, name: 'پرداختنی به شرکا', type: 'LIABILITY' },
   { code: ACCOUNT_CODES.revenueBusinessPlan, name: 'درآمد پلن کسب‌وکار', type: 'REVENUE' },
   { code: ACCOUNT_CODES.revenueUserPlan, name: 'درآمد پلن کاربری', type: 'REVENUE' },
@@ -51,6 +54,7 @@ export const CHART_OF_ACCOUNTS: ReadonlyArray<{ code: AccountCode; name: string;
   { code: ACCOUNT_CODES.revenueBoost, name: 'درآمد بوست', type: 'REVENUE' },
   { code: ACCOUNT_CODES.revenueInsuranceCommission, name: 'درآمد کمیسیون بیمه', type: 'REVENUE' },
   { code: ACCOUNT_CODES.revenueSoftware, name: 'درآمد نرم‌افزار', type: 'REVENUE' },
+  { code: ACCOUNT_CODES.revenueTraining, name: 'درآمد دوره و کارآموزی', type: 'REVENUE' },
   { code: ACCOUNT_CODES.equityOpening, name: 'حقوق صاحبان سهام — افتتاحیه', type: 'EQUITY' },
 ];
 

@@ -182,7 +182,7 @@ export default function InsuranceProductPage() {
             </>
           ) : (
             <>
-              <PhoneCall className="size-3.5 text-brand-amber-500" aria-hidden="true" />
+              <PhoneCall className="size-3.5 text-brand-amber-500 dark:text-brand-amber-400" aria-hidden="true" />
               {t.insurance.callbackBadge}
             </>
           )}
@@ -229,7 +229,7 @@ export default function InsuranceProductPage() {
             {product.optionalCoverages.length > 0 && (
               <Card>
                 <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-text-primary">
-                  <Plus className="size-4 text-brand-amber-500" aria-hidden="true" />
+                  <Plus className="size-4 text-brand-amber-500 dark:text-brand-amber-400" aria-hidden="true" />
                   {t.insurance.optionalCoverages}
                 </h2>
                 <ul className="flex flex-wrap gap-2">
@@ -248,7 +248,7 @@ export default function InsuranceProductPage() {
             {product.exclusions.length > 0 && (
               <Card>
                 <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold text-text-primary">
-                  <XCircle className="size-4 text-brand-red-500" aria-hidden="true" />
+                  <XCircle className="size-4 text-status-error" aria-hidden="true" />
                   {t.insurance.exclusions}
                 </h2>
                 <p className="mb-3 text-xs text-text-muted">{t.insurance.exclusionsHint}</p>
@@ -307,7 +307,7 @@ export default function InsuranceProductPage() {
             {product.premiumFactors.length > 0 && (
               <Card>
                 <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold text-text-primary">
-                  <SlidersHorizontal className="size-4 text-brand-amber-500" aria-hidden="true" />
+                  <SlidersHorizontal className="size-4 text-brand-amber-500 dark:text-brand-amber-400" aria-hidden="true" />
                   {t.insurance.premiumFactors}
                 </h2>
                 <p className="mb-3 text-xs text-text-muted">{t.insurance.premiumFactorsHint}</p>
@@ -370,7 +370,7 @@ export default function InsuranceProductPage() {
                 {product.intakeMode === 'CALLBACK' && (
                   <div className="mb-6 flex items-start gap-3 rounded-xl border border-brand-amber-500/40 bg-brand-amber-500/5 p-4">
                     <PhoneCall
-                      className="mt-0.5 size-4 shrink-0 text-brand-amber-500"
+                      className="mt-0.5 size-4 shrink-0 text-brand-amber-500 dark:text-brand-amber-400"
                       aria-hidden="true"
                     />
                     <p className="text-xs leading-6 text-text-secondary">

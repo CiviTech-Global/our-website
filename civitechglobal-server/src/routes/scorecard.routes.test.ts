@@ -144,7 +144,7 @@ describe('GET /api/v1/admin/scorecard', () => {
     expect(data.numbers.insurance.closeRate).toBeNull();
     expect(data.numbers.money.totalRevenueIrt).toBe('0');
     expect(data.numbers.money.revenuePerActiveBusinessIrt).toBeNull();
-    expect(Object.keys(data.numbers.money.revenueByStreamIrt)).toHaveLength(8);
+    expect(Object.keys(data.numbers.money.revenueByStreamIrt)).toHaveLength(9);
     expect(Array.isArray(data.snapshots)).toBe(true);
   });
 

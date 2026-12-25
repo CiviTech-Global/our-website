@@ -291,7 +291,7 @@ function TrackTicket() {
       </form>
 
       {state.status === 'error' && (
-        <p className="mt-3 text-sm text-brand-red-600">{state.message}</p>
+        <p className="mt-3 text-sm text-status-error">{state.message}</p>
       )}
 
       {state.status === 'loading' && (

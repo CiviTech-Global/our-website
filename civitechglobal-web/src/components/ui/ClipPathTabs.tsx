@@ -94,7 +94,7 @@ export function ClipPathTabs({
     >
       <span className="truncate">{tab.label}</span>
       {tab.count !== undefined && (
-        <span className="app-tabular shrink-0 text-xs opacity-70">{tab.count}</span>
+        <span className="app-tabular shrink-0 text-xs opacity-85">{tab.count}</span>
       )}
     </button>
   );

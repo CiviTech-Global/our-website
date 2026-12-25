@@ -1,5 +1,4 @@
 import type { ClientIdentity, Prisma } from '@prisma/client';
-import { prisma } from '../config/database.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { sha256Hex } from '../utils/hash.js';
 import { normalizeIranMobile } from '../utils/persian.js';
@@ -18,6 +17,10 @@ import { normalizeIranMobile } from '../utils/persian.js';
  *      enforced by the database rather than by remembering to check.
  *   2. At most `DAILY_LIMIT` requests from one identity in a rolling 24 hours.
  *   3. At least `COOLDOWN_MS` between two requests from one identity.
+ *
+ * A client may leave the email out. The phone then stands alone: it finds the
+ * identity it already belongs to, or opens one that has no email yet, and the
+ * first email later used with that number is bound to it.
  *
  * The point of (1) is cost. Without it, rules (2) and (3) are defeated by
  * typing a different address; with it, getting past them costs a working email
@@ -163,9 +166,13 @@ export function normalizePhone(phone: string): string {
 }
 
 export interface IdentityInput {
+  /** Blank when the client gave only a phone number. */
   email: string;
   phone: string;
 }
+
+/** What stands in the unique column for a client who gave no email. Never a hash of an address. */
+const noEmailHash = (phoneHash: string) => `no-email-${phoneHash}`;
 
 export interface RateState {
   /** Requests inside the rolling 24-hour window, before this one. */
@@ -186,9 +193,14 @@ export async function resolveIdentity(
 ): Promise<ClientIdentity> {
   const email = normalizeEmail(input.email);
   const phone = normalizePhone(input.phone);
-  const emailHash = sha256Hex(email);
   const phoneHash = sha256Hex(phone);
 
+  if (!email) {
+    const known = await tx.clientIdentity.findUnique({ where: { phoneHash } });
+    return known ?? tx.clientIdentity.create({ data: { email: '', emailHash: noEmailHash(phoneHash), phone, phoneHash } });
+  }
+
+  const emailHash = sha256Hex(email);
   const [byEmail, byPhone] = await Promise.all([
     tx.clientIdentity.findUnique({ where: { emailHash } }),
     tx.clientIdentity.findUnique({ where: { phoneHash } }),
@@ -211,6 +223,10 @@ export async function resolveIdentity(
       'این ایمیل پیش‌تر با شمارهٔ تماس دیگری ثبت شده است. لطفاً همان شمارهٔ قبلی را وارد کنید.',
       409
     );
+  }
+
+  if (byPhone?.emailHash === noEmailHash(phoneHash)) {
+    return tx.clientIdentity.update({ where: { id: byPhone.id }, data: { email, emailHash } });
   }
 
   if (byPhone) {
@@ -279,28 +295,4 @@ export async function recordRequest(
     where: { id: identityId },
     data: { requestCount: { increment: 1 }, lastRequestAt: now },
   });
-}
-
-/** Read-only view for the public form, so it can warn before anything is typed. */
-export async function describeLimitsFor(input: IdentityInput): Promise<{
-  known: boolean;
-  remainingToday: number;
-  retryAt: Date | null;
-}> {
-  const emailHash = sha256Hex(normalizeEmail(input.email));
-  const identity = await prisma.clientIdentity.findUnique({ where: { emailHash } });
-  if (!identity) return { known: false, remainingToday: DAILY_LIMIT, retryAt: null };
-
-  const now = new Date();
-  const recent = await prisma.projectRequest.count({
-    where: { identityId: identity.id, createdAt: { gte: new Date(now.getTime() - WINDOW_MS) } },
-  });
-  const last = identity.lastRequestAt;
-  const readyAt = last ? new Date(last.getTime() + COOLDOWN_MS) : null;
-
-  return {
-    known: true,
-    remainingToday: Math.max(0, DAILY_LIMIT - recent),
-    retryAt: readyAt && readyAt > now ? readyAt : null,
-  };
 }

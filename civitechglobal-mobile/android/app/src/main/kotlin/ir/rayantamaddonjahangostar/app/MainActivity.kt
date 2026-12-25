@@ -70,6 +70,74 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        val push = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "ir.rayantamaddonjahangostar.app/push")
+        pushChannel = push
+        push.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "token" -> result.success(Notices.token(applicationContext))
+                "start" -> {
+                    Notices.start(applicationContext, call.argument<String>("api")!!, call.argument<String>("channel")!!)
+                    askForNotices()
+                    result.success(null)
+                }
+                "stop" -> {
+                    Notices.stop(applicationContext)
+                    result.success(null)
+                }
+                // The notice that started the app, once.
+                "opened" -> result.success(takeLink(intent))
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Notices while the app is closed; see Notices.kt.
+    // ------------------------------------------------------------------
+
+    private var pushChannel: MethodChannel? = null
+
+    override fun onStart() {
+        super.onStart()
+        Notices.appVisible = true
+    }
+
+    override fun onStop() {
+        Notices.appVisible = false
+        super.onStop()
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        pushChannel = null
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        takeLink(intent)?.let { pushChannel?.invokeMethod("tapped", it) }
+    }
+
+    /** Taken out as it is read, so turning the phone does not open it again. */
+    private fun takeLink(intent: Intent?): String? {
+        val link = intent?.getStringExtra(Notices.LINK) ?: return null
+        intent.removeExtra(Notices.LINK)
+        // Reopened from the recent apps, which replays the old tap.
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return null
+        return link
+    }
+
+    /** Once per install. After that the answer lives in the phone's settings. */
+    private fun askForNotices() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val asked = getPreferences(MODE_PRIVATE)
+        if (asked.getBoolean(ASKED_NOTICES, false)) return
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        asked.edit().putBoolean(ASKED_NOTICES, true).apply()
+        ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTICES_REQUEST)
     }
 
     // ------------------------------------------------------------------
@@ -269,6 +337,8 @@ class MainActivity : FlutterActivity() {
 
     private companion object {
         const val LOCATION_REQUEST = 41
+        const val NOTICES_REQUEST = 42
+        const val ASKED_NOTICES = "asked_notices"
 
         /** A fix this fresh is good enough for "near me": shops do not move. */
         const val RECENT_MS = 5 * 60 * 1000L

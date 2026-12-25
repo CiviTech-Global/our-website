@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/auth/session.dart';
 import '../../core/format.dart';
 import '../../design/haptics.dart';
 import '../../design/motion.dart';
@@ -15,8 +16,8 @@ import '../../design/widgets/bagh_key.dart';
 import '../../design/widgets/date_field.dart';
 import '../../design/widgets/home_leading.dart';
 import '../../design/widgets/leave_guard.dart';
-import '../../design/widgets/soft_surface.dart';
-import '../../design/widgets/step_keys.dart';
+import '../../design/widgets/pressable.dart';
+import '../../design/widgets/thousands_formatter.dart';
 import '../../l10n/l10n.dart';
 import '../account/account_page.dart';
 import '../help/help_sheet.dart';
@@ -34,204 +35,120 @@ const _types = [
   'CONSULTING',
   'OTHER',
 ];
-const _platforms = ['web', 'ios', 'android', 'desktop', 'api', 'embedded'];
-const _urgencies = ['EXPLORING', 'NEXT_QUARTER', 'NEXT_MONTH', 'URGENT'];
-const _engagements = [
-  'FIXED_PRICE',
-  'TIME_AND_MATERIALS',
-  'RETAINER',
-  'NOT_SURE',
-];
 
-/// Ordering a software project: the web's StartProjectPage as five short
-/// steps (you, the project, timing, budget, attachments), each checked
-/// before the next, with the same rules the server applies
-/// (civitechglobal-server/src/validators/project.schema.ts), then sent as
-/// one multipart request with upload progress, and answered with a
-/// tracking code to keep.
+/// Asking for a software project, as the web's StartProjectPage: one
+/// sentence, a name and a number to call. Everything else is optional and
+/// folded away, because it is settled in that call. The rules are the ones
+/// the server applies
+/// (civitechglobal-server/src/validators/project.schema.ts).
 class StartProjectScreen extends ConsumerStatefulWidget {
-  const StartProjectScreen({this.initialStep = 0, super.key});
+  const StartProjectScreen({this.need = '', this.more = false, super.key});
 
-  /// Which step to open on; the layout audit renders each one.
-  final int initialStep;
+  /// The sentence to start from: a system the reader tapped, or what the
+  /// calculator worked out.
+  final String need;
+
+  /// Whether the optional part starts open; the layout audit renders both.
+  final bool more;
 
   @override
   ConsumerState<StartProjectScreen> createState() => _StartProjectScreenState();
 }
 
 class _StartProjectScreenState extends ConsumerState<StartProjectScreen> {
-  late int _step = widget.initialStep.clamp(0, 4);
-  final _forms = List.generate(5, (_) => GlobalKey<FormState>());
-  // Steps whose Next was pressed: their fields re-check as they change.
-  final _tried = <int>{};
+  final _form = GlobalKey<FormState>();
 
-  // You
-  final _name = TextEditingController();
-  final _role = TextEditingController();
+  // The three answers. A member's own name and number are filled in.
+  late final _summary = TextEditingController(text: widget.need);
+  late final TextEditingController _name;
+  late final TextEditingController _phone;
+  // Optional
+  late final TextEditingController _email;
   final _org = TextEditingController();
-  final _website = TextEditingController();
-  final _email = TextEditingController();
-  final _phone = TextEditingController();
-  // Project
-  final _title = TextEditingController();
-  final _summary = TextEditingController();
-  String _type = 'OTHER';
-  final Set<String> _chosenPlatforms = {};
-  final _goals = TextEditingController();
-  final _users = TextEditingController();
-  final _existing = TextEditingController();
-  final _constraints = TextEditingController();
-  final _outOfScope = TextEditingController();
-  // Timing
-  String _urgency = 'EXPLORING';
-  DateTime? _start;
-  DateTime? _deadline;
-  String? _deadlineError;
-  // Budget
-  bool _budgetUnknown = false;
   final _min = TextEditingController();
   final _max = TextEditingController();
-  final _suggested = TextEditingController();
-  String _engagement = 'NOT_SURE';
-  // Files and notes
+  String _type = 'OTHER';
+  DateTime? _deadline;
   List<PickedFile> _files = const [];
   bool _nda = false;
-  final _notes = TextEditingController();
 
+  late bool _more = widget.more;
+  bool _tried = false;
   bool _sending = false;
   double _progress = 0;
   String? _error;
   ({String code, int attached})? _done;
 
   @override
+  void initState() {
+    super.initState();
+    final user = ref.read(sessionProvider).value;
+    _name = TextEditingController(text: user?.fullName ?? '');
+    _phone = TextEditingController(text: user?.phone ?? '');
+    _email = TextEditingController(text: user?.email ?? '');
+  }
+
+  @override
   void dispose() {
-    for (final c in [
-      _name,
-      _role,
-      _org,
-      _website,
-      _email,
-      _phone,
-      _title,
-      _summary,
-      _goals,
-      _users,
-      _existing,
-      _constraints,
-      _outOfScope,
-      _min,
-      _max,
-      _suggested,
-      _notes,
-    ]) {
+    for (final c in [_summary, _name, _phone, _email, _org, _min, _max]) {
       c.dispose();
     }
     super.dispose();
   }
 
-  String _digits(TextEditingController c) =>
-      toLatinDigits(c.text).replaceAll(RegExp(r'[^0-9]'), '');
+  String? _emailError(Strings s) =>
+      _email.text.trim().isEmpty || Validators(s).email(_email.text) == null
+      ? null
+      : s.project.errEmail;
 
-  bool _validStep() {
-    if (_tried.add(_step)) setState(() {});
-    final ok = _forms[_step].currentState?.validate() ?? true;
-    if (_step == 2) {
-      final order =
-          _start == null || _deadline == null || !_deadline!.isBefore(_start!);
-      setState(
-        () => _deadlineError = order
-            ? null
-            : ref.read(stringsProvider).mobile.deadlineBeforeStart,
-      );
-      return ok && order;
-    }
-    return ok;
+  String? _budgetError(Strings s) {
+    final min = BigInt.tryParse(plainDigits(_min.text));
+    final max = BigInt.tryParse(plainDigits(_max.text));
+    return min != null && max != null && min > max
+        ? s.project.errBudgetOrder
+        : null;
   }
 
-  void _next() {
-    if (!_validStep()) return;
-    ref.read(hapticsProvider).selection();
-    if (_step < 4) {
-      setState(() => _step++);
-    } else {
-      _submit();
-    }
-  }
-
-  /// One step back; false on the first step, where back leaves the form.
-  bool _stepBack() {
-    if (_step == 0) return false;
-    ref.read(hapticsProvider).selection();
-    setState(() => _step--);
-    return true;
-  }
-
-  void _back() {
-    if (!_stepBack()) Navigator.of(context).maybePop();
-  }
-
+  /// Typed by the reader, not filled in for them.
   bool get _dirty =>
-      [
-        _name,
-        _role,
-        _org,
-        _website,
-        _email,
-        _phone,
-        _title,
-        _summary,
-        _goals,
-        _users,
-        _existing,
-        _constraints,
-        _outOfScope,
-        _min,
-        _max,
-        _suggested,
-        _notes,
-      ].any((c) => c.text.trim().isNotEmpty) ||
+      _summary.text.trim() != widget.need.trim() ||
+      [_org, _min, _max].any((c) => c.text.trim().isNotEmpty) ||
       _files.isNotEmpty;
 
   Map<String, Object?> _payload() {
-    String? opt(TextEditingController c) =>
-        c.text.trim().isEmpty ? null : c.text.trim();
-    String? money(TextEditingController c) =>
-        _digits(c).isEmpty ? null : _digits(c);
+    String? opt(String value) => value.trim().isEmpty ? null : value.trim();
     return {
-      'contactName': _name.text.trim(),
-      'contactRole': ?opt(_role),
-      'organizationName': ?opt(_org),
-      'website': ?opt(_website),
-      'email': _email.text.trim(),
-      'phone': toLatinDigits(_phone.text.trim()),
-      'title': _title.text.trim(),
       'summary': _summary.text.trim(),
+      'contactName': _name.text.trim(),
+      'phone': plainDigits(_phone.text),
+      'email': ?opt(_email.text),
+      'organizationName': ?opt(_org.text),
       'projectType': _type,
-      'platforms': _chosenPlatforms.toList(),
-      'goals': ?opt(_goals),
-      'targetUsers': ?opt(_users),
-      'existingSystems': ?opt(_existing),
-      'constraints': ?opt(_constraints),
-      'outOfScope': ?opt(_outOfScope),
-      'urgency': _urgency,
-      if (_start != null) 'desiredStartAt': isoDay(_start!),
       if (_deadline != null) 'deadlineAt': isoDay(_deadline!),
-      'budgetUnknown': _budgetUnknown,
-      if (!_budgetUnknown) 'budgetMin': ?money(_min),
-      if (!_budgetUnknown) 'budgetMax': ?money(_max),
-      'suggestedPrice': ?money(_suggested),
-      'engagementModel': _engagement,
+      'budgetMin': ?opt(plainDigits(_min.text)),
+      'budgetMax': ?opt(plainDigits(_max.text)),
       'ndaRequired': _nda,
-      'clientNotes': ?opt(_notes),
     };
   }
 
   Future<void> _submit() async {
     final s = ref.read(stringsProvider);
     setState(() {
+      _tried = true;
+      _error = null;
+    });
+    // A mistake in the folded part must be seen: open it, then show it.
+    if (!_more && (_emailError(s) ?? _budgetError(s)) != null) {
+      setState(() => _more = true);
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _form.currentState?.validate(),
+      );
+      return;
+    }
+    if (!(_form.currentState?.validate() ?? false)) return;
+    setState(() {
       _sending = true;
       _progress = 0;
-      _error = null;
     });
     try {
       final payload = jsonEncode(_payload());
@@ -252,11 +169,13 @@ class _StartProjectScreenState extends ConsumerState<StartProjectScreen> {
             },
           );
       await ref.read(hapticsProvider).success();
-      setState(() => _done = result);
+      if (mounted) setState(() => _done = result);
     } catch (e) {
-      setState(
-        () => _error = describeError(s, e, fallback: s.project.errSubmit),
-      );
+      if (mounted) {
+        setState(
+          () => _error = describeError(s, e, fallback: s.project.errSubmit),
+        );
+      }
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -265,82 +184,100 @@ class _StartProjectScreenState extends ConsumerState<StartProjectScreen> {
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
-    final p = s.project;
     if (_done case final done?) {
       return _Success(code: done.code, attached: done.attached);
     }
-
-    final titles = [
-      p.sectionYou,
-      p.sectionProject,
-      p.sectionTiming,
-      p.sectionBudget,
-      p.sectionFiles,
-    ];
-    final reduce = reduceMotion(context, ref);
+    final p = s.project;
+    final text = Theme.of(context).textTheme;
+    final c = BaghColors.of(context);
     return LeaveGuard(
       isDirty: () => _dirty,
-      stepBack: _stepBack,
       busy: _sending,
       child: Scaffold(
         appBar: AppBar(
           leading: homeLeading(context),
-          title: Text(p.title, maxLines: 1, overflow: TextOverflow.ellipsis),
           actions: const [HelpAction('start-project')],
         ),
         body: SafeArea(
           top: false,
-          child: Column(
+          child: ListView(
+            padding: BaghLayout.readablePadding(
+              context,
+              bottom: BaghSpace.section * 2,
+            ),
             children: [
-              Padding(
-                padding: BaghLayout.readablePadding(context, bottom: 8),
-                child: _StepBar(step: _step, titles: titles),
-              ),
-              Expanded(
-                child: AnimatedSwitcher(
-                  duration: reduce ? Duration.zero : BaghDurations.slow,
-                  switchInCurve: Curves.easeOutCubic,
-                  transitionBuilder: (child, animation) => FadeTransition(
-                    opacity: animation,
-                    child: SlideTransition(
-                      position: Tween(
-                        begin: const Offset(0, 0.04),
-                        end: Offset.zero,
-                      ).animate(animation),
-                      child: child,
-                    ),
-                  ),
-                  child: KeyedSubtree(
-                    key: ValueKey(_step),
-                    child: ListView(
-                      padding: BaghLayout.readablePadding(
-                        context,
-                        top: 8,
-                        bottom: BaghSpace.section,
-                      ),
-                      children: [
-                        Form(
-                          key: _forms[_step],
-                          autovalidateMode: _tried.contains(_step)
-                              ? AutovalidateMode.always
-                              : AutovalidateMode.disabled,
-                          child: _stepBody(s),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: BaghLayout.readablePadding(
-                  context,
-                  top: 8,
-                  bottom: 12,
-                ),
+              // One child, so every field stays built and is checked even
+              // when it has scrolled out of sight.
+              Form(
+                key: _form,
+                autovalidateMode: _tried
+                    ? AutovalidateMode.always
+                    : AutovalidateMode.disabled,
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 10,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 16,
                   children: [
+                    Text(
+                      s.studio.startTitle,
+                      style: BaghType.weight(text.headlineLarge!, 750),
+                    ),
+                    Text(
+                      s.studio.startBody,
+                      style: text.bodyLarge?.copyWith(color: c.ink2),
+                    ),
+                    const SizedBox(height: 4),
+                    TextFormField(
+                      controller: _summary,
+                      minLines: 3,
+                      maxLines: 8,
+                      maxLength: 5000,
+                      // The counter is noise for one sentence.
+                      buildCounter:
+                          (
+                            _, {
+                            required currentLength,
+                            required isFocused,
+                            required maxLength,
+                          }) => null,
+                      validator: (x) => (x ?? '').trim().length >= 10
+                          ? null
+                          : s.studio.errNeed,
+                      decoration: InputDecoration(
+                        labelText: s.studio.startNeed,
+                        hintText: s.studio.needIdeas.first,
+                        hintMaxLines: 3,
+                        alignLabelWithHint: true,
+                      ),
+                    ),
+                    TextFormField(
+                      controller: _name,
+                      autofillHints: const [AutofillHints.name],
+                      textInputAction: TextInputAction.next,
+                      validator: (x) =>
+                          (x ?? '').trim().length >= 2 ? null : p.errRequired,
+                      decoration: InputDecoration(labelText: p.contactName),
+                    ),
+                    TextFormField(
+                      controller: _phone,
+                      keyboardType: TextInputType.phone,
+                      textDirection: TextDirection.ltr,
+                      autofillHints: const [AutofillHints.telephoneNumber],
+                      validator: (x) {
+                        final n = plainDigits(x ?? '').length;
+                        return n >= 10 && n <= 20 ? null : p.errPhone;
+                      },
+                      decoration: InputDecoration(
+                        labelText: p.phone,
+                        helperText: s.studio.startCall,
+                      ),
+                    ),
+                    _MoreKey(
+                      title: s.studio.startMore,
+                      hint: s.studio.startMoreHint,
+                      open: _more,
+                      onTap: () => setState(() => _more = !_more),
+                    ),
+                    if (_more) ..._optional(s),
                     if (_error != null) FormMessage(_error!),
                     if (_sending && _files.isNotEmpty)
                       LinearProgressIndicator(
@@ -348,17 +285,16 @@ class _StartProjectScreenState extends ConsumerState<StartProjectScreen> {
                         minHeight: 6,
                         borderRadius: BorderRadius.circular(3),
                       ),
-                    StepKeys(
-                      backLabel: _step == 0
-                          ? s.common.cancel
-                          : s.common.previous,
-                      onBack: _sending ? null : _back,
-                      forward: BaghKey(
-                        label: _step == 4 ? p.submit : s.common.next,
-                        expand: true,
-                        onPressed: _next,
-                        loading: _sending,
-                      ),
+                    BaghKey(
+                      label: s.studio.startSubmit,
+                      expand: true,
+                      onPressed: _submit,
+                      loading: _sending,
+                    ),
+                    Text(
+                      s.studio.needNote,
+                      textAlign: TextAlign.center,
+                      style: text.bodySmall?.copyWith(color: c.ink2),
                     ),
                   ],
                 ),
@@ -370,292 +306,137 @@ class _StartProjectScreenState extends ConsumerState<StartProjectScreen> {
     );
   }
 
-  Widget _stepBody(Strings s) {
+  List<Widget> _optional(Strings s) {
     final p = s.project;
-    final v = Validators(s);
     final text = Theme.of(context).textTheme;
-    final c = BaghColors.of(context);
-    final language = ref.watch(l10nProvider).language;
-    String? requiredLen(String? value, int min) =>
-        (value == null || value.trim().length < min) ? p.errRequired : null;
-    Widget field(
+    Widget money(
       TextEditingController controller,
       String label, {
-      String? helper,
-      int lines = 1,
       String? Function(String?)? validator,
-      TextInputType? keyboard,
-      TextDirection? direction,
-      List<String>? autofill,
     }) => TextFormField(
       controller: controller,
-      minLines: lines,
-      maxLines: lines == 1 ? 1 : lines + 4,
-      keyboardType: keyboard,
-      textDirection: direction,
-      autofillHints: autofill,
+      keyboardType: TextInputType.number,
+      textDirection: TextDirection.ltr,
+      inputFormatters: const [ThousandsFormatter()],
       validator: validator,
-      decoration: InputDecoration(
-        labelText: label,
-        helperText: helper,
-        alignLabelWithHint: lines > 1,
+      decoration: InputDecoration(labelText: '$label (${p.currency})'),
+    );
+    return [
+      TextFormField(
+        controller: _email,
+        keyboardType: TextInputType.emailAddress,
+        textDirection: TextDirection.ltr,
+        autofillHints: const [AutofillHints.email],
+        validator: (_) => _emailError(s),
+        decoration: InputDecoration(labelText: p.email),
       ),
-    );
-    Widget choices(
-      List<String> values,
-      String selected,
-      L10nMap labels,
-      ValueChanged<String> onSelect,
-    ) => Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final value in values)
-          ChoiceChip(
-            label: Text(labels.label(value)),
-            selected: selected == value,
-            onSelected: (_) {
-              ref.read(hapticsProvider).selection();
-              onSelect(value);
-            },
-          ),
-      ],
-    );
-
-    final List<Widget> children = switch (_step) {
-      0 => [
-        Text(p.identityHint, style: text.bodySmall),
-        field(
-          _name,
-          p.contactName,
-          autofill: const [AutofillHints.name],
-          validator: (x) => requiredLen(x, 2),
-        ),
-        field(_role, p.contactRole),
-        field(
-          _org,
-          p.organization,
-          autofill: const [AutofillHints.organizationName],
-        ),
-        field(
-          _website,
-          p.website,
-          keyboard: TextInputType.url,
-          direction: TextDirection.ltr,
-          validator: (x) =>
-              x == null ||
-                  x.trim().isEmpty ||
-                  Uri.tryParse(x.trim())?.hasScheme == true
-              ? null
-              : p.errRequired,
-        ),
-        field(
-          _email,
-          p.email,
-          keyboard: TextInputType.emailAddress,
-          direction: TextDirection.ltr,
-          autofill: const [AutofillHints.email],
-          validator: (x) => v.email(x) == null ? null : p.errEmail,
-        ),
-        field(
-          _phone,
-          p.phone,
-          keyboard: TextInputType.phone,
-          direction: TextDirection.ltr,
-          autofill: const [AutofillHints.telephoneNumber],
-          validator: (x) {
-            final digits = toLatinDigits(
-              x ?? '',
-            ).replaceAll(RegExp(r'[^0-9]'), '');
-            return digits.length >= 8 && digits.length <= 20
-                ? null
-                : p.errPhone;
-          },
-        ),
-      ],
-      1 => [
-        field(_title, p.projectTitle, validator: (x) => requiredLen(x, 4)),
-        field(
-          _summary,
-          p.summary,
-          helper: p.summaryHint,
-          lines: 5,
-          validator: (x) => (x ?? '').trim().length >= 40 ? null : p.errSummary,
-        ),
-        Text(p.projectType, style: text.titleSmall),
-        choices(_types, _type, p.types, (x) => setState(() => _type = x)),
-        Text(p.platforms, style: text.titleSmall),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final platform in _platforms)
-              FilterChip(
-                label: Text(p.platformNames.string(platform)),
-                selected: _chosenPlatforms.contains(platform),
-                onSelected: (on) {
-                  ref.read(hapticsProvider).selection();
-                  setState(
-                    () => on
-                        ? _chosenPlatforms.add(platform)
-                        : _chosenPlatforms.remove(platform),
-                  );
-                },
-              ),
-          ],
-        ),
-        field(_goals, p.goals, lines: 2),
-        field(_users, p.targetUsers, lines: 2),
-        field(_existing, p.existingSystems, lines: 2),
-        field(_constraints, p.constraints, lines: 2),
-        field(_outOfScope, p.outOfScope, helper: p.outOfScopeHint, lines: 2),
-      ],
-      2 => [
-        Text(p.urgency, style: text.titleSmall),
-        choices(
-          _urgencies,
-          _urgency,
-          p.urgencies,
-          (x) => setState(() => _urgency = x),
-        ),
-        DateField(
-          label: p.desiredStart,
-          value: _start,
-          firstDate: DateTime.now(),
-          onChanged: (d) => setState(() => _start = d),
-        ),
-        DateField(
-          label: p.deadline,
-          value: _deadline,
-          firstDate: DateTime.now(),
-          errorText: _deadlineError,
-          onChanged: (d) => setState(() => _deadline = d),
-        ),
-      ],
-      3 => [
-        SoftSurface(
-          tint: c.tints[2],
-          radius: BaghRadius.tile,
-          child: Text(
-            p.budgetWhy,
-            style: text.bodyMedium?.copyWith(color: c.tints[2].ink),
-          ),
-        ),
-        CheckboxListTile(
-          contentPadding: EdgeInsets.zero,
-          value: _budgetUnknown,
-          title: Text(p.budgetUnknown),
-          onChanged: (on) => setState(() => _budgetUnknown = on ?? false),
-        ),
-        if (!_budgetUnknown) ...[
-          field(
-            _min,
-            '${p.budgetMin} (${p.currency})',
-            keyboard: TextInputType.number,
-            direction: TextDirection.ltr,
-            validator: (_) => _digits(_min).isEmpty && _digits(_max).isEmpty
-                ? p.errBudget
-                : null,
-          ),
-          field(
-            _max,
-            '${p.budgetMax} (${p.currency})',
-            keyboard: TextInputType.number,
-            direction: TextDirection.ltr,
-            validator: (_) {
-              final min = BigInt.tryParse(_digits(_min));
-              final max = BigInt.tryParse(_digits(_max));
-              return min != null && max != null && min > max
-                  ? p.errBudgetOrder
-                  : null;
-            },
-          ),
+      TextFormField(
+        controller: _org,
+        autofillHints: const [AutofillHints.organizationName],
+        decoration: InputDecoration(labelText: p.organization),
+      ),
+      Text(p.projectType, style: text.titleSmall),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final type in _types)
+            ChoiceChip(
+              label: Text(p.types.label(type)),
+              selected: _type == type,
+              onSelected: (_) {
+                ref.read(hapticsProvider).selection();
+                setState(() => _type = type);
+              },
+            ),
         ],
-        field(
-          _suggested,
-          '${p.suggestedPrice} (${p.currency})',
-          helper: p.suggestedPriceHint,
-          keyboard: TextInputType.number,
-          direction: TextDirection.ltr,
-        ),
-        Text(p.engagement, style: text.titleSmall),
-        Text(p.engagementHint, style: text.bodySmall),
-        choices(
-          _engagements,
-          _engagement,
-          p.engagements,
-          (x) => setState(() => _engagement = x),
-        ),
-      ],
-      _ => [
-        Text(p.filesHint, style: text.bodyMedium),
-        AttachmentsField(
-          files: _files,
-          onChanged: (f) => setState(() => _files = f),
-          chooseLabel: p.chooseFiles,
-          rulesText: p.fileRules,
-          removeLabel: p.removeFile,
-          tooManyText: p.fileTooMany,
-          tooBigText: p.fileTooBig,
-          totalTooBigText: p.filesTooBig,
-          language: language,
-        ),
-        CheckboxListTile(
-          contentPadding: EdgeInsets.zero,
-          value: _nda,
-          title: Text(p.nda),
-          onChanged: (on) => setState(() => _nda = on ?? false),
-        ),
-        field(_notes, p.clientNotes, lines: 3),
-        Text(p.submitHint, style: text.bodySmall),
-      ],
-    };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
-      children: children,
-    );
+      ),
+      DateField(
+        label: p.deadline,
+        value: _deadline,
+        firstDate: DateTime.now(),
+        onChanged: (d) => setState(() => _deadline = d),
+      ),
+      money(_min, p.budgetMin),
+      money(_max, p.budgetMax, validator: (_) => _budgetError(s)),
+      AttachmentsField(
+        files: _files,
+        onChanged: (f) => setState(() => _files = f),
+        chooseLabel: p.chooseFiles,
+        rulesText: p.fileRules,
+        removeLabel: p.removeFile,
+        tooManyText: p.fileTooMany,
+        tooBigText: p.fileTooBig,
+        totalTooBigText: p.filesTooBig,
+        language: ref.watch(l10nProvider).language,
+      ),
+      CheckboxListTile(
+        contentPadding: EdgeInsets.zero,
+        value: _nda,
+        title: Text(p.nda),
+        onChanged: (on) => setState(() => _nda = on ?? false),
+      ),
+    ];
   }
 }
 
-/// Where the reader is among the five steps: filled pills up to here, and
-/// the current step's name.
-class _StepBar extends ConsumerWidget {
-  const _StepBar({required this.step, required this.titles});
+/// Opens and closes the optional part.
+class _MoreKey extends ConsumerWidget {
+  const _MoreKey({
+    required this.title,
+    required this.hint,
+    required this.open,
+    required this.onTap,
+  });
 
-  final int step;
-  final List<String> titles;
+  final String title;
+  final String hint;
+  final bool open;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = BaghColors.of(context);
-    final language = ref.watch(l10nProvider).language;
     final text = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 8,
-      children: [
-        Row(
-          spacing: 6,
-          children: [
-            for (var i = 0; i < titles.length; i++)
-              Expanded(
-                child: AnimatedContainer(
-                  duration: BaghDurations.moderate,
-                  height: 6,
-                  decoration: ShapeDecoration(
-                    color: i <= step ? c.primary : c.hair,
-                    shape: const StadiumBorder(),
+    return Semantics(
+      expanded: open,
+      child: Pressable(
+        onPressed: onTap,
+        focusRadius: BaghRadius.tile,
+        builder: (context, depth) => DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.symmetric(horizontal: BorderSide(color: c.hair)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            child: Row(
+              spacing: 12,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 2,
+                    children: [
+                      Text(title, style: text.titleSmall),
+                      Text(
+                        hint,
+                        style: text.bodySmall?.copyWith(color: c.ink2),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-          ],
+                AnimatedRotation(
+                  turns: open ? 0.5 : 0,
+                  duration: reduceMotion(context, ref)
+                      ? Duration.zero
+                      : BaghDurations.moderate,
+                  child: Icon(Icons.expand_more_rounded, color: c.ink2),
+                ),
+              ],
+            ),
+          ),
         ),
-        Text(
-          '${localDigits(step + 1, language)} / ${localDigits(titles.length, language)}${factSep(language)}${titles[step]}',
-          style: BaghType.weight(text.titleMedium!, 750),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -668,11 +449,12 @@ class _Success extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final p = ref.watch(stringsProvider).project;
+    final s = ref.watch(stringsProvider);
+    final p = s.project;
     final language = ref.watch(l10nProvider).language;
     return CodeIssued(
-      title: p.successTitle,
-      body: p.successBody,
+      title: s.studio.sentTitle,
+      body: s.studio.sentBody,
       codeLabel: p.trackingCode,
       code: code,
       note: attached > 0

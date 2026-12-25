@@ -44,6 +44,7 @@ const PAGES = [
   '/start-project',
   '/jobs',
   '/projects',
+  '/programs',
   '/books',
   '/consult',
   '/experts',

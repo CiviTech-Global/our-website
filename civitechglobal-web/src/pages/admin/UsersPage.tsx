@@ -7,8 +7,10 @@ import {
   useDeactivateUser,
   usePermissionCatalogue,
   useReactivateUser,
+  useSetUserMfa,
   useSetUserPermissions,
   useUpdateUserRole,
+  type StaffMfaAction,
 } from '@/api/admin';
 import { apiMessage } from '@/lib/apiMessage';
 import { useLocale } from '@/i18n/LocaleProvider';
@@ -50,9 +52,10 @@ const PAGE_SIZE = 10;
  * somebody register as a customer and promote them by hand, and the only way
  * to limit one was to edit the database.
  *
- * Everything that changes an account is SUPER_ADMIN, matching the API. An
- * admin holding the `users` module can read this list and change nothing,
- * which is the useful half of it: knowing who has access.
+ * Everything that changes an account is SUPER_ADMIN, matching the API, with
+ * one exception: an admin holding the `users` module may set two-factor
+ * sign-in on a member's account, which is how somebody who lost their phone
+ * gets back in.
  */
 export default function UsersPage() {
   const { t } = useLocale();
@@ -150,6 +153,7 @@ export default function UsersPage() {
               account={account}
               catalogue={catalogue ?? []}
               canEdit={isSuperAdmin && account.id !== user?.id}
+              canSetMfa={account.id !== user?.id && (isSuperAdmin || account.role === 'USER')}
             />
           </li>
         ))}
@@ -178,10 +182,12 @@ function AccountCard({
   account,
   catalogue,
   canEdit,
+  canSetMfa,
 }: {
   account: AdminUserListItem;
   catalogue: Permission[];
   canEdit: boolean;
+  canSetMfa: boolean;
 }) {
   const { t, locale } = useLocale();
   const { showToast } = useToast();
@@ -294,6 +300,8 @@ function AccountCard({
         </div>
       )}
 
+      {account.isActive !== false && <MfaControl account={account} canSet={canSetMfa} />}
+
       {/* Standing: customer or staff, active or not. Any account but the super
           admin's and the viewer's own; one its owner deleted has nothing left
           to restore. */}
@@ -338,6 +346,62 @@ function AccountCard({
         </div>
       )}
     </Card>
+  );
+}
+
+/** Two-factor sign-in on somebody else's account. */
+function MfaControl({ account, canSet }: { account: AdminUserListItem; canSet: boolean }) {
+  const { t } = useLocale();
+  const a = t.access;
+  const { showToast } = useToast();
+  const setMfa = useSetUserMfa();
+  const [asking, setAsking] = useState<StaffMfaAction | null>(null);
+
+  const { mfaEnabled = false, mfaRequired = false } = account;
+  const state = mfaEnabled ? (mfaRequired ? a.mfaRequiredOn : a.mfaOn) : mfaRequired ? a.mfaPending : a.mfaOff;
+  const actions: [StaffMfaAction, string][] = [];
+  if (!mfaRequired) actions.push(['require', a.mfaRequire]);
+  if (mfaEnabled && mfaRequired) actions.push(['reset', a.mfaReset]);
+  if (mfaEnabled || mfaRequired) actions.push(['off', a.mfaTurnOff]);
+  const question = { require: a.mfaRequireConfirm, reset: a.mfaResetConfirm, off: a.mfaOffConfirm };
+
+  async function apply(action: StaffMfaAction) {
+    try {
+      await setMfa.mutateAsync({ id: account.id, action });
+      setAsking(null);
+      showToast(a.mfaDone, 'success');
+    } catch (error) {
+      showToast(apiMessage(error, t.common.error), 'error');
+    }
+  }
+
+  return (
+    <div className="mt-4 border-t border-app-border-light pt-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-label text-app-text-4">{a.mfaTitle}</span>
+        <Badge variant={mfaEnabled ? 'success' : mfaRequired ? 'warning' : 'default'}>{state}</Badge>
+        {canSet &&
+          !asking &&
+          actions.map(([action, label]) => (
+            <Button key={action} type="button" size="sm" variant="outline" onClick={() => setAsking(action)}>
+              {label}
+            </Button>
+          ))}
+      </div>
+      {asking && (
+        <div className="mt-3 flex flex-col gap-2">
+          <p className="text-body text-app-text-3">{question[asking]}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" size="sm" isLoading={setMfa.isPending} onClick={() => void apply(asking)}>
+              {actions.find(([action]) => action === asking)?.[1]}
+            </Button>
+            <Button type="button" size="sm" variant="ghost" onClick={() => setAsking(null)}>
+              {t.common.cancel}
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 

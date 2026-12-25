@@ -6,6 +6,13 @@
     <!-- "Near me" in the local market: a coarse fix is enough for a shop
          search, and it is asked for only when the reader presses the key. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <!-- The member's notices while the app is closed; see Notices.kt. Asked
+         for once, after sign-in (Android 13 and later). The second keeps the
+         background check going after the phone restarts; without the third,
+         Android refuses to schedule a check that waits for a network. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <application
         android:label="@string/app_name"
         android:name="${applicationName}"
@@ -57,6 +64,8 @@
                 <data android:path="/start-project"/>
                 <data android:path="/consult"/>
                 <data android:path="/experts"/>
+                <data android:path="/programs"/>
+                <data android:path="/dashboard/programs"/>
                 <data android:path="/track"/>
                 <data android:path="/join"/>
                 <data android:path="/volunteer"/>
@@ -69,6 +78,7 @@
                 <data android:pathPrefix="/blog/"/>
                 <data android:pathPrefix="/help/"/>
                 <data android:pathPrefix="/experts/"/>
+                <data android:pathPrefix="/programs/"/>
                 <data android:pathPrefix="/insurance/"/>
                 <data android:path="/dashboard"/>
                 <data android:path="/dashboard/requests"/>
@@ -80,6 +90,7 @@
                 <data android:path="/dashboard/billing"/>
         <data android:path="/dashboard/billing/return"/>
         <data android:path="/dashboard/transactions"/>
+        <data android:path="/dashboard/payouts"/>
                 <data android:path="/pricing"/>
         <data android:path="/pay"/>
                 <data android:pathPrefix="/profiles/"/>
@@ -134,6 +145,8 @@
                 <data android:path="/en/start-project"/>
                 <data android:path="/en/consult"/>
                 <data android:path="/en/experts"/>
+                <data android:path="/en/programs"/>
+                <data android:path="/en/dashboard/programs"/>
                 <data android:path="/en/track"/>
                 <data android:path="/en/join"/>
                 <data android:path="/en/volunteer"/>
@@ -146,6 +159,7 @@
                 <data android:pathPrefix="/en/blog/"/>
                 <data android:pathPrefix="/en/help/"/>
                 <data android:pathPrefix="/en/experts/"/>
+                <data android:pathPrefix="/en/programs/"/>
                 <data android:pathPrefix="/en/insurance/"/>
                 <data android:path="/en/dashboard"/>
                 <data android:path="/en/dashboard/requests"/>
@@ -157,6 +171,7 @@
                 <data android:path="/en/dashboard/billing"/>
         <data android:path="/en/dashboard/billing/return"/>
         <data android:path="/en/dashboard/transactions"/>
+        <data android:path="/en/dashboard/payouts"/>
                 <data android:path="/en/pricing"/>
         <data android:path="/en/pay"/>
                 <data android:pathPrefix="/en/profiles/"/>
@@ -211,6 +226,8 @@
                 <data android:path="/tr/start-project"/>
                 <data android:path="/tr/consult"/>
                 <data android:path="/tr/experts"/>
+                <data android:path="/tr/programs"/>
+                <data android:path="/tr/dashboard/programs"/>
                 <data android:path="/tr/track"/>
                 <data android:path="/tr/join"/>
                 <data android:path="/tr/volunteer"/>
@@ -223,6 +240,7 @@
                 <data android:pathPrefix="/tr/blog/"/>
                 <data android:pathPrefix="/tr/help/"/>
                 <data android:pathPrefix="/tr/experts/"/>
+                <data android:pathPrefix="/tr/programs/"/>
                 <data android:pathPrefix="/tr/insurance/"/>
                 <data android:path="/tr/dashboard"/>
                 <data android:path="/tr/dashboard/requests"/>
@@ -234,6 +252,7 @@
                 <data android:path="/tr/dashboard/billing"/>
         <data android:path="/tr/dashboard/billing/return"/>
         <data android:path="/tr/dashboard/transactions"/>
+        <data android:path="/tr/dashboard/payouts"/>
                 <data android:path="/tr/pricing"/>
         <data android:path="/tr/pay"/>
                 <data android:pathPrefix="/tr/profiles/"/>
@@ -288,6 +307,8 @@
                 <data android:path="/de/start-project"/>
                 <data android:path="/de/consult"/>
                 <data android:path="/de/experts"/>
+                <data android:path="/de/programs"/>
+                <data android:path="/de/dashboard/programs"/>
                 <data android:path="/de/track"/>
                 <data android:path="/de/join"/>
                 <data android:path="/de/volunteer"/>
@@ -300,6 +321,7 @@
                 <data android:pathPrefix="/de/blog/"/>
                 <data android:pathPrefix="/de/help/"/>
                 <data android:pathPrefix="/de/experts/"/>
+                <data android:pathPrefix="/de/programs/"/>
                 <data android:pathPrefix="/de/insurance/"/>
                 <data android:path="/de/dashboard"/>
                 <data android:path="/de/dashboard/requests"/>
@@ -311,6 +333,7 @@
                 <data android:path="/de/dashboard/billing"/>
         <data android:path="/de/dashboard/billing/return"/>
         <data android:path="/de/dashboard/transactions"/>
+        <data android:path="/de/dashboard/payouts"/>
                 <data android:path="/de/pricing"/>
         <data android:path="/de/pay"/>
                 <data android:pathPrefix="/de/profiles/"/>
@@ -365,6 +388,8 @@
                 <data android:path="/fr/start-project"/>
                 <data android:path="/fr/consult"/>
                 <data android:path="/fr/experts"/>
+                <data android:path="/fr/programs"/>
+                <data android:path="/fr/dashboard/programs"/>
                 <data android:path="/fr/track"/>
                 <data android:path="/fr/join"/>
                 <data android:path="/fr/volunteer"/>
@@ -377,6 +402,7 @@
                 <data android:pathPrefix="/fr/blog/"/>
                 <data android:pathPrefix="/fr/help/"/>
                 <data android:pathPrefix="/fr/experts/"/>
+                <data android:pathPrefix="/fr/programs/"/>
                 <data android:pathPrefix="/fr/insurance/"/>
                 <data android:path="/fr/dashboard"/>
                 <data android:path="/fr/dashboard/requests"/>
@@ -388,6 +414,7 @@
                 <data android:path="/fr/dashboard/billing"/>
         <data android:path="/fr/dashboard/billing/return"/>
         <data android:path="/fr/dashboard/transactions"/>
+        <data android:path="/fr/dashboard/payouts"/>
                 <data android:path="/fr/pricing"/>
         <data android:path="/fr/pay"/>
                 <data android:pathPrefix="/fr/profiles/"/>
@@ -442,6 +469,8 @@
                 <data android:path="/es/start-project"/>
                 <data android:path="/es/consult"/>
                 <data android:path="/es/experts"/>
+                <data android:path="/es/programs"/>
+                <data android:path="/es/dashboard/programs"/>
                 <data android:path="/es/track"/>
                 <data android:path="/es/join"/>
                 <data android:path="/es/volunteer"/>
@@ -454,6 +483,7 @@
                 <data android:pathPrefix="/es/blog/"/>
                 <data android:pathPrefix="/es/help/"/>
                 <data android:pathPrefix="/es/experts/"/>
+                <data android:pathPrefix="/es/programs/"/>
                 <data android:pathPrefix="/es/insurance/"/>
                 <data android:path="/es/dashboard"/>
                 <data android:path="/es/dashboard/requests"/>
@@ -465,6 +495,7 @@
                 <data android:path="/es/dashboard/billing"/>
         <data android:path="/es/dashboard/billing/return"/>
         <data android:path="/es/dashboard/transactions"/>
+        <data android:path="/es/dashboard/payouts"/>
                 <data android:path="/es/pricing"/>
         <data android:path="/es/pay"/>
                 <data android:pathPrefix="/es/profiles/"/>
@@ -508,6 +539,11 @@
                 <data android:pathPrefix="/es/dashboard/messages/"/>
             </intent-filter>
         </activity>
+        <!-- Asks the server for new notices; only Android itself may start it. -->
+        <service
+            android:name=".NoticeJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
         <!-- Lets the phone's own viewer read a file the app downloaded (an
              applicant's CV); see MainActivity.open. Not exported: access is
              granted per file, to the app picked, for reading only. -->

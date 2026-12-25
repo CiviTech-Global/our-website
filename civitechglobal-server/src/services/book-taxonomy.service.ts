@@ -1,5 +1,6 @@
 import { prisma } from '../config/database.js';
 import { AppError } from '../middleware/errorHandler.js';
+import { PUBLIC_BOOK_WHERE } from './book-visibility.js';
 import { BOOK_CATEGORIES } from '../catalog/book-taxonomy.js';
 
 /**
@@ -36,7 +37,7 @@ export async function syncBookTaxonomy(): Promise<number> {
 
 /**
  * The active shelves as a flat list, parents before their children, each with
- * how many books on it have a copy for sale — the board's menu shows it.
+ * how many books the board lists on it — the board's menu shows it.
  */
 export async function listBookCategories() {
   const rows = await prisma.bookCategory.findMany({
@@ -51,7 +52,7 @@ export async function listBookCategories() {
       position: true,
       _count: {
         select: {
-          books: { where: { listings: { some: { moderationStatus: 'APPROVED', state: 'OPEN' } } } },
+          books: { where: PUBLIC_BOOK_WHERE },
         },
       },
     },

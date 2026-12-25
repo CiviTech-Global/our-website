@@ -64,14 +64,15 @@ export const projectRequestSchema = z
     contactRole: trimmed(120).optional(),
     organizationName: trimmed(200).optional(),
     website: trimmed(200).url('نشانی وب‌سایت معتبر نیست').optional().or(z.literal('')),
-    email: z.string().trim().toLowerCase().email('ایمیل معتبر نیست'),
+    // Optional: we answer by phone. Blank, not absent, once parsed.
+    email: z.union([z.literal(''), z.string().trim().toLowerCase().email('ایمیل معتبر نیست')]).default(''),
     phone: z.string().trim().min(8, 'شمارهٔ تماس الزامی است').max(20),
 
-    title: requiredText(4, 160, 'عنوان پروژه الزامی است'),
-    // The one field that genuinely matters. A 40-character floor is not
-    // bureaucracy: anything shorter cannot describe a software problem, and a
-    // brief we cannot read is a call we cannot prepare for.
-    summary: requiredText(40, 5000, 'لطفاً نیاز خود را دست‌کم در چند جمله شرح دهید'),
+    // Left out, the first words of the summary stand in for it.
+    title: trimmed(160).default(''),
+    // One sentence is enough to start: "an app for my shop's orders" is a call
+    // we can make. Everything else is asked in that call.
+    summary: requiredText(10, 5000, 'در یک جمله بنویسید چه می‌خواهید'),
     projectType: z.enum(PROJECT_TYPES).default('OTHER'),
     platforms: z.array(z.enum(PLATFORMS)).max(6).default([]),
     goals: trimmed(2000).optional(),
@@ -104,16 +105,6 @@ export const projectRequestSchema = z
     ...attributionFieldsSchema.shape,
   })
   .superRefine((value, ctx) => {
-    if (!value.budgetUnknown && value.budgetMin === undefined && value.budgetMax === undefined) {
-      // Either give us a range or say you do not have one. Silence here is the
-      // difference between "they have no budget" and "they did not scroll",
-      // and those need different first replies.
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['budgetMin'],
-        message: 'بازهٔ بودجه را وارد کنید یا گزینهٔ «بودجه مشخص نیست» را انتخاب کنید',
-      });
-    }
     if (
       value.budgetMin !== undefined &&
       value.budgetMax !== undefined &&
@@ -132,7 +123,23 @@ export const projectRequestSchema = z
         message: 'مهلت تحویل نمی‌تواند پیش از تاریخ شروع باشد',
       });
     }
-  });
+  })
+  .transform((value) => ({
+    ...value,
+    title: value.title || headline(value.summary),
+    // No figure given is an answer too: there is none yet.
+    budgetUnknown:
+      value.budgetUnknown ||
+      (value.budgetMin === undefined && value.budgetMax === undefined && value.suggestedPrice === undefined),
+  }));
+
+/** The first line of a summary, cut at a word, for the queue to list it by. */
+function headline(summary: string): string {
+  const line = summary.split('\n')[0]!.trim() || summary.trim();
+  if (line.length <= 80) return line;
+  const cut = line.slice(0, 80);
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), 40)).trimEnd()}…`;
+}
 
 export type ProjectRequestPayload = z.infer<typeof projectRequestSchema>;
 
@@ -142,7 +149,8 @@ export const trackProjectSchema = z.object({
 
 export const respondToProposalSchema = z.object({
   trackingCode: z.string().trim().min(6).max(20),
-  email: z.string().trim().toLowerCase().email(),
+  /** The email or the phone number the request was made with. */
+  email: z.string().trim().min(5).max(200),
   decision: z.enum(['ACCEPTED', 'DECLINED']),
   note: trimmed(2000).optional(),
 });

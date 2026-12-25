@@ -18,6 +18,7 @@ import { formatDate } from '@/i18n/utils';
 import { moderationVariant } from '@/lib/marketplace';
 import { PageHeader } from '@/components/app/PageHeader';
 import { SegmentedControl } from '@/components/app/SegmentedControl';
+import { ShopOrderingControl } from '@/components/trademaster/ShopOrdering';
 import { ReviewActions } from '@/components/marketplace/ReviewActions';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -48,9 +49,9 @@ const STATUSES: ModerationStatus[] = [
  * so it has to be visible before any decision is taken, which is why it is
  * fetched through the staff endpoint rather than the public one.
  *
- * Refusing or returning a shop also sends its approved products back to the
- * product queue. The note under the decision says so, because a reviewer who
- * does not know that will not understand why the other queue grew.
+ * Refusing or returning a shop takes everything in it off the site, though its
+ * products keep their own status and come back with it. The note at the top
+ * says so.
  */
 export default function ShopQueuePage() {
   const { t } = useLocale();
@@ -246,6 +247,12 @@ function ShopCard({ row }: { row: ShopQueueRow }) {
           )}
         </div>
       </div>
+
+      {detail && (
+        <div className="mt-3">
+          <ShopOrderingControl shop={detail} asStaff />
+        </div>
+      )}
 
       <div className="mt-3 flex flex-wrap gap-2">
         {/* Stock is listed only in a live shop, as on the seller's own path. */}

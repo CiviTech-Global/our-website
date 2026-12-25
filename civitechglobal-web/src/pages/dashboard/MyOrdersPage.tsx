@@ -12,8 +12,11 @@ import { useToast } from '@/contexts/ToastContext';
 import { useDocumentTitle } from '@/lib/documentTitle';
 import { useListControls } from '@/lib/useListControls';
 import { apiMessage } from '@/lib/apiMessage';
+import { localeHref } from '@/i18n/localePath';
 import { formatDate, toPersianDigits } from '@/i18n/utils';
 import { formatMoney } from '@/lib/marketplace';
+import type { PayMethod } from '@/api/crypto';
+import { CryptoPayButton } from '@/components/crypto';
 import { PageHeader } from '@/components/app/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -96,11 +99,14 @@ export default function MyOrdersPage() {
     })();
   }, [reference, confirm, params, setParams, showToast, t]);
 
-  async function pay(order: Order) {
+  async function pay(order: Order, method: PayMethod) {
     try {
       const { redirectUrl } = await startPayment.mutateAsync({
         orderId: order.id,
-        returnPath: '/dashboard/orders',
+        method,
+        // In the buyer's language: the gateway brings them back by address, and
+        // the bare path is the Persian page.
+        returnPath: localeHref(locale, '/dashboard/orders'),
       });
 
       if (redirectUrl) {
@@ -241,9 +247,10 @@ export default function MyOrdersPage() {
               <div className="flex flex-wrap gap-2">
                 {(order.status === 'PENDING' || order.status === 'AWAITING_PAYMENT') && (
                   <>
-                    <Button size="sm" onClick={() => void pay(order)} disabled={startPayment.isPending}>
+                    <Button size="sm" onClick={() => void pay(order, 'card')} disabled={startPayment.isPending}>
                       {t.trademaster.payNow}
                     </Button>
+                    <CryptoPayButton size="sm" onClick={() => void pay(order, 'crypto')} disabled={startPayment.isPending} />
                     <Button variant="ghost" size="sm" onClick={() => void cancel(order)}>
                       {t.trademaster.cancelOrder}
                     </Button>
@@ -257,7 +264,8 @@ export default function MyOrdersPage() {
                 )}
               </div>
 
-              {(order.status === 'PENDING' || order.status === 'AWAITING_PAYMENT') && (
+              {/* Only where it is true: a production build takes real money. */}
+              {!import.meta.env.PROD && (order.status === 'PENDING' || order.status === 'AWAITING_PAYMENT') && (
                 <p className="flex items-start gap-1.5 text-caption text-app-text-4">
                   <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
                   {t.trademaster.paymentSandboxNote}

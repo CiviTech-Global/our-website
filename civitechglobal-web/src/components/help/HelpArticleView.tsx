@@ -88,7 +88,7 @@ export function HelpArticleView({
       {text.points && text.points.length > 0 && (
         <section>
           <Heading className={sectionTitle}>
-            <Sparkles className="size-5 text-brand-amber-500" aria-hidden="true" />
+            <Sparkles className="size-5 text-brand-amber-500 dark:text-brand-amber-400" aria-hidden="true" />
             {t.help.pointsTitle}
           </Heading>
           <ul className={cn('grid gap-3', compact ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2')}>
@@ -105,7 +105,7 @@ export function HelpArticleView({
       {!hideTips && text.tips && text.tips.length > 0 && (
         <section>
           <Heading className={sectionTitle}>
-            <Lightbulb className="size-5 text-brand-amber-500" aria-hidden="true" />
+            <Lightbulb className="size-5 text-brand-amber-500 dark:text-brand-amber-400" aria-hidden="true" />
             {t.help.tipsTitle}
           </Heading>
           <ul className="flex flex-col gap-2">

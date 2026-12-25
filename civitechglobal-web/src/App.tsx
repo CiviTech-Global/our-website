@@ -48,6 +48,7 @@ const MessagesPage = lazy(() => import('@/pages/admin/MessagesPage'));
 const ProjectDetailPage = lazy(() => import('@/pages/admin/ProjectDetailPage'));
 const InsuranceProductPage = lazy(() => import('@/pages/public/InsuranceProductPage'));
 const TrackRequestPage = lazy(() => import('@/pages/public/TrackRequestPage'));
+const CryptoPayPage = lazy(() => import('@/pages/public/CryptoPayPage'));
 const PayRequestPage = lazy(() => import('@/pages/public/PayRequestPage'));
 
 // The marketplace. Split out as its own set: the boards carry their own
@@ -62,6 +63,7 @@ const HelpCentrePage = lazy(() => import('@/pages/public/HelpCentrePage'));
 const HelpArticlePage = lazy(() => import('@/pages/public/HelpArticlePage'));
 const OrganizationsPage = lazy(() => import('@/pages/public/OrganizationsPage'));
 const PortfolioPage = lazy(() => import('@/pages/public/PortfolioPage'));
+const WorkPage = lazy(() => import('@/pages/public/WorkPage'));
 const VolunteerPage = lazy(() => import('@/pages/public/VolunteerPage'));
 const ConsultPage = lazy(() => import('@/pages/public/ConsultPage'));
 const ExpertsPage = lazy(() => import('@/pages/public/ExpertsPage'));
@@ -112,6 +114,13 @@ const CompaniesPage = lazy(() => import('@/pages/public/CompaniesPage'));
 const CompanyPage = lazy(() => import('@/pages/public/CompanyPage'));
 const MyCompanyPage = lazy(() => import('@/pages/dashboard/MyCompanyPage'));
 const SavedJobsPage = lazy(() => import('@/pages/dashboard/SavedJobsPage'));
+const ProgramsPage = lazy(() => import('@/pages/public/ProgramsPage'));
+const ProgramPage = lazy(() => import('@/pages/public/ProgramPage'));
+const PayoutsPage = lazy(() => import('@/pages/dashboard/PayoutsPage'));
+const MyProgramsPage = lazy(() => import('@/pages/dashboard/MyProgramsPage'));
+const AdminProgramsPage = lazy(() => import('@/pages/admin/ProgramsPage'));
+const CryptoPage = lazy(() => import('@/pages/admin/CryptoPage'));
+const PaymentLinksPage = lazy(() => import('@/pages/admin/PaymentLinksPage'));
 const MyRequestsPage = lazy(() => import('@/pages/dashboard/MyRequestsPage'));
 const JobAlertsPage = lazy(() => import('@/pages/dashboard/JobAlertsPage'));
 const MyApplicationsPage = lazy(() => import('@/pages/dashboard/MyApplicationsPage'));
@@ -291,6 +300,14 @@ export default function App() {
           element={
             <Suspense fallback={<RouteLoadingFallback />}>
               <PayRequestPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/pay/crypto"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <CryptoPayPage />
             </Suspense>
           }
         />
@@ -559,10 +576,34 @@ export default function App() {
           }
         />
         <Route
+          path="/programs"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <ProgramsPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/programs/:slug"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <ProgramPage />
+            </Suspense>
+          }
+        />
+        <Route
           path="/portfolio"
           element={
             <Suspense fallback={<RouteLoadingFallback />}>
               <PortfolioPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/portfolio/:id"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <WorkPage />
             </Suspense>
           }
         />
@@ -651,6 +692,14 @@ export default function App() {
           }
         />
         <Route
+          path="payouts"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <PayoutsPage />
+            </Suspense>
+          }
+        />
+        <Route
           path="billing"
           element={
             <Suspense fallback={<RouteLoadingFallback />}>
@@ -679,6 +728,14 @@ export default function App() {
           element={
             <Suspense fallback={<RouteLoadingFallback />}>
               <MyRequestsPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="programs"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <MyProgramsPage />
             </Suspense>
           }
         />
@@ -1121,6 +1178,36 @@ export default function App() {
             <RequirePermission permission="billing">
               <Suspense fallback={<RouteLoadingFallback />}>
                 <AdminPlansPage />
+              </Suspense>
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="programs"
+          element={
+            <RequirePermission permission="programs">
+              <Suspense fallback={<RouteLoadingFallback />}>
+                <AdminProgramsPage />
+              </Suspense>
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="crypto"
+          element={
+            <RequirePermission permission="billing">
+              <Suspense fallback={<RouteLoadingFallback />}>
+                <CryptoPage />
+              </Suspense>
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="payment-links"
+          element={
+            <RequirePermission permission="billing">
+              <Suspense fallback={<RouteLoadingFallback />}>
+                <PaymentLinksPage />
               </Suspense>
             </RequirePermission>
           }
