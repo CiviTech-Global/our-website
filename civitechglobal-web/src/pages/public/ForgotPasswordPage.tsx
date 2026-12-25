@@ -85,7 +85,7 @@ export default function ForgotPasswordPage() {
   if (emailUnavailable) {
     return (
       <AuthCard title={t.auth.emailUnavailableTitle} subtitle={t.auth.emailUnavailableBody}>
-        <MailWarning className="mx-auto size-12 text-brand-amber-500" aria-hidden="true" />
+        <MailWarning className="mx-auto size-12 text-brand-amber-500 dark:text-brand-amber-400" aria-hidden="true" />
         <Link to="/contact" className="mt-6 block">
           <Button className="w-full">{t.auth.emailUnavailableCta}</Button>
         </Link>

@@ -91,7 +91,7 @@ function BusinessPicker({ activeId }: { activeId: string | undefined }) {
                 >
                   <Store className="size-4" aria-hidden="true" />
                   {shop.name}
-                  <span className="text-xs opacity-70">{shop.code}</span>
+                  <span className="text-xs opacity-85">{shop.code}</span>
                 </Button>
               </li>
             ))}

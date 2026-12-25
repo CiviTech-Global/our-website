@@ -201,7 +201,7 @@ function ProjectBody({ project }: { project: ProjectDetail }) {
                 </span>
               )}
               {project.closesAt && (
-                <span className={cn('flex items-center gap-1', (closed || (left ?? 99) <= 2) && 'text-brand-red-600')}>
+                <span className={cn('flex items-center gap-1', (closed || (left ?? 99) <= 2) && 'text-status-error')}>
                   <Hourglass className="size-4" aria-hidden="true" />
                   {closed
                     ? t.work.closed
@@ -690,7 +690,7 @@ function ProposalSection({ project }: { project: ProjectDetail }) {
                         <Plus className="size-4" aria-hidden="true" />
                         {t.work.addMilestone}
                       </Button>
-                      <span className={cn('text-xs', mismatch ? 'text-brand-red-600' : 'text-text-tertiary')}>
+                      <span className={cn('text-xs', mismatch ? 'text-status-error' : 'text-text-tertiary')}>
                         {mismatch
                           ? fill(t.work.milestoneMismatch, {
                               total: money(planTotal.toString(), project.currency, locale, t) ?? '0',

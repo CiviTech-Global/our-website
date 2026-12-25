@@ -1663,6 +1663,17 @@ body:has([data-app-shell]) #enamad-seal {
   display: none !important;
 }
 
+/* Zibal's trust badge comes in two colours; the theme shows one. */
+.zibal-badge-light,
+.zibal-badge-dark {
+  height: 85px;
+  width: auto;
+}
+.dark .zibal-badge-light,
+:root:not(.dark) .zibal-badge-dark {
+  display: none;
+}
+
 /* Forced colours (Windows high contrast): shadows and fills vanish there, so
    every control and card is given a real system-coloured border. The
    gradient-hairline card edge and the pills rely on backgrounds in normal
@@ -2949,8 +2960,8 @@ button.world-pin__bulb:focus-visible {
   outline-offset: 3px;
 }
 .dark .aura-invert-pill {
-  color: var(--color-surface-950);
-  background: var(--color-accent-text);
+  color: var(--color-cta-fg);
+  background: var(--color-cta-bg);
 }
 
 /* ---- Page chrome: navbar, menus, the section rail ------------------------ */

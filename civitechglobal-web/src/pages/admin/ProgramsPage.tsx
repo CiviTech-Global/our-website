@@ -147,7 +147,7 @@ function ProgramRow({ program, onEdit, onPeople }: { program: AdminProgram; onEd
   const [confirming, setConfirming] = useState(false);
 
   return (
-    <Card className={program.status === 'ARCHIVED' ? 'opacity-70' : undefined}>
+    <Card className={program.status === 'ARCHIVED' ? 'opacity-85' : undefined}>
       <div className="flex flex-wrap items-center gap-4">
         <div className="flex h-14 w-24 shrink-0 items-center justify-center overflow-hidden rounded border border-app-border-light bg-app-fill">
           <StaffImage

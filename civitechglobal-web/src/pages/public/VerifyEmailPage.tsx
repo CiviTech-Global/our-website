@@ -75,7 +75,7 @@ export default function VerifyEmailPage() {
 
   return (
     <AuthCard title={t.auth.verifyFailedTitle} subtitle={message ?? t.auth.resetLinkBroken}>
-      <XCircle className="mx-auto size-12 text-brand-red-500" aria-hidden="true" />
+      <XCircle className="mx-auto size-12 text-status-error" aria-hidden="true" />
       <p className="mt-6 text-center text-sm text-text-secondary">{t.auth.verifyFailedHint}</p>
       <Link to={isAuthenticated ? '/dashboard' : '/login'} className="mt-6 block">
         <Button variant="secondary" className="w-full">

@@ -74,7 +74,7 @@ function MfaStep({ challengeToken, onDone }: { challengeToken: string; onDone: (
         </FormField>
 
         {error && (
-          <p role="alert" className="text-sm text-brand-red-500">
+          <p role="alert" className="text-sm text-status-error">
             {error}
           </p>
         )}
@@ -126,7 +126,7 @@ function MfaSetupStep({ setupToken, onDone }: { setupToken: string; onDone: () =
   return (
     <AuthCard title={t.auth.mfaSetupTitle} subtitle={t.auth.mfaSetupSubtitle}>
       {error ? (
-        <p role="alert" className="text-sm text-brand-red-500">
+        <p role="alert" className="text-sm text-status-error">
           {error}
         </p>
       ) : enrolment ? (
@@ -225,7 +225,7 @@ export default function LoginPage() {
         </FormField>
 
         {serverError && (
-          <p role="alert" className="text-sm text-brand-red-500">
+          <p role="alert" className="text-sm text-status-error">
             {serverError}
           </p>
         )}

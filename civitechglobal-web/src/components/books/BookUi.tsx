@@ -93,7 +93,7 @@ export function PriceLine({
       {listPrice && discountPercent !== undefined && discountPercent > 0 && (
         <>
           <span className="text-xs text-text-tertiary line-through">{money(listPrice, currency, locale, t)}</span>
-          <span className="text-xs font-semibold text-brand-red-600">
+          <span className="text-xs font-semibold text-status-error">
             {fill(t.bookshop.discountOff, { percent: formatNumber(discountPercent, locale) })}
           </span>
         </>

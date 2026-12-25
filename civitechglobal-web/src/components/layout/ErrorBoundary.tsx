@@ -64,7 +64,7 @@ export class ErrorBoundary extends Component<Props, State> {
         {/* The message, but never the stack: a stack trace on screen tells an
             attacker about the build and tells a user nothing. */}
         {import.meta.env.DEV && (
-          <pre className="max-w-xl overflow-x-auto rounded-lg bg-surface-100 p-3 text-start text-xs text-brand-red-500">
+          <pre className="max-w-xl overflow-x-auto rounded-lg bg-surface-100 p-3 text-start text-xs text-status-error">
             {error.message}
           </pre>
         )}

@@ -146,7 +146,7 @@ function Register({ program }: { program: ProgramDetail }) {
       </FormField>
       {paid && <p className="text-xs leading-6 text-text-secondary">{p.holdNote}</p>}
       {enroll.isError && (
-        <p role="alert" className="text-sm text-brand-red-500">
+        <p role="alert" className="text-sm text-status-error">
           {apiMessage(enroll.error, t.common.error)}
         </p>
       )}

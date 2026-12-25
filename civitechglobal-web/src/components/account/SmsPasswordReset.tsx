@@ -116,7 +116,7 @@ export function SmsPasswordReset() {
       )}
 
       {error && (
-        <p role="alert" className="text-sm text-brand-red-500">
+        <p role="alert" className="text-sm text-status-error">
           {error}
         </p>
       )}

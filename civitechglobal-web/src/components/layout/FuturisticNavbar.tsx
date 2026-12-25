@@ -360,7 +360,7 @@ export function FuturisticNavbar() {
               aria-label={t.nav.all}
               aria-controls="nav-overlay"
               aria-expanded={isOpen}
-              className="ms-1 inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-surface-950 px-3.5 text-sm font-bold text-surface-50 transition-colors duration-(--dur-feedback) hover:bg-brand-lapis-600 dark:bg-accent-text dark:text-black"
+              className="ms-1 inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-surface-950 px-3.5 text-sm font-bold text-surface-50 transition-colors duration-(--dur-feedback) hover:bg-brand-lapis-600 dark:bg-cta-bg dark:text-cta-fg dark:hover:bg-cta-bg-hover"
             >
               {isOpen ? <X className="size-4" /> : <Menu className="size-4" />}
               <span className="hidden sm:inline">{t.nav.all}</span>
@@ -378,7 +378,7 @@ export function FuturisticNavbar() {
             className={cn(
               'ct-fade-in z-50 text-text-primary',
               // Mobile: a full-screen sheet that replaces the page.
-              'max-lg:fixed max-lg:inset-0 max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:bg-surface-50/95 max-lg:backdrop-blur-xl max-lg:dark:bg-surface-950/95',
+              'max-lg:fixed max-lg:inset-0 max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:bg-surface-50/95 max-lg:backdrop-blur-xl',
               // Desktop: a dropdown panel anchored under the capsule, its
               // gutters matching the header's so it stays inside the frame.
               'lg:absolute lg:inset-x-0 lg:top-full lg:px-8 lg:pt-3'
@@ -388,7 +388,7 @@ export function FuturisticNavbar() {
               <div
                 className={cn(
                   'px-5 pb-10 pt-5 sm:px-8',
-                  'lg:ms-auto lg:max-h-[70dvh] lg:w-full lg:max-w-[40rem] lg:overflow-y-auto lg:rounded-2xl lg:border lg:border-border-subtle lg:bg-surface-50 lg:p-5 lg:shadow-soft-lg lg:dark:bg-surface-900'
+                  'lg:ms-auto lg:max-h-[70dvh] lg:w-full lg:max-w-[40rem] lg:overflow-y-auto lg:rounded-2xl lg:border lg:border-border-subtle lg:bg-surface-50 lg:p-5 lg:shadow-soft-lg'
                 )}
               >
                 {/* Sheet-only chrome: the panel on desktop is dismissed by

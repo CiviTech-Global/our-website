@@ -114,7 +114,7 @@ export function ProposalView({
         />
         {/* Equal billing with the deliverables, deliberately. */}
         <List
-          icon={<XCircle className="size-4 text-brand-red-500" />}
+          icon={<XCircle className="size-4 text-status-error" />}
           title={t.proposal.exclusions}
           hint={t.proposal.exclusionsHint}
           items={proposal.exclusions}
@@ -124,7 +124,7 @@ export function ProposalView({
 
       {proposal.assumptions.length > 0 && (
         <List
-          icon={<AlertTriangle className="size-4 text-brand-amber-500" />}
+          icon={<AlertTriangle className="size-4 text-brand-amber-500 dark:text-brand-amber-400" />}
           title={t.proposal.assumptions}
           hint={t.proposal.assumptionsHint}
           items={proposal.assumptions}
@@ -186,7 +186,7 @@ export function ProposalView({
       {proposal.discoveryRequired && (
         <Card className="border-brand-amber-500/40 bg-brand-amber-500/5">
           <h3 className="mb-1 flex items-center gap-2 text-sm font-semibold text-text-primary">
-            <Compass className="size-4 text-brand-amber-500" aria-hidden="true" />
+            <Compass className="size-4 text-brand-amber-500 dark:text-brand-amber-400" aria-hidden="true" />
             {t.proposal.discovery}
           </h3>
           <p className="text-sm leading-6 text-text-secondary">{t.proposal.discoveryHint}</p>
@@ -325,7 +325,7 @@ function List({
     tone === 'ok'
       ? 'text-accent-text'
       : tone === 'bad'
-        ? 'text-brand-red-500'
+        ? 'text-status-error'
         : 'text-text-muted';
 
   return (

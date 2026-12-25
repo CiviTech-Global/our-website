@@ -228,7 +228,7 @@ function OrganizationCard({
 
   if (size === 'compact') {
     return (
-      <Card className="flex h-full flex-col items-center gap-2 py-4 text-center opacity-80">
+      <Card className="flex h-full flex-col items-center gap-2 py-4 text-center opacity-90">
         {logo}
         <p className="text-sm font-medium text-text-primary">{org.name}</p>
         {org.sinceYear && (

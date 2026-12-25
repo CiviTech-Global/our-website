@@ -635,7 +635,7 @@ export default function StartProjectPage() {
           </label>
 
           {errors.files && (
-            <p className="text-xs text-brand-red-500" role="alert">
+            <p className="text-xs text-status-error" role="alert">
               {errors.files}
             </p>
           )}
@@ -690,7 +690,7 @@ export default function StartProjectPage() {
         </Section>
 
         {errors.submit && (
-          <p className="rounded-lg border border-brand-red-500/40 bg-brand-red-500/5 p-3 text-sm text-brand-red-500" role="alert">
+          <p className="rounded-lg border border-brand-red-500/40 bg-brand-red-500/5 p-3 text-sm text-status-error" role="alert">
             {errors.submit}
           </p>
         )}

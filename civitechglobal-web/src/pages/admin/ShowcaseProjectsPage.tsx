@@ -137,7 +137,7 @@ export default function ShowcaseProjectsPage() {
       <ul className="flex flex-col gap-3">
         {shown.items.map((project, index) => (
           <li key={project.id}>
-            <Card className={project.published ? undefined : 'opacity-70'}>
+            <Card className={project.published ? undefined : 'opacity-85'}>
               <div className="flex flex-wrap items-center gap-4">
                 <MoveButtons
                   index={index}

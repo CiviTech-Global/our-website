@@ -107,7 +107,7 @@ export function FilePreview({ url, filename, title, onClose }: FilePreviewProps)
 
       {state.status === 'error' && (
         <div className="flex flex-col items-center gap-3 py-12 text-center">
-          <TriangleAlert className="size-8 text-brand-red-500" aria-hidden="true" />
+          <TriangleAlert className="size-8 text-status-error" aria-hidden="true" />
           <p className="text-sm text-text-secondary">{state.message}</p>
         </div>
       )}

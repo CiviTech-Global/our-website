@@ -125,7 +125,7 @@ export default function ShowcaseOrganizationsPage({ kind }: { kind: Organization
       <ul className="flex flex-col gap-3">
         {shown.items.map((org, index) => (
           <li key={org.id}>
-            <Card className={org.published ? undefined : 'opacity-70'}>
+            <Card className={org.published ? undefined : 'opacity-85'}>
               <div className="flex flex-wrap items-center gap-4">
                 <MoveButtons
                   index={index}

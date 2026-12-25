@@ -76,9 +76,19 @@
       React tree so it is the last thing on the page and is present in the
       served HTML, and is reproduced exactly as issued: the seal is a state
       mark and altering it is an offence, not a style choice.
+
+      Beside it, Zibal's trust badge (زیبال, the payment gateway), in the
+      theme's colours. It is the link and picture Zibal's own script writes,
+      without the script: the script picks a colour once, while this page's
+      theme can change, and the site's security policy runs no other site's
+      code. Zibal reads the Referer to check the site, so no noreferrer.
     -->
-    <div id="enamad-seal" style="display:flex;justify-content:center;padding:16px">
+    <div id="enamad-seal" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:24px;padding:16px">
       <a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=8820057&Code=RBKKDjtjWP9JQ0vfxLLVse2jcreuCsby'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=8820057&Code=RBKKDjtjWP9JQ0vfxLLVse2jcreuCsby' alt='' style='cursor:pointer' code='RBKKDjtjWP9JQ0vfxLLVse2jcreuCsby'></a>
+      <a id="zibal-trust-badge" href="https://zibal.ir/trustMe/1g3_pRhcs8vxo2jrvAB7gw" target="_blank" rel="noopener">
+        <img class="zibal-badge-light" src="https://zibal.ir/trust/assets/1.png" alt="پرداخت آنلاین زیبال" height="85" loading="lazy" />
+        <img class="zibal-badge-dark" src="https://zibal.ir/trust/assets/2.png" alt="پرداخت آنلاین زیبال" height="85" loading="lazy" />
+      </a>
     </div>
   </body>
 </html>

@@ -321,7 +321,7 @@ export function HomeNavbar({ overlay = false }: { overlay?: boolean }) {
           className={cn(
             'ct-fade-in z-50 text-text-primary',
             // Small screens: a full-screen sheet that replaces the page.
-            'max-xl:fixed max-xl:inset-0 max-xl:overflow-y-auto max-xl:overscroll-contain max-xl:bg-surface-50/95 max-xl:backdrop-blur-xl max-xl:dark:bg-surface-950/95',
+            'max-xl:fixed max-xl:inset-0 max-xl:overflow-y-auto max-xl:overscroll-contain max-xl:bg-surface-50/95 max-xl:backdrop-blur-xl',
             // Desktop: a dropdown panel anchored under the capsule, at the
             // end edge where the trigger sits.
             'xl:absolute xl:inset-x-0 xl:top-full xl:px-8 xl:pt-3'

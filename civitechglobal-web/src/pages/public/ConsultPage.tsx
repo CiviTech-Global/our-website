@@ -341,7 +341,7 @@ export default function ConsultPage() {
         </Card>
 
         {error && (
-          <p className="rounded-lg border border-brand-red-500/40 bg-brand-red-500/5 px-4 py-3 text-sm text-brand-red-500" role="alert">
+          <p className="rounded-lg border border-brand-red-500/40 bg-brand-red-500/5 px-4 py-3 text-sm text-status-error" role="alert">
             {error}
           </p>
         )}
