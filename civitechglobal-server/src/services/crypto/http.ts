@@ -1,7 +1,12 @@
 const TIMEOUT_MS = 10_000;
 
-/** Services that refuse a caller without an account beyond about one question a second. */
-const GAP_MS: Record<string, number> = { 'api.trongrid.io': 1_100, 'toncenter.com': 1_100 };
+/** Services that refuse a caller without an account beyond so many questions a second. */
+const GAP_MS: Record<string, number> = {
+  'api.trongrid.io': 1_100,
+  'toncenter.com': 1_100,
+  'api.blockcypher.com': 1_100,
+  'api.mainnet-beta.solana.com': 300,
+};
 /**
  * How long a refusal lasts: TronGrid suspends the caller for five seconds.
  * The API and the worker share an address, so one can still happen.

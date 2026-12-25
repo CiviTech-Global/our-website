@@ -40,7 +40,12 @@ export function WalletFields({
       </p>
       <div className="grid gap-4 md:grid-cols-2">
         {NETWORKS.map((network) => (
-          <FormField key={network} label={c.networks[network]} htmlFor={`${id}-${network}`}>
+          <FormField
+            key={network}
+            label={c.networks[network]}
+            htmlFor={`${id}-${network}`}
+            hint={network === 'SOL' ? c.solanaHint : undefined}
+          >
             <Input
               id={`${id}-${network}`}
               className="ltr font-mono"

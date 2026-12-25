@@ -8,7 +8,7 @@ import { audit } from '../marketplace-ops.service.js';
 import { notifyStaffSafely } from '../notifications.service.js';
 import { cleanTxId } from './address.js';
 import { incoming, type Incoming } from './chains.js';
-import { COINS, COIN_KEYS, coinOf, formatUnits, toUnits, type Coin, type Network, type Wallets } from './coins.js';
+import { COINS, COIN_KEYS, coinLabel, coinOf, formatUnits, toUnits, type Coin, type Network, type Wallets } from './coins.js';
 import { rateOf, tomanRates } from './rates.js';
 import { getCryptoSettings, hasWallet, readWallets } from './wallets.service.js';
 
@@ -280,7 +280,7 @@ async function receive(transfer: CryptoTransfer, tx: Incoming, exact: boolean): 
       notifyStaffSafely('billing', {
         type: 'crypto.review',
         title: 'یک پرداخت رمزارزی به بررسی نیاز دارد',
-        body: `${formatUnits(tx.units, coin)} ${coin}`,
+        body: `${formatUnits(tx.units, coin)} ${coinLabel(coin)}`,
         link: '/admin/crypto',
       });
     }

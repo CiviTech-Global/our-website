@@ -1176,6 +1176,13 @@
   "sendMessage": "Send",
   "markRead": "Mark read",
   "markAllRead": "Mark all read",
+  "pushTitle": "Notifications on this device",
+  "pushHint": "Hear about news even when the site is closed.",
+  "pushIsOn": "Notifications are on in this browser.",
+  "pushBlocked": "Your browser blocks notifications from this site. Allow them in the browser settings.",
+  "pushTurnOn": "Turn on",
+  "pushTurnOff": "Turn off",
+  "pushFailed": "That did not work. Check your connection and try again.",
   "sendMessageCta": "Message",
   "showcaseEyebrow": "Marketplace",
   "showcaseTitle": "Talent and opportunity, in one place",
@@ -2121,6 +2128,7 @@
   "payoutsSubtitle": "Where your share of a payment is sent. Without a wallet, crypto payments come to our company and we settle with you.",
   "iban": "Sheba number (Iranian bank account)",
   "publicOnly": "Enter public addresses only. We never ask for a private key or recovery phrase, and nobody else should have yours.",
+  "solanaHint": "A Solana address has no check digits, so we cannot catch a typing mistake. Copy it from your wallet and compare the two.",
   "password": "Your account password, to confirm",
   "save": "Save",
   "saved": "Saved.",
@@ -2149,13 +2157,18 @@
    "TRX": "TRON (TRX)",
    "TON": "Toncoin (TON)",
    "BTC": "Bitcoin (BTC)",
-   "BNB": "BNB"
+   "BNB": "BNB",
+   "SOL": "Solana (SOL)",
+   "DOGE": "Dogecoin (DOGE)"
   },
   "networks": {
    "TRON": "TRON (TRC-20)",
    "TON": "TON",
    "BTC": "Bitcoin",
-   "BSC": "BNB Smart Chain (BEP-20)"
+   "BSC": "BNB Smart Chain (BEP-20)",
+   "ETH": "Ethereum (ERC-20)",
+   "SOL": "Solana",
+   "DOGE": "Dogecoin"
   },
   "kinds": {
    "user": "Me personally",

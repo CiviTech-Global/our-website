@@ -1176,6 +1176,13 @@
   "sendMessage": "Envoyer",
   "markRead": "Marquer comme lu",
   "markAllRead": "Tout marquer comme lu",
+  "pushTitle": "Notifications sur cet appareil",
+  "pushHint": "Soyez prévenu des nouveautés même quand le site est fermé.",
+  "pushIsOn": "Les notifications sont activées dans ce navigateur.",
+  "pushBlocked": "Votre navigateur bloque les notifications de ce site. Autorisez-les dans ses réglages.",
+  "pushTurnOn": "Activer",
+  "pushTurnOff": "Désactiver",
+  "pushFailed": "Cela n’a pas fonctionné. Vérifiez votre connexion et réessayez.",
   "sendMessageCta": "Message",
   "showcaseEyebrow": "Place de marché",
   "showcaseTitle": "Talents et opportunités, au même endroit",
@@ -2121,6 +2128,7 @@
   "payoutsSubtitle": "Où est envoyée votre part d’un paiement. Sans portefeuille, les paiements crypto arrivent à notre société et nous vous réglons.",
   "iban": "Numéro Sheba (compte bancaire iranien)",
   "publicOnly": "N’entrez que des adresses publiques. Nous ne demandons jamais de clé privée ni de phrase de récupération.",
+  "solanaHint": "Une adresse Solana n’a pas de chiffres de contrôle : nous ne pouvons pas repérer une faute de frappe. Copiez-la depuis votre portefeuille et comparez les deux.",
   "password": "Votre mot de passe, pour confirmer",
   "save": "Enregistrer",
   "saved": "Enregistré.",
@@ -2149,13 +2157,18 @@
    "TRX": "TRON (TRX)",
    "TON": "Toncoin (TON)",
    "BTC": "Bitcoin (BTC)",
-   "BNB": "BNB"
+   "BNB": "BNB",
+   "SOL": "Solana (SOL)",
+   "DOGE": "Dogecoin (DOGE)"
   },
   "networks": {
    "TRON": "TRON (TRC-20)",
    "TON": "TON",
    "BTC": "Bitcoin",
-   "BSC": "BNB Smart Chain (BEP-20)"
+   "BSC": "BNB Smart Chain (BEP-20)",
+   "ETH": "Ethereum (ERC-20)",
+   "SOL": "Solana",
+   "DOGE": "Dogecoin"
   },
   "kinds": {
    "user": "Moi personnellement",

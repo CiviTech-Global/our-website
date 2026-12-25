@@ -107,12 +107,20 @@ class _PayeeFormState extends ConsumerState<_PayeeForm> {
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
     final text = Theme.of(context).textTheme;
-    Widget field(TextEditingController controller, String label) => TextField(
+    Widget field(
+      TextEditingController controller,
+      String label, {
+      String? hint,
+    }) => TextField(
       controller: controller,
       textDirection: TextDirection.ltr,
       autocorrect: false,
       enableSuggestions: false,
-      decoration: InputDecoration(labelText: label),
+      decoration: InputDecoration(
+        labelText: label,
+        helperText: hint,
+        helperMaxLines: 4,
+      ),
     );
     return SoftSurface(
       padding: const EdgeInsets.all(20),
@@ -132,7 +140,11 @@ class _PayeeFormState extends ConsumerState<_PayeeForm> {
           ),
           field(_iban, s.crypto.iban),
           for (final MapEntry(:key, :value) in _wallets.entries)
-            field(value, s.crypto.networks.label(key)),
+            field(
+              value,
+              s.crypto.networks.label(key),
+              hint: key == 'SOL' ? s.crypto.solanaHint : null,
+            ),
           PasswordField(controller: _password, label: s.crypto.password),
           if (_error != null) FormMessage(_error!),
           BaghKey(

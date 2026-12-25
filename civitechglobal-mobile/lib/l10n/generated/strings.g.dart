@@ -2483,6 +2483,7 @@ class StringsCrypto extends L10nNode {
   String get payoutsSubtitle => string("payoutsSubtitle");
   String get iban => string("iban");
   String get publicOnly => string("publicOnly");
+  String get solanaHint => string("solanaHint");
   String get password => string("password");
   String get save => string("save");
   String get saved => string("saved");
@@ -3289,6 +3290,13 @@ class StringsMarket extends L10nMap {
   String get sendMessage => string("sendMessage");
   String get markRead => string("markRead");
   String get markAllRead => string("markAllRead");
+  String get pushTitle => string("pushTitle");
+  String get pushHint => string("pushHint");
+  String get pushIsOn => string("pushIsOn");
+  String get pushBlocked => string("pushBlocked");
+  String get pushTurnOn => string("pushTurnOn");
+  String get pushTurnOff => string("pushTurnOff");
+  String get pushFailed => string("pushFailed");
   String get sendMessageCta => string("sendMessageCta");
   String get showcaseEyebrow => string("showcaseEyebrow");
   String get showcaseTitle => string("showcaseTitle");

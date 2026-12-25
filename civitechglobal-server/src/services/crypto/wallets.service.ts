@@ -24,20 +24,28 @@ const address = (network: Network) =>
     .string()
     .trim()
     .max(100)
-    .transform((value) => (network === 'BSC' && isAddress('BSC', value) ? value.toLowerCase() : value))
+    .transform((value) => ((network === 'BSC' || network === 'ETH') && isAddress(network, value) ? value.toLowerCase() : value))
     .refine((value) => value === '' || isAddress(network, value), `نشانی کیف پول ${network} معتبر نیست`)
     .optional();
 
-/** An empty string removes an address. */
+/**
+ * A change to somebody's wallets. An empty string removes an address; a
+ * network left out keeps the one it has, because an app older than the
+ * network does not know to send it.
+ */
 export const walletsSchema = z
-  .object({ TRON: address('TRON'), TON: address('TON'), BTC: address('BTC'), BSC: address('BSC') })
-  .strict()
-  .transform((value): Wallets => Object.fromEntries(NETWORKS.flatMap((network) => (value[network] ? [[network, value[network]]] : []))));
+  .object(Object.fromEntries(NETWORKS.map((network) => [network, address(network)])) as Record<Network, ReturnType<typeof address>>)
+  .strict();
+
+const applyWallets = (current: Wallets, change: Wallets): Wallets => {
+  const next = { ...current, ...change };
+  return Object.fromEntries(NETWORKS.flatMap((network) => (next[network] ? [[network, next[network]]] : [])));
+};
 
 /** What is stored, checked again on the way out: a broken row pays nobody. */
 export function readWallets(value: unknown): Wallets {
   const parsed = walletsSchema.safeParse(value ?? {});
-  return parsed.success ? parsed.data : {};
+  return parsed.success ? applyWallets({}, parsed.data) : {};
 }
 
 export const hasWallet = (wallets: Wallets) => Object.keys(wallets).length > 0;
@@ -65,7 +73,7 @@ export interface CryptoSettings {
 export async function getCryptoSettings(): Promise<CryptoSettings> {
   const row = await prisma.siteSetting.findUnique({ where: { key: SETTING_KEY } });
   const parsed = settingSchema.safeParse(row?.value);
-  return parsed.success ? parsed.data : { enabled: false, wallets: {} };
+  return parsed.success ? { ...parsed.data, wallets: applyWallets({}, parsed.data.wallets) } : { enabled: false, wallets: {} };
 }
 
 /** Whether crypto can be offered to anybody at all. */
@@ -74,10 +82,11 @@ export async function cryptoIsOn(): Promise<boolean> {
   return enabled && hasWallet(wallets);
 }
 
-export async function saveCryptoSettings(actorId: string, input: CryptoSettings, password: string): Promise<CryptoSettings> {
+export async function saveCryptoSettings(actorId: string, change: CryptoSettings, password: string): Promise<CryptoSettings> {
   await assertPassword(actorId, password);
-  if (input.enabled && !hasWallet(input.wallets)) throw new AppError('برای فعال کردن، دست‌کم یک نشانی کیف پول لازم است.', 400);
   const before = await getCryptoSettings();
+  const input = { enabled: change.enabled, wallets: applyWallets(before.wallets, change.wallets) };
+  if (input.enabled && !hasWallet(input.wallets)) throw new AppError('برای فعال کردن، دست‌کم یک نشانی کیف پول لازم است.', 400);
   const value = { enabled: input.enabled, wallets: input.wallets } as Prisma.InputJsonValue;
   await prisma.siteSetting.upsert({
     where: { key: SETTING_KEY },
@@ -146,7 +155,12 @@ export async function listOwnPayees(userId: string): Promise<Payee[]> {
 
 export async function saveOwnPayee(userId: string, kind: PayeeKind, id: string, input: PayeeInput): Promise<void> {
   await assertPassword(userId, input.password);
-  const data = { payoutIban: input.iban ? normalizeIban(input.iban) : null, payoutWallets: walletsJson(input.wallets) };
+  const own = (await listOwnPayees(userId)).find((payee) => payee.kind === kind && payee.id === id);
+  if (!own) throw new AppError('این مورد پیدا نشد.', 404);
+  const data = {
+    payoutIban: input.iban ? normalizeIban(input.iban) : null,
+    payoutWallets: walletsJson(applyWallets(own.wallets, input.wallets)),
+  };
   const save = {
     user: () => prisma.user.updateMany({ where: { AND: [{ id }, { id: userId }] }, data }),
     company: () => prisma.company.updateMany({ where: { id, ownerId: userId }, data }),

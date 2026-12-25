@@ -13,8 +13,8 @@ const BASE58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 
 const sha256 = (data: Uint8Array) => createHash('sha256').update(data).digest();
 
-/** The payload of a base58check string, or null when the checksum is wrong. */
-export function base58Check(text: string): Buffer | null {
+/** The bytes a base58 string stands for, or null when it is not one. */
+function base58(text: string): Buffer | null {
   let value = 0n;
   for (const char of text) {
     const digit = BASE58.indexOf(char);
@@ -23,8 +23,24 @@ export function base58Check(text: string): Buffer | null {
   }
   const hex = value === 0n ? '' : value.toString(16);
   const zeros = /^1*/.exec(text)![0].length;
-  const bytes = Buffer.concat([Buffer.alloc(zeros), Buffer.from(hex.length % 2 ? `0${hex}` : hex, 'hex')]);
-  if (bytes.length !== 25) return null;
+  return Buffer.concat([Buffer.alloc(zeros), Buffer.from(hex.length % 2 ? `0${hex}` : hex, 'hex')]);
+}
+
+function toBase58(bytes: Uint8Array): string {
+  let value = BigInt(`0x${Buffer.from(bytes).toString('hex') || '0'}`);
+  let text = '';
+  for (; value > 0n; value /= 58n) text = BASE58[Number(value % 58n)] + text;
+  for (const byte of bytes) {
+    if (byte !== 0) break;
+    text = `1${text}`;
+  }
+  return text;
+}
+
+/** The payload of a base58check string, or null when the checksum is wrong. */
+export function base58Check(text: string): Buffer | null {
+  const bytes = base58(text);
+  if (bytes?.length !== 25) return null;
   const payload = bytes.subarray(0, 21);
   return sha256(sha256(payload)).subarray(0, 4).equals(bytes.subarray(21)) ? payload : null;
 }
@@ -77,7 +93,7 @@ const rotate = (value: bigint, by: number) => (by === 0 ? value : ((value << Big
 
 /**
  * Keccak-256 of a short text. Node's `sha3-256` is the later standard with
- * different padding, and BNB addresses use the original. One block only (135
+ * different padding, and Ethereum-style addresses use the original. One block only (135
  * bytes), which is three times what an address needs.
  */
 export function keccak256(text: string): string {
@@ -117,7 +133,51 @@ export function keccak256(text: string): string {
   return out.toString('hex');
 }
 
-function isBsc(address: string): boolean {
+// ---------------------------------------------------------------------------
+// Solana. Its addresses are bare public keys, without a checksum. The one
+// check there is: a wallet's key is a point on the curve, which half of all
+// mistyped ones are not, and neither is a token's own account.
+// ---------------------------------------------------------------------------
+
+const P = 2n ** 255n - 19n;
+const modulo = (value: bigint) => ((value % P) + P) % P;
+function power(base: bigint, exponent: bigint): bigint {
+  let result = 1n;
+  for (let b = modulo(base), e = exponent; e > 0n; e >>= 1n, b = (b * b) % P) if (e & 1n) result = (result * b) % P;
+  return result;
+}
+const CURVE_D = modulo(-121_665n * power(121_666n, P - 2n));
+
+function onCurve(key: Uint8Array): boolean {
+  const y = BigInt(`0x${Buffer.from(key).reverse().toString('hex')}`) & ((1n << 255n) - 1n);
+  if (y >= P) return false;
+  const y2 = (y * y) % P;
+  // x² = (y² − 1) / (d·y² + 1) has to be a square.
+  const x2 = modulo((y2 - 1n) * power(CURVE_D * y2 + 1n, P - 2n));
+  return x2 === 0n || power(x2, (P - 1n) / 2n) === 1n;
+}
+
+function isSolana(address: string): boolean {
+  const key = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address) ? base58(address) : null;
+  return key?.length === 32 && onCurve(key);
+}
+
+const TOKEN_PROGRAM = base58('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA')!;
+const ACCOUNT_PROGRAM = base58('ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL')!;
+const SOLANA_USDT = base58('Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB')!;
+
+/** Where a wallet's Tether sits on Solana: an account of its own, found from the wallet's address. */
+export function usdtAccountOf(owner: string): string {
+  for (let bump = 255; bump >= 0; bump--) {
+    const key = sha256(
+      Buffer.concat([base58(owner)!, TOKEN_PROGRAM, SOLANA_USDT, Buffer.from([bump]), ACCOUNT_PROGRAM, Buffer.from('ProgramDerivedAddress')]),
+    );
+    if (!onCurve(key)) return toBase58(key);
+  }
+  throw new Error('No token account for this address');
+}
+
+function isEvm(address: string): boolean {
   if (!/^0x[0-9a-fA-F]{40}$/.test(address)) return false;
   const digits = address.slice(2);
   const lower = digits.toLowerCase();
@@ -138,7 +198,14 @@ export function isAddress(network: Network, address: string): boolean {
       return version === 0x00 || version === 0x05 || isSegwit(address);
     }
     case 'BSC':
-      return isBsc(address);
+    case 'ETH':
+      return isEvm(address);
+    case 'SOL':
+      return isSolana(address);
+    case 'DOGE': {
+      const version = base58Check(address)?.[0];
+      return version === 0x1e || version === 0x16;
+    }
   }
 }
 
@@ -150,7 +217,8 @@ export function cleanTxId(network: Network, value: string): string | null {
     if (/^[0-9a-fA-F]{64}$/.test(text)) return text.toLowerCase();
     return /^[A-Za-z0-9+/_-]{43}=?$/.test(text) ? Buffer.from(text, 'base64').toString('hex') : null;
   }
+  if (network === 'SOL') return base58(text)?.length === 64 ? text : null;
   const hex = text.toLowerCase().replace(/^0x/, '');
   if (!/^[0-9a-f]{64}$/.test(hex)) return null;
-  return network === 'BSC' ? `0x${hex}` : hex;
+  return network === 'BSC' || network === 'ETH' ? `0x${hex}` : hex;
 }

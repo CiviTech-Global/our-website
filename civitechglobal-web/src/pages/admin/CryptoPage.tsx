@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import {
-  COINS,
+  ASSETS,
   TRANSFER_VIEWS,
+  assetOf,
   useCryptoSettings,
   useCryptoTransfers,
   useReviewTransfer,
@@ -117,7 +118,7 @@ function Settings({ settings }: { settings: CryptoSettings }) {
           {fill(c.commission, { percent: count(settings.commissionPercent, locale) })}
         </p>
         <ul className="flex flex-wrap gap-x-5 gap-y-1 text-label text-app-text-4">
-          {COINS.map((coin) => (
+          {ASSETS.map((coin) => (
             <li key={coin}>
               <span dir="ltr">{coin}</span>: {settings.rates[coin] ? `${toman(settings.rates[coin], locale)} ${t.payments.irt}` : '—'}
             </li>
@@ -225,7 +226,7 @@ function TransferRow({ row }: { row: AdminTransfer }) {
           <dt className="text-label text-app-text-4">{c.expected}</dt>
           <dd>
             <span dir="ltr">
-              {row.amount} {row.coin}
+              {row.amount} {assetOf(row.coin)}
             </span>{' '}
             ({toman(row.amountIrt, locale)} {t.payments.irt})
           </dd>
@@ -233,7 +234,7 @@ function TransferRow({ row }: { row: AdminTransfer }) {
         <div>
           <dt className="text-label text-app-text-4">{c.arrived}</dt>
           <dd dir="ltr" className="text-start">
-            {row.received ? `${row.received} ${row.coin}` : '—'}
+            {row.received ? `${row.received} ${assetOf(row.coin)}` : '—'}
           </dd>
         </div>
         <div className="min-w-0">

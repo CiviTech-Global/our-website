@@ -1,6 +1,6 @@
 import { logger } from '../../config/logger.js';
 import { AppError } from '../../middleware/errorHandler.js';
-import { COIN_KEYS, type Coin } from './coins.js';
+import { ASSETS, COINS, COIN_KEYS, type Asset, type Coin } from './coins.js';
 import { getJson } from './http.js';
 
 /**
@@ -16,7 +16,10 @@ const FRESH_MS = 60_000;
 const STALE_MS = 5 * 60_000;
 const AGREE_WITHIN = 0.03;
 
-type Prices = Partial<Record<Coin, number>>;
+type Prices = Partial<Record<Asset, number>>;
+
+/** What the two Iranian exchanges trade against the toman. */
+const TRADED_HERE = ['USDT', 'TRX', 'BTC', 'BNB', 'SOL', 'DOGE'] as const;
 
 const positive = (value: unknown): number | undefined => {
   const n = Number(value);
@@ -30,10 +33,10 @@ const middle = (a: unknown, b: unknown): number | undefined => {
 /** Nobitex, in rial. Coins it does not trade are left out. */
 async function nobitex(): Promise<Prices> {
   const data = await getJson<{ stats?: Record<string, { bestSell?: string; bestBuy?: string } | undefined> }>(
-    'https://apiv2.nobitex.ir/market/stats?srcCurrency=usdt,trx,btc,bnb&dstCurrency=rls',
+    `https://apiv2.nobitex.ir/market/stats?srcCurrency=${TRADED_HERE.join(',').toLowerCase()}&dstCurrency=rls`,
   );
   const prices: Prices = {};
-  for (const coin of ['USDT', 'TRX', 'BTC', 'BNB'] as const) {
+  for (const coin of TRADED_HERE) {
     const stat = data.stats?.[`${coin.toLowerCase()}-rls`];
     const rial = middle(stat?.bestBuy, stat?.bestSell);
     if (rial) prices[coin] = rial / 10;
@@ -47,7 +50,7 @@ async function wallex(): Promise<Prices> {
     'https://api.wallex.ir/v1/markets',
   );
   const prices: Prices = {};
-  for (const coin of ['USDT', 'TRX', 'BTC', 'BNB'] as const) {
+  for (const coin of TRADED_HERE) {
     const stats = data.result?.symbols?.[`${coin}TMN`]?.stats;
     const toman = middle(stats?.bidPrice, stats?.askPrice);
     if (toman) prices[coin] = toman;
@@ -55,7 +58,7 @@ async function wallex(): Promise<Prices> {
   return prices;
 }
 
-const GECKO = { TRX: 'tron', TON: 'the-open-network', BTC: 'bitcoin', BNB: 'binancecoin' } as const;
+const GECKO = { TRX: 'tron', TON: 'the-open-network', BTC: 'bitcoin', BNB: 'binancecoin', SOL: 'solana', DOGE: 'dogecoin' } as const;
 
 /** Dollar prices, divided by Tether's own so they can be multiplied by its toman price. */
 async function coingecko(): Promise<Prices> {
@@ -108,16 +111,12 @@ async function load(): Promise<Partial<Record<Coin, bigint>>> {
   ]);
   const tether = agreed([a.USDT, b.USDT]);
   const inToman = (dollars: number | undefined) => (dollars && tether ? dollars * tether : undefined);
-  const rates: Partial<Record<Coin, number>> = {
-    USDT: tether,
-    TRX: agreed([a.TRX, b.TRX, inToman(world.TRX)]),
-    TON: agreed([inToman(world.TON), inToman(ton.TON)]),
-    BTC: agreed([a.BTC, b.BTC, inToman(world.BTC)]),
-    BNB: agreed([a.BNB, b.BNB, inToman(world.BNB)]),
-  };
+  const rates: Partial<Record<Asset, number>> = Object.fromEntries(
+    ASSETS.map((asset) => [asset, asset === 'USDT' ? tether : agreed([a[asset], b[asset], inToman(world[asset]), inToman(ton[asset])])]),
+  );
   return Object.fromEntries(
     COIN_KEYS.flatMap((coin) => {
-      const rate = Math.round(rates[coin] ?? 0);
+      const rate = Math.round(rates[COINS[coin].asset] ?? 0);
       return rate > 0 ? [[coin, BigInt(rate)]] : [];
     }),
   );

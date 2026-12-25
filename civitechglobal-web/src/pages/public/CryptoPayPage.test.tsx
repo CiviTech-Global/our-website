@@ -12,7 +12,8 @@ import type { CryptoCheckout, CryptoTransfer } from '@/api/crypto';
  */
 
 const mocks = vi.hoisted(() => ({ data: undefined as CryptoCheckout | undefined, quote: vi.fn(async () => undefined) }));
-vi.mock('@/api/crypto', () => ({
+vi.mock('@/api/crypto', async (original) => ({
+  assetOf: (await original<typeof import('@/api/crypto')>()).assetOf,
   useCryptoCheckout: () => ({ data: mocks.data, isLoading: false, isError: false }),
   useCryptoQuote: () => ({ mutateAsync: mocks.quote, isPending: false }),
   useClaimTransaction: () => ({ mutateAsync: vi.fn(), isPending: false }),
@@ -64,6 +65,18 @@ describe('paying in crypto', () => {
     show({});
     await userEvent.click(screen.getByRole('button', { name: /USDT/ }));
     expect(mocks.quote).toHaveBeenCalledWith('USDT');
+  });
+
+  it('names the network beside each Tether, and calls them all USDT', async () => {
+    show({
+      coins: [
+        { coin: 'USDT', network: 'TRON', about: '3.44' },
+        { coin: 'USDT_BSC', network: 'BSC', about: '3.44' },
+      ],
+    });
+    expect(screen.queryByText(/USDT_BSC/)).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /USDT.*BEP-20/ }));
+    expect(mocks.quote).toHaveBeenCalledWith('USDT_BSC');
   });
 
   it('gives the exact amount and the address', () => {

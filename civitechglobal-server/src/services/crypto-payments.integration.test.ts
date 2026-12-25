@@ -10,7 +10,20 @@ import type { Coin } from './crypto/coins.js';
  */
 
 const arrived: Array<Incoming & { address: string }> = [];
-const RATES: Record<Coin, bigint> = { USDT: 100_000n, TRX: 30_000n, TON: 70_000n, BTC: 5_000_000_000n, BNB: 50_000_000n };
+const TETHER = 100_000n;
+const RATES: Record<Coin, bigint> = {
+  USDT: TETHER,
+  USDT_BSC: TETHER,
+  USDT_TON: TETHER,
+  USDT_SOL: TETHER,
+  USDT_ETH: TETHER,
+  TRX: 30_000n,
+  TON: 70_000n,
+  BTC: 5_000_000_000n,
+  BNB: 50_000_000n,
+  SOL: 18_000_000n,
+  DOGE: 14_000n,
+};
 vi.mock('./crypto/chains.js', () => ({
   incoming: async (_coin: string, address: string) => arrived.filter((tx) => tx.address === address),
 }));
@@ -67,6 +80,8 @@ beforeAll(async () => {
   await user('staff', 'SUPER_ADMIN');
   await user('partner');
   await user('plain');
+  // A change keeps the networks it does not name, so this starts from none.
+  await prisma.siteSetting.deleteMany({ where: { key: 'crypto_payments' } });
   await wallets.saveCryptoSettings(users.staff!, { enabled: true, wallets: { TRON: OURS } }, PASSWORD);
   await wallets.saveOwnPayee(users.partner!, 'user', users.partner!, { iban: null, wallets: { TRON: THEIRS }, password: PASSWORD });
 }, 30_000);
@@ -350,6 +365,16 @@ describe('changing where money goes', () => {
     await expect(wallets.saveOwnPayee(users.partner!, 'user', users.partner!, input)).rejects.toMatchObject({ statusCode: 403 });
     await expect(wallets.saveOwnPayee(users.plain!, 'user', users.partner!, { ...input, password: PASSWORD })).rejects.toMatchObject({ statusCode: 404 });
     await expect(wallets.saveCryptoSettings(users.staff!, { enabled: false, wallets: {} }, 'wrong')).rejects.toMatchObject({ statusCode: 403 });
+    expect((await wallets.listOwnPayees(users.partner!))[0]!.wallets).toEqual({ TRON: THEIRS });
+
+    // An app older than a network leaves it out, which must not remove it.
+    const save = (change: Record<string, string>) =>
+      wallets.saveOwnPayee(users.partner!, 'user', users.partner!, { iban: null, wallets: wallets.walletsSchema.parse(change), password: PASSWORD });
+    const doge = 'DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L';
+    await save({ DOGE: doge });
+    await save({ TRON: THEIRS, BSC: '' });
+    expect((await wallets.listOwnPayees(users.partner!))[0]!.wallets).toEqual({ TRON: THEIRS, DOGE: doge });
+    await save({ DOGE: '' });
     expect((await wallets.listOwnPayees(users.partner!))[0]!.wallets).toEqual({ TRON: THEIRS });
   });
 

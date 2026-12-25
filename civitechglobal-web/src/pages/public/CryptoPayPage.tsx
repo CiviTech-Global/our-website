@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router';
 import { QRCodeSVG } from 'qrcode.react';
 import { Bitcoin, CheckCircle2, Clock3, Copy, TriangleAlert } from 'lucide-react';
 import {
+  assetOf,
   useClaimTransaction,
   useCryptoCheckout,
   useCryptoQuote,
@@ -102,9 +103,9 @@ export default function CryptoPayPage() {
                       onClick={() => void choose(option.coin)}
                       className="w-full rounded-lg border border-border-default px-4 py-3 text-start transition-colors hover:border-brand-green-600 disabled:opacity-50 dark:hover:border-brand-green-400"
                     >
-                      <span className="block font-medium text-text-primary">{c.coins[option.coin]}</span>
+                      <span className="block font-medium text-text-primary">{c.coins[assetOf(option.coin)]}</span>
                       <span className="block text-xs text-text-muted">
-                        {c.networks[option.network]} · {fill(c.about, { amount: `\u2066${option.about} ${option.coin}\u2069` })}
+                        {c.networks[option.network]} · {fill(c.about, { amount: `\u2066${option.about} ${assetOf(option.coin)}\u2069` })}
                       </span>
                     </button>
                   </li>
@@ -128,7 +129,7 @@ export default function CryptoPayPage() {
           {!picking && !undecided && (
             <>
               <p className="flex items-start gap-2 text-sm text-text-secondary">
-                <TriangleAlert className="mt-0.5 size-4 shrink-0 text-brand-amber-500" aria-hidden="true" />
+                <TriangleAlert className="mt-0.5 size-4 shrink-0 text-brand-amber-500 dark:text-brand-amber-400" aria-hidden="true" />
                 {c.final}
               </p>
               <p className="flex items-start gap-2 text-sm text-text-secondary" role="status">
@@ -204,7 +205,7 @@ function Transfer({
             ? transfer.recipient === 'PLATFORM'
               ? c.toUs
               : fill(c.toPartner, { name: transfer.recipientName ?? '' })
-            : c.coins[transfer.coin]}
+            : c.coins[assetOf(transfer.coin)]}
         </h2>
         {transfer.status === 'CONFIRMED' && <Badge variant="success">{c.received}</Badge>}
       </div>
@@ -227,7 +228,7 @@ function Transfer({
               <QRCodeSVG value={transfer.address} size={132} />
             </div>
             <dl className="flex min-w-0 flex-col gap-4">
-              <CopyRow label={c.amount} value={transfer.amount} suffix={transfer.coin} button={c.copyAmount} strong />
+              <CopyRow label={c.amount} value={transfer.amount} suffix={assetOf(transfer.coin)} button={c.copyAmount} strong />
               <CopyRow label={c.address} value={transfer.address} button={c.copyAddress} />
             </dl>
           </div>

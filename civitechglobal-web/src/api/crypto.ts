@@ -4,9 +4,14 @@ import type { Paged } from '@/types/api';
 
 /** Paying in crypto, and the wallets people are paid to. Public addresses only. */
 
-export const COINS = ['USDT', 'TRX', 'TON', 'BTC', 'BNB'] as const;
-export type Coin = (typeof COINS)[number];
-export const NETWORKS = ['TRON', 'TON', 'BTC', 'BSC'] as const;
+/** What has a name and a price. */
+export const ASSETS = ['USDT', 'TRX', 'TON', 'BTC', 'BNB', 'SOL', 'DOGE'] as const;
+export type Asset = (typeof ASSETS)[number];
+/** What a payer chooses. Plain USDT travels on TRON; the others name their network. */
+export type Coin = Asset | 'USDT_BSC' | 'USDT_TON' | 'USDT_SOL' | 'USDT_ETH';
+/** What a wallet calls it: "USDT" on every network. */
+export const assetOf = (coin: Coin) => coin.split('_')[0] as Asset;
+export const NETWORKS = ['TRON', 'BSC', 'ETH', 'TON', 'SOL', 'BTC', 'DOGE'] as const;
 export type Network = (typeof NETWORKS)[number];
 export type Wallets = Partial<Record<Network, string>>;
 /** How a payer pays: the card gateway unless they choose otherwise. */

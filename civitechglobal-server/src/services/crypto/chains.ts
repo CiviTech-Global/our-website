@@ -1,6 +1,8 @@
 import { cleanTxId, tronHex } from './address.js';
 import type { Coin } from './coins.js';
+import { bnbByTx, usdtArrivals, usdtByTx } from './evm.js';
 import { firstOf, getJson } from './http.js';
+import { solArrivals, usdtOnSolana } from './solana.js';
 
 /**
  * Reading public blockchains: what arrived at an address, and when.
@@ -99,58 +101,116 @@ async function btc(address: string, since: Date): Promise<Incoming[]> {
   );
 }
 
-const BSC_HOSTS = ['https://bsc-dataseed.binance.org', 'https://bsc-rpc.publicnode.com', 'https://bsc.drpc.org'];
+const DOGE_CONFIRMATIONS = 10;
 
-/**
- * One BNB transfer by its id. Public nodes cannot list what an address
- * received, so for this coin the payer gives us the transaction.
- *
- * Null: not there, or not settled yet.
- */
-async function bnb(address: string, txId: string): Promise<Incoming | null> {
-  return firstOf(
-    BSC_HOSTS.map((host) => async () => {
-      const call = async <T>(method: string, params: unknown[]): Promise<T | null> => {
-        const answer = await getJson<{ result?: T | null; error?: { message?: string } }>(host, { jsonrpc: '2.0', id: 1, method, params });
-        if (answer.error) throw new Error(answer.error.message ?? 'BSC node refused the request');
-        return answer.result ?? null;
-      };
-      const tx = await call<{ to: string | null; value: string; blockNumber: string | null }>('eth_getTransactionByHash', [txId]);
-      if (!tx?.blockNumber || tx.to?.toLowerCase() !== address.toLowerCase()) return null;
-      const [receipt, finalized, block] = await Promise.all([
-        call<{ status: string }>('eth_getTransactionReceipt', [txId]),
-        call<{ number: string }>('eth_getBlockByNumber', ['finalized', false]),
-        call<{ timestamp: string }>('eth_getBlockByNumber', [tx.blockNumber, false]),
+async function doge(address: string, since: Date): Promise<Incoming[]> {
+  const settled = (row: { txId: string; units: bigint; at: Date }) => row.units > 0n && row.at >= since;
+  return firstOf([
+    async () => {
+      const [height, answer] = await Promise.all([
+        getJson<number>('https://dogechain.com/chain/Dogecoin/q/getblockcount'),
+        getJson<{ success: number; transactions?: Array<{ hash: string; value: string; time: number; block: number | null }> }>(
+          `https://dogechain.com/api/v1/address/transactions/${address}/1`,
+        ),
       ]);
-      if (receipt?.status !== '0x1' || !finalized || !block || BigInt(finalized.number) < BigInt(tx.blockNumber)) return null;
-      return { txId, units: BigInt(tx.value), at: new Date(Number(block.timestamp) * 1000) };
-    }),
-  );
+      if (!answer.success) throw new Error('dogechain refused the request');
+      return (answer.transactions ?? [])
+        .filter(({ block }) => block && height - block + 1 >= DOGE_CONFIRMATIONS)
+        .map(({ hash, value, time }) => ({ txId: hash.toLowerCase(), units: dogeUnits(value), at: new Date(time * 1000) }))
+        .filter(settled);
+    },
+    async () => {
+      const { txrefs } = await getJson<{
+        txrefs?: Array<{ tx_hash: string; tx_output_n: number; value: number; confirmations: number; confirmed: string }>;
+      }>(`https://api.blockcypher.com/v1/doge/main/addrs/${address}?limit=50`);
+      const byTx = new Map<string, Incoming>();
+      for (const row of txrefs ?? []) {
+        // An output of -1 is this address spending, not receiving.
+        if (row.tx_output_n < 0 || row.confirmations < DOGE_CONFIRMATIONS) continue;
+        const txId = row.tx_hash.toLowerCase();
+        byTx.set(txId, { txId, units: (byTx.get(txId)?.units ?? 0n) + BigInt(row.value), at: new Date(row.confirmed) });
+      }
+      return [...byTx.values()].filter(settled);
+    },
+  ]);
 }
+
+/** "12.30000000" → 1230000000n, without passing through a floating number. */
+function dogeUnits(value: string): bigint {
+  const [, whole, fraction = ''] = /^(\d+)(?:\.(\d{1,8}))?$/.exec(value) ?? [];
+  return whole === undefined ? 0n : BigInt(whole + fraction.padEnd(8, '0'));
+}
+
+/** Tether's contract on TON, as the node writes it. */
+const TON_USDT = '0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe';
+
+async function usdtOnTon(address: string, since: Date): Promise<Incoming[]> {
+  const { jetton_transfers: rows } = await getJson<{
+    jetton_transfers?: Array<{ amount: string; jetton_master: string; transaction_hash: string; transaction_now: number; transaction_aborted: boolean }>;
+  }>(
+    `https://toncenter.com/api/v3/jetton/transfers?owner_address=${encodeURIComponent(address)}&direction=in&limit=200&sort=desc` +
+      `&jetton_master=${encodeURIComponent(TON_USDT)}&start_utime=${Math.floor(since.getTime() / 1000)}`,
+  );
+  if (!rows) throw new Error('toncenter refused the request');
+  return rows
+    .filter((row) => !row.transaction_aborted && row.jetton_master.toLowerCase() === TON_USDT)
+    .map((row) => ({ txId: cleanTxId('TON', row.transaction_hash)!, units: BigInt(row.amount), at: new Date(row.transaction_now * 1000) }));
+}
+
+/** The coins whose arrivals a public node will list. */
+const LISTED: Partial<Record<Coin, (address: string, since: Date) => Promise<Incoming[]>>> = {
+  USDT: usdt,
+  USDT_BSC: (address, since) => usdtArrivals('BSC', address, since),
+  USDT_ETH: (address, since) => usdtArrivals('ETH', address, since),
+  USDT_SOL: usdtOnSolana,
+  USDT_TON: usdtOnTon,
+  TRX: trx,
+  TON: ton,
+  BTC: btc,
+  SOL: solArrivals,
+  DOGE: doge,
+};
+
+/** The coins looked for by the transaction the payer names: BNB because nothing lists it, the others for what is too old to be listed. */
+const NAMED: Partial<Record<Coin, (address: string, txId: string) => Promise<Incoming | null>>> = {
+  BNB: bnbByTx,
+  USDT_BSC: (address, txId) => usdtByTx('BSC', address, txId),
+  USDT_ETH: (address, txId) => usdtByTx('ETH', address, txId),
+};
 
 /**
  * What has arrived at an address since a moment.
  *
- * `claimed` are transaction ids payers say they sent; only BNB needs them.
+ * `claimed` are transaction ids payers say they sent: only where to look.
  */
 export async function incoming(coin: Coin, address: string, since: Date, claimed: string[]): Promise<Incoming[]> {
-  if (coin === 'BNB') {
-    const found = await Promise.all([...new Set(claimed)].map((id) => bnb(address, id)));
-    return found.filter((row): row is Incoming => row !== null && row.at >= since);
-  }
+  const byName = NAMED[coin];
+  const listing = LISTED[coin] ? listed(coin, address, since) : Promise.resolve([]);
+  if (!byName || claimed.length === 0) return listing;
 
+  let refusal: unknown;
+  const rows = await listing.catch((error: unknown) => {
+    refusal = error;
+    return [];
+  });
+  const missing = [...new Set(claimed)].filter((id) => !rows.some((row) => row.txId === id));
+  const found = (await Promise.all(missing.map((id) => byName(address, id)))).filter((row): row is Incoming => row !== null && row.at >= since);
+  // A silent list is a failure only when the names found nothing either.
+  if (refusal && found.length === 0) throw refusal;
+  return [...rows, ...found];
+}
+
+function listed(coin: Coin, address: string, since: Date): Promise<Incoming[]> {
   const key = `${coin} ${address}`;
   const last = answers.get(key);
   // One that looked further back answers this question too.
   if (last && last.since <= since && Date.now() - last.at < SHARE_MS) return last.rows;
-  const rows = READERS[coin](address, since);
+  const rows = LISTED[coin]!(address, since);
   if (answers.size > 1_000) answers.clear();
   answers.set(key, { at: Date.now(), since, rows });
   rows.catch(() => answers.delete(key));
   return rows;
 }
-
-const READERS = { USDT: usdt, TRX: trx, TON: ton, BTC: btc };
 
 /**
  * Everybody paying the company pays the same address, so payers waiting at

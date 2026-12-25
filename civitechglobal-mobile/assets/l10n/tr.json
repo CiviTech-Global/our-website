@@ -1176,6 +1176,13 @@
   "sendMessage": "Gönder",
   "markRead": "Okundu işaretle",
   "markAllRead": "Tümünü okundu işaretle",
+  "pushTitle": "Bu cihazda bildirimler",
+  "pushHint": "Site kapalıyken bile yeniliklerden haberdar olun.",
+  "pushIsOn": "Bu tarayıcıda bildirimler açık.",
+  "pushBlocked": "Tarayıcınız bu sitenin bildirimlerini engelliyor. Tarayıcı ayarlarından izin verin.",
+  "pushTurnOn": "Aç",
+  "pushTurnOff": "Kapat",
+  "pushFailed": "Olmadı. Bağlantınızı kontrol edip yeniden deneyin.",
   "sendMessageCta": "Mesaj gönder",
   "showcaseEyebrow": "Pazar yeri",
   "showcaseTitle": "Yetenek ve fırsat, tek bir yerde",
@@ -2121,6 +2128,7 @@
   "payoutsSubtitle": "Ödeme payınızın gönderileceği yer. Cüzdan eklemezseniz kripto ödemeler şirketimize gelir ve sizinle hesaplaşırız.",
   "iban": "Sheba numarası (İran banka hesabı)",
   "publicOnly": "Yalnızca herkese açık adres girin. Özel anahtar veya kurtarma ifadesi asla istemeyiz; kimse sizinkini bilmemeli.",
+  "solanaHint": "Solana adresinde kontrol basamağı yoktur, yazım hatasını yakalayamayız. Cüzdanınızdan kopyalayın ve ikisini karşılaştırın.",
   "password": "Onay için hesap parolanız",
   "save": "Kaydet",
   "saved": "Kaydedildi.",
@@ -2149,13 +2157,18 @@
    "TRX": "TRON (TRX)",
    "TON": "Toncoin (TON)",
    "BTC": "Bitcoin (BTC)",
-   "BNB": "BNB"
+   "BNB": "BNB",
+   "SOL": "Solana (SOL)",
+   "DOGE": "Dogecoin (DOGE)"
   },
   "networks": {
    "TRON": "TRON (TRC-20)",
    "TON": "TON",
    "BTC": "Bitcoin",
-   "BSC": "BNB Smart Chain (BEP-20)"
+   "BSC": "BNB Smart Chain (BEP-20)",
+   "ETH": "Ethereum (ERC-20)",
+   "SOL": "Solana",
+   "DOGE": "Dogecoin"
   },
   "kinds": {
    "user": "Kendim",

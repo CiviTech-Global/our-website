@@ -184,7 +184,7 @@ typedef OwnPayee = ({
   Map<String, String> wallets,
 });
 
-const walletNetworks = ['TRON', 'TON', 'BTC', 'BSC'];
+const walletNetworks = ['TRON', 'BSC', 'ETH', 'TON', 'SOL', 'BTC', 'DOGE'];
 
 List<OwnPayee> _payees(Object? data) => [
   for (final m
