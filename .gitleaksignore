@@ -36,3 +36,8 @@ e3d6833c627bb302db4cdbe01b57e938e829d48f:civitechglobal-web/src/components/home/
 # Tailwind class names ("dark:stroke-brand-lapis-800" etc.) in the rebuilt
 # homepage hero, read as a key=value secret by the generic-api-key rule.
 a65d2700320c2ae5954159736fc5dcb8a4fb5f33:civitechglobal-web/src/components/home/HomeHero.tsx:generic-api-key:145
+# Reviewed 2026-12-25: the worked example printed in RFC 8291 (section 5 and
+# appendix A), which the web push tests encrypt against. Published values, not ours.
+9a9d4bf4478e23cf3120bae4516c8ab8c66a6f26:civitechglobal-server/src/services/push/index.test.ts:generic-api-key:33
+9a9d4bf4478e23cf3120bae4516c8ab8c66a6f26:civitechglobal-server/src/services/push/webpush.test.ts:generic-api-key:11
+9a9d4bf4478e23cf3120bae4516c8ab8c66a6f26:civitechglobal-server/src/services/push/webpush.test.ts:generic-api-key:12

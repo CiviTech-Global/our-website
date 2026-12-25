@@ -21,9 +21,9 @@ export function forClient<T extends { redirectUrl: string | null }>(req: Pick<Re
   return { ...started, redirectUrl: `${siteOrigin()}/api/payments/zibal/start/${trackId}` };
 }
 
-/** `trackId` is digits only: the route refuses anything else. */
+/** `trackId` is digits only: the route refuses anything else. Encoded all the same, as any value put into an address should be. */
 export function hopPage(trackId: string): string {
-  const target = `${ZIBAL_START_URL}${trackId}`;
+  const target = `${ZIBAL_START_URL}${encodeURIComponent(trackId)}`;
   return `<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
