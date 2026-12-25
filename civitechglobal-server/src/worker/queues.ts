@@ -33,7 +33,7 @@ export const SCHEDULED_QUEUE = 'scheduled';
 
 /** The repeating sweep on the scheduled queue; see worker/jobs/stale-payments.ts. */
 export const STALE_PAYMENT_JOB = 'stale-payment-reverify';
-export const STALE_PAYMENT_INTERVAL_MS = 15 * 60 * 1000;
+export const STALE_PAYMENT_INTERVAL_MS = 5 * 60 * 1000;
 
 /** Daily W4 sweep: 30/14/3-day renewal reminders for WON policies. */
 export const CRYPTO_TRANSFER_JOB = 'crypto-transfer-watch';

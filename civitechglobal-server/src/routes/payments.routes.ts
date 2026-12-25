@@ -11,6 +11,7 @@ import { MAX_FILE_BYTES, MAX_FILES } from '../services/attachment.service.js';
 import { serveStoredFile } from '../services/file-response.js';
 import { allowedMethod } from '../services/crypto/visitor.js';
 import { paymentConfig } from '../services/payment/index.js';
+import { forClient, hopPage } from '../services/payment/gateway-hop.js';
 import { zibalCallbackTarget } from '../services/payment/confirmation.service.js';
 import * as paymentRequests from '../services/payment/payment-request.service.js';
 import {
@@ -84,6 +85,13 @@ router.get('/zibal/callback', async (req: Request, res: Response, next: NextFunc
   } catch (error) {
     next(error);
   }
+});
+
+/** On the way to the gateway, for the app: see gateway-hop.ts. */
+router.get('/zibal/start/:trackId', (req: Request, res: Response, next: NextFunction) => {
+  const trackId = z.string().regex(/^[1-9]\d{0,18}$/).safeParse(req.params.trackId);
+  if (!trackId.success) return next(new AppError('این پرداخت پیدا نشد.', 404));
+  res.set('Referrer-Policy', 'strict-origin-when-cross-origin').type('html').send(hopPage(trackId.data));
 });
 
 router.post(
@@ -189,7 +197,7 @@ router.post(
   wrap(async (req, res) => {
     const code = paymentRequestCodeSchema.parse(req.params.code);
     const { locale, method } = payRequestSchema.parse(req.body ?? {});
-    successResponse(res, await paymentRequests.startPayment(code, locale, await allowedMethod(req, method)));
+    successResponse(res, forClient(req, await paymentRequests.startPayment(code, locale, await allowedMethod(req, method))));
   }),
 );
 

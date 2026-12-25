@@ -1,6 +1,7 @@
+import { logger } from '../../config/logger.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { normalizeIban } from '../../utils/iban.js';
-import type { PaymentDriver, StartPaymentInput, StartedPayment, VerifiedPayment } from './index.js';
+import type { PaymentDriver, PaymentProgress, StartPaymentInput, StartedPayment, VerifiedPayment } from './index.js';
 
 /**
  * Zibal (zibal.ir), the payment gateway this deployment buys.
@@ -39,28 +40,41 @@ import type { PaymentDriver, StartPaymentInput, StartedPayment, VerifiedPayment 
  */
 
 const BASE = 'https://gateway.zibal.ir';
+/** The gateway's own page for a payment, up to its trackId. */
+export const ZIBAL_START_URL = `${BASE}/start/`;
 const TIMEOUT_MS = 10_000;
 
 /** This application counts Tomans; Zibal counts Rials. */
 const TOMAN_TO_RIAL = 10n;
 
-// Result codes from the "جداول" section of Zibal's IPG reference. Only the
-// codes this driver branches on are named; a refusal arrives with a `message`
-// from Zibal which is kept verbatim, so an unlisted code still lands in
-// failureReason legibly.
+// Result codes from the "جداول" section of Zibal's IPG reference, checked
+// against the live gateway on 2026-12-25. Only the codes this driver branches
+// on are named; a refusal arrives with a `message` from Zibal which is kept
+// verbatim, so an unlisted code still lands in failureReason legibly.
 export const ZIBAL_RESULT_SUCCESS = 100;
-export const ZIBAL_RESULT_ALREADY_VERIFIED = 101;
+export const ZIBAL_RESULT_AMOUNT_TOO_SMALL = 105;
+export const ZIBAL_RESULT_AMOUNT_TOO_LARGE = 113;
+export const ZIBAL_RESULT_ALREADY_VERIFIED = 201;
+export const ZIBAL_RESULT_NOT_PAID = 202;
+export const ZIBAL_RESULT_UNKNOWN_TRACK_ID = 203;
 
 export const ZIBAL_RESULT_MESSAGES: Record<number, string> = {
   100: 'success',
-  101: 'already verified',
-  102: 'merchant not found or inactive',
-  103: 'merchant inactive',
-  104: 'merchant blacklisted',
-  201: 'invalid parameters',
-  202: 'trackId not found',
-  203: 'amount does not match the transaction',
+  102: 'merchant not found',
+  103: 'merchant inactive or its contract unsigned',
+  104: 'invalid merchant',
+  105: 'amount below 1,000 rials, or a server address not registered in the Zibal panel',
+  106: 'invalid callbackUrl',
+  113: 'amount over the per-transaction ceiling',
+  201: 'already verified',
+  202: 'not paid, or the payment failed',
+  203: 'invalid trackId',
 };
+
+// Transaction states from the same tables, as /v1/inquiry reports them.
+const ZIBAL_STATUS_PENDING = -1;
+const ZIBAL_STATUS_PAID_VERIFIED = 1;
+const ZIBAL_STATUS_PAID_UNVERIFIED = 2;
 
 export class ZibalError extends Error {
   constructor(
@@ -250,12 +264,25 @@ export const zibalDriver: PaymentDriver = {
     });
 
     if (response.result !== ZIBAL_RESULT_SUCCESS || !response.trackId) {
-      throw new AppError(
-        `Zibal: ${response.message ?? ZIBAL_RESULT_MESSAGES[response.result] ?? `request failed (${response.result})`}`,
-        502,
-        undefined,
-        { code: 'PAYMENT_GATEWAY_ERROR' },
+      // The gateway's own words are for us; the buyer gets something they can
+      // act on. An inactive merchant or an unregistered domain lands here too.
+      logger.error(
+        { result: response.result, detail: response.message ?? ZIBAL_RESULT_MESSAGES[response.result] },
+        'Zibal refused to start a payment',
       );
+      // Zibal gives the same 105 to a server address it does not know
+      // ("invalid IP"): that is ours to fix, not the buyer's amount.
+      if (response.result === ZIBAL_RESULT_AMOUNT_TOO_SMALL && input.amount * TOMAN_TO_RIAL <= 1000n) {
+        throw new AppError('مبلغ پرداخت باید دست‌کم ۱۰۰ تومان باشد.', 400, undefined, { code: 'PAYMENT_AMOUNT_TOO_SMALL' });
+      }
+      if (response.result === ZIBAL_RESULT_AMOUNT_TOO_LARGE) {
+        throw new AppError('این مبلغ از سقف یک پرداخت آنلاین بیشتر است. لطفاً با پشتیبانی تماس بگیرید.', 400, undefined, {
+          code: 'PAYMENT_AMOUNT_TOO_LARGE',
+        });
+      }
+      throw new AppError('درگاه پرداخت درخواست را نپذیرفت. لطفاً کمی بعد دوباره تلاش کنید.', 502, undefined, {
+        code: 'PAYMENT_GATEWAY_ERROR',
+      });
     }
 
     return {
@@ -289,7 +316,7 @@ export const zibalDriver: PaymentDriver = {
       throw error;
     }
 
-    // 101 is "already verified": the money arrived and was confirmed on an
+    // 201 is "already verified": the money arrived and was confirmed on an
     // earlier call. Treated as success, which is what makes verify safe to
     // call twice — a refreshed return page and the gateway callback landing
     // together both end here.
@@ -297,9 +324,28 @@ export const zibalDriver: PaymentDriver = {
       return { status: 'SUCCEEDED' };
     }
 
-    return {
-      status: 'FAILED',
-      failureReason: `zibal ${response.result}: ${response.message ?? ZIBAL_RESULT_MESSAGES[response.result] ?? 'verification failed'}`,
-    };
+    const detail = response.message ?? ZIBAL_RESULT_MESSAGES[response.result] ?? 'verification failed';
+    if (response.result === ZIBAL_RESULT_NOT_PAID || response.result === ZIBAL_RESULT_UNKNOWN_TRACK_ID) {
+      return { status: 'FAILED', failureReason: `zibal ${response.result}: ${detail}` };
+    }
+
+    // Anything else is about us (a wrong or suspended merchant), not about
+    // whether this buyer paid. Failing the payment on it could throw away
+    // real money, so it stays open and is asked about again.
+    logger.error({ result: response.result, detail }, 'Zibal could not say whether a payment arrived');
+    throw new AppError('پاسخ درگاه پرداخت خوانده نشد؛ لطفاً دوباره تلاش کنید.', 502, undefined, {
+      code: 'PAYMENT_GATEWAY_ERROR',
+    });
+  },
+
+  async inspect(reference: string): Promise<PaymentProgress> {
+    const trackId = trackIdFrom(reference);
+    if (trackId === null) return 'NOT_PAID';
+    const report = await new ZibalClient(configuredMerchant()).inquiry(trackId);
+    if (report.result !== ZIBAL_RESULT_SUCCESS) {
+      return report.result === ZIBAL_RESULT_UNKNOWN_TRACK_ID ? 'NOT_PAID' : 'OPEN';
+    }
+    if (report.status === ZIBAL_STATUS_PAID_VERIFIED || report.status === ZIBAL_STATUS_PAID_UNVERIFIED) return 'PAID';
+    return report.status === ZIBAL_STATUS_PENDING ? 'OPEN' : 'NOT_PAID';
   },
 };

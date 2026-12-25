@@ -14,6 +14,7 @@ import { serveStoredFile } from '../services/file-response.js';
 import * as shops from '../services/trademaster-shop.service.js';
 import * as products from '../services/trademaster-product.service.js';
 import { allowedMethod, canPayInCrypto } from '../services/crypto/visitor.js';
+import { forClient } from '../services/payment/gateway-hop.js';
 import * as orders from '../services/trademaster-order.service.js';
 import * as categories from '../services/trademaster-category.service.js';
 import * as guilds from '../services/business-category.service.js';
@@ -919,7 +920,7 @@ router.post(
       returnUrl,
       await allowedMethod(req, body.method),
     );
-    successResponse(res, serialize(result));
+    successResponse(res, serialize(forClient(req, result)));
   })
 );
 

@@ -78,6 +78,9 @@ export interface VerifiedPayment {
   failureReason?: string;
 }
 
+/** Where a payment stands at the gateway, read without changing anything there. */
+export type PaymentProgress = 'PAID' | 'OPEN' | 'NOT_PAID';
+
 export interface PaymentDriver {
   /** Matches PaymentIntent.driver, so a stored row says which of these made it. */
   readonly name: string;
@@ -92,6 +95,12 @@ export interface PaymentDriver {
    * here.
    */
   verify(reference: string): Promise<VerifiedPayment>;
+  /**
+   * How the payment stands, for a buyer who never came back. Unlike verify it
+   * tells "still on the gateway's page" from "did not pay", so asking early
+   * cannot fail a payment somebody is in the middle of.
+   */
+  inspect?(reference: string): Promise<PaymentProgress>;
   refund?(reference: string, amount: bigint): Promise<VerifiedPayment>;
 }
 

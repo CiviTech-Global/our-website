@@ -10,6 +10,7 @@ import { successResponse } from '../utils/apiResponse.js';
 import { FEATURE_KEYS } from '../catalog/plan-catalog.js';
 import { getCatalog, setPrices } from '../services/billing/catalog.service.js';
 import { allowedMethod } from '../services/crypto/visitor.js';
+import { forClient } from '../services/payment/gateway-hop.js';
 import * as subscriptions from '../services/billing/subscription.service.js';
 import { createCompanyAccount, listVouchedAccounts } from '../services/accounts.service.js';
 import { companyAccountSchema } from '../validators/accounts.schema.js';
@@ -20,7 +21,7 @@ import { revenueEntryCreateSchema, revenueListQuerySchema } from '../validators/
 
 /**
  * Plans: the public price list, a member's own billing, checkout through the
- * payment seam (the sandbox driver until ZarinPal lands), and the staff side —
+ * payment seam (see services/payment), and the staff side —
  * prices, grants, and accounts opened on somebody's behalf.
  */
 
@@ -138,7 +139,8 @@ router.post(
     const { locale, method, ...selection } = req.body as z.infer<typeof checkoutSchema>;
     const prefix = locale && locale !== 'fa' ? `/${locale}` : '';
     const returnUrl = `${env.APP_URL.replace(/\/+$/, '')}${prefix}/dashboard/billing/return`;
-    successResponse(res, await subscriptions.checkout(req.user!.userId, selection, returnUrl, await allowedMethod(req, method)), undefined, 201);
+    const started = await subscriptions.checkout(req.user!.userId, selection, returnUrl, await allowedMethod(req, method));
+    successResponse(res, forClient(req, started), undefined, 201);
   }),
 );
 

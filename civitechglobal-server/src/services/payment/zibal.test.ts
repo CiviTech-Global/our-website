@@ -124,10 +124,23 @@ describe('zibal start', () => {
     const { double } = stubFetch([jsonResponse({ result: 102, message: 'merchant not found' })]);
     vi.stubGlobal('fetch', double);
 
-    await expect(zibalDriver.start(startInput())).rejects.toMatchObject({
-      statusCode: 502,
-      code: 'PAYMENT_GATEWAY_ERROR',
-    });
+    const refusal = await zibalDriver.start(startInput()).catch((error: unknown) => error);
+    expect(refusal).toMatchObject({ statusCode: 502, code: 'PAYMENT_GATEWAY_ERROR' });
+    expect((refusal as Error).message).not.toMatch(/merchant|zibal/i);
+  });
+
+  it.each([
+    [105, 'PAYMENT_AMOUNT_TOO_SMALL'],
+    [113, 'PAYMENT_AMOUNT_TOO_LARGE'],
+  ])('says so when the amount is out of range (%i)', async (result, code) => {
+    vi.stubGlobal('fetch', stubFetch([jsonResponse({ result, message: 'amount' })]).double);
+    const amount = result === 105 ? 50n : 500_000_000n;
+    await expect(zibalDriver.start(startInput({ amount }))).rejects.toMatchObject({ statusCode: 400, code });
+  });
+
+  it('does not blame the amount when Zibal refuses our address with the same code', async () => {
+    vi.stubGlobal('fetch', stubFetch([jsonResponse({ result: 105, message: 'invalid IP' })]).double);
+    await expect(zibalDriver.start(startInput())).rejects.toMatchObject({ statusCode: 502, code: 'PAYMENT_GATEWAY_ERROR' });
   });
 
   it('refuses non-toman payments rather than converting silently', async () => {
@@ -154,20 +167,25 @@ describe('zibal verify', () => {
   });
 
   it('treats an already-verified payment as success, so verify stays idempotent', async () => {
-    const { double } = stubFetch([jsonResponse({ result: 101, message: 'already verified' })]);
+    const { double } = stubFetch([jsonResponse({ result: 201, message: 'already verified' })]);
     vi.stubGlobal('fetch', double);
 
     await expect(zibalDriver.verify('12345')).resolves.toEqual({ status: 'SUCCEEDED' });
   });
 
   it('maps a business refusal to FAILED with the gateway reason', async () => {
-    const { double } = stubFetch([jsonResponse({ result: 202, message: 'trackId not found' })]);
+    const { double } = stubFetch([jsonResponse({ result: 202, message: 'transaction failed' })]);
     vi.stubGlobal('fetch', double);
 
     await expect(zibalDriver.verify('12345')).resolves.toEqual({
       status: 'FAILED',
-      failureReason: 'zibal 202: trackId not found',
+      failureReason: 'zibal 202: transaction failed',
     });
+  });
+
+  it.each([102, 103, 104])('does not fail a payment over a problem with our own account (%i)', async (result) => {
+    vi.stubGlobal('fetch', stubFetch([jsonResponse({ result, message: 'invalid merchant' })]).double);
+    await expect(zibalDriver.verify('12345')).rejects.toMatchObject({ code: 'PAYMENT_GATEWAY_ERROR' });
   });
 
   it('refuses references it did not issue', async () => {
@@ -187,6 +205,22 @@ describe('zibal verify', () => {
       statusCode: 502,
       code: 'PAYMENT_GATEWAY_ERROR',
     });
+  });
+});
+
+describe('zibal inspect', () => {
+  it.each([
+    [{ result: 100, status: 1 }, 'PAID'],
+    [{ result: 100, status: 2 }, 'PAID'],
+    [{ result: 100, status: -1 }, 'OPEN'],
+    [{ result: 100, status: 3 }, 'NOT_PAID'],
+    [{ result: 203 }, 'NOT_PAID'],
+    [{ result: 104 }, 'OPEN'],
+  ])('reads %j as %s', async (answer, progress) => {
+    const { double, calls } = stubFetch([jsonResponse(answer)]);
+    vi.stubGlobal('fetch', double);
+    await expect(zibalDriver.inspect!('12345')).resolves.toBe(progress);
+    expect(calls[0].url).toBe('https://gateway.zibal.ir/v1/inquiry');
   });
 });
 
