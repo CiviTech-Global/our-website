@@ -38,11 +38,11 @@ const company: Record<string, HelpArticleText> = {
     title: 'Servicios de diseño y desarrollo de software',
     summary: 'Qué construimos, las etapas de cada proyecto y nuestros servicios complementarios de un vistazo.',
     intro:
-      'Esta página presenta nuestros cuatro servicios principales: desarrollo inteligente de software a medida, desarrollo de aplicaciones web y móviles, plataformas empresariales y de tecnología cívica, y análisis y visualización de datos. Todo proyecto, sea cual sea su tamaño, pasa por cuatro etapas: idea y consultoría, análisis y diseño, desarrollo y pruebas, y puesta en producción y soporte. Los servicios de seguros figuran en la misma página como servicio complementario.',
+      'Esta página muestra lo que creamos: sitios y aplicaciones web, aplicaciones móviles, sistemas de empresa, datos y paneles, IA y automatización, integración, diseño de producto, y la renovación y el mantenimiento del software que ya tiene. Son ejemplos: si el suyo no está, escríbalo igualmente. Cada proyecto tiene cuatro etapas: una conversación, una propuesta por escrito, el desarrollo con algo que ver cada semana y el soporte.',
     steps: [
-      ['Encuentre el servicio adecuado', 'Lea las tarjetas; si su necesidad abarca varios, no hay problema: lo describe todo en la solicitud de proyecto.'],
-      ['Vea las etapas', 'La sección «Cómo se desarrolla un proyecto» muestra qué ocurre desde su solicitud hasta la entrega y el soporte.'],
-      ['Envíe una solicitud de proyecto', 'El botón Iniciar un proyecto abre el formulario; la propuesta técnica y la estimación son gratuitas.'],
+      ['Encuentre su tipo de software', 'Cada tarjeta muestra un tipo de software en marcha. Elíjala y el formulario de solicitud ya sabe de qué tipo se trata.'],
+      ['Vea las etapas', 'Cuatro tarjetas más abajo cuentan qué ocurre desde la primera llamada hasta el soporte.'],
+      ['Dé el primer paso', 'Elija una tarjeta o escriba una frase al final de la página. La propuesta y la estimación son gratuitas.'],
     ],
     points: [
       ['Una propuesta escrita antes de cualquier compromiso', 'Ve el alcance, los entregables, los supuestos, las exclusiones, el calendario y el rango de precios antes de empezar.'],
@@ -67,15 +67,14 @@ const company: Record<string, HelpArticleText> = {
 
   'start-project': {
     title: 'Solicitud de proyecto de software',
-    summary: 'Describa lo que necesita y reciba una propuesta técnica, un calendario y un rango de precios, gratis y sin compromiso.',
+    summary: 'Diga qué necesita en tres respuestas cortas. Le llamamos y le enviamos el precio y el plazo por escrito, gratis y sin compromiso.',
     intro:
-      'Este formulario convierte su solicitud en una propuesta formal. Cuanto más claramente describa la necesidad, los objetivos, las limitaciones y el presupuesto, más precisa será la propuesta. Tras enviarla recibe un código de seguimiento; nuestros especialistas revisan la solicitud, preguntan lo que no esté claro y, por último, envían una propuesta escrita que usted lee con el mismo código y acepta o rechaza.',
+      'Bastan tres respuestas: qué necesita, su nombre y su número de teléfono. Le llamamos a ese número, preguntamos lo necesario y redactamos una propuesta con el alcance, el plazo y el precio. Recibe un código de seguimiento con el que lee, acepta o rechaza la propuesta.',
     steps: [
-      ['Preséntese', 'Nombre, correo y teléfono son obligatorios. Correo y teléfono juntos son su identidad; indique los mismos en solicitudes posteriores.'],
-      ['Describa el proyecto', 'Elija el título, el tipo de proyecto, el modelo de colaboración y las plataformas, y explique con sus palabras qué no funciona hoy y qué espera.'],
-      ['Indique plazos y presupuesto', 'Dé un rango de presupuesto, no una cifra exacta. Si no tiene un presupuesto definido, elija esa opción.'],
-      ['Adjunte documentos', 'Hasta 8 archivos (10 MB cada uno, 25 MB en total). Si necesita un acuerdo de confidencialidad antes de la revisión, marque la opción NDA.'],
-      ['Guarde el código de seguimiento', 'Copie el código tras enviar. Con él lee la propuesta en Seguimiento de solicitud.'],
+      ['Diga qué necesita', 'Una o dos frases con sus palabras: qué le quita tiempo hoy o qué quiere que creemos.'],
+      ['Deje su nombre y su número', 'Use el mismo número en solicitudes posteriores; así sabemos que son suyas.'],
+      ['Añada detalles si los tiene', 'El correo, el rango de presupuesto, la fecha límite, los archivos (hasta 8, de 10 MB cada uno, 25 MB en total) y el acuerdo de confidencialidad están en los detalles adicionales. Todo es opcional.'],
+      ['Guarde el código de seguimiento', 'Copie el código después de enviar. Con él lee la propuesta en la página de seguimiento.'],
     ],
     points: [
       ['Una propuesta formal y gratuita', 'Alcance, entregables, supuestos, lo que no se incluye, calendario y rango de precios.'],
@@ -83,16 +82,15 @@ const company: Record<string, HelpArticleText> = {
       ['Confidencialidad', 'Lo que envía se queda con nosotros, y si lo necesita se firma un NDA antes de la revisión.'],
     ],
     tips: [
-      ['No deje vacío «Fuera del alcance»', 'Saber desde el principio lo que no quiere hace la propuesta más precisa y el precio más realista.'],
-      ['¿Por qué un rango de presupuesto?', 'En esta fase, una estimación de software tiene una precisión aproximada de −25 % a +75 %; un rango es más realista que una cifra para ambas partes.'],
-      ['Inicie sesión para no perder el código', 'Si inicia sesión antes de enviar, el código se guarda automáticamente en Mis solicitudes.'],
+      ['Un presupuesto o una fecha ayuda', 'Si ya los tiene, escríbalos en los detalles adicionales; la propuesta se acercará más a lo que quiere.'],
+      ['Inicie sesión para no perder el código', 'Si ha iniciado sesión antes de enviar, el código se guarda en «Mis solicitudes».'],
     ],
     faqs: [
       ['¿La revisión y la propuesta son gratuitas?', 'Sí. Ambas son gratuitas.'],
       ['¿Cuándo estará lista la propuesta?', 'Depende de la complejidad. Consulte el estado cuando quiera con su código; si tenemos preguntas, las hacemos antes de redactar la propuesta.'],
       ['¿Qué pasa si rechazo la propuesta?', 'Nada; la rechaza y ya está. Lo que envió se queda con nosotros y no llega a nadie más.'],
-      ['He perdido mi código de seguimiento.', 'Si tenía la sesión iniciada, está en Mis solicitudes. Si no, escriba desde Contacto con el mismo correo y teléfono.'],
-      ['No sé qué tipo de proyecto elegir.', 'Elija el más parecido, u Otros, y explíquelo en la descripción; lo corregimos durante la revisión.'],
+      ['He perdido mi código de seguimiento.', 'Si había iniciado sesión, está en «Mis solicitudes». Si no, escríbanos desde la página de contacto con el mismo número de teléfono.'],
+      ['No sé exactamente qué necesito.', 'Escriba qué le molesta hoy. Encontrar la solución adecuada es el objetivo de la primera llamada.'],
     ],
     related: {
       services: 'Si aún no sabe qué servicio le conviene.',

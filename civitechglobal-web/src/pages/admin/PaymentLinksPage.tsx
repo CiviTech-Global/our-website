@@ -1,6 +1,8 @@
-import { useDeferredValue, useState, type FormEvent } from 'react';
-import { ExternalLink, FileText, Link2, Plus, Trash2, TriangleAlert } from 'lucide-react';
+import { Fragment, useDeferredValue, useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router';
+import { Copy, Eye, ExternalLink, FileText, Link2, Pencil, Plus, Share2, Trash2, TriangleAlert } from 'lucide-react';
 import {
+  DOCUMENT_ACCEPT,
   PAYMENT_LINK_STATES,
   paymentFilePath,
   useAddPaymentFiles,
@@ -23,6 +25,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { useDocumentTitle } from '@/lib/documentTitle';
 import { apiMessage } from '@/lib/apiMessage';
 import { formatBytes } from '@/lib/formatBytes';
+import { formatThousands } from '@/lib/persian';
 import { count, fill, toman } from '@/lib/planFormat';
 import { useListControls } from '@/lib/useListControls';
 import { useUploadFeedback } from '@/lib/useUploadFeedback';
@@ -64,8 +67,21 @@ export default function PaymentLinksPage() {
   const l = t.payLinks;
   useDocumentTitle(l.title);
 
-  const [creating, setCreating] = useState(false);
-  const [openId, setOpenId] = useState<string | null>(null);
+  // What the new-link form starts with: nothing, or another link's details.
+  const [draft, setDraft] = useState<Partial<LinkForm> | null>(null);
+  // In the address, so a notification can open the link it is about.
+  const [params, setParams] = useSearchParams();
+  const openId = params.get('open');
+  const setOpenId = (id: string | null) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (id) next.set('open', id);
+        else next.delete('open');
+        return next;
+      },
+      { replace: true },
+    );
   const controls = useListControls({ pageSize: PAGE_SIZE, filters: { state: '' } });
   const config = usePaymentConfig();
   const { data, isLoading, isError } = usePaymentRequestList({
@@ -82,7 +98,7 @@ export default function PaymentLinksPage() {
         description={l.subtitle}
         className="mb-0"
         actions={
-          <Button type="button" onClick={() => setCreating(true)}>
+          <Button type="button" onClick={() => setDraft({})}>
             <Plus className="size-4" aria-hidden="true" />
             {l.newLink}
           </Button>
@@ -146,8 +162,17 @@ export default function PaymentLinksPage() {
         <Pagination page={controls.page} totalPages={data?.totalPages ?? 1} onPageChange={controls.setPage} />
       )}
 
-      {creating && <NewLink onClose={() => setCreating(false)} />}
-      {openId && <LinkDetails id={openId} onClose={() => setOpenId(null)} />}
+      {draft && <NewLink start={draft} onClose={() => setDraft(null)} />}
+      {openId && (
+        <LinkDetails
+          id={openId}
+          onClose={() => setOpenId(null)}
+          onSimilar={(from) => {
+            setOpenId(null);
+            setDraft(from);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -176,19 +201,68 @@ function LinkRow({ item, onOpen }: { item: PaymentRequestListItem; onOpen: () =>
         ) : (
           item.expiresAt && <span>{fill(l.until, { date: formatDateTime(item.expiresAt, locale) })}</span>
         )}
+        {item.state === 'ACTIVE' && <Opened at={item.openedAt} />}
         {item.customerFiles > 0 && (
           <span>
             {l.customerFiles}: {count(item.customerFiles, locale)}
           </span>
         )}
         <span className="ms-auto flex flex-wrap gap-2">
-          {item.state === 'ACTIVE' && <CopyLink url={item.payUrl} />}
+          {item.state === 'ACTIVE' && (
+            <>
+              <ShareLink link={item} />
+              <CopyLink url={item.payUrl} />
+            </>
+          )}
           <Button type="button" size="sm" variant="outline" onClick={onOpen}>
             {l.details}
           </Button>
         </span>
       </div>
     </Card>
+  );
+}
+
+/** Whether the customer has looked at the page, which is when to call them. */
+function Opened({ at }: { at: string | null }) {
+  const { t, locale } = useLocale();
+  return (
+    <span className={at ? 'inline-flex items-center gap-1.5 text-app-text' : 'inline-flex items-center gap-1.5'}>
+      <Eye className="size-4" aria-hidden="true" />
+      {at ? fill(t.payLinks.opened, { date: formatDateTime(at, locale) }) : t.payLinks.notOpened}
+    </span>
+  );
+}
+
+/**
+ * A message ready to send: what it is for, how much, until when, and the link.
+ * The device's own share sheet where there is one, the clipboard elsewhere.
+ */
+function ShareLink({ link }: { link: { title: string; amount: string; expiresAt: string | null; payUrl: string } }) {
+  const { t, locale } = useLocale();
+  const { showToast } = useToast();
+  async function share() {
+    const text = [
+      link.title,
+      `${toman(link.amount, locale)} ${t.payments.irt}`,
+      link.expiresAt && fill(t.payLinks.until, { date: formatDateTime(link.expiresAt, locale) }),
+    ]
+      .filter(Boolean)
+      .join('\n');
+    try {
+      if (navigator.share) return await navigator.share({ text, url: link.payUrl });
+      await navigator.clipboard.writeText(`${text}\n${link.payUrl}`);
+      showToast(t.payments.copied, 'success');
+    } catch (error) {
+      // Closing the share sheet is a decision, not a failure.
+      if (!(error instanceof DOMException && error.name === 'AbortError')) showToast(link.payUrl, 'info');
+    }
+  }
+  return (
+    <Button type="button" size="sm" onClick={() => void share()}>
+      <Share2 className="size-4" aria-hidden="true" />
+      {t.payLinks.share}
+    </Button>
   );
 }
 
@@ -236,18 +310,122 @@ function ValiditySelect({ id, value, onChange }: { id: string; value: string; on
   );
 }
 
-function NewLink({ onClose }: { onClose: () => void }) {
+/** What the customer is told and asked: shared by a new link and an edited one. */
+interface LinkForm {
+  title: string;
+  amount: string;
+  description: string;
+  customerName: string;
+  customerPhone: string;
+}
+
+const EMPTY_FORM: LinkForm = { title: '', amount: '', description: '', customerName: '', customerPhone: '' };
+
+const digits = (value: string) => toLatinDigits(value).replace(/\D/g, '');
+
+/**
+ * The price, grouped as it is typed, with the same sum in rials under it: a
+ * missing zero is the mistake that costs the most here.
+ */
+function PriceField({ value, disabled, onChange }: { value: string; disabled?: boolean; onChange: (value: string) => void }) {
+  const { t, locale } = useLocale();
+  const l = t.payLinks;
+  const hint = disabled
+    ? l.priceFixed
+    : value
+      ? fill(l.rials, { toman: toman(value, locale), rial: toman(`${value}0`, locale) })
+      : undefined;
+  return (
+    <FormField label={l.price} htmlFor="link-amount" hint={hint}>
+      <Input
+        id="link-amount"
+        required
+        disabled={disabled}
+        inputMode="numeric"
+        className="ltr"
+        value={formatThousands(value)}
+        onChange={(e) => onChange(digits(e.target.value).slice(0, 15))}
+      />
+    </FormField>
+  );
+}
+
+function CustomerFields({ form, set }: { form: LinkForm; set: (key: keyof LinkForm, value: string) => void }) {
+  const l = useLocale().t.payLinks;
+  return (
+    <>
+      <FormField label={l.description} htmlFor="link-description">
+        <TextArea id="link-description" rows={4} maxLength={1000} value={form.description} onChange={(e) => set('description', e.target.value)} />
+      </FormField>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField label={l.customerName} htmlFor="link-name" hint={l.customerHint}>
+          <Input id="link-name" maxLength={120} value={form.customerName} onChange={(e) => set('customerName', e.target.value)} />
+        </FormField>
+        <FormField label={l.customerPhone} htmlFor="link-phone">
+          <Input id="link-phone" inputMode="tel" className="ltr" maxLength={30} value={form.customerPhone} onChange={(e) => set('customerPhone', e.target.value)} />
+        </FormField>
+      </div>
+    </>
+  );
+}
+
+/** Correct a link that is not paid yet. */
+function EditLink({ link, onDone }: { link: PaymentRequestDetail; onDone: () => void }) {
+  const { t } = useLocale();
+  const l = t.payLinks;
+  const { showToast } = useToast();
+  const update = useUpdatePaymentRequest(link.id);
+  const [form, setForm] = useState<LinkForm>(() => formOf(link));
+  const set = (key: keyof LinkForm, value: string) => setForm((prev) => ({ ...prev, [key]: value }));
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    const { amount, ...rest } = form;
+    try {
+      await update.mutateAsync(link.priceOpen ? { ...rest, amount } : rest);
+      showToast(l.saved, 'success');
+      onDone();
+    } catch (error) {
+      showToast(apiMessage(error, t.common.error), 'error');
+    }
+  }
+
+  return (
+    <form className="flex flex-col gap-4" onSubmit={submit}>
+      <FormField label={l.service} htmlFor="link-title">
+        <Input id="link-title" required minLength={3} maxLength={200} value={form.title} onChange={(e) => set('title', e.target.value)} />
+      </FormField>
+      <PriceField value={form.amount} disabled={!link.priceOpen} onChange={(amount) => set('amount', amount)} />
+      <CustomerFields form={form} set={set} />
+      <div className="flex gap-2">
+        <Button type="submit" isLoading={update.isPending}>
+          {t.common.save}
+        </Button>
+        <Button type="button" variant="ghost" onClick={onDone}>
+          {t.common.cancel}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+const formOf = (link: PaymentRequestDetail): LinkForm => ({
+  title: link.title,
+  amount: link.amount,
+  description: link.description ?? '',
+  customerName: link.customerName ?? '',
+  customerPhone: link.customerPhone ?? '',
+});
+
+function NewLink({ start, onClose }: { start: Partial<LinkForm>; onClose: () => void }) {
   const { t } = useLocale();
   const l = t.payLinks;
   const { showToast } = useToast();
   const create = useCreatePaymentRequest();
   const upload = useUploadFeedback('payment-link');
   const [form, setForm] = useState({
-    title: '',
-    amount: '',
-    description: '',
-    customerName: '',
-    customerPhone: '',
+    ...EMPTY_FORM,
+    ...start,
     validity: '48',
     beneficiaryIban: '',
     beneficiaryName: '',
@@ -255,15 +433,15 @@ function NewLink({ onClose }: { onClose: () => void }) {
   const [payee, setPayee] = useState<FoundPayee | null>(null);
   const [allowUploads, setAllowUploads] = useState(true);
   const [files, setFiles] = useState<File[]>([]);
-  const [issued, setIssued] = useState<string | null>(null);
-  const set = (key: keyof typeof form) => (event: { target: { value: string } }) =>
+  const [issued, setIssued] = useState<{ title: string; amount: string; expiresAt: string | null; payUrl: string } | null>(null);
+  const set = (key: 'title' | 'beneficiaryIban' | 'beneficiaryName') => (event: { target: { value: string } }) =>
     setForm((prev) => ({ ...prev, [key]: event.target.value }));
 
   async function submit(event?: FormEvent) {
     event?.preventDefault();
     const link: CreatePaymentRequestInput = {
       title: form.title.trim(),
-      amount: toLatinDigits(form.amount).replace(/\D/g, ''),
+      amount: form.amount,
       allowUploads,
     };
     if (payee) link.payee = `${payee.kind}:${payee.id}`;
@@ -275,7 +453,7 @@ function NewLink({ onClose }: { onClose: () => void }) {
     try {
       const result = await create.mutateAsync({ link, files, onProgress: upload.onProgress });
       upload.done();
-      setIssued(result.payUrl);
+      setIssued({ title: link.title, ...result });
     } catch (error) {
       if (files.length > 0) upload.fail(error);
       showToast(apiMessage(error, t.payments.createError), 'error');
@@ -286,9 +464,10 @@ function NewLink({ onClose }: { onClose: () => void }) {
     return (
       <Modal isOpen onClose={onClose} title={l.newLink}>
         <p className="text-body text-app-text">{l.created}</p>
-        <p className="ltr mt-3 select-all break-all rounded bg-app-fill p-3 font-mono text-body text-app-text">{issued}</p>
+        <p className="ltr mt-3 select-all break-all rounded bg-app-fill p-3 font-mono text-body text-app-text">{issued.payUrl}</p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <CopyLink url={issued} />
+          <ShareLink link={issued} />
+          <CopyLink url={issued.payUrl} />
           <Button type="button" size="sm" variant="ghost" onClick={onClose}>
             {t.common.close}
           </Button>
@@ -304,9 +483,7 @@ function NewLink({ onClose }: { onClose: () => void }) {
           <Input id="link-title" required minLength={3} maxLength={200} value={form.title} onChange={set('title')} />
         </FormField>
         <div className="grid gap-4 sm:grid-cols-2">
-          <FormField label={l.price} htmlFor="link-amount">
-            <Input id="link-amount" required inputMode="numeric" className="ltr" value={form.amount} onChange={set('amount')} />
-          </FormField>
+          <PriceField value={form.amount} onChange={(amount) => setForm((prev) => ({ ...prev, amount }))} />
           <FormField label={l.validity} htmlFor="link-validity">
             <ValiditySelect
               id="link-validity"
@@ -315,19 +492,9 @@ function NewLink({ onClose }: { onClose: () => void }) {
             />
           </FormField>
         </div>
-        <FormField label={l.description} htmlFor="link-description">
-          <TextArea id="link-description" rows={4} maxLength={1000} value={form.description} onChange={set('description')} />
-        </FormField>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <FormField label={l.customerName} htmlFor="link-name" hint={l.customerHint}>
-            <Input id="link-name" maxLength={120} value={form.customerName} onChange={set('customerName')} />
-          </FormField>
-          <FormField label={l.customerPhone} htmlFor="link-phone">
-            <Input id="link-phone" inputMode="tel" className="ltr" maxLength={30} value={form.customerPhone} onChange={set('customerPhone')} />
-          </FormField>
-        </div>
+        <CustomerFields form={form} set={(key, value) => setForm((prev) => ({ ...prev, [key]: value }))} />
         <FormField label={l.documents} htmlFor="link-files" hint={t.pay.uploadHint}>
-          <Input id="link-files" type="file" multiple onChange={(e) => setFiles([...(e.target.files ?? [])])} />
+          <Input id="link-files" type="file" accept={DOCUMENT_ACCEPT} multiple onChange={(e) => setFiles([...(e.target.files ?? [])])} />
           <UploadStatus state={upload.state} onRetry={() => void submit()} className="mt-3" />
         </FormField>
         <label className="flex items-center gap-2 text-body text-app-text-3">
@@ -339,6 +506,10 @@ function NewLink({ onClose }: { onClose: () => void }) {
           />
           {l.allowUploads}
         </label>
+        {/* Rare, so out of the way: most links are paid to the company alone. */}
+        <details className="border-y border-app-border-light">
+          <summary className="flex min-h-11 cursor-pointer items-center py-2 text-body font-medium text-app-text">{l.partner}</summary>
+          <div className="flex flex-col gap-4 pb-4 pt-2">
         <PayeePicker value={payee} onChange={setPayee} />
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField label={t.payments.billShebaLabel} htmlFor="link-sheba">
@@ -348,6 +519,8 @@ function NewLink({ onClose }: { onClose: () => void }) {
             <Input id="link-beneficiary" maxLength={120} value={form.beneficiaryName} onChange={set('beneficiaryName')} />
           </FormField>
         </div>
+          </div>
+        </details>
         <Button type="submit" isLoading={create.isPending} className="w-fit">
           {l.create}
         </Button>
@@ -398,13 +571,25 @@ function PayeePicker({ value, onChange }: { value: FoundPayee | null; onChange: 
   );
 }
 
-function LinkDetails({ id, onClose }: { id: string; onClose: () => void }) {
+/** Facts in one line. Each keeps its own direction, so a Latin name does not pull a Persian date apart. */
+function Facts({ of }: { of: Array<string | null | undefined | false> }) {
+  return of
+    .filter((fact): fact is string => Boolean(fact))
+    .map((fact, index) => (
+      <Fragment key={index}>
+        {index > 0 && ' · '}
+        <bdi>{fact}</bdi>
+      </Fragment>
+    ));
+}
+
+function LinkDetails({ id, onClose, onSimilar }: { id: string; onClose: () => void; onSimilar: (from: LinkForm) => void }) {
   const { t } = useLocale();
   const { data, isError } = usePaymentRequestDetail(id);
   return (
     <Modal isOpen onClose={onClose} title={data?.title ?? t.payLinks.details}>
       {data ? (
-        <LinkBody link={data} />
+        <LinkBody link={data} onSimilar={() => onSimilar(formOf(data))} />
       ) : isError ? (
         <EmptyState title={t.payments.loadError} />
       ) : (
@@ -416,7 +601,7 @@ function LinkDetails({ id, onClose }: { id: string; onClose: () => void }) {
   );
 }
 
-function LinkBody({ link }: { link: PaymentRequestDetail }) {
+function LinkBody({ link, onSimilar }: { link: PaymentRequestDetail; onSimilar: () => void }) {
   const { t, locale } = useLocale();
   const l = t.payLinks;
   const { showToast } = useToast();
@@ -425,6 +610,7 @@ function LinkBody({ link }: { link: PaymentRequestDetail }) {
   const removeFile = useRemovePaymentFile(link.id);
   const [validity, setValidity] = useState('48');
   const [preview, setPreview] = useState<PaymentFile | null>(null);
+  const [editing, setEditing] = useState(false);
 
   async function run(action: () => Promise<unknown>) {
     try {
@@ -459,7 +645,7 @@ function LinkBody({ link }: { link: PaymentRequestDetail }) {
               {file.originalName}
             </button>
             <span className="shrink-0 text-label text-app-text-4">{formatBytes(file.sizeBytes, locale)}</span>
-            {!fromCustomer && (
+            {!fromCustomer && !link.paidAt && (
               <Button
                 type="button"
                 size="sm"
@@ -477,6 +663,8 @@ function LinkBody({ link }: { link: PaymentRequestDetail }) {
     );
   };
 
+  if (editing) return <EditLink link={link} onDone={() => setEditing(false)} />;
+
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-body text-app-text-3">
@@ -487,17 +675,27 @@ function LinkBody({ link }: { link: PaymentRequestDetail }) {
         {link.paidAt
           ? formatDateTime(link.paidAt, locale)
           : link.expiresAt && fill(l.until, { date: formatDateTime(link.expiresAt, locale) })}
+        {!link.paidAt && <Opened at={link.openedAt} />}
       </div>
 
       {link.description && <p className="whitespace-pre-line text-body text-app-text-3">{link.description}</p>}
       <p className="text-label text-app-text-4">
-        {[link.customerName, link.customerPhone, link.createdByName, formatDate(link.createdAt, locale)]
-          .filter(Boolean)
-          .join(' · ')}
+        <Facts of={[link.customerName, link.customerPhone, link.createdByName, formatDate(link.createdAt, locale)]} />
       </p>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {link.state === 'ACTIVE' && <ShareLink link={link} />}
         <CopyLink url={link.payUrl} />
+        {!link.paidAt && (
+          <Button type="button" size="sm" variant="outline" onClick={() => setEditing(true)}>
+            <Pencil className="size-4" aria-hidden="true" />
+            {l.edit}
+          </Button>
+        )}
+        <Button type="button" size="sm" variant="outline" onClick={onSimilar}>
+          <Copy className="size-4" aria-hidden="true" />
+          {l.similar}
+        </Button>
         <a
           href={link.payUrl}
           target="_blank"
@@ -531,6 +729,7 @@ function LinkBody({ link }: { link: PaymentRequestDetail }) {
           <Input
             id="detail-files"
             type="file"
+            accept={DOCUMENT_ACCEPT}
             multiple
             disabled={addFiles.isPending}
             onChange={(e) => {
@@ -561,6 +760,27 @@ function LinkBody({ link }: { link: PaymentRequestDetail }) {
           </ul>
         )}
       </section>
+
+      {link.history.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h3 className="text-body font-semibold text-app-text">{l.history}</h3>
+          <ul className="flex flex-col gap-1.5 text-body text-app-text-3">
+            {link.history.map((entry) => (
+              <li key={entry.id}>
+                <Facts
+                  of={[
+                  l.changes[entry.action.replace('payment_link.', '') as keyof typeof l.changes] ?? entry.action,
+                  entry.meta?.amountTo && [entry.meta.amountFrom ?? '0', entry.meta.amountTo].map((amount) => toman(amount, locale)).join(locale === 'fa' ? ' ← ' : ' → '),
+                  entry.meta?.names?.join(' / '),
+                  entry.by,
+                  formatDateTime(entry.createdAt, locale),
+                  ]}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="flex flex-wrap items-end gap-2 border-t border-app-border-light pt-4">
         <div className="w-44">

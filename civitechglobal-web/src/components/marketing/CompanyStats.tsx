@@ -6,9 +6,8 @@ import { AnimatedSection } from '@/components/ui/AnimatedSection';
 /**
  * The stability signals: real numbers from the showcase API — projects
  * delivered, client organisations, projects under maintenance — as a row of
- * stat tiles with tabular numerals. The same figures the home page's trust
- * bar shows, without the logo marquee, so the about page can claim only what
- * the data already proves. Renders nothing until the API answers, so a
+ * stat tiles with tabular numerals, so the page claims only what the data
+ * already proves: work still in progress is not counted as delivered. Renders nothing until the API answers, so a
  * prerender without a server — or a failed request — leaves no empty chrome.
  */
 export function CompanyStats() {
@@ -18,11 +17,12 @@ export function CompanyStats() {
 
   const customerList = customers.data ?? [];
   const projectList = projects.data ?? [];
+  const delivered = projectList.filter((p) => p.status === 'LAUNCHED' || p.status === 'MAINTAINED').length;
   const maintained = projectList.filter((p) => p.status === 'MAINTAINED').length;
   const digits = (n: number) => (locale === 'fa' ? toPersianDigits(n) : String(n));
 
   const stats: Array<{ value: number; label: string }> = [];
-  if (projectList.length > 0) stats.push({ value: projectList.length, label: t.home.trustProjects });
+  if (delivered > 0) stats.push({ value: delivered, label: t.home.trustProjects });
   if (customerList.length > 0) stats.push({ value: customerList.length, label: t.home.trustCustomers });
   if (maintained > 0) stats.push({ value: maintained, label: t.home.trustMaintained });
 

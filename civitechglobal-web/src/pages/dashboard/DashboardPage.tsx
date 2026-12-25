@@ -185,6 +185,7 @@ export default function DashboardPage() {
   return (
     <div>
       <PageHeader
+        greeting
         title={greeting}
         description={t.app.memberOverviewDescription}
         summary={

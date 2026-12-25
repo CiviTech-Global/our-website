@@ -1,8 +1,9 @@
+import { notifyStaffSafely } from './notifications.service.js';
 import { sendSmsSafely } from './sms/dispatch.js';
 import type { EngagementModel, ProjectRequestStatus, ProjectType, ProjectUrgency } from '@prisma/client';
 import { prisma } from '../config/database.js';
 import { AppError } from '../middleware/errorHandler.js';
-import { sha256Hex } from '../utils/hash.js';
+import { normalizeIranMobile } from '../utils/persian.js';
 import {
   assertWithinRateLimits,
   normalizeEmail,
@@ -104,6 +105,12 @@ export async function submitRequest(
     // point at the committed request; non-fatal by design.
     await captureAttribution(input.attribution, { projectRequestId: result.id }, userId);
     sendSmsSafely('received', { phone }, { token: result.trackingCode, token2: 'پروژه' });
+    notifyStaffSafely('projects', {
+      type: 'project.lead',
+      title: 'درخواست پروژهٔ تازه',
+      body: `${input.title} — ${input.contactName}`,
+      link: `/admin/projects/${result.id}`,
+    });
     return result;
   } catch (error) {
     // The rows are gone; the bytes would otherwise stay. Nothing references
@@ -334,34 +341,39 @@ export function isExpired(validUntil: Date | null, status: string): boolean {
   return validUntil !== null && validUntil.getTime() < Date.now();
 }
 
+/** Whether `contact` is what this request was filed under. A blank record matches nothing. */
+export function isFiledUnder(request: { email: string; phone: string }, contact: string): boolean {
+  if (request.email) return request.email === normalizeEmail(contact);
+  return request.phone !== '' && request.phone === normalizeIranMobile(contact);
+}
+
 /**
  * The client's own answer to a sent proposal.
  *
- * Guarded by the tracking code plus the email the request was filed under, so
- * a leaked code alone cannot accept a contract on someone's behalf.
+ * Guarded by the tracking code plus the email the request was filed under, or
+ * the phone number when it was filed without one, so a leaked code alone
+ * cannot accept a contract on someone's behalf.
  */
 export async function respondToProposal(
   trackingCode: string,
-  email: string,
+  contact: string,
   decision: 'ACCEPTED' | 'DECLINED',
   note?: string
 ) {
   const code = trackingCode.trim().toUpperCase();
-  const emailHash = sha256Hex(normalizeEmail(email));
 
   return prisma.$transaction(async (tx) => {
     const request = await tx.projectRequest.findUnique({
       where: { trackingCode: code },
       include: {
-        identity: true,
         proposals: { where: { status: 'SENT' }, orderBy: { version: 'desc' }, take: 1 },
       },
     });
 
-    if (!request || request.identity.emailHash !== emailHash) {
-      // Same message for "no such code" and "wrong email": distinguishing them
-      // turns the endpoint into an oracle for which codes exist.
-      throw new AppError('کد رهگیری یا ایمیل نادرست است.', 404);
+    if (!request || !isFiledUnder(request, contact)) {
+      // Same message for "no such code" and "wrong contact": distinguishing
+      // them turns the endpoint into an oracle for which codes exist.
+      throw new AppError('کد رهگیری، ایمیل یا شمارهٔ تماس نادرست است.', 404);
     }
 
     const proposal = request.proposals[0];

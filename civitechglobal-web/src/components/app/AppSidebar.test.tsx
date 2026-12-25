@@ -18,6 +18,12 @@ vi.mock('@/contexts/ThemeProvider', () => ({
 
 const modules: NavModule[] = [
   {
+    id: 'home',
+    label: 'Home',
+    icon: null,
+    sections: [{ id: 'main', items: [{ to: '/admin', label: 'Overview', icon: null, end: true }] }],
+  },
+  {
     id: 'market',
     label: 'Marketplace',
     icon: null,
@@ -51,10 +57,7 @@ function renderAt(path: string) {
   );
 }
 
-/** The desktop sidebar's section navigation (the drawer copy is not mounted until opened). */
-function sidebar() {
-  return screen.getAllByRole('navigation', { name: /./ }).find((nav) => within(nav).queryByText('Jobs'))!;
-}
+const sidebar = () => screen.getByRole('navigation', { name: 'Main navigation' });
 
 beforeEach(() => {
   localStorage.clear();
@@ -62,33 +65,53 @@ beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('offline'))));
 });
 
-describe('AppSidebar sections', () => {
-  it('folds a section away and remembers it', async () => {
+describe('AppSidebar', () => {
+  it('folds the other areas, with the number waiting inside each', async () => {
     const user = userEvent.setup();
-    const { unmount } = renderAt('/admin/books');
+    renderAt('/admin');
 
-    const toggle = within(sidebar()).getByRole('button', { name: /Jobs/ });
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    await user.click(toggle);
-
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    const area = within(sidebar()).getByRole('button', { name: /Marketplace/ });
+    expect(area).toHaveAttribute('aria-expanded', 'false');
+    expect(within(area).getByText('3')).toBeInTheDocument();
     expect(within(sidebar()).queryByRole('link', { name: /Job postings/ })).not.toBeInTheDocument();
-    // Folded, the heading still says three are waiting inside.
-    expect(within(toggle).getByText('3')).toBeInTheDocument();
 
-    unmount();
-    renderAt('/admin/books');
-    expect(within(sidebar()).getByRole('button', { name: /Jobs/ })).toHaveAttribute('aria-expanded', 'false');
+    await user.click(area);
+    expect(within(sidebar()).getByRole('link', { name: /Job postings/ })).toBeInTheDocument();
   });
 
-  it('never folds the section holding the page on screen', async () => {
+  it('opens an area on arriving in it', async () => {
     const user = userEvent.setup();
-    renderAt('/admin/applications');
+    renderAt('/admin');
+    await user.type(screen.getByRole('searchbox', { name: 'Find a page…' }), 'offers{Enter}');
 
-    const toggle = within(sidebar()).getByRole('button', { name: /Jobs/ });
-    await user.click(toggle);
+    // The search went there and cleared itself; the list shows where that is.
+    expect(within(sidebar()).getByRole('link', { name: 'Book offers' })).toHaveAttribute('aria-current', 'page');
+    expect(within(sidebar()).getByRole('button', { name: 'Marketplace' })).toHaveAttribute('aria-expanded', 'true');
+  });
 
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(within(sidebar()).getByRole('link', { name: /Applications/ })).toBeInTheDocument();
+  it('says so when no page has that name', async () => {
+    const user = userEvent.setup();
+    renderAt('/admin');
+    await user.type(screen.getByRole('searchbox', { name: 'Find a page…' }), 'zzz');
+    expect(within(sidebar()).getByRole('status')).toHaveTextContent('No page by that name.');
+  });
+
+  it('takes the cursor to the search on Ctrl K, even with the sidebar hidden', async () => {
+    const user = userEvent.setup();
+    renderAt('/admin');
+    await user.click(screen.getByRole('button', { name: 'Hide sidebar' }));
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+
+    await user.keyboard('{Control>}k{/Control}');
+    expect(screen.getByRole('searchbox', { name: 'Find a page…' })).toHaveFocus();
+  });
+
+  it('names everything on screen, so nothing needs a tooltip', () => {
+    renderAt('/admin/books');
+    expect(document.querySelector('[role="tooltip"]')).toBeNull();
+    for (const el of sidebar().querySelectorAll('a, button')) {
+      expect(el).not.toHaveAttribute('title');
+      expect(el.textContent?.trim()).not.toBe('');
+    }
   });
 });

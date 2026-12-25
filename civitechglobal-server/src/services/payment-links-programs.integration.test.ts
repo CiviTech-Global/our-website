@@ -128,7 +128,7 @@ describe('a temporary payment page', () => {
     await expect(links.addCustomerFiles(code, [PDF])).rejects.toMatchObject({ statusCode: 410 });
     await expect(links.openPublicFile(code, fileId)).rejects.toMatchObject({ statusCode: 410 });
 
-    expect(await links.updatePaymentRequest(id, { expiresInHours: 24 })).toMatchObject({ state: 'ACTIVE' });
+    expect(await links.updatePaymentRequest(users.staff!, id, { expiresInHours: 24 })).toMatchObject({ state: 'ACTIVE' });
     expect((await links.paymentRequestStatus(code)).files).toHaveLength(1);
   });
 
@@ -138,7 +138,7 @@ describe('a temporary payment page', () => {
     await expire({ id });
     expect(await links.confirmPayment(reference)).toMatchObject({ status: 'SUCCEEDED' });
     expect(await links.paymentRequestStatus(code)).toMatchObject({ state: 'PAID', paid: true, amount: '50000' });
-    await expect(links.updatePaymentRequest(id, { cancelled: true })).rejects.toMatchObject({ statusCode: 409 });
+    await expect(links.updatePaymentRequest(users.staff!, id, { cancelled: true })).rejects.toMatchObject({ statusCode: 409 });
   });
 
   it('finishes a confirmation that stopped after the gateway said yes', async () => {
@@ -151,11 +151,60 @@ describe('a temporary payment page', () => {
 
   it('cannot be paid once cancelled, and filters by state together with a search', async () => {
     const { id, code } = await link({ customerName: `Buyer ${RUN}` });
-    await links.updatePaymentRequest(id, { cancelled: true });
+    await links.updatePaymentRequest(users.staff!, id, { cancelled: true });
     await expect(links.startPayment(code)).rejects.toMatchObject({ statusCode: 410 });
     const query = { page: 1, pageSize: 50, search: `Buyer ${RUN}` };
     expect((await links.listPaymentRequests({ ...query, state: 'CANCELLED' })).items.map((row) => row.id)).toEqual([id]);
     expect((await links.listPaymentRequests({ ...query, state: 'ACTIVE' })).items).toEqual([]);
+  });
+});
+
+describe('changing a link after it was made', () => {
+  it('corrects the text and the price, and remembers who did it', async () => {
+    const { id, code } = await link();
+    const changed = await links.updatePaymentRequest(users.staff!, id, { title: `Right ${RUN}`, amount: 70_000n, description: '' });
+    expect(changed).toMatchObject({ title: `Right ${RUN}`, amount: '70000', description: null, priceOpen: true });
+    expect(changed.history).toMatchObject([
+      { action: 'payment_link.edited', by: 'L staff', meta: { amountFrom: '50000', amountTo: '70000' } },
+    ]);
+    expect(await links.paymentRequestStatus(code)).toMatchObject({ amount: '70000' });
+  });
+
+  it('keeps the price once a payment has begun, and the text can still change', async () => {
+    const { id, code } = await link();
+    await pay(code);
+    await expect(links.updatePaymentRequest(users.staff!, id, { amount: 70_000n })).rejects.toMatchObject({ statusCode: 409 });
+    expect(await links.updatePaymentRequest(users.staff!, id, { amount: 50_000n, title: `Text ${RUN}` })).toMatchObject({ title: `Text ${RUN}`, priceOpen: false });
+  });
+
+  it('opens the price again when the attempt failed', async () => {
+    const { id, code } = await link();
+    const reference = await pay(code);
+    await prisma.paymentIntent.updateMany({ where: { reference }, data: { status: 'FAILED' } });
+    expect(await links.updatePaymentRequest(users.staff!, id, { amount: 70_000n })).toMatchObject({ amount: '70000' });
+  });
+
+  it('keeps what was paid for as it was, with a receipt', async () => {
+    const { id, code } = await link();
+    const reference = await pay(code);
+    expect((await links.paymentRequestStatus(code)).receipt).toBeNull();
+    await links.confirmPayment(reference);
+    expect((await links.paymentRequestStatus(code)).receipt).toBe(reference);
+
+    const staff = users.staff!;
+    await expect(links.updatePaymentRequest(staff, id, { title: 'Something else' })).rejects.toMatchObject({ statusCode: 409 });
+    const file = (await links.getPaymentRequest(id)).files[0]!;
+    await expect(links.removeRequestFile(staff, id, file.id)).rejects.toMatchObject({ statusCode: 409 });
+  });
+
+  it('knows when the customer first opened it', async () => {
+    const { id, code } = await link();
+    expect((await links.getPaymentRequest(id)).openedAt).toBeNull();
+    await links.markOpened(code);
+    const first = (await links.getPaymentRequest(id)).openedAt;
+    expect(first).toBeInstanceOf(Date);
+    await links.markOpened(code);
+    expect((await links.getPaymentRequest(id)).openedAt).toEqual(first);
   });
 });
 

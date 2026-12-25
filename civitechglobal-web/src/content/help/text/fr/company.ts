@@ -38,11 +38,11 @@ const company: Record<string, HelpArticleText> = {
     title: 'Services de conception et de développement de logiciels',
     summary: 'Ce que nous construisons, les étapes de chaque projet et nos services complémentaires en un coup d’œil.',
     intro:
-      'Cette page présente nos quatre services principaux : le développement intelligent de logiciels sur mesure, le développement d’applications web et mobiles, les plateformes d’entreprise et de technologie civique, et l’analyse et la visualisation de données. Chaque projet, quelle que soit sa taille, passe par quatre étapes : idéation et conseil, analyse et conception, développement et tests, déploiement et support. Les services d’assurance figurent sur la même page comme service complémentaire.',
+      'Cette page montre ce que nous créons : sites et applications web, applications mobiles, systèmes d’entreprise, données et tableaux de bord, IA et automatisation, intégration, design produit, ainsi que la refonte et la maintenance de vos logiciels existants. Ce sont des exemples : si le vôtre n’y figure pas, écrivez-le quand même. Chaque projet compte quatre étapes : un échange, une proposition écrite, une réalisation visible chaque semaine et le support.',
     steps: [
-      ['Trouvez le bon service', 'Lisez les cartes ; si votre besoin en couvre plusieurs, aucun problème — vous décrivez tout dans la demande de projet.'],
-      ['Voyez les étapes', 'La section « Le déroulement d’un projet » montre ce qui se passe de votre demande à la livraison et au support.'],
-      ['Déposez une demande de projet', 'Le bouton Lancer un projet ouvre le formulaire ; la proposition technique et l’estimation sont gratuites.'],
+      ['Trouvez votre type de logiciel', 'Chaque carte montre un type de logiciel en action. Choisissez-la, et le formulaire de demande connaît déjà le type.'],
+      ['Voyez les étapes', 'Quatre cartes, plus bas, disent ce qui se passe du premier appel au support.'],
+      ['Faites le premier pas', 'Choisissez une carte ou écrivez une phrase en bas de la page. La proposition et l’estimation sont gratuites.'],
     ],
     points: [
       ['Une proposition écrite avant tout engagement', 'Vous voyez le périmètre, les livrables, les hypothèses, les exclusions, le calendrier et la fourchette de prix avant le début du travail.'],
@@ -67,15 +67,14 @@ const company: Record<string, HelpArticleText> = {
 
   'start-project': {
     title: 'Demande de projet logiciel',
-    summary: 'Décrivez votre besoin et recevez une proposition technique, un calendrier et une fourchette de prix, gratuitement et sans engagement.',
+    summary: 'Dites ce qu’il vous faut en trois réponses courtes. Nous vous appelons, puis envoyons le prix et le délai par écrit, gratuitement et sans engagement.',
     intro:
-      'Ce formulaire transforme votre demande en proposition formelle. Plus vous décrivez clairement le besoin, les objectifs, les contraintes et le budget, plus la proposition est précise. Après l’envoi, vous recevez un code de suivi ; nos spécialistes étudient la demande, posent des questions sur ce qui reste flou, puis envoient une proposition écrite que vous lisez avec le même code et acceptez ou refusez.',
+      'Trois réponses suffisent : ce qu’il vous faut, votre nom et votre numéro de téléphone. Nous vous appelons à ce numéro, posons les questions utiles et rédigeons une proposition avec le périmètre, le délai et le prix. Vous recevez un code de suivi, avec lequel vous lisez, acceptez ou refusez la proposition.',
     steps: [
-      ['Présentez-vous', 'Nom, e-mail et téléphone sont obligatoires. E-mail et téléphone forment ensemble votre identité ; indiquez les mêmes dans vos demandes suivantes.'],
-      ['Décrivez le projet', 'Choisissez le titre, le type de projet, le mode de collaboration et les plateformes, et décrivez avec vos mots ce qui ne fonctionne pas aujourd’hui et ce que vous attendez.'],
-      ['Indiquez délais et budget', 'Donnez une fourchette de budget, pas un montant exact. Sans budget défini, choisissez cette option.'],
-      ['Joignez des documents', 'Jusqu’à 8 fichiers (10 Mo chacun, 25 Mo au total). Si vous avez besoin d’un accord de confidentialité avant l’étude, cochez l’option NDA.'],
-      ['Gardez le code de suivi', 'Copiez le code après l’envoi. Vous lisez la proposition avec lui sur Suivre une demande.'],
+      ['Dites ce qu’il vous faut', 'Une ou deux phrases avec vos mots : ce qui prend votre temps aujourd’hui, ou ce que vous voulez faire créer.'],
+      ['Laissez votre nom et votre numéro', 'Utilisez le même numéro pour vos demandes suivantes ; c’est ainsi que nous savons qu’elles viennent de vous.'],
+      ['Ajoutez des détails si vous en avez', 'E-mail, fourchette de budget, échéance, fichiers (8 au plus, 10 Mo chacun, 25 Mo au total) et accord de confidentialité se trouvent dans les détails supplémentaires. Tout est facultatif.'],
+      ['Gardez le code de suivi', 'Copiez le code après l’envoi. Il vous sert à lire la proposition sur la page de suivi.'],
     ],
     points: [
       ['Une proposition formelle et gratuite', 'Périmètre, livrables, hypothèses, ce qui n’est pas inclus, calendrier et fourchette de prix.'],
@@ -83,16 +82,15 @@ const company: Record<string, HelpArticleText> = {
       ['Confidentialité', 'Ce que vous envoyez reste chez nous, et un NDA est signé avant l’étude si vous en avez besoin.'],
     ],
     tips: [
-      ['Ne laissez pas « Hors périmètre » vide', 'Savoir dès le départ ce que vous ne voulez pas rend la proposition plus précise et le prix plus réaliste.'],
-      ['Pourquoi une fourchette de budget ?', 'À ce stade, une estimation logicielle est précise à environ −25 % / +75 % ; une fourchette est plus réaliste qu’un chiffre pour les deux parties.'],
-      ['Connectez-vous pour ne pas perdre le code', 'Si vous êtes connecté avant l’envoi, le code de suivi est enregistré automatiquement dans Mes demandes.'],
+      ['Un budget ou une échéance aide', 'Si vous les connaissez déjà, indiquez-les dans les détails supplémentaires ; la proposition sera plus proche de votre souhait.'],
+      ['Connectez-vous pour ne pas perdre le code', 'Si vous êtes connecté avant l’envoi, le code est enregistré dans « Mes demandes ».'],
     ],
     faqs: [
       ['L’étude et la proposition sont-elles gratuites ?', 'Oui. Les deux sont gratuites.'],
       ['Quand la proposition sera-t-elle prête ?', 'Cela dépend de la complexité. Consultez l’état à tout moment avec votre code ; si nous avons des questions, nous les posons avant de rédiger la proposition.'],
       ['Que se passe-t-il si je refuse la proposition ?', 'Rien ; vous refusez et c’est tout. Ce que vous avez envoyé reste chez nous et n’est transmis à personne.'],
-      ['J’ai perdu mon code de suivi.', 'Si vous étiez connecté, il est dans Mes demandes. Sinon, écrivez depuis Contact avec le même e-mail et le même téléphone.'],
-      ['Je ne sais pas quel type de projet choisir.', 'Choisissez le plus proche, ou Autre, et expliquez dans la description ; nous corrigeons lors de l’étude.'],
+      ['J’ai perdu mon code de suivi.', 'Si vous étiez connecté, il se trouve dans « Mes demandes ». Sinon, écrivez-nous depuis la page de contact avec le même numéro de téléphone.'],
+      ['Je ne sais pas exactement ce qu’il me faut.', 'Écrivez ce qui vous gêne aujourd’hui. Trouver la bonne solution, c’est l’objet du premier appel.'],
     ],
     related: {
       services: 'Si vous ne savez pas encore quel service convient.',

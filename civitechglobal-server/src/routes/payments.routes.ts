@@ -2,7 +2,7 @@ import { Router, type NextFunction, type Request, type Response } from 'express'
 import multer from 'multer';
 import { z } from 'zod';
 import { PERMISSIONS } from '../auth/permissions.js';
-import { authenticate } from '../middleware/authenticate.js';
+import { authenticate, optionalAuth } from '../middleware/authenticate.js';
 import { requirePermission } from '../middleware/requirePermission.js';
 import { paymentUploadRateLimiter } from '../middleware/rateLimit.js';
 import { AppError } from '../middleware/errorHandler.js';
@@ -125,7 +125,7 @@ router.patch(
   ...desk,
   wrap(async (req, res) => {
     const body = paymentRequestUpdateSchema.parse(req.body);
-    successResponse(res, await paymentRequests.updatePaymentRequest(idOf(req), body), 'ذخیره شد.');
+    successResponse(res, await paymentRequests.updatePaymentRequest(req.user!.userId, idOf(req), body), 'ذخیره شد.');
   }),
 );
 
@@ -134,7 +134,7 @@ router.post(
   ...desk,
   upload,
   wrap(async (req, res) => {
-    successResponse(res, await paymentRequests.addStaffFiles(idOf(req), filesOf(req)), 'فایل افزوده شد.', 201);
+    successResponse(res, await paymentRequests.addStaffFiles(req.user!.userId, idOf(req), filesOf(req)), 'فایل افزوده شد.', 201);
   }),
 );
 
@@ -151,7 +151,7 @@ router.delete(
   '/admin/requests/:id/files/:fileId',
   ...desk,
   wrap(async (req, res) => {
-    successResponse(res, await paymentRequests.removeRequestFile(idOf(req), idOf(req, 'fileId')), 'فایل حذف شد.');
+    successResponse(res, await paymentRequests.removeRequestFile(req.user!.userId, idOf(req), idOf(req, 'fileId')), 'فایل حذف شد.');
   }),
 );
 
@@ -167,9 +167,13 @@ router.get(
 
 router.get(
   '/requests/:code',
+  optionalAuth,
   wrap(async (req, res) => {
     const code = paymentRequestCodeSchema.parse(req.params.code);
-    successResponse(res, await paymentRequests.paymentRequestStatus(code));
+    const page = await paymentRequests.paymentRequestStatus(code);
+    // Staff looking at their own link is not the customer opening it.
+    if (!req.user || req.user.role === 'USER') await paymentRequests.markOpened(code);
+    successResponse(res, page);
   }),
 );
 

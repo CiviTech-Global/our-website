@@ -1,3 +1,4 @@
+import { notifyStaffSafely } from './notifications.service.js';
 import { sendSmsSafely } from './sms/dispatch.js';
 import { prisma } from '../config/database.js';
 import { AppError } from '../middleware/errorHandler.js';
@@ -98,7 +99,15 @@ export async function submitResume(input: ResumeInput, files: IncomingFile[]): P
       await recordRequest(tx, identity.id);
       // After commit would be tidier, but the send is in the background and
       // a rollback after this line is a disk error, not a decision.
-      setImmediate(() => sendSmsSafely('received', { phone }, { token: created.trackingCode, token2: 'همکاری' }));
+      setImmediate(() => {
+        sendSmsSafely('received', { phone }, { token: created.trackingCode, token2: 'همکاری' });
+        notifyStaffSafely('resumes', {
+          type: 'resume.received',
+          title: 'رزومهٔ تازه',
+          body: `کد ${created.trackingCode}`,
+          link: '/admin/resumes',
+        });
+      });
       return { id: created.id, trackingCode: created.trackingCode };
     });
   } catch (error) {

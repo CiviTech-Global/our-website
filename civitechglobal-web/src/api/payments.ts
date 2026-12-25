@@ -12,6 +12,9 @@ import type { PayMethod } from '@/api/crypto';
 export const PAYMENT_LINK_STATES = ['ACTIVE', 'PAID', 'EXPIRED', 'CANCELLED'] as const;
 export type PaymentLinkState = (typeof PAYMENT_LINK_STATES)[number];
 
+/** The file types the server takes, for the pickers. */
+export const DOCUMENT_ACCEPT = '.pdf,.png,.jpg,.jpeg,.webp,.docx,.xlsx,.pptx,.txt,.md,.csv';
+
 export interface PaymentFile {
   id: string;
   fromCustomer: boolean;
@@ -33,8 +36,13 @@ export interface PaymentRequestStatus {
   /** BigInt-safe digit string, in Tomans. */
   amount: string;
   currency: string;
+  /** Invoice lines, when the bill has them; empty for a one-line bill. */
+  items: { description: string; quantity: number; unitAmount: string; lineTotal: string }[];
+  vatAmount: string | null;
   paid: boolean;
   paidAt: string | null;
+  /** The gateway's number for the payment; null until it is paid. */
+  receipt: string | null;
 }
 
 export function usePaymentRequestStatus(code: string | undefined) {
@@ -88,7 +96,7 @@ export function useConfirmPaymentRequest(code: string | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (reference: string) =>
-      (await api.post<{ status: string; code: string }>('/payments/requests/confirm', { reference })).data,
+      (await api.post<{ status: TransactionItem['status']; code: string }>('/payments/requests/confirm', { reference })).data,
     // The confirm is idempotent server-side; refreshing the status shows the
     // settled result however the callback and this call raced.
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['payment-request', code] }),
@@ -133,6 +141,8 @@ export interface PaymentRequestListItem {
   expiresAt: string | null;
   customerName: string | null;
   customerPhone: string | null;
+  /** When the customer first opened the page. */
+  openedAt: string | null;
   /** How many files the customer has sent. */
   customerFiles: number;
 }
@@ -160,6 +170,17 @@ export interface PaymentRequestDetail {
   allowUploads: boolean;
   createdAt: string;
   createdByName: string | null;
+  openedAt: string | null;
+  /** Whether the price may still change. */
+  priceOpen: boolean;
+  /** What staff changed after making it, newest first. */
+  history: {
+    id: string;
+    action: string;
+    by: string | null;
+    meta: { amountFrom?: string; amountTo?: string; names?: string[] } | null;
+    createdAt: string;
+  }[];
   files: PaymentFile[];
   intents: {
     id: string;
@@ -192,7 +213,12 @@ function usePaymentRequestMutation<TInput>(run: (input: TInput) => Promise<unkno
 
 export function useUpdatePaymentRequest(id: string) {
   return usePaymentRequestMutation(
-    (input: { expiresInHours?: number | null; cancelled?: boolean; allowUploads?: boolean }) =>
+    (
+      input: {
+        expiresInHours?: number | null;
+        cancelled?: boolean;
+      } & Partial<Pick<CreatePaymentRequestInput, 'title' | 'amount' | 'description' | 'customerName' | 'customerPhone' | 'allowUploads'>>,
+    ) =>
       api.patch(deskPath(id), input),
   );
 }
@@ -259,7 +285,7 @@ export function useCreatePaymentRequest() {
       onProgress?: (percent: number) => void;
     }) =>
       (
-        await api.upload<{ id: string; code: string; payUrl: string }>(
+        await api.upload<{ id: string; code: string; payUrl: string; amount: string; expiresAt: string | null }>(
           'POST',
           '/payments/requests',
           filesForm(input.files, input.link),

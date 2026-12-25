@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/format.dart';
 import '../../core/links.dart';
-import '../../design/palette.dart';
 import '../../design/widgets/async_view.dart';
 import '../../design/widgets/attachments_field.dart';
 import '../../design/widgets/bagh_key.dart';
@@ -34,12 +33,18 @@ class _PaymentRequestScreenState extends ConsumerState<PaymentRequestScreen> {
   Object? _confirmError;
   bool _confirming = false;
 
+  /// The gateway said the attempt this screen came back from took no money.
+  bool _failed = false;
+
   Future<void> _confirm() async {
     final reference = widget.reference;
     if (reference == null || reference.isEmpty || _confirming) return;
     setState(() => _confirming = true);
     try {
-      await ref.read(paymentActionsProvider).confirmRequest(reference);
+      final result = await ref
+          .read(paymentActionsProvider)
+          .confirmRequest(reference);
+      if (mounted) setState(() => _failed = result.status == 'FAILED');
       ref.invalidate(paymentRequestProvider(widget.code));
       ref.invalidate(transactionsProvider);
     } catch (error) {
@@ -78,7 +83,6 @@ class _PaymentRequestScreenState extends ConsumerState<PaymentRequestScreen> {
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
-    final c = BaghColors.of(context);
     final language = ref.watch(l10nProvider).language;
     final request = ref.watch(paymentRequestProvider(widget.code));
     final text = Theme.of(context).textTheme;
@@ -132,6 +136,8 @@ class _PaymentRequestScreenState extends ConsumerState<PaymentRequestScreen> {
                               ),
                           ],
                         ),
+                        if (info.receipt != null)
+                          _Row(label: s.pay.receipt, value: info.receipt!),
                         _Documents(info),
                         if (!info.paid && info.expiresAt != null)
                           Text(
@@ -159,6 +165,13 @@ class _PaymentRequestScreenState extends ConsumerState<PaymentRequestScreen> {
                     ),
             ),
           ),
+          if (_failed && request.value?.paid != true)
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: EmptyNote(
+                message: '${s.pay.failedTitle}. ${s.pay.failedBody}',
+              ),
+            ),
           if (_confirmError != null)
             Padding(
               padding: const EdgeInsets.only(top: 16),
@@ -167,11 +180,6 @@ class _PaymentRequestScreenState extends ConsumerState<PaymentRequestScreen> {
                 action: (s.pay.tryAgain, _confirm),
               ),
             ),
-          const SizedBox(height: 16),
-          Text(
-            s.trademaster.paymentSandboxNote,
-            style: text.bodySmall?.copyWith(color: c.ink2),
-          ),
         ],
       ),
     );

@@ -3,12 +3,11 @@ import type { ReactNode } from 'react';
 /**
  * The shape of a dashboard's navigation.
  *
- * Two levels, as in VerifyWise: a **module** is a whole area of work (intake,
- * the marketplace, the showcase) and sits on the icon rail; its **items** are
- * the screens inside it and fill the context sidebar. A module's items can be
- * split into labelled sections when there are enough of them to need it.
+ * Two levels: a **module** is a whole area of work (intake, the marketplace,
+ * the public site) and its **items** are the screens inside it. A module's
+ * items are split into labelled sections only when there are enough of them.
  *
- * Kept as plain data so the rail, the sidebar and the breadcrumbs all read the
+ * Kept as plain data so the sidebar, its search and the breadcrumbs all read the
  * same structure — a screen cannot appear in the sidebar under one name and in
  * the breadcrumb trail under another.
  */
@@ -21,27 +20,16 @@ export interface NavItem {
   end?: boolean;
   /** Something waiting — shown as a chip beside the link. Zero shows nothing. */
   count?: number;
-  /**
-   * A second link to a screen that belongs to another module — the overview's
-   * "waiting on you" list. Never decides where the reader is, or opening CVs
-   * from that list would light up the overview instead of intake.
-   */
-  shortcut?: boolean;
-  /** What the screen is for, in one line: the link's tooltip. */
+  /** What the screen is for, in one line. Read by the sidebar's search. */
   hint?: string;
 }
 
 export interface NavSection {
   id: string;
-  /** Omitted for a module's first, unlabelled section. */
+  /** Only where an area holds enough screens to need parts. */
   label?: string;
-  /** What the section is for, in one line: shown as the heading's tooltip. */
+  /** What the section is for, in one line. Read by the sidebar's search. */
   hint?: string;
-  /**
-   * Whether the reader works in this part. False tucks it under "More" so the
-   * sidebar lists what they use; undefined means always shown.
-   */
-  inUse?: boolean;
   items: NavItem[];
 }
 
@@ -85,7 +73,7 @@ export function resolveActive(pathname: string, modules: NavModule[]): ActiveLoc
 
   for (const module of modules) {
     for (const item of moduleItems(module)) {
-      if (!item.shortcut && itemMatches(pathname, item) && item.to.length > bestLength) {
+      if (itemMatches(pathname, item) && item.to.length > bestLength) {
         best = { module, item };
         bestLength = item.to.length;
       }
@@ -111,10 +99,9 @@ export function moduleHome(module: NavModule): string | null {
   return moduleItems(module)[0]?.to ?? null;
 }
 
-/** The sum a rail icon shows for everything waiting inside its module. */
+/** Everything waiting inside a module: the number beside its name while it is folded. */
 export function moduleCount(module: NavModule): number {
-  // Shortcuts repeat counts that already belong to another module.
-  return moduleItems(module).reduce((sum, item) => sum + (item.shortcut ? 0 : (item.count ?? 0)), 0);
+  return moduleItems(module).reduce((sum, item) => sum + (item.count ?? 0), 0);
 }
 
 /** "99+" past two digits — a chip that grows with the queue stops fitting the row. */
@@ -122,27 +109,28 @@ export function formatCount(count: number, localize: (value: number) => string):
   return count > 99 ? `${localize(99)}+` : localize(count);
 }
 
+/** Letters as a Persian or Arabic keyboard types them, made one; case dropped. */
+const fold = (text: string) =>
+  text.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c\s]+/g, ' ').trim().toLowerCase();
+
 /**
- * A module's sections, split into what the reader uses and what waits under
- * "More".
- *
- * A section is tucked only when it says it is not in use and does not hold the
- * screen on display. A module where nothing is in use yet shows everything:
- * somebody new is exploring, and hiding the whole module from them would hide
- * the way in.
+ * Screens whose name, purpose or area holds every word typed, names first.
  */
-export function splitSections(module: NavModule, pathname: string): { shown: NavSection[]; tucked: NavSection[] } {
-  const holdsCurrent = (section: NavSection) =>
-    section.items.some((item) => !item.shortcut && itemMatches(pathname, item));
-  const tracked = module.sections.filter((section) => section.inUse !== undefined);
-  if (tracked.length === 0 || !tracked.some((section) => section.inUse)) {
-    return { shown: module.sections, tucked: [] };
+export function searchScreens(modules: NavModule[], query: string): Array<{ item: NavItem; module: NavModule }> {
+  const words = fold(query).split(' ').filter(Boolean);
+  if (words.length === 0) return [];
+  const holds = (text: string) => words.every((word) => text.includes(word));
+  const named: Array<{ item: NavItem; module: NavModule }> = [];
+  const related: typeof named = [];
+  for (const module of modules) {
+    for (const section of module.sections) {
+      for (const item of section.items) {
+        if (holds(fold(item.label))) named.push({ item, module });
+        else if (holds(fold([item.label, item.hint, section.label, section.hint, module.label].filter(Boolean).join(' ')))) {
+          related.push({ item, module });
+        }
+      }
+    }
   }
-  const shown: NavSection[] = [];
-  const tucked: NavSection[] = [];
-  for (const section of module.sections) {
-    if (section.inUse === false && !holdsCurrent(section)) tucked.push(section);
-    else shown.push(section);
-  }
-  return { shown, tucked };
+  return [...named, ...related];
 }

@@ -40,13 +40,18 @@ export const payRequestSchema = z.object({
 /** An hour to ninety days. */
 const linkHours = z.number().int().min(1, 'مدت اعتبار نامعتبر است').max(24 * 90, 'مدت اعتبار نامعتبر است');
 
-/** What staff may change on a link that already exists. The price is frozen. */
+/** What staff may change on a link that already exists; the service says when. */
 export const paymentRequestUpdateSchema = z
   .object({
     /** Counted from now. Null: no end. */
     expiresInHours: linkHours.nullable().optional(),
     cancelled: z.boolean().optional(),
     allowUploads: z.boolean().optional(),
+    title: z.string().trim().min(3, 'عنوان باید دست‌کم ۳ نویسه باشد').max(200).optional(),
+    description: z.string().trim().max(1000).optional(),
+    amount: money.refine((value) => value > 0n, 'مبلغ باید بیشتر از صفر باشد').optional(),
+    customerName: z.string().trim().max(120).optional(),
+    customerPhone: z.string().trim().max(30).optional(),
   })
   .strict()
   .refine((body) => Object.keys(body).length > 0, 'هیچ تغییری ارسال نشده است');

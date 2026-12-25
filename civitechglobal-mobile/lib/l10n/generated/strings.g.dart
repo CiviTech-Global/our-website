@@ -65,6 +65,7 @@ class Strings extends L10nNode {
   StringsBookshop get bookshop => StringsBookshop(node("bookshop"));
   StringsPlans get plans => StringsPlans(node("plans"));
   StringsDashNav get dashNav => StringsDashNav(node("dashNav"));
+  StringsStudio get studio => StringsStudio(node("studio"));
   StringsSms get sms => StringsSms(node("sms"));
   StringsSocialRail get socialRail => StringsSocialRail(node("socialRail"));
 }
@@ -174,6 +175,134 @@ class StringsSmsKinds extends L10nNode {
   String get verification => string("verification");
 }
 
+class StringsStudio extends L10nNode {
+  const StringsStudio(super.raw);
+
+  String get heroEyebrow => string("heroEyebrow");
+  String get heroTitle => string("heroTitle");
+  String get heroBody => string("heroBody");
+  String get needLabel => string("needLabel");
+  List<String> get needIdeas => strings("needIdeas");
+  String get needCta => string("needCta");
+  String get needNote => string("needNote");
+  String get rangeTitle => string("rangeTitle");
+  String get rangeBody => string("rangeBody");
+  StringsStudioKinds get kinds => StringsStudioKinds(node("kinds"));
+  String get otherTitle => string("otherTitle");
+  String get otherCta => string("otherCta");
+  String get tradesTitle => string("tradesTitle");
+  List<String> get trades => strings("trades");
+  String get gainTitle => string("gainTitle");
+  List<List<String>> get gains => pairs("gains");
+  String get workTitle => string("workTitle");
+  String get workBody => string("workBody");
+  String get workCta => string("workCta");
+  String get howTitle => string("howTitle");
+  List<List<String>> get steps => pairs("steps");
+  String get closeTitle => string("closeTitle");
+  String get closeBody => string("closeBody");
+  String get startTitle => string("startTitle");
+  String get startBody => string("startBody");
+  String get startNeed => string("startNeed");
+  String get startCall => string("startCall");
+  String get startMore => string("startMore");
+  String get startMoreHint => string("startMoreHint");
+  String get startSubmit => string("startSubmit");
+  String get startLike => string("startLike");
+  String get errNeed => string("errNeed");
+  String get sentTitle => string("sentTitle");
+  String get sentBody => string("sentBody");
+  String get collectionTitle => string("collectionTitle");
+  String get collectionBody => string("collectionBody");
+  String get kindAll => string("kindAll");
+  String get kindClient => string("kindClient");
+  String get kindProduct => string("kindProduct");
+  String get kindSample => string("kindSample");
+  String get challenge => string("challenge");
+  String get built => string("built");
+  String get outcome => string("outcome");
+  String get wantLike => string("wantLike");
+  String get seeLive => string("seeLive");
+  String get moreWork => string("moreWork");
+  String get workMissing => string("workMissing");
+  String get kindLabel => string("kindLabel");
+  String get kindUnset => string("kindUnset");
+  String get kindHint => string("kindHint");
+  String get challengeHint => string("challengeHint");
+  String get outcomeHint => string("outcomeHint");
+  String get contactProof => string("contactProof");
+  String get errContactProof => string("errContactProof");
+}
+
+class StringsStudioKinds extends L10nNode {
+  const StringsStudioKinds(super.raw);
+
+  StringsStudioKindsWeb get web => StringsStudioKindsWeb(node("web"));
+  StringsStudioKindsMobile get mobile => StringsStudioKindsMobile(node("mobile"));
+  StringsStudioKindsSystems get systems => StringsStudioKindsSystems(node("systems"));
+  StringsStudioKindsData get data => StringsStudioKindsData(node("data"));
+  StringsStudioKindsAi get ai => StringsStudioKindsAi(node("ai"));
+  StringsStudioKindsIntegration get integration => StringsStudioKindsIntegration(node("integration"));
+  StringsStudioKindsDesign get design => StringsStudioKindsDesign(node("design"));
+  StringsStudioKindsRescue get rescue => StringsStudioKindsRescue(node("rescue"));
+}
+
+class StringsStudioKindsRescue extends L10nNode {
+  const StringsStudioKindsRescue(super.raw);
+
+  String get title => string("title");
+  String get line => string("line");
+}
+
+class StringsStudioKindsDesign extends L10nNode {
+  const StringsStudioKindsDesign(super.raw);
+
+  String get title => string("title");
+  String get line => string("line");
+}
+
+class StringsStudioKindsIntegration extends L10nNode {
+  const StringsStudioKindsIntegration(super.raw);
+
+  String get title => string("title");
+  String get line => string("line");
+}
+
+class StringsStudioKindsAi extends L10nNode {
+  const StringsStudioKindsAi(super.raw);
+
+  String get title => string("title");
+  String get line => string("line");
+}
+
+class StringsStudioKindsData extends L10nNode {
+  const StringsStudioKindsData(super.raw);
+
+  String get title => string("title");
+  String get line => string("line");
+}
+
+class StringsStudioKindsSystems extends L10nNode {
+  const StringsStudioKindsSystems(super.raw);
+
+  String get title => string("title");
+  String get line => string("line");
+}
+
+class StringsStudioKindsMobile extends L10nNode {
+  const StringsStudioKindsMobile(super.raw);
+
+  String get title => string("title");
+  String get line => string("line");
+}
+
+class StringsStudioKindsWeb extends L10nNode {
+  const StringsStudioKindsWeb(super.raw);
+
+  String get title => string("title");
+  String get line => string("line");
+}
+
 class StringsDashNav extends L10nNode {
   const StringsDashNav(super.raw);
 
@@ -184,7 +313,6 @@ class StringsDashNav extends L10nNode {
   String get findWork => string("findWork");
   String get sell => string("sell");
   String get agreedWork => string("agreedWork");
-  String get findProjects => string("findProjects");
   String get findProjectsHint => string("findProjectsHint");
   String get selling => string("selling");
   String get sellingHint => string("sellingHint");
@@ -195,7 +323,6 @@ class StringsDashNav extends L10nNode {
   String get sellerPending => string("sellerPending");
   String get sellerNeeded => string("sellerNeeded");
   String get sellerRejected => string("sellerRejected");
-  String get sellerStaff => string("sellerStaff");
   String get sellerCta => string("sellerCta");
   String get sellerCtaView => string("sellerCtaView");
   String get hiring => string("hiring");
@@ -214,12 +341,13 @@ class StringsDashNav extends L10nNode {
   String get buyingHint => string("buyingHint");
   String get profile => string("profile");
   String get profileHint => string("profileHint");
-  String get planServices => string("planServices");
   String get planServicesHint => string("planServicesHint");
   String get areasTitle => string("areasTitle");
+  String get serviceOrders => string("serviceOrders");
+  String get findScreen => string("findScreen");
+  String get noScreen => string("noScreen");
   String get moreTools => string("moreTools");
   String get fewerTools => string("fewerTools");
-  String get moreToolsHint => string("moreToolsHint");
   String get nextTitle => string("nextTitle");
   String get nextFirst => string("nextFirst");
   String get nextGo => string("nextGo");
@@ -253,12 +381,8 @@ class StringsDashNav extends L10nNode {
   String get emptySavedJobs => string("emptySavedJobs");
   String get emptyShopOrders => string("emptyShopOrders");
   String get staffSiteContent => string("staffSiteContent");
-  String get staffPeoplePlans => string("staffPeoplePlans");
-  String get staffShowcase => string("staffShowcase");
-  String get staffSitePeople => string("staffSitePeople");
-  String get staffAccounts => string("staffAccounts");
-  String get staffBilling => string("staffBilling");
-  String get staffWaitingHint => string("staffWaitingHint");
+  String get staffMoney => string("staffMoney");
+  String get staffPeople => string("staffPeople");
   String get staffClientsHint => string("staffClientsHint");
   String get staffRecruitmentHint => string("staffRecruitmentHint");
   String get staffContactHint => string("staffContactHint");
@@ -272,7 +396,6 @@ class StringsDashNav extends L10nNode {
   String get staffShowcaseHint => string("staffShowcaseHint");
   String get staffSitePeopleHint => string("staffSitePeopleHint");
   String get staffAccessHint => string("staffAccessHint");
-  String get staffAccountsHint => string("staffAccountsHint");
   String get staffBillingHint => string("staffBillingHint");
   String get staffSystemHint => string("staffSystemHint");
 }
@@ -1830,8 +1953,6 @@ class StringsApp extends L10nNode {
   String get modules => string("modules");
   String get home => string("home");
   String get inbox => string("inbox");
-  String get waitingOnYou => string("waitingOnYou");
-  String get nothingWaiting => string("nothingWaiting");
   String get collapseSidebar => string("collapseSidebar");
   String get expandSidebar => string("expandSidebar");
   String get openMenu => string("openMenu");
@@ -1842,7 +1963,6 @@ class StringsApp extends L10nNode {
   String get language => string("language");
   String get breadcrumb => string("breadcrumb");
   String get mainNavigation => string("mainNavigation");
-  String get sectionNavigation => string("sectionNavigation");
   String get welcomeBack => string("welcomeBack");
   String get adminOverviewDescription => string("adminOverviewDescription");
   String get needsAttention => string("needsAttention");
@@ -1851,13 +1971,8 @@ class StringsApp extends L10nNode {
   StringsAppQueueDescriptions get queueDescriptions => StringsAppQueueDescriptions(node("queueDescriptions"));
   String get filterByStatus => string("filterByStatus");
   String get memberOverviewDescription => string("memberOverviewDescription");
-  String get setupTitle => string("setupTitle");
-  String get setupProgress => string("setupProgress");
   String get setupPhone => string("setupPhone");
   String get setupEmail => string("setupEmail");
-  String get setupDone => string("setupDone");
-  String get setupAction => string("setupAction");
-  String get accountTitle => string("accountTitle");
   StringsAppMemberDescriptions get memberDescriptions => StringsAppMemberDescriptions(node("memberDescriptions"));
   StringsAppIntakeDescriptions get intakeDescriptions => StringsAppIntakeDescriptions(node("intakeDescriptions"));
   String get total => string("total");
@@ -1977,8 +2092,6 @@ class StringsShowcase extends L10nNode {
   String get reorderDisabled => string("reorderDisabled");
   String get searchOrganizations => string("searchOrganizations");
   String get searchPlaceholder => string("searchPlaceholder");
-  String get filterTechnology => string("filterTechnology");
-  String get filterTechnologyAll => string("filterTechnologyAll");
   String get groupAdmin => string("groupAdmin");
   String get visitWebsite => string("visitWebsite");
   String get since => string("since");
@@ -2015,7 +2128,6 @@ class StringsShowcase extends L10nNode {
   String get visitProject => string("visitProject");
   String get sourceCode => string("sourceCode");
   String get readMore => string("readMore");
-  String get readLess => string("readLess");
   String get adminCustomersTitle => string("adminCustomersTitle");
   String get adminCustomersEmpty => string("adminCustomersEmpty");
   String get adminPartnersEmpty => string("adminPartnersEmpty");
@@ -2034,7 +2146,6 @@ class StringsShowcase extends L10nNode {
   String get shotRemoved => string("shotRemoved");
   String get shotsAdded => string("shotsAdded");
   String get shotLimit => string("shotLimit");
-  String get viewGallery => string("viewGallery");
   String get closeGallery => string("closeGallery");
   String get shotOf => string("shotOf");
   String get adminProjectsTitle => string("adminProjectsTitle");
@@ -2299,6 +2410,11 @@ class StringsConsultHowSteps extends L10nNode {
 class StringsPay extends L10nNode {
   const StringsPay(super.raw);
 
+  String get failedTitle => string("failedTitle");
+  String get failedBody => string("failedBody");
+  String get receipt => string("receipt");
+  String get print => string("print");
+  String get vat => string("vat");
   String get expiredTitle => string("expiredTitle");
   String get expiredBody => string("expiredBody");
   String get worksUntil => string("worksUntil");
@@ -2404,6 +2520,16 @@ class StringsPrograms extends L10nNode {
 class StringsPayLinks extends L10nNode {
   const StringsPayLinks(super.raw);
 
+  String get share => string("share");
+  String get similar => string("similar");
+  String get edit => string("edit");
+  String get opened => string("opened");
+  String get notOpened => string("notOpened");
+  String get history => string("history");
+  String get partner => string("partner");
+  String get rials => string("rials");
+  String get priceFixed => string("priceFixed");
+  StringsPayLinksChanges get changes => StringsPayLinksChanges(node("changes"));
   String get title => string("title");
   String get subtitle => string("subtitle");
   String get testWarning => string("testWarning");
@@ -2440,6 +2566,15 @@ class StringsPayLinks extends L10nNode {
   String get reopen => string("reopen");
   String get openPage => string("openPage");
   String get saved => string("saved");
+}
+
+class StringsPayLinksChanges extends L10nMap {
+  const StringsPayLinksChanges(super.raw);
+
+  String get edited => string("edited");
+  String get extended => string("extended");
+  String get cancelled => string("cancelled");
+  String get reopened => string("reopened");
 }
 
 class StringsCrypto extends L10nNode {
@@ -3459,16 +3594,7 @@ class StringsMarket extends L10nMap {
 class StringsAdmin extends L10nNode {
   const StringsAdmin(super.raw);
 
-  String get navClientRequests => string("navClientRequests");
-  String get navRecruitment => string("navRecruitment");
-  String get navContact => string("navContact");
   String get navTrust => string("navTrust");
-  String get navReview => string("navReview");
-  String get navSetup => string("navSetup");
-  String get navPeople => string("navPeople");
-  String get navAccess => string("navAccess");
-  String get navSystem => string("navSystem");
-  String get toggleSection => string("toggleSection");
   String get searchRequests => string("searchRequests");
   String get assignedTo => string("assignedTo");
   String get unassigned => string("unassigned");
@@ -3486,7 +3612,6 @@ class StringsAdmin extends L10nNode {
   String get amountInvalid => string("amountInvalid");
   String get dashboard => string("dashboard");
   String get groupIntake => string("groupIntake");
-  String get groupAdministration => string("groupAdministration");
   String get requests => string("requests");
   String get unread => string("unread");
   String get source => string("source");
@@ -3526,7 +3651,6 @@ class StringsAdmin extends L10nNode {
   String get contactInfo => string("contactInfo");
   String get notes => string("notes");
   String get preferredContactTime => string("preferredContactTime");
-  String get usersEndpointNote => string("usersEndpointNote");
   String get rolesEndpointNote => string("rolesEndpointNote");
   String get noAccessTitle => string("noAccessTitle");
   String get noAccessBody => string("noAccessBody");
@@ -3956,10 +4080,7 @@ class StringsProposal extends L10nNode {
   String get budgetUnknown => string("budgetUnknown");
   String get ndaRequested => string("ndaRequested");
   String get identitySeen => string("identitySeen");
-  String get identityTrusted => string("identityTrusted");
-  String get identityBlocked => string("identityBlocked");
   String get attachmentWarning => string("attachmentWarning");
-  String get downloadFailed => string("downloadFailed");
   String get proposals => string("proposals");
   String get noneYet => string("noneYet");
   String get newProposal => string("newProposal");
@@ -4000,7 +4121,6 @@ class StringsProject extends L10nNode {
   String get step1 => string("step1");
   String get step2 => string("step2");
   String get step3 => string("step3");
-  String get step4 => string("step4");
   String get sectionYou => string("sectionYou");
   String get contactName => string("contactName");
   String get contactRole => string("contactRole");
@@ -4095,16 +4215,6 @@ class StringsServices extends L10nNode {
   String get software3Desc => string("software3Desc");
   String get software4Title => string("software4Title");
   String get software4Desc => string("software4Desc");
-  String get processTitle => string("processTitle");
-  String get processSubtitle => string("processSubtitle");
-  String get process1Title => string("process1Title");
-  String get process1Desc => string("process1Desc");
-  String get process2Title => string("process2Title");
-  String get process2Desc => string("process2Desc");
-  String get process3Title => string("process3Title");
-  String get process3Desc => string("process3Desc");
-  String get process4Title => string("process4Title");
-  String get process4Desc => string("process4Desc");
   String get whyTitle => string("whyTitle");
   String get why1Title => string("why1Title");
   String get why1Desc => string("why1Desc");
@@ -4126,6 +4236,16 @@ class StringsServices extends L10nNode {
   String get service4Desc => string("service4Desc");
   String get ctaTitle => string("ctaTitle");
   String get ctaSubtitle => string("ctaSubtitle");
+  String get processTitle => string("processTitle");
+  String get processSubtitle => string("processSubtitle");
+  String get process1Title => string("process1Title");
+  String get process1Desc => string("process1Desc");
+  String get process2Title => string("process2Title");
+  String get process2Desc => string("process2Desc");
+  String get process3Title => string("process3Title");
+  String get process3Desc => string("process3Desc");
+  String get process4Title => string("process4Title");
+  String get process4Desc => string("process4Desc");
 }
 
 class StringsAbout extends L10nNode {
@@ -4159,68 +4279,23 @@ class StringsHome extends L10nNode {
   String get missionTitle => string("missionTitle");
   String get missionBody => string("missionBody");
   String get whatWeDoTitle => string("whatWeDoTitle");
-  String get feature0Title => string("feature0Title");
-  String get feature0Desc => string("feature0Desc");
-  String get feature1Title => string("feature1Title");
-  String get feature1Desc => string("feature1Desc");
-  String get feature2Title => string("feature2Title");
-  String get feature2Desc => string("feature2Desc");
-  String get feature3Title => string("feature3Title");
-  String get feature3Desc => string("feature3Desc");
   String get ctaTitle => string("ctaTitle");
   String get ctaSubtitle => string("ctaSubtitle");
-  String get scrollCue => string("scrollCue");
-  String get sectionNav => string("sectionNav");
   String get seoTitle => string("seoTitle");
   String get heroEyebrow => string("heroEyebrow");
   String get heroTitle => string("heroTitle");
   String get heroSubtitle => string("heroSubtitle");
   String get heroCtaPrimary => string("heroCtaPrimary");
   String get heroCtaSecondary => string("heroCtaSecondary");
-  String get heroSceneLabel => string("heroSceneLabel");
   StringsHomeWorld get world => StringsHomeWorld(node("world"));
-  String get trustEyebrow => string("trustEyebrow");
   String get trustProjects => string("trustProjects");
   String get trustCustomers => string("trustCustomers");
   String get trustMaintained => string("trustMaintained");
-  String get painTitle => string("painTitle");
-  String get painBody => string("painBody");
-  String get painCta => string("painCta");
-  String get industriesEyebrow => string("industriesEyebrow");
-  List<String> get industries => strings("industries");
   String get servicesEyebrow => string("servicesEyebrow");
-  String get servicesTitle => string("servicesTitle");
-  String get servicesSubtitle => string("servicesSubtitle");
-  String get serviceCustomTitle => string("serviceCustomTitle");
-  String get serviceCustomDesc => string("serviceCustomDesc");
-  String get serviceDesignTitle => string("serviceDesignTitle");
-  String get serviceDesignDesc => string("serviceDesignDesc");
-  String get serviceDevTitle => string("serviceDevTitle");
-  String get serviceDevDesc => string("serviceDevDesc");
-  String get serviceStrategyTitle => string("serviceStrategyTitle");
-  String get serviceStrategyDesc => string("serviceStrategyDesc");
-  String get servicesCta => string("servicesCta");
-  String get workEyebrow => string("workEyebrow");
   String get workTitle => string("workTitle");
-  String get workSubtitle => string("workSubtitle");
   String get workCta => string("workCta");
-  String get processEyebrow => string("processEyebrow");
   String get processTitle => string("processTitle");
   String get processSubtitle => string("processSubtitle");
-  String get step1Title => string("step1Title");
-  String get step1Desc => string("step1Desc");
-  String get step2Title => string("step2Title");
-  String get step2Desc => string("step2Desc");
-  String get step3Title => string("step3Title");
-  String get step3Desc => string("step3Desc");
-  String get step4Title => string("step4Title");
-  String get step4Desc => string("step4Desc");
-  String get promise1Title => string("promise1Title");
-  String get promise1Desc => string("promise1Desc");
-  String get promise2Title => string("promise2Title");
-  String get promise2Desc => string("promise2Desc");
-  String get promise3Title => string("promise3Title");
-  String get promise3Desc => string("promise3Desc");
   String get packagesEyebrow => string("packagesEyebrow");
   String get packagesTitle => string("packagesTitle");
   String get packagesSubtitle => string("packagesSubtitle");
@@ -4236,7 +4311,6 @@ class StringsHome extends L10nNode {
   String get packagesNote => string("packagesNote");
   String get packagesCta => string("packagesCta");
   String get pkgPopular => string("pkgPopular");
-  String get whyEyebrow => string("whyEyebrow");
   String get whyTitle => string("whyTitle");
   String get why1Title => string("why1Title");
   String get why1Desc => string("why1Desc");
@@ -4246,31 +4320,13 @@ class StringsHome extends L10nNode {
   String get why3Desc => string("why3Desc");
   String get why4Title => string("why4Title");
   String get why4Desc => string("why4Desc");
-  String get consultEyebrow => string("consultEyebrow");
-  String get consultTitle => string("consultTitle");
-  String get consultBody => string("consultBody");
-  String get consultStep1 => string("consultStep1");
-  String get consultStep2 => string("consultStep2");
-  String get consultStep3 => string("consultStep3");
   String get consultCta => string("consultCta");
   String get faqEyebrow => string("faqEyebrow");
   String get faqTitle => string("faqTitle");
   List<List<String>> get faq => pairs("faq");
   String get finalCtaTitle => string("finalCtaTitle");
   String get finalCtaBody => string("finalCtaBody");
-  String get finalCtaPrimary => string("finalCtaPrimary");
-  String get ecosystemEyebrow => string("ecosystemEyebrow");
-  String get ecosystemTitle => string("ecosystemTitle");
-  String get ecosystemBody => string("ecosystemBody");
-  String get ecosystemCta => string("ecosystemCta");
-  String get alsoTitle => string("alsoTitle");
-  String get alsoInsuranceTitle => string("alsoInsuranceTitle");
-  String get alsoInsuranceDesc => string("alsoInsuranceDesc");
   String get alsoInsuranceCta => string("alsoInsuranceCta");
-  String get outroTitle => string("outroTitle");
-  String get outroSubtitle => string("outroSubtitle");
-  String get outroCtaPrimary => string("outroCtaPrimary");
-  String get outroCtaSecondary => string("outroCtaSecondary");
 }
 
 class StringsHomeWorld extends L10nNode {
@@ -4405,7 +4461,6 @@ class StringsNav extends L10nNode {
   String get programs => string("programs");
   String get insurance => string("insurance");
   String get track => string("track");
-  String get marketplaceMenu => string("marketplaceMenu");
   String get jobs => string("jobs");
   String get freelance => string("freelance");
   String get freelanceServices => string("freelanceServices");
@@ -4416,7 +4471,6 @@ class StringsNav extends L10nNode {
   String get pricing => string("pricing");
   String get team => string("team");
   String get home => string("home");
-  String get servicesMenu => string("servicesMenu");
   String get companyMenu => string("companyMenu");
   String get about => string("about");
   String get services => string("services");

@@ -47,11 +47,9 @@ describe('SellerStatus', () => {
     expect(screen.getByRole('link', { name: n.sellerCta }).getAttribute('href')).toBe('/dashboard/verification');
   });
 
-  it('shows a verified seller no call to action', () => {
+  it('says nothing to a verified seller', () => {
     mocks.status = 'APPROVED';
-    show();
-    expect(screen.getByText(n.sellerVerified)).toBeTruthy();
-    expect(screen.queryByRole('link')).toBeNull();
+    expect(show().container).toBeEmptyDOMElement();
   });
 
   it('points a rejected member at the reviewer note', () => {
@@ -60,10 +58,9 @@ describe('SellerStatus', () => {
     expect(screen.getByRole('link', { name: n.sellerCtaView })).toBeTruthy();
   });
 
-  it.each(['ADMIN', 'SUPER_ADMIN'])('never asks %s staff, and does not even fetch', (role) => {
+  it.each(['ADMIN', 'SUPER_ADMIN'])('says nothing to %s staff, and does not even fetch', (role) => {
     mocks.role = role;
-    show();
-    expect(screen.getByText(n.sellerStaff)).toBeTruthy();
+    expect(show().container).toBeEmptyDOMElement();
     expect(mocks.enabled.every((value) => value === false)).toBe(true);
   });
 });

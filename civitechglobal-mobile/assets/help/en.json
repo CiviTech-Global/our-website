@@ -111,19 +111,19 @@
   "services": {
    "title": "Software design and development services",
    "summary": "What we build, the stages every project goes through, and our secondary services at a glance.",
-   "intro": "This page introduces our four main services: intelligent custom software development, web and mobile app development, enterprise and civic-tech platforms, and data analytics and visualisation. Every project, whatever its size, goes through four stages: ideation and consulting, analysis and design, development and testing, and deployment and support. Insurance services are listed on the same page as a secondary service.",
+   "intro": "This page shows what we build: websites and web apps, mobile apps, company systems, data and dashboards, AI and automation, integration, product design, and the rebuild and upkeep of software you already have. These are examples: if yours is not among them, write it down anyway. Every project has four stages: a conversation, a written proposal, building with something to see every week, and support.",
    "steps": [
     [
-     "Find the right service",
-     "Read the cards; if your need spans several, that is fine — you describe all of it in the project request."
+     "Find your kind of software",
+     "Each card shows one kind of software at work. Choose it, and the request form already knows the kind."
     ],
     [
      "See the stages",
-     "The How a project runs section shows what happens from your request to delivery and support."
+     "Four cards further down say what happens from the first call to support."
     ],
     [
-     "Submit a project request",
-     "The Start a project button opens the brief; the technical proposal and cost estimate are free."
+     "Take the first step",
+     "Choose a card, or write one sentence at the end of the page. The proposal and the estimate are free."
     ]
    ],
    "points": [
@@ -175,28 +175,24 @@
   },
   "start-project": {
    "title": "Software project request",
-   "summary": "Describe what you need and get a technical proposal, timeline and price range, free and without obligation.",
-   "intro": "This form turns your request into a formal proposal. The more clearly you describe the need, goals, constraints and budget, the more precise the proposal. After you submit it you get a tracking code; our specialists review the request, ask about anything unclear, and finally send a written proposal that you read under the same code and accept or decline.",
+   "summary": "Say what you need in three short answers. We call you, then send a written price and timeline, free and without obligation.",
+   "intro": "Three answers are enough: what you need, your name and your phone number. We call you on that number, ask what we need to know, and write a proposal with the scope, the time and the price. You get a tracking code, and you read, accept or decline the proposal under it.",
    "steps": [
     [
-     "Introduce yourself",
-     "Name, email and phone are required. Email and phone together are your identity; enter the same two in later requests."
+     "Say what you need",
+     "One or two sentences in your own words: what takes your time today, or what you want built."
     ],
     [
-     "Describe the project",
-     "Choose the title, project type, engagement model and platforms, and in the brief say in your own words what does not work today and what you expect."
+     "Leave your name and number",
+     "Use the same number in later requests; it is how we know they are yours."
     ],
     [
-     "Give timing and budget",
-     "Give a budget range, not an exact figure. If you have no set budget, choose that option."
-    ],
-    [
-     "Attach documents",
-     "Up to 8 files (each up to 10 MB, 25 MB in total). If you need a non-disclosure agreement before review, tick the NDA option."
+     "Add details if you have them",
+     "Email, budget range, deadline, files (up to 8, each up to 10 MB, 25 MB in total) and a non-disclosure agreement are under More details. All of them are optional."
     ],
     [
      "Keep the tracking code",
-     "Copy the code after submitting. You read the proposal under it on Track a request."
+     "Copy the code after sending. You read the proposal under it on Track a request."
     ]
    ],
    "points": [
@@ -215,16 +211,12 @@
    ],
    "tips": [
     [
-     "Do not leave \"Out of scope\" empty",
-     "Knowing from the start what you do not want makes the proposal more precise and the price more realistic."
-    ],
-    [
-     "Why a budget range?",
-     "At this stage a software estimate is accurate to roughly −25% to +75%; a range is more realistic for both sides than a single number."
+     "A budget or a deadline helps",
+     "If you already have one, open More details and write it; the proposal will be closer to what you want."
     ],
     [
      "Sign in so the code is not lost",
-     "If you are signed in before submitting, the tracking code is saved automatically under My requests."
+     "If you are signed in before sending, the tracking code is saved under My requests."
     ]
    ],
    "faqs": [
@@ -242,11 +234,11 @@
     ],
     [
      "I have lost my tracking code.",
-     "If you were signed in, it is under My requests. Otherwise send a message from Contact us using the same email and phone number."
+     "If you were signed in, it is under My requests. Otherwise send a message from Contact us with the same phone number."
     ],
     [
-     "I do not know which project type to choose.",
-     "Choose the closest one, or Other, and explain in the brief; we correct it during review."
+     "I do not know exactly what I need.",
+     "Write what bothers you today. Working out the right solution is what the first call is for."
     ]
    ],
    "related": {

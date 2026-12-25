@@ -107,19 +107,19 @@
   "services": {
    "title": "Leistungen in Softwaredesign und -entwicklung",
    "summary": "Was wir bauen, welche Phasen jedes Projekt durchläuft und unsere Nebenleistungen auf einen Blick.",
-   "intro": "Diese Seite stellt unsere vier Hauptleistungen vor: intelligente Individualsoftware, Web- und App-Entwicklung, Unternehmens- und Civic-Tech-Plattformen sowie Datenanalyse und Visualisierung. Jedes Projekt durchläuft unabhängig von seiner Größe vier Phasen: Idee und Beratung, Analyse und Design, Entwicklung und Tests, Rollout und Support. Versicherungsleistungen stehen als Nebenleistung auf derselben Seite.",
+   "intro": "Diese Seite zeigt, was wir bauen: Websites und Web-Apps, mobile Apps, Unternehmenssysteme, Daten und Dashboards, KI und Automatisierung, Integration, Produktdesign sowie die Erneuerung und Pflege vorhandener Software. Das sind Beispiele: Ist Ihres nicht dabei, schreiben Sie es trotzdem auf. Jedes Projekt hat vier Phasen: Gespräch, schriftliches Angebot, Entwicklung mit wöchentlichen Ergebnissen und Support.",
    "steps": [
     [
-     "Die passende Leistung finden",
-     "Lesen Sie die Karten; betrifft Ihr Bedarf mehrere Leistungen, ist das kein Problem – Sie beschreiben alles in der Projektanfrage."
+     "Finden Sie Ihre Art von Software",
+     "Jede Karte zeigt eine Art von Software in Aktion. Wählen Sie sie aus, und das Anfrageformular kennt die Art bereits."
     ],
     [
-     "Die Phasen ansehen",
-     "Der Abschnitt „So läuft ein Projekt ab“ zeigt, was von Ihrer Anfrage bis zu Übergabe und Support geschieht."
+     "Sehen Sie sich die Phasen an",
+     "Vier Karten weiter unten sagen, was vom ersten Anruf bis zum Support geschieht."
     ],
     [
-     "Projektanfrage stellen",
-     "Die Schaltfläche Projekt starten öffnet das Formular; technisches Angebot und Kostenschätzung sind kostenlos."
+     "Machen Sie den ersten Schritt",
+     "Wählen Sie eine Karte oder schreiben Sie am Ende der Seite einen Satz. Angebot und Schätzung sind kostenlos."
     ]
    ],
    "points": [
@@ -171,28 +171,24 @@
   },
   "start-project": {
    "title": "Softwareprojekt anfragen",
-   "summary": "Beschreiben Sie Ihren Bedarf und erhalten Sie technisches Angebot, Zeitplan und Preisspanne – kostenlos und unverbindlich.",
-   "intro": "Dieses Formular macht aus Ihrer Anfrage ein schriftliches Angebot. Je klarer Sie Bedarf, Ziele, Rahmenbedingungen und Budget beschreiben, desto genauer das Angebot. Nach dem Absenden erhalten Sie einen Vorgangscode; unsere Fachleute prüfen die Anfrage, fragen bei Unklarheiten nach und senden schließlich ein schriftliches Angebot, das Sie unter demselben Code lesen und annehmen oder ablehnen.",
+   "summary": "Sagen Sie in drei kurzen Antworten, was Sie brauchen. Wir rufen an und senden Preis und Zeitplan schriftlich, kostenlos und unverbindlich.",
+   "intro": "Drei Antworten genügen: was Sie brauchen, Ihr Name und Ihre Telefonnummer. Wir rufen Sie unter dieser Nummer an, klären das Nötige und schreiben ein Angebot mit Umfang, Zeit und Preis. Sie erhalten einen Verfolgungscode, unter dem Sie das Angebot lesen, annehmen oder ablehnen.",
    "steps": [
     [
-     "Stellen Sie sich vor",
-     "Name, E-Mail und Telefon sind Pflicht. E-Mail und Telefon zusammen sind Ihre Kennung; geben Sie bei späteren Anfragen dieselben an."
+     "Sagen Sie, was Sie brauchen",
+     "Ein, zwei Sätze in eigenen Worten: was Sie heute Zeit kostet oder was gebaut werden soll."
     ],
     [
-     "Beschreiben Sie das Projekt",
-     "Wählen Sie Titel, Projekttyp, Zusammenarbeitsmodell und Plattformen, und schreiben Sie im Bedarfsfeld mit eigenen Worten, was heute nicht funktioniert und was Sie erwarten."
+     "Name und Nummer angeben",
+     "Verwenden Sie bei späteren Anfragen dieselbe Nummer; daran erkennen wir, dass sie von Ihnen sind."
     ],
     [
-     "Nennen Sie Zeit und Budget",
-     "Geben Sie eine Budgetspanne an, keinen festen Betrag. Haben Sie kein festes Budget, wählen Sie diese Option."
+     "Details ergänzen, falls vorhanden",
+     "E-Mail, Budgetrahmen, Termin, Dateien (bis zu 8, je bis 10 MB, zusammen 25 MB) und eine Vertraulichkeitsvereinbarung stehen unter den weiteren Angaben. Alles ist freiwillig."
     ],
     [
-     "Unterlagen anhängen",
-     "Bis zu 8 Dateien (je bis 10 MB, insgesamt 25 MB). Brauchen Sie vor der Prüfung eine Vertraulichkeitsvereinbarung, kreuzen Sie NDA an."
-    ],
-    [
-     "Vorgangscode aufbewahren",
-     "Kopieren Sie den Code nach dem Absenden. Das Angebot lesen Sie damit unter Anfrage verfolgen."
+     "Code aufbewahren",
+     "Kopieren Sie den Code nach dem Senden. Damit lesen Sie das Angebot auf der Verfolgungsseite."
     ]
    ],
    "points": [
@@ -211,16 +207,12 @@
    ],
    "tips": [
     [
-     "Lassen Sie „Nicht Teil des Projekts“ nicht leer",
-     "Wissen wir von Anfang an, was Sie nicht wollen, wird das Angebot genauer und der Preis realistischer."
+     "Budget oder Termin helfen",
+     "Wenn beides schon feststeht, tragen Sie es unter den weiteren Angaben ein; das Angebot trifft Ihren Wunsch dann genauer."
     ],
     [
-     "Warum eine Budgetspanne?",
-     "In dieser Phase ist eine Softwareschätzung auf etwa −25 % bis +75 % genau; eine Spanne ist für beide Seiten realistischer als eine Zahl."
-    ],
-    [
-     "Melden Sie sich an, damit der Code nicht verloren geht",
-     "Sind Sie vor dem Absenden angemeldet, wird der Vorgangscode automatisch unter Meine Anfragen gespeichert."
+     "Anmelden, damit der Code nicht verloren geht",
+     "Wenn Sie vor dem Senden angemeldet sind, wird der Code unter „Meine Anfragen“ gespeichert."
     ]
    ],
    "faqs": [
@@ -238,11 +230,11 @@
     ],
     [
      "Ich habe meinen Vorgangscode verloren.",
-     "Waren Sie angemeldet, steht er unter Meine Anfragen. Andernfalls schreiben Sie über Kontakt mit derselben E-Mail und Telefonnummer."
+     "Wenn Sie angemeldet waren, steht er unter „Meine Anfragen“. Andernfalls schreiben Sie uns über die Kontaktseite mit derselben Telefonnummer."
     ],
     [
-     "Ich weiß nicht, welchen Projekttyp ich wählen soll.",
-     "Wählen Sie den nächstliegenden oder „Sonstiges“ und erklären Sie es im Bedarfsfeld; wir korrigieren es bei der Prüfung."
+     "Ich weiß nicht genau, was ich brauche.",
+     "Schreiben Sie, was Sie heute stört. Die richtige Lösung zu finden, ist Aufgabe des ersten Gesprächs."
     ]
    ],
    "related": {

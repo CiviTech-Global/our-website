@@ -82,27 +82,19 @@ describe('AppShell', () => {
     expect(screen.getByTestId('surface')).toHaveTextContent('app');
   });
 
-  it('shows the screens of the module the reader is in', () => {
+  it('lists every area by name and opens the one the reader is in', () => {
     renderAt('/admin/resumes');
-    const sidebar = screen.getByRole('navigation', { name: 'Section navigation' });
+    const sidebar = screen.getByRole('navigation', { name: 'Main navigation' });
 
+    expect(within(sidebar).getByRole('link', { name: 'Overview' })).toBeInTheDocument();
+    expect(within(sidebar).getByRole('button', { name: 'Intake' })).toHaveAttribute('aria-expanded', 'true');
     expect(within(sidebar).getByRole('link', { name: /Project briefs/ })).toBeInTheDocument();
     expect(within(sidebar).getByRole('link', { name: 'CVs' })).toHaveAttribute('aria-current', 'page');
-    expect(within(sidebar).queryByRole('link', { name: 'Overview' })).not.toBeInTheDocument();
   });
 
-  it('marks the active module on the rail and hides modules with nothing to open', () => {
+  it('leaves out an area with nothing to open', () => {
     renderAt('/admin/projects');
-    const rail = screen.getByRole('navigation', { name: 'Sections' });
-
-    expect(within(rail).getByRole('link', { name: /Intake/ })).toHaveAttribute('aria-current', 'page');
-    expect(within(rail).queryByRole('link', { name: /Nothing granted/ })).not.toBeInTheDocument();
-  });
-
-  it('tells the rail how much is waiting inside a module', () => {
-    renderAt('/admin');
-    const rail = screen.getByRole('navigation', { name: 'Sections' });
-    expect(within(rail).getByRole('link', { name: 'Intake (4)' })).toBeInTheDocument();
+    expect(screen.queryByText('Nothing granted')).not.toBeInTheDocument();
   });
 
   it('builds the breadcrumb trail from the navigation', () => {
@@ -133,13 +125,13 @@ describe('AppShell', () => {
     const { unmount } = renderAt('/admin');
 
     await user.click(screen.getByRole('button', { name: 'Hide sidebar' }));
-    expect(screen.queryByRole('navigation', { name: 'Section navigation' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Main navigation' })).not.toBeInTheDocument();
     unmount();
 
     renderAt('/admin');
-    expect(screen.queryByRole('navigation', { name: 'Section navigation' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Main navigation' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Show sidebar' }));
-    expect(screen.getByRole('navigation', { name: 'Section navigation' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
   });
 
   it('opens the account menu with the actions that belong to the account', async () => {

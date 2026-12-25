@@ -126,7 +126,7 @@ export default function ProjectDetailPage() {
           <Field label={t.project.contactName} value={data.contactName} />
           <Field label={t.project.contactRole} value={data.contactRole} />
           <Field label={t.project.organization} value={data.organizationName} />
-          <Field label={t.project.email} value={data.email} ltr />
+          {data.email && <Field label={t.project.email} value={data.email} ltr />}
           <Field label={t.project.phone} value={data.phone} ltr />
           <Field label={t.project.website} value={data.website} ltr />
         </dl>

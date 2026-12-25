@@ -1,3 +1,4 @@
+import { notifyStaffSafely } from './notifications.service.js';
 import type { TicketCategory } from '@prisma/client';
 import { prisma } from '../config/database.js';
 import { toPage } from '../utils/page.js';
@@ -49,7 +50,7 @@ export async function submitTicket(input: ContactInput) {
 
   for (let attempt = 0; attempt < CODE_ATTEMPTS; attempt += 1) {
     try {
-      return await prisma.contactMessage.create({
+      const ticket = await prisma.contactMessage.create({
         data: {
           trackingCode: generateTrackingCode(),
           name: input.name,
@@ -63,6 +64,13 @@ export async function submitTicket(input: ContactInput) {
         },
         select: { trackingCode: true, createdAt: true },
       });
+      notifyStaffSafely('messages', {
+        type: 'contact.received',
+        title: 'پیام تازه از فرم تماس',
+        body: input.subject || `کد ${ticket.trackingCode}`,
+        link: '/admin/messages',
+      });
+      return ticket;
     } catch (error) {
       // Retry only a collision on the code. Anything else is a real failure
       // and swallowing it would turn a broken database into a silent no-op.

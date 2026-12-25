@@ -80,7 +80,7 @@ export default function AboutPage() {
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link to="/start-project" className="primary-pill !min-h-11 px-6 text-sm">
             {t.nav.startProject}
-            <ArrowIcon className="size-4 rtl:-scale-x-100" aria-hidden="true" />
+            <ArrowIcon className="size-4" aria-hidden="true" />
           </Link>
           <Link to="/services" className="glass-pill !min-h-11 px-6 text-sm">
             {t.home.heroCtaPrimary}
@@ -112,7 +112,7 @@ export default function AboutPage() {
                 className="inline-flex items-center gap-1.5 rounded-full border border-border-default px-4 py-2 text-sm text-text-secondary transition-colors duration-(--dur-feedback) hover:border-accent-text hover:text-text-primary"
               >
                 {item.label}
-                <ArrowIcon className="size-3.5 rtl:-scale-x-100" aria-hidden="true" />
+                <ArrowIcon className="size-3.5" aria-hidden="true" />
               </Link>
             </li>
           ))}
@@ -131,7 +131,7 @@ export default function AboutPage() {
           </div>
           <Link to="/join" className="glass-pill shrink-0 !min-h-11 px-6 text-sm">
             {t.join.homeCta}
-            <ArrowIcon className="size-4 rtl:-scale-x-100" aria-hidden="true" />
+            <ArrowIcon className="size-4" aria-hidden="true" />
           </Link>
         </div>
       </AnimatedSection>

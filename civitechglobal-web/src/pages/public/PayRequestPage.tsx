@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
-import { CreditCard, CheckCircle2, Clock3, FileDown, XCircle } from 'lucide-react';
+import { CreditCard, CheckCircle2, Clock3, FileDown, Printer, XCircle } from 'lucide-react';
 import {
   useConfirmPaymentRequest,
   usePaymentRequestStatus,
   usePayPaymentRequest,
+  DOCUMENT_ACCEPT,
   useSendPaymentFiles,
   type PaymentRequestStatus,
 } from '@/api/payments';
 import type { PayMethod } from '@/api/crypto';
 import { CryptoPayButton } from '@/components/crypto';
 import { useLocale } from '@/i18n/LocaleProvider';
+import { LOCALE_TAGS } from '@/i18n/locales';
 import { useDocumentTitle } from '@/lib/documentTitle';
 import { formatMoney } from '@/lib/marketplace';
 import { formatDate, formatDateTime } from '@/i18n/utils';
@@ -69,10 +71,13 @@ export default function PayRequestPage() {
 
   const isError = Boolean(code) && !status.isFetching && status.isError;
   const request = status.data;
+  // What the gateway said about the attempt this page came back from.
+  const attempt = request?.paid ? undefined : confirm.data?.status;
   const ended = request?.state === 'EXPIRED' || request?.state === 'CANCELLED';
 
   async function handlePay(method: PayMethod) {
     if (!code) return;
+    confirm.reset();
     try {
       const { redirectUrl } = await pay.mutateAsync({ code, locale, method });
       if (redirectUrl) window.location.assign(redirectUrl);
@@ -102,9 +107,19 @@ export default function PayRequestPage() {
 
       {request && ended && <EmptyState title={t.pay.expiredTitle} description={t.pay.expiredBody} />}
 
+      {attempt === 'FAILED' && !ended && (
+        <div role="alert" className="mb-6 flex items-start gap-3 rounded-2xl border border-status-warning-border bg-status-warning-bg p-4 text-text-primary">
+          <XCircle className="mt-0.5 size-5 shrink-0 text-status-warning" aria-hidden="true" />
+          <div>
+            <p className="font-semibold">{t.pay.failedTitle}</p>
+            <p className="mt-1 text-sm leading-6 text-text-secondary">{t.pay.failedBody}</p>
+          </div>
+        </div>
+      )}
+
       {request && !ended && (
         <AnimatedSection>
-          <Card glass>
+          <Card glass className="print-sheet">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-xs text-text-muted">{t.pay.codeLabel}</p>
@@ -134,7 +149,15 @@ export default function PayRequestPage() {
                   <dd className="mt-1 text-sm text-text-primary">{formatDate(request.paidAt, locale)}</dd>
                 </div>
               )}
+              {request.receipt && (
+                <div>
+                  <dt className="text-xs text-text-muted">{t.pay.receipt}</dt>
+                  <dd className="ltr mt-1 break-all font-mono text-sm text-text-primary rtl:text-right">{request.receipt}</dd>
+                </div>
+              )}
             </dl>
+
+            <Lines request={request} />
 
             {request.description && (
               <p className="mt-6 whitespace-pre-line border-t border-border-default pt-4 text-sm leading-7 text-text-secondary">
@@ -152,9 +175,15 @@ export default function PayRequestPage() {
                 </p>
               )}
               {request.paid ? (
-                <div className="flex items-center gap-2 text-sm text-brand-green-600 dark:text-brand-green-400">
-                  <CheckCircle2 className="size-5" aria-hidden="true" />
-                  {t.pay.paidBody}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="flex items-center gap-2 text-sm text-status-success">
+                    <CheckCircle2 className="size-5" aria-hidden="true" />
+                    {t.pay.paidBody}
+                  </p>
+                  <Button variant="outline" size="sm" className="print:hidden" onClick={() => window.print()}>
+                    <Printer className="size-4" aria-hidden="true" />
+                    {t.pay.print}
+                  </Button>
                 </div>
               ) : (
                 <div className="flex flex-wrap gap-3">
@@ -169,7 +198,7 @@ export default function PayRequestPage() {
         </AnimatedSection>
       )}
 
-      {confirm.isError && (
+      {(confirm.isError || attempt === 'PENDING' || attempt === 'CREATED') && (
         <AnimatedSection className="mt-6">
           <Card>
             <div className="flex items-center gap-2 text-sm text-text-secondary">
@@ -191,6 +220,29 @@ export default function PayRequestPage() {
         </AnimatedSection>
       )}
     </div>
+  );
+}
+
+/** What the amount is made of, when staff billed it line by line. */
+function Lines({ request }: { request: PaymentRequestStatus }) {
+  const { t, locale } = useLocale();
+  if (request.items.length === 0) return null;
+  const rows = request.items.map((item) => ({
+    label: item.quantity > 1 ? `${item.description} × ${item.quantity.toLocaleString(LOCALE_TAGS[locale])}` : item.description,
+    amount: item.lineTotal,
+  }));
+  if (request.vatAmount && request.vatAmount !== '0') rows.push({ label: t.pay.vat, amount: request.vatAmount });
+  return (
+    <ul className="mt-6 divide-y divide-border-default border-t border-border-default">
+      {rows.map((row, index) => (
+        <li key={index} className="flex items-baseline justify-between gap-4 py-2.5 text-sm">
+          <span className="text-text-secondary">{row.label}</span>
+          <span className="whitespace-nowrap text-text-primary">
+            {formatMoney(row.amount, locale)} {t.pay.irt}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -245,12 +297,13 @@ function Documents({ request }: { request: PaymentRequestStatus }) {
       )}
 
       {request.allowUploads && (
-        <form onSubmit={submit} className="mt-4 flex flex-col gap-3">
+        <form onSubmit={submit} className="mt-4 flex flex-col gap-3 print:hidden">
           <FormField label={t.pay.uploadLabel} htmlFor="pay-files" hint={t.pay.uploadHint}>
             <Input
               id="pay-files"
               ref={input}
               type="file"
+              accept={DOCUMENT_ACCEPT}
               multiple
               onChange={(e) => setFiles([...(e.target.files ?? [])])}
             />

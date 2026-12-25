@@ -23,6 +23,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('../config/database.js', () => ({ prisma: mocks.prisma }));
+vi.mock('./notifications.service.js', () => ({ notifySafely: vi.fn(), notifyStaffSafely: vi.fn() }));
 vi.mock('./insurance-request.service.js', () => ({ generateTrackingCode: () => 'CN12345678' }));
 
 const { cancelRequest, createRequest, trackRequest, updateForStaff } = await import(

@@ -245,4 +245,55 @@ void main() {
     expect(find.text(_strings.trademaster.paymentSucceeded), findsOneWidget);
     expect(server.requests.single.path, '/billing/confirm');
   });
+
+  testWidgets('a bill says when its payment did not go through', (
+    tester,
+  ) async {
+    final server = FakeServer(
+      (o) async => (
+        200,
+        {
+          'data': o.path.endsWith('/confirm')
+              ? {'status': 'FAILED', 'code': 'ABCD'}
+              : {
+                  'code': 'ABCD',
+                  'state': 'ACTIVE',
+                  'title': 'Logo design',
+                  'amount': '1000000',
+                  'files': <Object>[],
+                },
+        },
+      ),
+    );
+    SharedPreferences.setMockInitialValues(const {});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          apiClientProvider.overrideWithValue(
+            ApiClient(
+              tokens: MemoryTokens(),
+              language: () => 'en',
+              dio: Dio(BaseOptions(baseUrl: 'https://api.test/api/v1'))
+                ..httpClientAdapter = server,
+            ),
+          ),
+          l10nProvider.overrideWith(
+            () => L10nController(L10nState('en', _strings)),
+          ),
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: const PaymentRequestScreen(code: 'ABCD', reference: '123'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining(_strings.pay.failedTitle), findsOneWidget);
+    expect(find.text(_strings.pay.payButton), findsOneWidget);
+    // The gateway is real, so nothing here may say that no money moves.
+    expect(find.text(_strings.trademaster.paymentSandboxNote), findsNothing);
+  });
 }

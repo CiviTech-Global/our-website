@@ -1024,15 +1024,33 @@ enum ShowcaseProjectStatus {
 
 /// A project on the "our projects" page. Editorial, like the team page: what
 /// appears and what it says is a decision, not a feed of every engagement.
+/// What an example in the collection is, so that a sample is never read as a
+/// customer's project.
+enum ShowcaseProjectKind {
+  /// Built for a customer.
+  CLIENT
+  /// A product of our own.
+  PRODUCT
+  /// A sample we designed to show what is possible.
+  SAMPLE
+}
+
 model ShowcaseProject {
   id String @id @default(cuid())
 
   title       String
   /// One or two sentences for the card.
   summary     String
-  /// The longer account, for the expanded view.
+  /// What we built, at length.
   description String?
   category    String?
+
+  /// Null until somebody says: the page then makes no claim either way.
+  kind      ShowcaseProjectKind?
+  /// What was in the customer's way before.
+  challenge String?
+  /// What changed for them. The card leads with it.
+  outcome   String?
 
   status       ShowcaseProjectStatus @default(IN_PROGRESS)
   technologies String[]              @default([])
@@ -3307,6 +3325,8 @@ model PaymentRequest {
   expiresAt   DateTime? @map("expires_at")
   /// Staff withdrew the link.
   cancelledAt DateTime? @map("cancelled_at")
+  /// When somebody other than staff first opened the page.
+  openedAt    DateTime? @map("opened_at")
 
   /// Who the link was made for, as staff wrote it down.
   customerName  String? @map("customer_name")

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Floaters } from '@/components/studio/Live';
 import { cn } from '@/lib/utils';
 
 export interface PageHeaderProps {
@@ -34,7 +35,10 @@ export function PageHeader({
   children,
 }: PageHeaderProps) {
   return (
-    <header className={cn('page-header', align === 'center' && 'page-header--center', className)}>
+    <header className={cn('page-header', align === 'center' && 'page-header--center', size === 'hero' && 'page-header--live', className)}>
+      {size === 'hero' && align === 'center' && (
+        <Floaters places={[[4, 12, -13], [13, 62, 9], [96, 8, 12], [87, 58, -10]]} className="max-xl:hidden" />
+      )}
       {eyebrow && <p className="eyebrow">{eyebrow}</p>}
       <h1 className={cn('page-title', size === 'hero' && 'page-title--hero')}>
         {title}

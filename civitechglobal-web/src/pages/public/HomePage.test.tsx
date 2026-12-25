@@ -1,28 +1,31 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, useLocation } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import HomePage from './HomePage';
 import fa from '@/i18n/fa';
 
-// The real Persian dictionary exercises the actual copy (including the
-// ZWNJ-safe KineticWords split) instead of a hand-maintained stub.
+// The real Persian dictionary, so the page is tested with its actual copy.
 vi.mock('@/i18n/LocaleProvider', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/i18n/LocaleProvider')>()),
   useLocale: () => ({ locale: 'fa', setLocale: vi.fn(), t: fa }),
 }));
 
-// No server in tests: the hooks resolve to empty lists and the data-driven
-// sections (trust bar, selected work) correctly render nothing.
+const collection = vi.hoisted(() => ({ data: undefined as unknown }));
 vi.mock('@/api/showcase', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api/showcase')>()),
-  usePublicOrganizations: () => ({ data: undefined }),
-  usePublicProjects: () => ({ data: undefined }),
+  usePublicProjects: () => collection,
 }));
 
 vi.mock('@/api/capabilities', () => ({
   useAppDownloads: () => undefined,
 }));
+
+function Address() {
+  const { pathname, search } = useLocation();
+  return <output data-testid="address">{decodeURIComponent((pathname + search).replace(/\+/g, ' '))}</output>;
+}
 
 function renderHome() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -30,103 +33,88 @@ function renderHome() {
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={['/']}>
         <HomePage />
+        <Address />
       </MemoryRouter>
     </QueryClientProvider>
   );
 }
 
-const normalise = (text: string | null) => (text ?? '').replace(/\s+/g, ' ').trim();
+const work = (id: string, coverUrl: string | null) => ({
+  id,
+  title: `Work ${id}`,
+  summary: 'What it is.',
+  outcome: null,
+  category: null,
+  kind: null,
+  client: null,
+  coverUrl,
+  screenshots: [],
+});
 
-describe('HomePage (2026 rebrand)', () => {
-  it('leads with custom software design and development', () => {
+beforeEach(() => {
+  collection.data = undefined;
+});
+
+describe('HomePage', () => {
+  it('opens with what the reader gets back, and one field to start with', () => {
     renderHome();
-    const h1 = screen.getByRole('heading', { level: 1 });
-    expect(h1).toHaveTextContent(fa.home.heroTitle);
-    // The hero's primary action is project intake, not a generic services link.
-    const primary = screen.getAllByRole('link', { name: fa.home.heroCtaPrimary })[0];
-    expect(primary).toHaveAttribute('href', '/start-project');
-    expect(screen.getByRole('link', { name: fa.home.heroCtaSecondary })).toHaveAttribute(
-      'href',
-      '/contact'
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(fa.studio.heroTitle);
+    // The same first step opens and closes the page; nothing else asks.
+    expect(screen.getAllByRole('textbox', { name: fa.studio.needLabel })).toHaveLength(2);
+  });
+
+  it('carries the sentence to the request page', async () => {
+    const user = userEvent.setup();
+    renderHome();
+    await user.type(screen.getAllByRole('textbox')[0], 'سفارش‌ها را دستی ثبت می‌کنیم{Enter}');
+    expect(screen.getByTestId('address')).toHaveTextContent('/start-project?need=سفارش‌ها را دستی ثبت می‌کنیم');
+  });
+
+  it('starts each offer with its own choice made', () => {
+    renderHome();
+    const offers = [...document.querySelectorAll('#services a')];
+    expect(offers.map((offer) => offer.getAttribute('href'))).toEqual(
+      ['web', 'mobile', 'systems', 'data', 'ai', 'integration', 'design', 'rescue', 'custom'].map(
+        (kind) => `/start-project?package=${kind}`,
+      ),
     );
   });
 
-  it('follows the conversion-blueprint section order', () => {
+  it('stops suggesting examples once the reader is in the field', async () => {
+    const user = userEvent.setup();
     renderHome();
-    const headings = screen.getAllByRole('heading').map((h) => normalise(h.textContent));
-    // SelectedWork renders nothing without API data, so its title cannot be
-    // asserted here; its slot between bento and process is structural.
-    const spine = [
-      fa.home.heroTitle,
-      fa.home.industriesEyebrow, // the marquee's visually-hidden h2
-      fa.home.painTitle,
-      fa.home.servicesTitle,
-      fa.home.processTitle,
-      fa.home.packagesTitle,
-      fa.home.faqTitle,
-      fa.home.ecosystemTitle, // demoted, but still before the closer
-      fa.home.finalCtaTitle,
-    ];
-    const indices = spine.map((title) => headings.findIndex((h) => h.includes(normalise(title))));
-    for (const index of indices) expect(index).toBeGreaterThanOrEqual(0);
-    expect(indices).toEqual([...indices].sort((a, b) => a - b));
+    const field = screen.getAllByRole('textbox')[0];
+    await user.click(field);
+    expect(fa.studio.needIdeas).toContain(field.getAttribute('placeholder'));
   });
 
-  it('lists the industries statically for screen readers', () => {
+  it('shows three pieces of work, those with a picture first', () => {
+    collection.data = [work('a', null), work('b', '/x'), work('c', null), work('d', '/y')];
     renderHome();
-    // The animated track is aria-hidden; the accessible copy is the static
-    // list, so every industry must appear at least once as plain text.
-    for (const industry of fa.home.industries) {
-      expect(screen.getAllByText(industry).length).toBeGreaterThan(0);
+    const links = screen.getAllByRole('link', { name: /Work/ }).map((link) => link.getAttribute('href'));
+    expect(links).toEqual(['/portfolio/b', '/portfolio/d', '/portfolio/a']);
+  });
+
+  it('shows no empty section while there is no work to show', () => {
+    renderHome();
+    expect(screen.queryByText(fa.studio.workTitle)).not.toBeInTheDocument();
+  });
+
+  it('keeps the other sections of the platform out of the page', () => {
+    renderHome();
+    for (const name of [fa.nav.localMarket, fa.nav.insurance, fa.nav.jobs, fa.nav.freelance]) {
+      expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
     }
   });
 
-  it('renders every FAQ as a closed native details accordion', () => {
+  it('answers four questions, folded', () => {
     renderHome();
     const accordions = document.querySelectorAll('details');
-    expect(accordions).toHaveLength(fa.home.faq.length);
-    for (const item of fa.home.faq) {
-      expect(screen.getByText(item.q)).toBeInTheDocument();
-      expect(screen.getByText(item.a)).toBeInTheDocument();
-    }
-    for (const accordion of accordions) {
-      expect(accordion).not.toHaveAttribute('open');
-      expect(accordion.querySelector('summary')).not.toBeNull();
-    }
+    expect(accordions).toHaveLength(4);
+    for (const accordion of accordions) expect(accordion).not.toHaveAttribute('open');
   });
 
-  it('links each fixed-price package to the intake form with its preselect', () => {
-    renderHome();
-    const ctas = screen.getAllByRole('link', { name: fa.home.packagesCta });
-    expect(ctas).toHaveLength(3);
-    expect(ctas.map((cta) => cta.getAttribute('href'))).toEqual([
-      '/start-project?package=shop-website',
-      '/start-project?package=ordering-inventory',
-      '/start-project?package=custom-integration',
-    ]);
-    // The middle path is the recommended one and says so.
-    expect(screen.getByText(fa.home.pkgPopular)).toBeInTheDocument();
-  });
-
-  it('closes on the deep band with one primary ask and a ghost beside it', () => {
-    renderHome();
-    expect(screen.getByRole('link', { name: fa.home.finalCtaPrimary })).toHaveAttribute(
-      'href',
-      '/start-project'
-    );
-    expect(screen.getByRole('link', { name: fa.home.consultCta })).toHaveAttribute(
-      'href',
-      '/contact'
-    );
-  });
-
-  it('keeps the ecosystem secondary: tiles, not a live marketplace block', () => {
-    renderHome();
-    expect(screen.getByRole('link', { name: fa.nav.localMarket })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: fa.nav.insurance })).toBeInTheDocument();
-  });
-
-  it('has one h1 and no skipped heading levels in the static spine', () => {
+  it('has one h1 and no skipped heading levels', () => {
     renderHome();
     const levels = screen.getAllByRole('heading').map((h) => Number(h.tagName[1]));
     expect(levels.filter((level) => level === 1)).toHaveLength(1);

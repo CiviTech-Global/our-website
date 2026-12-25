@@ -14,6 +14,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import {
+  PROJECT_KINDS,
   PROJECT_STATUSES,
   adminImagePath,
   useAdminOrganizations,
@@ -23,6 +24,7 @@ import {
   useSaveProject,
   type AdminShowcaseProject,
   type ProjectPayload,
+  type ShowcaseProjectKind,
   type ShowcaseProjectStatus,
 } from '@/api/showcase';
 import { useLocale } from '@/i18n/LocaleProvider';
@@ -44,6 +46,7 @@ import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
 import { Spinner } from '@/components/ui/Spinner';
+import { useKindLabels } from '@/components/studio/WorkCard';
 import { StaffImage } from '@/components/ui/StaffImage';
 import { TextArea } from '@/components/ui/TextArea';
 
@@ -61,6 +64,7 @@ const toDateValue = (iso: string | null) => (iso ? iso.slice(0, 10) : '');
 export default function ShowcaseProjectsPage() {
   const { t } = useLocale();
   useDocumentTitle(t.showcase.adminProjectsTitle);
+  const kinds = useKindLabels();
   const { showToast } = useToast();
   const onError = (error: unknown) => showToast(apiMessage(error, t.common.error), 'error');
 
@@ -168,7 +172,7 @@ export default function ShowcaseProjectsPage() {
                     )}
                   </p>
                   <p className="text-label text-app-text-4">
-                    {[t.showcase.projectStatuses[project.status], project.category, project.client?.name]
+                    {[project.kind && kinds[project.kind], t.showcase.projectStatuses[project.status], project.category, project.client?.name]
                       .filter(Boolean)
                       .join(' · ')}
                   </p>
@@ -259,6 +263,7 @@ export default function ShowcaseProjectsPage() {
 function ProjectForm({ project, onClose }: { project: AdminShowcaseProject | null; onClose: () => void }) {
   const { t } = useLocale();
   const { showToast } = useToast();
+  const kinds = useKindLabels();
   const save = useSaveProject();
   const { data: customers } = useAdminOrganizations('CUSTOMER');
 
@@ -267,6 +272,9 @@ function ProjectForm({ project, onClose }: { project: AdminShowcaseProject | nul
     summary: project?.summary ?? '',
     description: project?.description ?? '',
     category: project?.category ?? '',
+    kind: (project?.kind ?? '') as ShowcaseProjectKind | '',
+    challenge: project?.challenge ?? '',
+    outcome: project?.outcome ?? '',
     status: (project?.status ?? 'IN_PROGRESS') as ShowcaseProjectStatus,
     technologies: project?.technologies.join(', ') ?? '',
     projectUrl: project?.projectUrl ?? '',
@@ -294,6 +302,9 @@ function ProjectForm({ project, onClose }: { project: AdminShowcaseProject | nul
       summary: values.summary.trim(),
       description: values.description.trim(),
       category: values.category.trim(),
+      kind: values.kind || null,
+      challenge: values.challenge.trim(),
+      outcome: values.outcome.trim(),
       status: values.status,
       technologies: values.technologies
         .split(/[,،]/)
@@ -337,7 +348,25 @@ function ProjectForm({ project, onClose }: { project: AdminShowcaseProject | nul
           />
         </FormField>
 
-        <FormField label={t.showcase.projectDescription} htmlFor="project-description">
+        <FormField label={t.studio.kindLabel} htmlFor="project-kind" hint={t.studio.kindHint}>
+          <Select id="project-kind" value={values.kind} onChange={(e) => set('kind', e.target.value as ShowcaseProjectKind | '')}>
+            <option value="">{t.studio.kindUnset}</option>
+            {PROJECT_KINDS.map((kind) => (
+              <option key={kind} value={kind}>
+                {kinds[kind]}
+              </option>
+            ))}
+          </Select>
+        </FormField>
+
+        {/* The story, in the order a customer asks for it. */}
+        <FormField label={t.studio.outcome} htmlFor="project-outcome" hint={t.studio.outcomeHint}>
+          <TextArea id="project-outcome" rows={2} maxLength={400} value={values.outcome} onChange={(e) => set('outcome', e.target.value)} />
+        </FormField>
+        <FormField label={t.studio.challenge} htmlFor="project-challenge" hint={t.studio.challengeHint}>
+          <TextArea id="project-challenge" rows={2} maxLength={1000} value={values.challenge} onChange={(e) => set('challenge', e.target.value)} />
+        </FormField>
+        <FormField label={t.studio.built} htmlFor="project-description">
           <TextArea id="project-description" rows={4} value={values.description} onChange={(e) => set('description', e.target.value)} />
         </FormField>
 

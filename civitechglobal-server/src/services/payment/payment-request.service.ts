@@ -5,7 +5,8 @@ import { env } from '../../config/env.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { toPage } from '../../utils/page.js';
 import { generateTrackingCode } from '../insurance-request.service.js';
-import { notifySafely } from '../notifications.service.js';
+import { audit } from '../marketplace-ops.service.js';
+import { notifySafely, notifyStaffSafely } from '../notifications.service.js';
 import { cryptoShare, sharesJson } from '../crypto/checkout.service.js';
 import { findPayee } from '../crypto/wallets.service.js';
 import { assertPaymentsReady, driverByName, driverFor, type PayMethod } from './index.js';
@@ -263,6 +264,7 @@ export async function listPaymentRequests(query: {
         paidAt: true,
         expiresAt: true,
         cancelledAt: true,
+        openedAt: true,
         customerName: true,
         customerPhone: true,
         createdAt: true,
@@ -307,6 +309,7 @@ export async function getPaymentRequest(id: string) {
       paidAt: true,
       expiresAt: true,
       cancelledAt: true,
+      openedAt: true,
       customerName: true,
       customerPhone: true,
       allowUploads: true,
@@ -324,6 +327,8 @@ export async function getPaymentRequest(id: string) {
   const { createdBy, ...rest } = row;
   return {
     ...rest,
+    priceOpen: await priceIsOpen(row.id),
+    history: await linkHistory(row.id),
     amount: row.amount.toString(),
     state: linkState(row),
     payUrl: payUrl(row.code),
@@ -331,13 +336,52 @@ export async function getPaymentRequest(id: string) {
   };
 }
 
-export async function updatePaymentRequest(
-  id: string,
-  input: { expiresInHours?: number | null; cancelled?: boolean; allowUploads?: boolean },
-) {
+/**
+ * Whether the price may still change. An attempt at the gateway carries the
+ * price it began with, so once there is one that has not failed, a new price
+ * needs a new link. An invoice with lines is priced by its lines.
+ */
+async function priceIsOpen(id: string): Promise<boolean> {
+  const closed = await prisma.paymentRequest.count({
+    where: { id, OR: [{ paidAt: { not: null } }, { items: { some: {} } }, { intents: { some: { status: { not: 'FAILED' } } } }] },
+  });
+  return closed === 0;
+}
+
+/** What staff did to a link after making it, newest first. */
+async function linkHistory(id: string) {
+  const entries = await prisma.marketplaceAuditEntry.findMany({
+    where: { targetType: 'payment', targetId: id },
+    orderBy: { createdAt: 'desc' },
+    take: 50,
+    select: { id: true, action: true, actorId: true, meta: true, createdAt: true },
+  });
+  const actors = await prisma.user.findMany({
+    where: { id: { in: [...new Set(entries.map((entry) => entry.actorId))] } },
+    select: { id: true, firstName: true, lastName: true },
+  });
+  const names = new Map(actors.map((actor) => [actor.id, `${actor.firstName} ${actor.lastName}`.trim()]));
+  return entries.map(({ actorId, ...entry }) => ({ ...entry, by: names.get(actorId) ?? null }));
+}
+
+const record = (staffId: string, id: string, action: string, meta: Prisma.InputJsonObject) =>
+  audit(staffId, { action: `payment_link.${action}`, targetType: 'payment', targetId: id, meta });
+
+export interface UpdatePaymentRequestInput {
+  expiresInHours?: number | null;
+  cancelled?: boolean;
+  allowUploads?: boolean;
+  title?: string;
+  description?: string;
+  amount?: bigint;
+  customerName?: string;
+  customerPhone?: string;
+}
+
+export async function updatePaymentRequest(staffId: string, id: string, input: UpdatePaymentRequestInput) {
   const row = await prisma.paymentRequest.findUnique({
     where: { id },
-    select: { id: true, paidAt: true, enrollment: { select: { id: true } } },
+    select: { id: true, amount: true, title: true, paidAt: true, enrollment: { select: { id: true } } },
   });
   if (!row) throw new AppError('این صورتحساب پیدا نشد.', 404);
   // A registration's bill holds a seat, so it moves with the registration.
@@ -346,15 +390,44 @@ export async function updatePaymentRequest(
   }
   if (input.cancelled && row.paidAt) throw new AppError('این صورتحساب پرداخت شده و لغو نمی‌شود.', 409);
 
+  const { title, description, amount, customerName, customerPhone } = input;
+  // What was paid for is a record, not a draft.
+  if (row.paidAt && [title, description, amount].some((value) => value !== undefined)) {
+    throw new AppError('این صورتحساب پرداخت شده و متن و مبلغ آن تغییر نمی‌کند.', 409);
+  }
+  const newPrice = amount !== undefined && amount !== row.amount;
+  if (newPrice && !(await priceIsOpen(id))) {
+    throw new AppError('پرداخت این صفحه آغاز شده است؛ برای مبلغ تازه یک پیوند تازه بسازید.', 409);
+  }
+
   await prisma.paymentRequest.update({
     where: { id },
     data: {
+      title,
+      amount,
+      ...(description === undefined ? {} : { description: description || null }),
+      ...(customerName === undefined ? {} : { customerName: customerName || null }),
+      ...(customerPhone === undefined ? {} : { customerPhone: customerPhone || null }),
       ...(input.expiresInHours === undefined
         ? {}
         : { expiresAt: input.expiresInHours === null ? null : hoursFromNow(input.expiresInHours) }),
       ...(input.cancelled === undefined ? {} : { cancelledAt: input.cancelled ? new Date() : null }),
       ...(input.allowUploads === undefined ? {} : { allowUploads: input.allowUploads }),
     },
+  });
+  const action =
+    input.cancelled !== undefined
+      ? input.cancelled
+        ? 'cancelled'
+        : 'reopened'
+      : input.expiresInHours !== undefined
+        ? 'extended'
+        : 'edited';
+  await record(staffId, id, action, {
+    ...(newPrice ? { amountFrom: row.amount.toString(), amountTo: amount.toString() } : {}),
+    ...(title !== undefined && title !== row.title ? { titleFrom: row.title, titleTo: title } : {}),
+    ...(input.expiresInHours === undefined ? {} : { hours: input.expiresInHours }),
+    ...(input.allowUploads === undefined ? {} : { allowUploads: input.allowUploads }),
   });
   return getPaymentRequest(id);
 }
@@ -374,21 +447,25 @@ async function attach(paymentRequestId: string, files: IncomingFile[], fromCusto
   }
 }
 
-export async function addStaffFiles(id: string, files: IncomingFile[]) {
+export async function addStaffFiles(staffId: string, id: string, files: IncomingFile[]) {
   const row = await prisma.paymentRequest.findUnique({ where: { id }, select: { id: true } });
   if (!row) throw new AppError('این صورتحساب پیدا نشد.', 404);
   await attach(id, files, false);
+  await record(staffId, id, 'files_added', { names: files.map((file) => file.originalName) });
   return getPaymentRequest(id);
 }
 
-export async function removeRequestFile(id: string, fileId: string) {
+export async function removeRequestFile(staffId: string, id: string, fileId: string) {
   const file = await prisma.paymentRequestFile.findFirst({
     where: { id: fileId, paymentRequestId: id },
-    select: { id: true, storedName: true },
+    select: { id: true, storedName: true, originalName: true, paymentRequest: { select: { paidAt: true } } },
   });
   if (!file) throw new AppError('فایل پیدا نشد.', 404);
+  // Part of what was agreed and paid for.
+  if (file.paymentRequest.paidAt) throw new AppError('این صورتحساب پرداخت شده و فایل‌های آن حذف نمی‌شود.', 409);
   await prisma.paymentRequestFile.delete({ where: { id: file.id } });
   await removeFile(file.storedName);
+  await record(staffId, id, 'file_removed', { names: [file.originalName] });
   return getPaymentRequest(id);
 }
 
@@ -419,7 +496,7 @@ export async function addCustomerFiles(code: string, files: IncomingFile[]) {
       type: 'payment_request.files',
       title: 'مشتری فایل فرستاد',
       body: row.title,
-      link: '/admin/payment-links',
+      link: deskLink(row.id),
     });
   }
   return paymentRequestStatus(code);
@@ -445,6 +522,14 @@ export async function openPublicFile(code: string, fileId: string) {
 
 const LINK_ENDED = 'مهلت این صفحه به پایان رسیده است.';
 
+/** The page of one link at the desk. */
+const deskLink = (id: string) => `/admin/payment-links?open=${id}`;
+
+/** The first time the page is opened by somebody who is not staff. */
+export async function markOpened(code: string): Promise<void> {
+  await prisma.paymentRequest.updateMany({ where: { code, openedAt: null }, data: { openedAt: new Date() } });
+}
+
 /** What the payer sees: enough to pay, nothing they should not. */
 export async function paymentRequestStatus(code: string) {
   const request = await prisma.paymentRequest.findFirst({
@@ -462,6 +547,7 @@ export async function paymentRequestStatus(code: string) {
       allowUploads: true,
       files: { orderBy: { createdAt: 'asc' }, select: FILE_SELECT },
       items: { orderBy: { createdAt: 'asc' }, select: { description: true, quantity: true, unitAmount: true } },
+      intents: { where: { status: 'SUCCEEDED' }, take: 1, select: { reference: true } },
     },
   });
   if (!request) throw new AppError('این صورتحساب پیدا نشد.', 404);
@@ -488,6 +574,8 @@ export async function paymentRequestStatus(code: string) {
     currency: request.currency,
     paid: request.paidAt !== null,
     paidAt: request.paidAt,
+    /** The gateway's number for the payment, for the payer's receipt. */
+    receipt: request.paidAt ? (request.intents[0]?.reference ?? null) : null,
     // A temporary page that has ended says so and shows its receipt, and
     // nothing of what was on it.
     description: open ? request.description : null,
@@ -576,7 +664,7 @@ export async function confirmPayment(reference: string) {
       id: true,
       driver: true,
       status: true,
-      paymentRequest: { select: { id: true, code: true, title: true, paidAt: true, createdById: true } },
+      paymentRequest: { select: { id: true, code: true, title: true, amount: true, paidAt: true, createdById: true } },
     },
   });
   if (!intent?.paymentRequest) throw new AppError('این پرداخت پیدا نشد.', 404);
@@ -636,13 +724,16 @@ export async function confirmPayment(reference: string) {
         link: '/dashboard/programs',
       });
     }
-    if (count === 1 && request.createdById) {
-      notifySafely(request.createdById, {
+    if (count === 1) {
+      const paid = {
         type: 'payment_request.paid',
         title: 'صورتحساب پرداخت شد',
-        body: request.title,
-        link: enrolled ? '/admin/programs' : '/admin/payment-links',
-      });
+        body: `${request.title} — ${request.amount.toLocaleString('fa-IR')} تومان`,
+        link: enrolled ? '/admin/programs' : deskLink(request.id),
+      };
+      // Whoever made it, or the whole desk once that account is gone.
+      if (request.createdById) notifySafely(request.createdById, paid);
+      else notifyStaffSafely('billing', paid);
     }
     await postSettlementForReference(reference);
     return { status: 'SUCCEEDED' as const, code: request.code };

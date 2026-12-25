@@ -44,6 +44,7 @@ function tx(opts: {
     clientIdentity: {
       findUnique: async ({ where }: { where: { emailHash?: string; phoneHash?: string } }) =>
         where.emailHash !== undefined ? (opts.byEmail ?? null) : (opts.byPhone ?? null),
+      update: async ({ data }: { data: unknown }) => identity({ ...opts.byPhone, ...(data as Partial<ClientIdentity>) }),
       create: async ({ data }: { data: unknown }) => {
         opts.onCreate?.(data);
         return identity(data as Partial<ClientIdentity>);
@@ -117,6 +118,26 @@ describe('resolveIdentity — the pairing rule', () => {
         input
       )
     ).rejects.toThrow(/اطلاعات دیگری/);
+  });
+
+  it('opens an identity on the phone alone when no email is given', async () => {
+    let created: Partial<ClientIdentity> = {};
+    await resolveIdentity(tx({ onCreate: (data) => (created = data as Partial<ClientIdentity>) }), { ...input, email: '' });
+    expect(created.email).toBe('');
+    // Unique per phone, so a second client without an email does not collide.
+    expect(created.emailHash).toBe(`no-email-${created.phoneHash}`);
+  });
+
+  it('knows a returning client by the phone alone', async () => {
+    const result = await resolveIdentity(tx({ byPhone: identity() }), { ...input, email: '' });
+    expect(result.id).toBe('id-1');
+  });
+
+  it('binds the first email used with a phone that had none', async () => {
+    let created: Partial<ClientIdentity> = {};
+    await resolveIdentity(tx({ onCreate: (data) => (created = data as Partial<ClientIdentity>) }), { ...input, email: '' });
+    const result = await resolveIdentity(tx({ byPhone: identity(created) }), input);
+    expect(result.email).toBe('a@example.com');
   });
 });
 

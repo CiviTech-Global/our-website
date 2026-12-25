@@ -5,7 +5,7 @@ import {
   moduleCount,
   moduleHome,
   resolveActive,
-  splitSections,
+  searchScreens,
   visibleModules,
   type NavModule,
 } from './navigation';
@@ -71,28 +71,12 @@ describe('navigation', () => {
     expect(visibleModules(modules).map((module) => module.id)).toEqual(['home', 'intake']);
   });
 
-  it('sends a rail click to the module first screen', () => {
+  it('gives a module its first screen as its home', () => {
     expect(moduleHome(modules[1])).toBe('/admin/projects');
   });
 
   it('adds up what is waiting in a module', () => {
     expect(moduleCount(modules[1])).toBe(5);
-  });
-
-  it('never lets a shortcut decide where the reader is', () => {
-    const withShortcut: NavModule[] = [
-      {
-        ...modules[0],
-        sections: [
-          ...modules[0].sections,
-          { id: 'waiting', items: [{ to: '/admin/resumes', label: 'CVs', icon: null, count: 2, shortcut: true }] },
-        ],
-      },
-      modules[1],
-    ];
-    expect(resolveActive('/admin/resumes', withShortcut)?.module.id).toBe('intake');
-    // Nor count twice on the rail.
-    expect(moduleCount(withShortcut[0])).toBe(0);
   });
 
   it('caps a count chip at 99+', () => {
@@ -101,31 +85,42 @@ describe('navigation', () => {
   });
 });
 
-describe('sections by use', () => {
-  const work: NavModule = {
-    id: 'work',
-    label: 'Work',
-    icon: null,
-    sections: [
-      { id: 'hiring', label: 'Hiring', inUse: true, items: [{ to: '/dashboard/jobs', label: 'Jobs', icon: null }] },
-      { id: 'search', label: 'Job search', inUse: false, items: [{ to: '/dashboard/applications', label: 'Applications', icon: null }] },
-      { id: 'always', label: 'Always', items: [{ to: '/dashboard/awards', label: 'Awards', icon: null }] },
-    ],
-  };
-  const ids = (sections: { id: string }[]) => sections.map((section) => section.id);
+describe('finding a screen by name', () => {
+  const panel: NavModule[] = [
+    modules[0],
+    {
+      id: 'money',
+      label: 'Money',
+      icon: null,
+      sections: [
+        {
+          id: 'main',
+          hint: 'What came in and what is owed',
+          items: [
+            { to: '/admin/payments', label: 'Payments', icon: null },
+            { to: '/admin/crypto', label: 'Crypto', icon: null, hint: 'Wallets that take payments' },
+            { to: '/admin/people', label: 'کاربران و نقش‌ها', icon: null },
+          ],
+        },
+      ],
+    },
+  ];
+  const found = (query: string) => searchScreens(panel, query).map(({ item }) => item.to);
 
-  it('tucks away what the reader does not use', () => {
-    const { shown, tucked } = splitSections(work, '/dashboard/jobs');
-    expect(ids(shown)).toEqual(['hiring', 'always']);
-    expect(ids(tucked)).toEqual(['search']);
+  it('puts a match on the name before a match on what the screen is for', () => {
+    expect(found('payment')).toEqual(['/admin/payments', '/admin/crypto']);
   });
 
-  it('never tucks the section on screen', () => {
-    expect(splitSections(work, '/dashboard/applications/12').tucked).toEqual([]);
+  it('finds the screens of an area by the area name', () => {
+    expect(found('money')).toEqual(['/admin/payments', '/admin/crypto', '/admin/people']);
   });
 
-  it('shows everything to somebody who uses none of it yet', () => {
-    const fresh = { ...work, sections: work.sections.map((section) => ({ ...section, inUse: section.inUse === undefined ? undefined : false })) };
-    expect(ids(splitSections(fresh, '/dashboard').shown)).toEqual(['hiring', 'search', 'always']);
+  it('reads Arabic letters and spaces as the Persian ones they stand for', () => {
+    expect(found('نقش ها')).toEqual(['/admin/people']);
+    expect(found('كاربران')).toEqual(['/admin/people']);
+  });
+
+  it('finds nothing for an empty field', () => {
+    expect(found('  ')).toEqual([]);
   });
 });

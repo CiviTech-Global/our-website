@@ -45,9 +45,9 @@ export function PublicLayout() {
         <div key={sectionKey} className="page-turn">
           <Outlet />
         </div>
-        {/* Every public page ends with its guide: what it is, how to use it,
-            what it connects to, and its questions. */}
-        <PageHelp />
+        {/* Every public page but the home page ends with its guide, folded.
+            The home page explains itself. */}
+        {!isHome && <PageHelp />}
       </main>
       <FuturisticFooter />
       {/* The social/shortcut rail — renders nothing until a super admin

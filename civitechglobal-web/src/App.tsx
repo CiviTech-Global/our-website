@@ -63,6 +63,7 @@ const HelpCentrePage = lazy(() => import('@/pages/public/HelpCentrePage'));
 const HelpArticlePage = lazy(() => import('@/pages/public/HelpArticlePage'));
 const OrganizationsPage = lazy(() => import('@/pages/public/OrganizationsPage'));
 const PortfolioPage = lazy(() => import('@/pages/public/PortfolioPage'));
+const WorkPage = lazy(() => import('@/pages/public/WorkPage'));
 const VolunteerPage = lazy(() => import('@/pages/public/VolunteerPage'));
 const ConsultPage = lazy(() => import('@/pages/public/ConsultPage'));
 const ExpertsPage = lazy(() => import('@/pages/public/ExpertsPage'));
@@ -595,6 +596,14 @@ export default function App() {
           element={
             <Suspense fallback={<RouteLoadingFallback />}>
               <PortfolioPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/portfolio/:id"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <WorkPage />
             </Suspense>
           }
         />

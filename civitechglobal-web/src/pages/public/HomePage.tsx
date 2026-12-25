@@ -1,40 +1,38 @@
-import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
-import { ArrowLeft, ArrowRight, Briefcase, FolderKanban, ShieldCheck, Store } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { usePublicProjects } from '@/api/showcase';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { CANONICAL_ORIGIN, SITE_NAME, useDocumentTitle } from '@/lib/documentTitle';
 import { faqPageSchema, organizationSchema, websiteSchema } from '@/lib/structuredData';
 import { LOCALE_TAGS } from '@/i18n/locales';
-import { AnimatedSection } from '@/components/ui/AnimatedSection';
-import { SpotlightCard } from '@/components/ui/SpotlightCard';
 import { SectionHead } from '@/components/ui/SectionHead';
-import { EngagementTiers } from '@/components/marketing/EngagementTiers';
-import { BandCta } from '@/components/marketing/BandCta';
 import { WorldHero } from '@/components/world/WorldHero';
-import { HomeSectionRail } from '@/components/home/HomeSectionRail';
-import { TrustBar } from '@/components/home/TrustBar';
-import { IndustryMarquee } from '@/components/home/IndustryMarquee';
-import { PainPointReveal } from '@/components/home/PainPointReveal';
-import { ServicesBento } from '@/components/home/ServicesBento';
 import { HomeFaq } from '@/components/home/HomeFaq';
-import { SelectedWork } from '@/components/home/SelectedWork';
-import { ProcessTimeline } from '@/components/home/ProcessTimeline';
+import { Gains } from '@/components/studio/Gains';
+import { HowWeWork } from '@/components/studio/HowWeWork';
+import { NeedBand } from '@/components/studio/NeedBand';
+import { Trades } from '@/components/studio/Trades';
+import { WhatWeBuild } from '@/components/studio/WhatWeBuild';
+import { WorkCard } from '@/components/studio/WorkCard';
+
+/** The four questions asked before a first call: price, ownership, time, after launch. */
+const FAQ_SHOWN = [1, 2, 0, 4];
 
 /**
- * The home page, rebuilt from zero on the Phenomenon branch. The order is the
- * conversion spine: hero → proof → industries → problem → services → work →
- * process → packages → FAQ → ecosystem → closing band. The sticky side rail
- * follows the reader through the in-page sections; the navbar above it only
- * links to other pages.
+ * The home page. It sells one thing, software made for the reader's business,
+ * and asks for one thing, a sentence about what they want built.
  *
- * The page has one performance: the 3D logo in the hero. Everything below it
- * is quiet on purpose, so the one moment of motion reads as deliberate.
+ * The order answers what a visitor asks: do you make my kind of thing, for
+ * people like me, what do I get, have you done it before, how does it go, and
+ * what do I do now. The
+ * platform's other sections live in the menu and the footer.
  */
 export default function HomePage() {
   const { t, locale } = useLocale();
   const siteName = locale === 'fa' ? SITE_NAME.fa : SITE_NAME.en;
+  const faq = FAQ_SHOWN.flatMap((index) => t.home.faq[index] ?? []);
 
-  // The organisation's verified profiles. Search engines use these to tie the
+  // Real profile links only: `sameAs` is how a search engine connects this
   // site to its social presence and build the knowledge panel; each one is
   // set in the deployment environment, and only present links are claimed.
   const socialProfiles = [
@@ -44,11 +42,10 @@ export default function HomePage() {
     import.meta.env.VITE_SOCIAL_X,
   ].filter((url): url is string => typeof url === 'string' && url.length > 0);
 
-  // The FAQ section's questions, stated for rich results. The schema is built
-  // from the same copy the section renders, so the markup can never claim
-  // more than the page shows.
+  // Built from the same copy the section renders, so the markup can never
+  // claim more than the page shows.
   const faqSchema = faqPageSchema(
-    t.home.faq.map((item) => ({ question: item.q, answer: item.a })),
+    faq.map((item) => ({ question: item.q, answer: item.a })),
     LOCALE_TAGS[locale]
   );
 
@@ -75,82 +72,43 @@ export default function HomePage() {
 
   return (
     <>
-      <HomeSectionRail />
       <WorldHero />
       <div className="page-frame">
-        <TrustBar />
-        <IndustryMarquee />
-        <PainPointReveal />
-        <ServicesBento />
-        <SelectedWork />
-        <ProcessTimeline />
-        <EngagementTiers />
-        <HomeFaq />
-        <Ecosystem />
-        {/* The page closer: the free-consult offer restated on the deep indigo
-            band, so the page ends with one decisive ask. */}
-        <BandCta
-          eyebrow={t.home.consultEyebrow}
-          title={t.home.finalCtaTitle}
-          body={t.home.finalCtaBody}
-          primaryLabel={t.home.finalCtaPrimary}
-          primaryTo="/start-project"
-          secondaryLabel={t.home.consultCta}
-          secondaryTo="/contact"
-        />
+        <WhatWeBuild />
+        <Trades />
+        <Gains />
+        <OurWork />
+        <HowWeWork />
+        <HomeFaq items={faq} />
+        <NeedBand />
       </div>
     </>
   );
 }
 
-/**
- * The three fixed-price paths. Each card is a price-free promise with its
- * timeline, and links to the intake form with its package preselected. The
- * middle path is the recommended one, so it alone gets the filled button and
- * the badge.
- */
-/**
- * The ecosystem: the four doors beyond the studio, as quiet tiles. Secondary
- * on purpose; the studio's narrative is the spine above.
- */
-function Ecosystem() {
-  const { t, locale } = useLocale();
-  const ArrowIcon = locale === 'fa' ? ArrowLeft : ArrowRight;
-  // Each vertical gets its own brand accent for the pointer light: the
-  // market in deep Biscay, insurance in Luminous Blue, jobs in saffron,
-  // freelance in anar. The deep steps are used because an icon has to clear
-  // 3:1 against the glass tile in both themes.
-  const tiles = [
-    { icon: Store, title: t.nav.localMarket, to: '/marketplace', accent: 'var(--color-brand-green-600)' },
-    { icon: ShieldCheck, title: t.nav.insurance, to: '/insurance', accent: 'var(--color-brand-luminous)' },
-    { icon: Briefcase, title: t.nav.jobs, to: '/jobs', accent: 'var(--color-brand-amber-700)' },
-    { icon: FolderKanban, title: t.nav.freelance, to: '/projects', accent: 'var(--color-brand-red-600)' },
-  ];
+/** Three pieces from the collection. Nothing at all until there is something to show. */
+function OurWork() {
+  const { t } = useLocale();
+  const projects = usePublicProjects('all').data ?? [];
+  // Work with a picture first: this section is for looking at.
+  const shown = [...projects].sort((a, b) => Number(Boolean(b.coverUrl)) - Number(Boolean(a.coverUrl))).slice(0, 3);
+  if (shown.length === 0) return null;
+
   return (
-    <section className="py-16 lg:py-24">
-      <SectionHead eyebrow={t.home.ecosystemEyebrow} title={t.home.ecosystemTitle} subtitle={t.home.ecosystemBody} />
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {tiles.map((tile, i) => (
-          <AnimatedSection key={tile.to} delay={i * 0.05}>
-            <SpotlightCard
-              color={tile.accent}
-              className="aura-card aura-lift flex h-full flex-col items-center gap-3 px-4 py-8 text-center"
-            >
-              <Link to={tile.to} className="group flex flex-col items-center gap-3">
-                <span className="aura-tile" style={{ '--tile': tile.accent, '--tile-dark': tile.accent } as CSSProperties}>
-                  <tile.icon aria-hidden="true" />
-                </span>
-                <span className="text-sm font-bold text-text-primary">{tile.title}</span>
-                <ArrowIcon
-                  className="size-4 transition-transform duration-(--dur-feedback) group-hover:-translate-x-1 rtl:-scale-x-100 rtl:group-hover:translate-x-1"
-                  style={{ color: tile.accent }}
-                  aria-hidden="true"
-                />
-              </Link>
-            </SpotlightCard>
-          </AnimatedSection>
+    <section className="py-14 lg:py-20">
+      <SectionHead title={t.studio.workTitle} subtitle={t.studio.workBody} />
+      {/* On a phone the pieces sit on one shelf to swipe, not in a tall stack. */}
+      <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-8 sm:-mx-6 sm:px-6 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:p-0">
+        {shown.map((project) => (
+          <li key={project.id} className="w-[82%] shrink-0 snap-center sm:w-[60%] md:w-auto">
+            <WorkCard project={project} />
+          </li>
         ))}
-      </div>
+      </ul>
+      <Link to="/portfolio" className="glass-pill mx-auto mt-4 flex md:mt-10 w-fit">
+        {t.studio.workCta}
+        <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden="true" />
+      </Link>
     </section>
   );
 }

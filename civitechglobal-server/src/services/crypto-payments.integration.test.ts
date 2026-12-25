@@ -338,6 +338,9 @@ describe('everything else that is paid for', () => {
 
   it('a plan, which is all ours', async () => {
     const items = [{ featureKey: 'user.project_bids', tier: 'PRO' as const }];
+    // A new database has no prices yet, and what has none is not on sale.
+    const unpriced = { tier: 'PRO' as const, feature: { key: 'user.project_bids' }, priceIrt: null };
+    await prisma.planFeatureLevel.updateMany({ where: unpriced, data: { priceIrt: 100_000n } });
     const { reference, subscriptionId } = await subscriptions.checkout(
       users.plain!,
       { subject: 'USER', months: 1, items },

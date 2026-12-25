@@ -7,7 +7,6 @@ import { SurfaceContext } from '@/components/ui/surface';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthProvider';
 import { isStaffRole } from './SellerStatus';
-import { AppRail } from './AppRail';
 import { AppSidebar } from './AppSidebar';
 import { itemMatches, moduleHome, resolveActive, visibleModules, type NavModule } from './navigation';
 import { ShellContext } from './shell-context';
@@ -33,14 +32,14 @@ function readHidden(): boolean {
 }
 
 /**
- * The frame every dashboard screen sits in: icon rail, context sidebar, top bar
- * with the breadcrumb trail, and a scrolling canvas.
+ * The frame every dashboard screen sits in: one sidebar, a top bar with the
+ * breadcrumb trail, and a scrolling canvas.
  *
  * Everything inside renders on the `app` surface, so the shared buttons, fields
  * and cards take their dashboard form here and their marketing form everywhere
  * else without a single call site knowing the difference.
  *
- * Below the large breakpoint the rail and the sidebar become one drawer. Only
+ * Below the large breakpoint the sidebar becomes a drawer. Only
  * the canvas scrolls — the frame stays put — so the navigation is where it was
  * no matter how far down a long queue somebody has read.
  */
@@ -79,6 +78,21 @@ export function AppShell({ panel, modules, children, notificationsLink }: AppShe
     };
   }, [drawerOpen]);
 
+  // Ctrl K (⌘K) anywhere: show the sidebar, or open the drawer, and put the
+  // cursor in its search.
+  const [focusSearch, setFocusSearch] = useState(0);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return;
+      event.preventDefault();
+      if (window.matchMedia?.('(min-width: 1024px)').matches ?? true) setSidebarHidden(false);
+      else setDrawerOpen(true);
+      setFocusSearch((n) => n + 1);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
   const setHidden = useCallback((hidden: boolean) => {
     setSidebarHidden(hidden);
     try {
@@ -105,9 +119,15 @@ export function AppShell({ panel, modules, children, notificationsLink }: AppShe
   const onItemItself = active?.item ? itemMatches(pathname, { ...active.item, end: true }) : false;
   if (pageCrumb && !onItemItself) crumbs.push({ label: pageCrumb });
 
-  const rail = (
-    <AppRail modules={shown} activeId={active?.module.id} homeTo={homeTo} onNavigate={closeDrawer} />
-  );
+  const sidebar = {
+    panel,
+    panelTitle,
+    modules: shown,
+    activeId: active?.module.id,
+    homeTo,
+    focusSearch,
+    onNavigate: closeDrawer,
+  };
 
   return (
     <SurfaceContext.Provider value="app">
@@ -117,21 +137,13 @@ export function AppShell({ panel, modules, children, notificationsLink }: AppShe
             extension injects — can make the page scroll and carry the sidebar
             with it. Only <main> scrolls. */}
         <div data-app-shell="" data-intensity="productive" className="app-canvas app-surface fixed inset-0 flex overflow-hidden text-body text-app-text-2">
-          {/* Desktop frame */}
-          <div className="hidden h-full lg:flex">
-            {rail}
-            {!sidebarHidden && (
-              <AppSidebar
-                panel={panel}
-                panelTitle={panelTitle}
-                module={active?.module}
-                onNavigate={closeDrawer}
-                onHide={() => setHidden(true)}
-              />
-            )}
-          </div>
+          {!sidebarHidden && (
+            <div className="hidden h-full lg:flex">
+              <AppSidebar {...sidebar} onHide={() => setHidden(true)} />
+            </div>
+          )}
 
-          {/* Mobile drawer: the same two columns, off-canvas. */}
+          {/* Mobile drawer: the same column, off-canvas. */}
           {drawerOpen && (
             <div className="fixed inset-0 z-40 lg:hidden">
               <div className="absolute inset-0 bg-[rgb(10_10_10/0.45)]" onClick={closeDrawer} aria-hidden="true" />
@@ -144,15 +156,7 @@ export function AppShell({ panel, modules, children, notificationsLink }: AppShe
                   locale === 'fa' ? 'ct-slide-in-right' : 'ct-slide-in-left'
                 )}
               >
-                {rail}
-                <AppSidebar
-                  panel={panel}
-                  panelTitle={panelTitle}
-                  module={active?.module}
-                  onNavigate={closeDrawer}
-                  onHide={closeDrawer}
-                  onCloseDrawer={closeDrawer}
-                />
+                <AppSidebar {...sidebar} onHide={closeDrawer} onCloseDrawer={closeDrawer} />
               </div>
             </div>
           )}

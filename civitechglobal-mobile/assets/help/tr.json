@@ -107,19 +107,19 @@
   "services": {
    "title": "Yazılım tasarım ve geliştirme hizmetleri",
    "summary": "Neler geliştirdiğimiz, her projenin geçtiği aşamalar ve ek hizmetlerimiz bir bakışta.",
-   "intro": "Bu sayfa dört ana hizmetimizi tanıtır: akıllı özel yazılım geliştirme, web ve mobil uygulama geliştirme, kurumsal ve kamu teknolojisi platformları, veri analitiği ve görselleştirme. Büyüklüğü ne olursa olsun her proje dört aşamadan geçer: fikir ve danışmanlık, analiz ve tasarım, geliştirme ve test, devreye alma ve destek. Sigorta hizmetleri de aynı sayfada ek hizmet olarak yer alır.",
+   "intro": "Bu sayfa neler yaptığımızı gösterir: web siteleri ve web uygulamaları, mobil uygulamalar, kurumsal sistemler, veri ve panolar, yapay zekâ ve otomasyon, entegrasyon, ürün tasarımı ve mevcut yazılımın yenilenmesi ile bakımı. Bunlar örnektir; sizinki aralarında yoksa yine de yazın. Her projenin dört aşaması vardır: görüşme, yazılı teklif, her hafta görülebilen geliştirme ve destek.",
    "steps": [
     [
-     "Doğru hizmeti bulun",
-     "Kartları okuyun; ihtiyacınız birkaç hizmete yayılıyorsa sorun değil, proje talebinde hepsini anlatırsınız."
+     "Yazılım türünüzü bulun",
+     "Her kart bir yazılım türünü çalışırken gösterir. Seçtiğinizde talep formu türü önceden bilir."
     ],
     [
      "Aşamaları görün",
-     "Proje süreci bölümü, talebinizden teslimata ve desteğe kadar neler olduğunu gösterir."
+     "Aşağıdaki dört kart, ilk görüşmeden desteğe kadar neler olduğunu anlatır."
     ],
     [
-     "Proje talebi gönderin",
-     "Proje başlatın düğmesi ihtiyaç formunu açar; teknik teklif ve maliyet tahmini ücretsizdir."
+     "İlk adımı atın",
+     "Bir kart seçin veya sayfanın sonunda tek cümle yazın. Teklif ve tahmin ücretsizdir."
     ]
    ],
    "points": [
@@ -171,28 +171,24 @@
   },
   "start-project": {
    "title": "Yazılım proje talebi",
-   "summary": "İhtiyacınızı anlatın; teknik teklifi, zaman planını ve fiyat aralığını ücretsiz ve bağlayıcı olmadan alın.",
-   "intro": "Bu form talebinizi resmî bir teklife dönüştürür. İhtiyacı, hedefleri, kısıtları ve bütçeyi ne kadar net anlatırsanız teklif o kadar kesin olur. Gönderdikten sonra bir takip kodu alırsınız; uzmanlarımız talebi inceler, belirsiz olanları sorar ve sonunda aynı kodla okuyup kabul ya da reddedeceğiniz yazılı bir teklif gönderir.",
+   "summary": "Neye ihtiyacınız olduğunu üç kısa yanıtla anlatın. Sizi arayalım, sonra fiyatı ve süreyi yazılı, ücretsiz ve bağlayıcı olmadan gönderelim.",
+   "intro": "Üç yanıt yeterlidir: neye ihtiyacınız olduğu, adınız ve telefon numaranız. Sizi o numaradan arar, bilmemiz gerekenleri sorar ve kapsamı, süreyi ve fiyatı içeren bir teklif yazarız. Bir takip kodu alırsınız; teklifi bu kodla okur, kabul eder ya da reddedersiniz.",
    "steps": [
     [
-     "Kendinizi tanıtın",
-     "Ad, e-posta ve telefon zorunludur. E-posta ve telefon birlikte kimliğinizdir; sonraki taleplerde aynı ikisini girin."
+     "Neye ihtiyacınız olduğunu yazın",
+     "Kendi sözlerinizle bir iki cümle: bugün zamanınızı ne alıyor ya da ne yapılmasını istiyorsunuz."
     ],
     [
-     "Projeyi anlatın",
-     "Başlığı, proje türünü, iş birliği modelini ve platformları seçin; ihtiyaç bölümünde bugün neyin çalışmadığını ve ne beklediğinizi kendi sözlerinizle yazın."
+     "Adınızı ve numaranızı bırakın",
+     "Sonraki taleplerde de aynı numarayı kullanın; taleplerin size ait olduğunu böyle anlarız."
     ],
     [
-     "Zamanı ve bütçeyi belirtin",
-     "Kesin bir rakam değil, bir bütçe aralığı verin. Belirli bir bütçeniz yoksa o seçeneği işaretleyin."
-    ],
-    [
-     "Belgeleri ekleyin",
-     "En fazla 8 dosya (her biri 10 MB’a kadar, toplam 25 MB). İncelemeden önce gizlilik sözleşmesi gerekiyorsa NDA seçeneğini işaretleyin."
+     "Varsa ayrıntı ekleyin",
+     "E-posta, bütçe aralığı, son tarih, dosyalar (en fazla 8 dosya, her biri 10 MB, toplam 25 MB) ve gizlilik sözleşmesi ek ayrıntılar bölümündedir. Hepsi isteğe bağlıdır."
     ],
     [
      "Takip kodunu saklayın",
-     "Gönderdikten sonra kodu kopyalayın. Teklifi bu kodla Talep takibi sayfasında okursunuz."
+     "Gönderdikten sonra kodu kopyalayın. Teklifi takip sayfasında bu kodla okursunuz."
     ]
    ],
    "points": [
@@ -211,16 +207,12 @@
    ],
    "tips": [
     [
-     "“Kapsam dışı” alanını boş bırakmayın",
-     "Neyi istemediğinizi baştan bilmek teklifi daha kesin, fiyatı daha gerçekçi yapar."
-    ],
-    [
-     "Neden bütçe aralığı?",
-     "Bu aşamada bir yazılım tahmini kabaca −%25 ile +%75 arasında doğrudur; iki taraf için de aralık tek bir rakamdan daha gerçekçidir."
+     "Bütçe ya da son tarih işe yarar",
+     "Belliyse ek ayrıntılar bölümünü açıp yazın; teklif istediğinize daha yakın olur."
     ],
     [
      "Kod kaybolmasın diye giriş yapın",
-     "Göndermeden önce giriş yaptıysanız takip kodu Taleplerim altında otomatik saklanır."
+     "Göndermeden önce giriş yaptıysanız takip kodu Taleplerim altında saklanır."
     ]
    ],
    "faqs": [
@@ -238,11 +230,11 @@
     ],
     [
      "Takip kodumu kaybettim.",
-     "Giriş yapmışsanız Taleplerim altındadır. Aksi hâlde aynı e-posta ve telefonla İletişim sayfasından mesaj gönderin."
+     "Giriş yapmışsanız Taleplerim altındadır. Yapmadıysanız iletişim sayfasından aynı telefon numarasıyla mesaj gönderin."
     ],
     [
-     "Hangi proje türünü seçeceğimi bilmiyorum.",
-     "En yakın olanı veya Diğer’i seçin ve ihtiyaçta açıklayın; incelemede düzeltiriz."
+     "Tam olarak neye ihtiyacım olduğunu bilmiyorum.",
+     "Bugün sizi neyin zorladığını yazın. Doğru çözümü bulmak ilk görüşmenin işidir."
     ]
    ],
    "related": {

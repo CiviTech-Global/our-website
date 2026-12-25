@@ -43,6 +43,9 @@ typedef PaymentRequestInfo = ({
   String currency,
   bool paid,
   String? paidAt,
+
+  /// The gateway's number for the payment, once it is paid.
+  String? receipt,
 });
 
 typedef TransactionInfo = ({
@@ -118,6 +121,7 @@ PaymentRequestInfo _requestInfo(Object? data) {
     currency: '${m['currency'] ?? 'IRT'}',
     paid: _bool(m['paid']),
     paidAt: _text(m['paidAt']),
+    receipt: _text(m['receipt']),
   );
 }
 
