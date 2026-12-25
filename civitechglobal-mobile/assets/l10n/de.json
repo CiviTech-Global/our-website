@@ -185,17 +185,17 @@
   "processTitle": "Transparent, Schritt für Schritt und immer vor Ihren Augen",
   "processSubtitle": "Es gibt keine dunkle Phase: Vom ersten Tag sehen Sie das gemeinsame Projektbord, und jede Woche gibt es eine Demo und einen Fortschrittsbericht.",
   "packagesEyebrow": "Die Zusammenarbeit mit uns",
-  "packagesTitle": "Drei Wege, ein Maßstab: was zurückkommt",
-  "packagesSubtitle": "Wir bepreisen das gelöste Problem, nicht die Zahl der Seiten. Umfang und Preis stehen vor dem Start schriftlich fest; größere Projekte beginnen mit einer bezahlten Discovery.",
+  "packagesTitle": "Drei Wege zu Wachstum",
+  "packagesSubtitle": "Wir bepreisen den Wert, den wir schaffen, nicht die Zahl der Seiten. Umfang und Preis stehen vor dem Start schriftlich fest; größere Projekte beginnen mit einer bezahlten Discovery.",
   "pkg1Title": "Verkaufssystem",
   "pkg1Desc": "Vom ersten Besuch bis zur bezahlten Bestellung, mit einem Bericht, der zeigt, was jede Werbung verkauft hat.",
-  "pkg1Meta": "Gemessen an: mehr Umsatz",
+  "pkg1Meta": "Ihr Gewinn: mehr Umsatz",
   "pkg2Title": "Ablaufsystem",
-  "pkg2Desc": "Bestellungen, Lager, Rechnungen und Team an einem Ort, damit mehr Arbeit nicht mehr Personal bedeuten muss.",
-  "pkg2Meta": "Gemessen an: gewonnene Stunden",
+  "pkg2Desc": "Bestellungen, Lager, Rechnungen und Team an einem Ort, damit dasselbe Team Größeres schafft.",
+  "pkg2Meta": "Ihr Gewinn: freie Zeit und ein stärkeres Team",
   "pkg3Title": "Einzelstück",
-  "pkg3Desc": "Für das Problem, das nur Ihr Unternehmen hat und keine fertige Software löst.",
-  "pkg3Meta": "Gemessen an: einem gemeinsam festgelegten Ziel",
+  "pkg3Desc": "Für die Chance, die nur Ihr Unternehmen hat, mit Software, die nur für Sie entsteht.",
+  "pkg3Meta": "Ihr Gewinn: das Ziel, das wir gemeinsam festlegen",
   "packagesNote": "Die Discovery für größere Projekte ist ein kostenpflichtiger Schritt, der bei Vertragsabschluss als Teil des Vertrags angerechnet wird.",
   "packagesCta": "Damit anfangen",
   "pkgPopular": "Unsere Empfehlung",
@@ -204,10 +204,10 @@
   "why1Desc": "Sauberer, getesteter und dokumentierter Code nach aktuellen Standards des Software-Engineerings.",
   "why2Title": "Schnelle Lieferung",
   "why2Desc": "Entwicklung Schritt für Schritt in kurzen Sprints verkürzt den Weg von der Idee zum Produkt.",
-  "why3Title": "Effiziente Kosten",
-  "why3Desc": "Eine klare, kostenlose Schätzung und Open-Source-Technologie statt teurer Lizenzen.",
-  "why4Title": "Keine Herstellerbindung",
-  "why4Desc": "Gebaut auf offenen Standards und Technologien, damit Ihre Software frei wachsen kann.",
+  "why3Title": "Eine klare Investition",
+  "why3Desc": "Eine transparente, kostenlose Schätzung und Open-Source-Technologie, damit Ihr Budget ins Produkt selbst fließt.",
+  "why4Title": "Ganz und gar Ihres",
+  "why4Desc": "Der Code gehört Ihnen, beruht auf offenen Standards und ist immer bereit zu wachsen.",
   "consultCta": "Kostenlose Beratung vereinbaren",
   "faqEyebrow": "FAQ",
   "faqTitle": "Was man uns vor dem Start fragt",
@@ -218,7 +218,7 @@
    },
    {
     "q": "Wie wird der Preis berechnet?",
-    "a": "Wir beginnen beim Problem selbst: was es Sie heute kostet und was die Lösung wert ist. Dann schreiben wir vor Arbeitsbeginn Umfang und Festpreis auf, ohne versteckte Kosten. Geht die Rechnung nicht zu Ihren Gunsten auf, sagen wir das gleich. Größere Projekte beginnen mit einer bezahlten Discovery, die auf den Vertrag angerechnet wird."
+    "a": "Wir beginnen mit dem Wert, den es für Sie schafft: Wie viel Umsatz, Gewinn oder Zeit bringt es Ihrem Unternehmen? Dann halten wir Umfang und Festpreis vor dem Start schriftlich fest und schlagen nur vor, was sich für Sie lohnt. Größere Projekte beginnen mit einer bezahlten Discovery, die auf den Vertrag angerechnet wird."
    },
    {
     "q": "Wem gehört der Code, bin ich an Sie gebunden?",
@@ -266,7 +266,7 @@
  "services": {
   "seoTitle": "Individuelle Softwareentwicklung – Leistungen",
   "title": "Leistungen in Softwaredesign und -entwicklung",
-  "subtitle": "Jedes System entsteht für ein teures Problem und wird an dem gemessen, was es zurückbringt.",
+  "subtitle": "Jedes System bringt Ihnen mehr von einer Sache: Umsatz, Gewinn, treue Kunden oder freie Zeit.",
   "groupSoftwareTitle": "Softwareentwicklung",
   "groupSoftwareSubtitle": "Individuelle Softwarelösungen von der Idee bis zum Launch – in höchster Qualität, schnell und kosteneffizient",
   "software1Title": "Intelligente Individualsoftware",
@@ -282,10 +282,10 @@
   "why1Desc": "Sauberer, getesteter und dokumentierter Code nach aktuellen Standards des Software-Engineerings.",
   "why2Title": "Schnelle Lieferung",
   "why2Desc": "Intelligente, schrittweise Entwicklung verkürzt den Weg von der Idee zum Produkt.",
-  "why3Title": "Optimierte Kosten",
-  "why3Desc": "Eine transparente, kostenlose Schätzung und Open-Source-Technologie statt teurer Lizenzen.",
-  "why4Title": "Keine Herstellerbindung",
-  "why4Desc": "Gebaut auf offenen Standards und Open-Source-Technologie, damit Ihre Software immer frei erweiterbar bleibt.",
+  "why3Title": "Eine klare Investition",
+  "why3Desc": "Eine transparente, kostenlose Schätzung und Open-Source-Technologie, damit Ihr Budget ins Produkt selbst fließt.",
+  "why4Title": "Ganz und gar Ihres",
+  "why4Desc": "Der Code gehört Ihnen, beruht auf offenen Standards und ist immer bereit zu wachsen.",
   "groupInsuranceTitle": "Versicherungsleistungen",
   "groupInsuranceSubtitle": "Eine unserer Nebenleistungen – Versicherungen aller Art hier online beantragen, mit einem Vorgangscode verfolgen und sich zum passenden Tarif beraten lassen",
   "service1Title": "Fachkundige Versicherungsberatung",
@@ -4563,57 +4563,57 @@
   ],
   "needCta": "Loslegen",
   "needNote": "Kostenlos und unverbindlich. Preis und Zeitplan bekommen Sie schriftlich, bevor wir anfangen.",
-  "rangeTitle": "Software, die sich ihr Geld verdienen muss",
-  "rangeBody": "Acht teure Probleme, acht Systeme. Unter jedem steht, woran wir den Ertrag messen.",
-  "gainLabel": "Gemessen an",
+  "rangeTitle": "Acht Wege, Ihr Unternehmen wachsen zu lassen",
+  "rangeBody": "Jedes System bringt Ihnen mehr von einer Sache: Umsatz, Gewinn, treue Kunden oder freie Zeit.",
+  "gainLabel": "Ihr Gewinn",
   "kinds": {
    "web": {
     "title": "Websites und Web-Apps",
     "name": "Verkaufssystem",
-    "line": "Führt vom Besuch zur Bestellung und zeigt, welche Werbung Geld bringt.",
-    "gain": "Umsatz pro Besuch"
+    "line": "Macht aus Besuchern Käufer und zeigt, welche Werbung am meisten verkauft.",
+    "gain": "mehr Umsatz aus jedem Besuch"
    },
    "mobile": {
     "title": "Mobile Apps",
-    "name": "Wiederkomm-System",
-    "line": "Kunden kaufen erneut, ohne dass Sie nachlaufen.",
-    "gain": "Wiederkäufe"
+    "name": "Treuesystem",
+    "line": "Ihr Unternehmen bleibt in der Tasche der Kunden, einen Tipp vom nächsten Kauf entfernt.",
+    "gain": "Kunden, die bleiben"
    },
    "systems": {
     "title": "Firmensysteme",
     "name": "Ablaufsystem",
-    "line": "Nichts geht zwischen zwei Schreibtischen verloren.",
-    "gain": "erledigte Arbeit pro Kopf"
+    "line": "Bestellungen, Lager und Team laufen im selben Takt.",
+    "gain": "ein Team, das mehr schafft"
    },
    "data": {
     "title": "Daten und Dashboards",
     "name": "Gewinnsystem",
-    "line": "Zeigt, wo Geld versickert, bevor der Monat endet.",
-    "gain": "gefundene Kosten"
+    "line": "Zeigt, woher der Gewinn kommt, damit Sie mehr daraus machen.",
+    "gain": "einträglichere Entscheidungen"
    },
    "ai": {
     "title": "KI und Automatisierung",
     "name": "Antwortsystem",
-    "line": "Keine Frage bleibt offen, auch nicht um drei Uhr nachts.",
-    "gain": "gehaltene Kunden"
+    "line": "Jede Frage bekommt sofort ihre Antwort, auch um drei Uhr nachts.",
+    "gain": "zufriedene Kunden, Tag und Nacht"
    },
    "integration": {
     "title": "Integration",
-    "name": "Einmal-Eingabe",
+    "name": "Einmal-Eingabe-System",
     "line": "Einmal eingeben, überall richtig.",
-    "gain": "gewonnene Stunden"
+    "gain": "jeden Tag freie Zeit"
    },
    "design": {
     "title": "Produkt- und UX-Design",
-    "name": "Design ohne Abbruch",
-    "line": "Niemand gibt auf halbem Weg auf.",
-    "gain": "fertige Käufe und Anmeldungen"
+    "name": "Design, das man liebt",
+    "line": "Vom ersten Blick bis zum letzten Klick ist der Weg klar.",
+    "gain": "mehr Käufe und Anmeldungen"
    },
    "rescue": {
     "title": "Erneuerung und Pflege",
-    "name": "Software-Rettung",
-    "line": "Dieselbe Software, ohne Ausfälle am Mittag.",
-    "gain": "vermiedener Stillstand"
+    "name": "Software, erneuert",
+    "line": "Ihre vertraute Software, schneller und bereit zu wachsen.",
+    "gain": "Tempo und ein gutes Gefühl"
    }
   },
   "otherTitle": "Ihres ist nicht dabei? Umso besser.",
@@ -4639,21 +4639,21 @@
    "Sportclubs",
    "Geschäfte"
   ],
-  "payTitle": "Was kostet Sie diese Routine im Jahr?",
-  "payBody": "Denken Sie an eine Handarbeit, die jede Woche wiederkommt.",
+  "payTitle": "Wie viel können Sie für Wachstum freisetzen?",
+  "payBody": "Denken Sie an eine Routine, die Software übernehmen könnte.",
   "payPeople": "Wie viele Personen machen das?",
   "payHours": "Stunden pro Woche und Person?",
-  "payCost": "Was kostet eine Arbeitsstunde?",
+  "payCost": "Was ist eine Stunde dieser Zeit wert?",
   "payMoney": "${n}",
-  "payYear": "Ein Jahr davon kostet",
-  "payHalf": "Käme nur die Hälfte zurück: {cost} im Jahr.",
-  "payCta": "Das lösen wir",
-  "payHow": "Personen × Stunden × 52 Wochen × Kosten pro Stunde. Die Zahlen sind Ihre, wir haben nur multipliziert.",
-  "payNeed": "Wir haben eine Arbeit, die {people} Personen je {hours} Stunden pro Woche kostet, etwa {cost} im Jahr. Diese Kosten möchte ich senken.",
+  "payYear": "So viel ist diese Zeit im Jahr wert",
+  "payHalf": "Wird die Hälfte frei, haben Sie {cost} im Jahr für Ihr Wachstum.",
+  "payCta": "Diese Zeit freisetzen",
+  "payHow": "Personen × Stunden × 52 Wochen × Wert einer Stunde. Die Zahlen sind Ihre, wir haben nur multipliziert.",
+  "payNeed": "Wir haben eine Arbeit, in die {people} Personen je {hours} Stunden pro Woche stecken. Diese Zeit ist etwa {cost} im Jahr wert, und ich möchte sie für unser Wachstum freisetzen.",
   "gains": [
    [
     "Zeit",
-    "Fertig ist die Arbeit, nicht Sie."
+    "Ihre Abende gehören wieder Ihnen."
    ],
    [
     "Freiheit",
@@ -4667,11 +4667,11 @@
   "workTitle": "Sehen Sie, was wir gebaut haben",
   "workBody": "Etwas dabei, das Ihnen helfen würde? Wir bauen Ihnen etwas Ähnliches.",
   "workCta": "Alle Arbeiten",
-  "howTitle": "Vier Verben, keine Überraschungen",
+  "howTitle": "Vier Verben, ein Ergebnis",
   "steps": [
    [
     "Messen",
-    "Was kostet das Problem heute?"
+    "Welche Zahl bedeutet für Sie Erfolg?"
    ],
    [
     "Aufschreiben",

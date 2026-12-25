@@ -93,6 +93,21 @@ List<String> _calls(FakeServer server) => [
 ];
 
 void main() {
+  // Android answers a missing one with an exception when the check is
+  // scheduled, which only a phone shows.
+  test('the manifest asks for all the background check needs', () {
+    final manifest = File(
+      'android/app/src/main/AndroidManifest.xml',
+    ).readAsStringSync();
+    for (final permission in [
+      'POST_NOTIFICATIONS',
+      'RECEIVE_BOOT_COMPLETED',
+      'ACCESS_NETWORK_STATE',
+    ]) {
+      expect(manifest, contains('"android.permission.$permission"'));
+    }
+  });
+
   setUp(
     () => PackageInfo.setMockInitialValues(
       appName: 'app',

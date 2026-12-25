@@ -185,17 +185,17 @@
   "processTitle": "Transparent, step by step, and always under your eyes",
   "processSubtitle": "There is no dark phase: from day one you see the shared project board, and every week you get a demo and a progress report.",
   "packagesEyebrow": "Working with us",
-  "packagesTitle": "Three paths, one yardstick: what comes back",
-  "packagesSubtitle": "We price the problem solved, not the number of pages. Scope and price are in writing before we start; larger projects begin with a paid discovery step.",
+  "packagesTitle": "Three ways to grow",
+  "packagesSubtitle": "We price the value we create, not the number of pages. Scope and price are in writing before we start; larger projects begin with a paid discovery step.",
   "pkg1Title": "Selling system",
   "pkg1Desc": "From the first visit to a paid order, with a report that says how much each ad sold.",
-  "pkg1Meta": "Measured by: more sales",
+  "pkg1Meta": "Your gain: more sales",
   "pkg2Title": "Operations system",
-  "pkg2Desc": "Orders, stock, invoices and the team in one place, so that more work does not have to mean more hiring.",
-  "pkg2Meta": "Measured by: hours freed",
+  "pkg2Desc": "Orders, stock, invoices and the team in one place, so the same team can take on bigger things.",
+  "pkg2Meta": "Your gain: free time and a stronger team",
   "pkg3Title": "One-of-a-kind system",
-  "pkg3Desc": "For the problem only your business has, and no ready-made software solves.",
-  "pkg3Meta": "Measured by: a goal we write together",
+  "pkg3Desc": "For the opportunity only your business has, with software made only for you.",
+  "pkg3Meta": "Your gain: the goal we set together",
   "packagesNote": "Discovery for larger projects is a paid step, counted as part of the contract if one is signed.",
   "packagesCta": "Start with this one",
   "pkgPopular": "Our pick",
@@ -204,10 +204,10 @@
   "why1Desc": "Clean, tested, documented code that meets modern software engineering standards.",
   "why2Title": "Fast delivery",
   "why2Desc": "Step-by-step development in short sprints shortens the distance from idea to product.",
-  "why3Title": "Efficient cost",
-  "why3Desc": "A clear, free estimate, and open-source technologies instead of expensive licences.",
-  "why4Title": "No vendor lock-in",
-  "why4Desc": "Built on open standards and technologies, so your software stays free to grow.",
+  "why3Title": "A clear investment",
+  "why3Desc": "A transparent, free estimate, and open-source technology, so your budget goes into the product itself.",
+  "why4Title": "Fully yours",
+  "why4Desc": "The code belongs to you and is built on open standards, always ready to grow.",
   "consultCta": "Book a free consultation",
   "faqEyebrow": "FAQ",
   "faqTitle": "Questions teams ask before they start",
@@ -218,7 +218,7 @@
    },
    {
     "q": "How is the price calculated?",
-    "a": "We start from the problem itself: what it costs you today and what solving it is worth. Then we write down the scope and a fixed price before work begins, with no hidden costs. If the sums do not work in your favour, we say so at the start. Larger projects begin with a paid discovery step, which counts toward the contract."
+    "a": "We start from the value it creates for you: how much in sales, profit or time does it add to your business? Then we put the scope and a fixed price in writing before we start, and we only propose work that pays off for you. Larger projects begin with a paid discovery step that counts towards the contract."
    },
    {
     "q": "Who owns the code — am I locked into your company?",
@@ -266,7 +266,7 @@
  "services": {
   "seoTitle": "Custom Software Design & Development Services",
   "title": "Software design and development services",
-  "subtitle": "Each system is built for one expensive problem and judged by what it returns.",
+  "subtitle": "Each system is built to give you more of one thing: sales, profit, loyal customers or free time.",
   "groupSoftwareTitle": "Software development",
   "groupSoftwareSubtitle": "Custom software solutions, from idea to launch — to the highest quality, delivered fast and cost-effectively",
   "software1Title": "Intelligent custom software development",
@@ -282,10 +282,10 @@
   "why1Desc": "Clean, tested and documented code, built to current software engineering standards.",
   "why2Title": "Fast delivery",
   "why2Desc": "Intelligent, step-by-step development shortens the road from idea to product.",
-  "why3Title": "Optimised cost",
-  "why3Desc": "A transparent, free estimate, and open-source technology instead of expensive licences.",
-  "why4Title": "No vendor lock-in",
-  "why4Desc": "Built on open standards and open-source technology, so your software always stays free to extend.",
+  "why3Title": "A clear investment",
+  "why3Desc": "A transparent, free estimate, and open-source technology, so your budget goes into the product itself.",
+  "why4Title": "Fully yours",
+  "why4Desc": "The code belongs to you and is built on open standards, always ready to grow.",
   "groupInsuranceTitle": "Insurance services",
   "groupInsuranceSubtitle": "One of our secondary services — apply online for any kind of insurance on this site, track it with a tracking code, and get advice on the right plan",
   "service1Title": "Expert insurance advice",
@@ -4563,57 +4563,57 @@
   ],
   "needCta": "Get started",
   "needNote": "Free, with no obligation. You get the price and the schedule in writing before we start.",
-  "rangeTitle": "Software that has to earn its keep",
-  "rangeBody": "Eight expensive problems, eight systems. Under each one, how we measure what it returns.",
-  "gainLabel": "Measured by",
+  "rangeTitle": "Eight ways to grow your business",
+  "rangeBody": "Each system gives you more of one thing: sales, profit, loyal customers or free time.",
+  "gainLabel": "Your gain",
   "kinds": {
    "web": {
     "title": "Websites and web apps",
     "name": "Selling system",
-    "line": "Takes visits all the way to orders, and shows which ad made the money.",
-    "gain": "sales per visit"
+    "line": "Turns visitors into buyers, and shows which ad sells the most.",
+    "gain": "more sales from every visit"
    },
    "mobile": {
     "title": "Mobile apps",
-    "name": "Come-back system",
-    "line": "Customers buy again without being chased.",
-    "gain": "repeat purchases"
+    "name": "Loyalty system",
+    "line": "Your business stays in the customer’s pocket, one tap from the next purchase.",
+    "gain": "customers for life"
    },
    "systems": {
     "title": "Company systems",
     "name": "Operations system",
-    "line": "Nothing gets lost between two desks.",
-    "gain": "work finished per person"
+    "line": "Orders, stock and people move to one rhythm.",
+    "gain": "a team that achieves more"
    },
    "data": {
     "title": "Data and dashboards",
     "name": "Profit system",
-    "line": "Shows where money leaks, before the month ends.",
-    "gain": "hidden costs found"
+    "line": "Shows where profit comes from, so you can make more of it.",
+    "gain": "more profitable decisions"
    },
    "ai": {
     "title": "AI and automation",
     "name": "Answering system",
-    "line": "No question goes unanswered, even at 3 a.m.",
-    "gain": "customers not lost"
+    "line": "Every question gets its answer right away, even at 3 a.m.",
+    "gain": "happy customers, day and night"
    },
    "integration": {
     "title": "Integration",
     "name": "Type-it-once system",
     "line": "Enter it once. It is right everywhere.",
-    "gain": "hours freed"
+    "gain": "free time, every day"
    },
    "design": {
     "title": "Product and UX design",
-    "name": "No-drop-off design",
-    "line": "People don’t give up half way.",
-    "gain": "completed purchases and sign-ups"
+    "name": "Design people love",
+    "line": "From the first look to the last click, the way is clear.",
+    "gain": "more purchases and sign-ups"
    },
    "rescue": {
     "title": "Rebuild and upkeep",
-    "name": "Software rescue",
-    "line": "The same software, minus the midday breakdowns.",
-    "gain": "downtime avoided"
+    "name": "Software, renewed",
+    "line": "The software you know, faster and ready to grow.",
+    "gain": "speed and peace of mind"
    }
   },
   "otherTitle": "Yours isn’t here? Even better.",
@@ -4639,21 +4639,21 @@
    "Sports clubs",
    "Shops"
   ],
-  "payTitle": "What does that repeated job cost you a year?",
-  "payBody": "Think of one manual job that comes back every week.",
+  "payTitle": "How much could you free up for growth?",
+  "payBody": "Think of one repeated job that software could take over.",
   "payPeople": "How many people do it?",
   "payHours": "Hours a week, each?",
-  "payCost": "What does an hour of work cost?",
+  "payCost": "What is an hour of their time worth?",
   "payMoney": "${n}",
-  "payYear": "One year of it costs",
-  "payHalf": "If only half of that came back: {cost} a year.",
-  "payCta": "Let’s solve this one",
-  "payHow": "People × hours × 52 weeks × cost per hour. The figures are yours; we only multiplied.",
-  "payNeed": "We have a job that takes {people} people {hours} hours a week each and costs about {cost} a year. I want to bring that cost down.",
+  "payYear": "What that time is worth in a year",
+  "payHalf": "Free up half of it and you have {cost} a year to grow with.",
+  "payCta": "Let’s free up this time",
+  "payHow": "People × hours × 52 weeks × value of an hour. The figures are yours; we only multiplied.",
+  "payNeed": "We have a job that {people} people spend {hours} hours a week each on. That time is worth about {cost} a year, and I want to free it up to grow our business.",
   "gains": [
    [
     "Time",
-    "The work is finished. You aren’t."
+    "Your evenings are yours again."
    ],
    [
     "Freedom",
@@ -4667,11 +4667,11 @@
   "workTitle": "See what we have built",
   "workBody": "Something here that would help you? We can build one like it for you.",
   "workCta": "All our work",
-  "howTitle": "Four verbs, no surprises",
+  "howTitle": "Four verbs, one result",
   "steps": [
    [
     "We measure",
-    "What does the problem cost today?"
+    "Which number means success to you?"
    ],
    [
     "We write",

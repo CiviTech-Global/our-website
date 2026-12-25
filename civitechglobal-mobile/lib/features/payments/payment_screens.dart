@@ -8,6 +8,7 @@ import '../../core/links.dart';
 import '../../design/widgets/async_view.dart';
 import '../../design/widgets/attachments_field.dart';
 import '../../design/widgets/bagh_key.dart';
+import '../../design/widgets/home_leading.dart';
 import '../../design/widgets/soft_surface.dart';
 import '../../l10n/l10n.dart';
 import '../account/account_page.dart' show describeError;
@@ -88,7 +89,7 @@ class _PaymentRequestScreenState extends ConsumerState<PaymentRequestScreen> {
     final text = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: Text(s.pay.title)),
+      appBar: AppBar(leading: homeLeading(context), title: Text(s.pay.title)),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -334,7 +335,10 @@ class _PaymentReturnScreenState extends ConsumerState<PaymentReturnScreen> {
     final s = ref.watch(stringsProvider);
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: Text(s.pay.checkoutTitle)),
+      appBar: AppBar(
+        leading: homeLeading(context),
+        title: Text(s.pay.checkoutTitle),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -415,7 +419,10 @@ class TransactionsScreen extends ConsumerWidget {
     final items = ref.watch(transactionsProvider);
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: Text(s.pay.transactionsTitle)),
+      appBar: AppBar(
+        leading: homeLeading(context),
+        title: Text(s.pay.transactionsTitle),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [

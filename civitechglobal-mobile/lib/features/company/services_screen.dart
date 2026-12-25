@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/links.dart';
-import '../../design/widgets/bagh_key.dart';
+import '../../design/tokens.dart';
 import '../../design/widgets/content_page.dart';
 import '../../l10n/l10n.dart';
+import 'systems.dart';
 
-/// Services: software first, then the process, why choose us, insurance as
-/// the secondary line, and the way to start, as the web's ServicesPage.
+/// Services: the systems we build and what each returns, what a repeated job
+/// costs in a year, how we work, why choose us, insurance as the secondary
+/// line, and the way to start.
 class ServicesScreen extends ConsumerWidget {
   const ServicesScreen({super.key});
 
@@ -24,38 +26,25 @@ class ServicesScreen extends ConsumerWidget {
       helpId: 'services',
       children: [
         ContentSection(
-          title: v.groupSoftwareTitle,
-          subtitle: v.groupSoftwareSubtitle,
+          title: s.studio.rangeTitle,
+          subtitle: s.studio.rangeBody,
           children: [
-            for (final (i, (icon, title, body)) in [
-              (Icons.code_rounded, v.software1Title, v.software1Desc),
-              (Icons.smartphone_rounded, v.software2Title, v.software2Desc),
-              (
-                Icons.account_balance_outlined,
-                v.software3Title,
-                v.software3Desc,
-              ),
-              (Icons.bar_chart_rounded, v.software4Title, v.software4Desc),
-            ].indexed)
-              InfoCard(title: title, body: body, icon: icon, tint: i),
-            BaghKey(
-              label: s.nav.startProject,
-              onPressed: () => open('/start-project'),
-              expand: true,
-            ),
+            for (final (i, kind) in systemKinds(s).indexed)
+              SystemCard(kind: kind, tint: i),
           ],
         ),
         ContentSection(
-          title: v.processTitle,
-          subtitle: v.processSubtitle,
+          title: s.studio.payTitle,
+          subtitle: s.studio.payBody,
+          children: const [PaybackCard()],
+        ),
+        ContentSection(
+          title: s.studio.howTitle,
           children: [
             StepList(
               language: language,
               steps: [
-                (v.process1Title, v.process1Desc),
-                (v.process2Title, v.process2Desc),
-                (v.process3Title, v.process3Desc),
-                (v.process4Title, v.process4Desc),
+                for (final [title, body] in s.studio.steps) (title, body),
               ],
             ),
           ],
@@ -72,28 +61,19 @@ class ServicesScreen extends ConsumerWidget {
               InfoCard(title: title, body: body, icon: icon),
           ],
         ),
-        ContentSection(
-          title: v.groupInsuranceTitle,
-          subtitle: v.groupInsuranceSubtitle,
-          children: [
-            for (final (i, (icon, title, body)) in [
-              (Icons.how_to_reg_outlined, v.service1Title, v.service1Desc),
-              (Icons.assignment_outlined, v.service2Title, v.service2Desc),
-              (Icons.monitor_heart_outlined, v.service3Title, v.service3Desc),
-              (Icons.support_agent_outlined, v.service4Title, v.service4Desc),
-            ].indexed)
-              InfoCard(title: title, body: body, icon: icon, tint: i + 2),
-            BaghKey(
-              label: s.home.alsoInsuranceCta,
-              kind: BaghKeyKind.outline,
-              onPressed: () => open('/insurance'),
-              expand: true,
-            ),
-          ],
+        // The secondary line: one row, its details are on its own page.
+        Padding(
+          padding: const EdgeInsets.only(top: BaghSpace.section * 1.5),
+          child: InfoCard(
+            title: v.groupInsuranceTitle,
+            body: v.groupInsuranceSubtitle,
+            icon: Icons.shield_outlined,
+            onTap: () => open('/insurance'),
+          ),
         ),
         CtaCard(
-          title: v.ctaTitle,
-          body: v.ctaSubtitle,
+          title: s.studio.closeTitle,
+          body: s.studio.closeBody,
           primary: (s.nav.startProject, () => open('/start-project')),
           secondary: (s.home.heroCtaSecondary, () => open('/contact')),
         ),

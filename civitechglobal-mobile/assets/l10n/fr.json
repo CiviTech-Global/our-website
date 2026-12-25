@@ -185,17 +185,17 @@
   "processTitle": "Transparente, étape par étape et toujours sous vos yeux",
   "processSubtitle": "Il n’y a pas de phase obscure : dès le premier jour vous voyez le tableau de projet partagé, et chaque semaine vous recevez une démo et un point d’avancement.",
   "packagesEyebrow": "Travailler avec nous",
-  "packagesTitle": "Trois voies, une mesure : ce qui revient",
-  "packagesSubtitle": "Nous chiffrons le problème résolu, pas le nombre de pages. Périmètre et prix sont écrits avant de commencer ; les grands projets débutent par une étape de découverte payante.",
+  "packagesTitle": "Trois façons de grandir",
+  "packagesSubtitle": "Nous chiffrons la valeur créée, pas le nombre de pages. Périmètre et prix sont écrits avant de commencer ; les grands projets débutent par une étape de découverte payante.",
   "pkg1Title": "Système de vente",
   "pkg1Desc": "De la première visite à la commande payée, avec un rapport qui dit ce que chaque publicité a vendu.",
-  "pkg1Meta": "Mesuré par : plus de ventes",
+  "pkg1Meta": "Votre gain : plus de ventes",
   "pkg2Title": "Système d’opérations",
-  "pkg2Desc": "Commandes, stock, factures et équipe au même endroit, pour que plus de travail ne veuille pas dire plus d’embauches.",
-  "pkg2Meta": "Mesuré par : heures libérées",
+  "pkg2Desc": "Commandes, stock, factures et équipe au même endroit, pour que la même équipe voie plus grand.",
+  "pkg2Meta": "Votre gain : du temps libre et une équipe plus forte",
   "pkg3Title": "Système unique",
-  "pkg3Desc": "Pour le problème que seule votre entreprise connaît et qu’aucun logiciel tout fait ne résout.",
-  "pkg3Meta": "Mesuré par : un objectif écrit ensemble",
+  "pkg3Desc": "Pour l’opportunité que seule votre entreprise possède, un logiciel créé rien que pour vous.",
+  "pkg3Meta": "Votre gain : l’objectif fixé ensemble",
   "packagesNote": "La découverte des projets plus importants est une étape payante, déduite du contrat si un contrat est signé.",
   "packagesCta": "Commencer par celui-ci",
   "pkgPopular": "Notre conseil",
@@ -204,10 +204,10 @@
   "why1Desc": "Un code propre, testé et documenté, selon les standards actuels de l’ingénierie logicielle.",
   "why2Title": "Livraison rapide",
   "why2Desc": "Un développement progressif en courts sprints raccourcit le chemin de l’idée au produit.",
-  "why3Title": "Coût optimisé",
-  "why3Desc": "Une estimation claire et gratuite, et des technologies open source plutôt que des licences coûteuses.",
-  "why4Title": "Aucune dépendance fournisseur",
-  "why4Desc": "Construit sur des standards et des technologies ouverts, pour que votre logiciel reste libre d’évoluer.",
+  "why3Title": "Un investissement clair",
+  "why3Desc": "Une estimation transparente et gratuite, et des technologies open source : votre budget va au produit lui-même.",
+  "why4Title": "Entièrement à vous",
+  "why4Desc": "Le code vous appartient, repose sur des standards ouverts et reste toujours prêt à grandir.",
   "consultCta": "Réserver un conseil gratuit",
   "faqEyebrow": "FAQ",
   "faqTitle": "Ce qu’on nous demande avant de commencer",
@@ -218,7 +218,7 @@
    },
    {
     "q": "Comment le prix est-il calculé ?",
-    "a": "Nous partons du problème lui-même : ce qu’il vous coûte aujourd’hui et ce que vaut sa résolution. Puis nous écrivons le périmètre et un prix fixe avant de commencer, sans coûts cachés. Si le calcul n’est pas à votre avantage, nous le disons dès le départ. Les grands projets débutent par une étape de découverte payante, déduite du contrat."
+    "a": "Nous partons de la valeur créée pour vous : combien de ventes, de bénéfices ou de temps ce logiciel ajoute-t-il à votre entreprise ? Puis nous écrivons le périmètre et un prix fixe avant de commencer, et nous ne proposons que ce qui vous est rentable. Les grands projets débutent par une étape de découverte payante, déduite du contrat."
    },
    {
     "q": "À qui appartient le code, suis-je dépendant de vous ?",
@@ -266,7 +266,7 @@
  "services": {
   "seoTitle": "Conception et développement de logiciels sur mesure",
   "title": "Services de conception et de développement de logiciels",
-  "subtitle": "Chaque système répond à un problème coûteux et se juge à ce qu’il rapporte.",
+  "subtitle": "Chaque système vous apporte plus d’une chose : ventes, bénéfices, clients fidèles ou temps libre.",
   "groupSoftwareTitle": "Développement logiciel",
   "groupSoftwareSubtitle": "Des solutions logicielles sur mesure, de l’idée au lancement — de la plus haute qualité, livrées rapidement et à un coût maîtrisé",
   "software1Title": "Développement intelligent de logiciels sur mesure",
@@ -282,10 +282,10 @@
   "why1Desc": "Un code propre, testé et documenté, selon les standards actuels de l’ingénierie logicielle.",
   "why2Title": "Livraison rapide",
   "why2Desc": "Un développement intelligent et progressif raccourcit le chemin de l’idée au produit.",
-  "why3Title": "Coût optimisé",
-  "why3Desc": "Une estimation transparente et gratuite, et des technologies open source plutôt que des licences coûteuses.",
-  "why4Title": "Aucune dépendance fournisseur",
-  "why4Desc": "Construit sur des standards ouverts et des technologies open source, pour que votre logiciel reste toujours librement extensible.",
+  "why3Title": "Un investissement clair",
+  "why3Desc": "Une estimation transparente et gratuite, et des technologies open source : votre budget va au produit lui-même.",
+  "why4Title": "Entièrement à vous",
+  "why4Desc": "Le code vous appartient, repose sur des standards ouverts et reste toujours prêt à grandir.",
   "groupInsuranceTitle": "Services d’assurance",
   "groupInsuranceSubtitle": "L’un de nos services complémentaires — faites en ligne votre demande pour tout type d’assurance, suivez-la avec un code de suivi et faites-vous conseiller sur la bonne formule",
   "service1Title": "Conseil expert en assurance",
@@ -4563,57 +4563,57 @@
   ],
   "needCta": "Commencer",
   "needNote": "Gratuit et sans engagement. Vous recevez le prix et le calendrier par écrit avant de commencer.",
-  "rangeTitle": "Un logiciel qui doit gagner sa vie",
-  "rangeBody": "Huit problèmes coûteux, huit systèmes. Sous chacun, ce qui mesure son retour.",
-  "gainLabel": "Mesuré par",
+  "rangeTitle": "Huit façons de faire grandir votre entreprise",
+  "rangeBody": "Chaque système vous apporte plus d’une chose : ventes, bénéfices, clients fidèles ou temps libre.",
+  "gainLabel": "Votre gain",
   "kinds": {
    "web": {
     "title": "Sites et applications web",
     "name": "Système de vente",
-    "line": "Mène la visite jusqu’à la commande et montre quelle publicité rapporte.",
-    "gain": "ventes par visite"
+    "line": "Transforme les visiteurs en acheteurs et montre quelle publicité vend le plus.",
+    "gain": "plus de ventes à chaque visite"
    },
    "mobile": {
     "title": "Applications mobiles",
-    "name": "Système de retour client",
-    "line": "Vos clients rachètent sans qu’on leur coure après.",
-    "gain": "achats répétés"
+    "name": "Système de fidélité",
+    "line": "Votre entreprise reste dans la poche du client, à un geste du prochain achat.",
+    "gain": "des clients qui restent"
    },
    "systems": {
     "title": "Systèmes d’entreprise",
     "name": "Système d’opérations",
-    "line": "Rien ne se perd entre deux bureaux.",
-    "gain": "travail terminé par personne"
+    "line": "Commandes, stock et équipe avancent au même rythme.",
+    "gain": "une équipe qui accomplit plus"
    },
    "data": {
     "title": "Données et tableaux de bord",
     "name": "Système de profit",
-    "line": "Montre où l’argent fuit avant la fin du mois.",
-    "gain": "coûts cachés trouvés"
+    "line": "Montre d’où vient le bénéfice, pour en faire davantage.",
+    "gain": "des décisions plus rentables"
    },
    "ai": {
     "title": "IA et automatisation",
     "name": "Système de réponse",
-    "line": "Aucune question sans réponse, même à trois heures du matin.",
-    "gain": "clients non perdus"
+    "line": "Chaque question reçoit sa réponse aussitôt, même à 3 h du matin.",
+    "gain": "des clients heureux, jour et nuit"
    },
    "integration": {
     "title": "Intégration",
-    "name": "Saisie unique",
-    "line": "Saisissez une fois. C’est juste partout.",
-    "gain": "heures libérées"
+    "name": "Système à saisie unique",
+    "line": "Saisissez une fois, c’est juste partout.",
+    "gain": "du temps libre, chaque jour"
    },
    "design": {
     "title": "Design produit et UX",
-    "name": "Design sans abandon",
-    "line": "Personne ne renonce à mi-chemin.",
-    "gain": "achats et inscriptions terminés"
+    "name": "Un design qu’on aime",
+    "line": "Du premier regard au dernier clic, le chemin est clair.",
+    "gain": "plus d’achats et d’inscriptions"
    },
    "rescue": {
     "title": "Refonte et maintenance",
-    "name": "Sauvetage de logiciel",
-    "line": "Le même logiciel, sans les pannes de midi.",
-    "gain": "arrêts évités"
+    "name": "Logiciel renouvelé",
+    "line": "Le logiciel que vous connaissez, plus rapide et prêt à grandir.",
+    "gain": "vitesse et sérénité"
    }
   },
   "otherTitle": "Le vôtre n’y est pas ? Tant mieux.",
@@ -4639,21 +4639,21 @@
    "Clubs de sport",
    "Boutiques"
   ],
-  "payTitle": "Combien vous coûte cette tâche répétée, par an ?",
-  "payBody": "Pensez à une tâche manuelle qui revient chaque semaine.",
+  "payTitle": "Combien pourriez-vous libérer pour grandir ?",
+  "payBody": "Pensez à une tâche répétée qu’un logiciel pourrait prendre en charge.",
   "payPeople": "Combien de personnes s’en chargent ?",
   "payHours": "Heures par semaine, chacune ?",
-  "payCost": "Combien coûte une heure de travail ?",
+  "payCost": "Combien vaut une heure de leur temps ?",
   "payMoney": "{n} $",
-  "payYear": "Une année coûte",
-  "payHalf": "Si seule la moitié revenait : {cost} par an.",
-  "payCta": "Réglons cela",
-  "payHow": "Personnes × heures × 52 semaines × coût horaire. Les chiffres sont les vôtres, nous avons seulement multiplié.",
-  "payNeed": "Une tâche occupe {people} personnes {hours} heures par semaine chacune et coûte environ {cost} par an. Je veux réduire ce coût.",
+  "payYear": "La valeur de ce temps en un an",
+  "payHalf": "Libérez-en la moitié : {cost} par an pour grandir.",
+  "payCta": "Libérons ce temps",
+  "payHow": "Personnes × heures × 52 semaines × valeur d’une heure. Les chiffres sont les vôtres, nous avons seulement multiplié.",
+  "payNeed": "{people} personnes consacrent chacune {hours} heures par semaine à une même tâche. Ce temps vaut environ {cost} par an, et je veux le libérer pour développer notre entreprise.",
   "gains": [
    [
     "Temps",
-    "Le travail est fini. Pas vous."
+    "Vos soirées vous appartiennent à nouveau."
    ],
    [
     "Liberté",
@@ -4667,11 +4667,11 @@
   "workTitle": "Voyez ce que nous avons réalisé",
   "workBody": "Quelque chose vous serait utile ? Nous pouvons faire de même pour vous.",
   "workCta": "Toutes nos réalisations",
-  "howTitle": "Quatre verbes, aucune surprise",
+  "howTitle": "Quatre verbes, un résultat",
   "steps": [
    [
     "Mesurer",
-    "Combien coûte le problème aujourd’hui ?"
+    "Quel chiffre signifie la réussite pour vous ?"
    ],
    [
     "Écrire",

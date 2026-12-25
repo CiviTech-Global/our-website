@@ -8,7 +8,7 @@ import { AnimatedSection } from '@/components/ui/AnimatedSection';
 const WEEKS = 52;
 
 /**
- * What a repeated job costs in a year, worked out from the reader's own three
+ * What the time in a repeated job is worth in a year, from the reader's own three
  * figures. Nothing here is our estimate: the sum is printed under the result,
  * and the figure travels to the request, so the first call starts from what
  * the problem is worth and not from an hourly rate.

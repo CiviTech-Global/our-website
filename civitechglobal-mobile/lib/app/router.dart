@@ -812,8 +812,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/start-project',
         builder: (_, state) => StartProjectScreen(
-          initialStep:
-              int.tryParse(state.uri.queryParameters['step'] ?? '') ?? 0,
+          need: state.uri.queryParameters['need'] ?? '',
+          more: state.uri.queryParameters['more'] == '1',
         ),
       ),
       GoRoute(

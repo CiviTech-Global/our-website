@@ -185,17 +185,17 @@
   "processTitle": "Şeffaf, adım adım ve her an gözünüzün önünde",
   "processSubtitle": "Karanlık bir faz yok: ilk günden paylaşılan proje panosunu görürsünüz ve her hafta bir demo ve ilerleme raporu alırsınız.",
   "packagesEyebrow": "Bizimle çalışmak",
-  "packagesTitle": "Üç yol, tek ölçü: geri dönen",
-  "packagesSubtitle": "Sayfa sayısını değil, çözülen sorunu fiyatlarız. Kapsam ve fiyat başlamadan önce yazılıdır; büyük projeler ücretli bir keşif adımıyla başlar.",
+  "packagesTitle": "Büyümenin üç yolu",
+  "packagesSubtitle": "Sayfa sayısını değil, yarattığımız değeri fiyatlarız. Kapsam ve fiyat başlamadan önce yazılıdır; büyük projeler ücretli bir keşif adımıyla başlar.",
   "pkg1Title": "Satış sistemi",
   "pkg1Desc": "İlk ziyaretten ödenmiş siparişe kadar, her reklamın ne kadar sattığını söyleyen bir raporla.",
-  "pkg1Meta": "Ölçüsü: daha çok satış",
+  "pkg1Meta": "Kazancınız: daha çok satış",
   "pkg2Title": "Operasyon sistemi",
-  "pkg2Desc": "Sipariş, stok, fatura ve ekip tek yerde; iş artınca kadro da artmak zorunda kalmasın diye.",
-  "pkg2Meta": "Ölçüsü: kazanılan saat",
+  "pkg2Desc": "Sipariş, stok, fatura ve ekip tek yerde; aynı ekip daha büyük işlere yetişsin diye.",
+  "pkg2Meta": "Kazancınız: boş zaman ve daha güçlü bir ekip",
   "pkg3Title": "Size özel sistem",
-  "pkg3Desc": "Yalnızca sizin işinizde olan ve hiçbir hazır yazılımın çözmediği sorun için.",
-  "pkg3Meta": "Ölçüsü: birlikte yazdığımız hedef",
+  "pkg3Desc": "Yalnızca sizin işinizde olan fırsat için, yalnızca size özel yapılan yazılım.",
+  "pkg3Meta": "Kazancınız: birlikte belirlediğimiz hedef",
   "packagesNote": "Büyük projeler için keşif ücretli bir adımdır; sözleşme imzalanırsa sözleşmenin bir parçası sayılır.",
   "packagesCta": "Bununla başlayalım",
   "pkgPopular": "Önerimiz",
@@ -204,10 +204,10 @@
   "why1Desc": "Güncel yazılım mühendisliği standartlarına uygun, temiz, test edilmiş ve belgelenmiş kod.",
   "why2Title": "Hızlı teslim",
   "why2Desc": "Kısa sprintlerle adım adım geliştirme, fikirden ürüne giden mesafeyi kısaltır.",
-  "why3Title": "Verimli maliyet",
-  "why3Desc": "Net, ücretsiz bir tahmin ve pahalı lisanslar yerine açık kaynak teknolojiler.",
-  "why4Title": "Tedarikçi bağımlılığı yok",
-  "why4Desc": "Açık standartlara ve teknolojilere kurulur; yazılımınız gelişmekte her zaman özgür kalır.",
+  "why3Title": "Net bir yatırım",
+  "why3Desc": "Şeffaf, ücretsiz bir tahmin ve açık kaynak teknoloji; bütçeniz doğrudan ürüne gider.",
+  "why4Title": "Tamamen sizin",
+  "why4Desc": "Kod size aittir, açık standartlar üzerine kurulur ve her zaman büyümeye hazırdır.",
   "consultCta": "Ücretsiz danışmanlık planlayın",
   "faqEyebrow": "FAQ",
   "faqTitle": "Başlamadan önce sorulanlar",
@@ -218,7 +218,7 @@
    },
    {
     "q": "Fiyat nasıl hesaplanır?",
-    "a": "Sorunun kendisinden başlarız: bugün size kaça mal oluyor, çözülmesi ne kadar değerli? Sonra işe başlamadan önce kapsamı ve sabit fiyatı yazarız, gizli maliyet yoktur. Hesap sizin lehinize çıkmıyorsa bunu en başta söyleriz. Büyük projeler, sözleşmeye sayılan ücretli bir keşif adımıyla başlar."
+    "a": "Sizin için yarattığı değerden başlarız: işinize ne kadar satış, kâr ya da zaman katıyor? Sonra kapsamı ve sabit fiyatı başlamadan önce yazıya dökeriz ve yalnızca size kazandıracak işi öneririz. Büyük projeler, sözleşmeye sayılan ücretli bir keşif adımıyla başlar."
    },
    {
     "q": "Kod kime ait, size bağımlı mı kalırım?",
@@ -266,7 +266,7 @@
  "services": {
   "seoTitle": "Özel Yazılım Tasarım ve Geliştirme Hizmetleri",
   "title": "Yazılım tasarım ve geliştirme hizmetleri",
-  "subtitle": "Her sistem tek bir pahalı sorun için yapılır ve geri getirdiğiyle ölçülür.",
+  "subtitle": "Her sistem size bir şeyi daha çok kazandırmak için yapılır: satış, kâr, sadık müşteri ya da boş zaman.",
   "groupSoftwareTitle": "Yazılım geliştirme",
   "groupSoftwareSubtitle": "Fikirden hayata özel yazılım çözümleri — en yüksek kalitede, hızlı ve uygun maliyetle",
   "software1Title": "Akıllı özel yazılım geliştirme",
@@ -282,10 +282,10 @@
   "why1Desc": "Güncel yazılım mühendisliği standartlarına uygun, temiz, test edilmiş ve belgelenmiş kod.",
   "why2Title": "Hızlı teslim",
   "why2Desc": "Akıllı ve adım adım geliştirme, fikirden ürüne giden yolu kısaltır.",
-  "why3Title": "Uygun maliyet",
-  "why3Desc": "Şeffaf ve ücretsiz maliyet tahmini; pahalı lisanslar yerine açık kaynak teknolojiler.",
-  "why4Title": "Tedarikçi bağımlılığı yok",
-  "why4Desc": "Açık standartlar ve açık kaynak teknolojiler üzerine kurulur; yazılımınız her zaman özgürce geliştirilebilir kalır.",
+  "why3Title": "Net bir yatırım",
+  "why3Desc": "Şeffaf, ücretsiz bir tahmin ve açık kaynak teknoloji; bütçeniz doğrudan ürüne gider.",
+  "why4Title": "Tamamen sizin",
+  "why4Desc": "Kod size aittir, açık standartlar üzerine kurulur ve her zaman büyümeye hazırdır.",
   "groupInsuranceTitle": "Sigorta hizmetleri",
   "groupInsuranceSubtitle": "Ek hizmetlerimizden biri — her türlü sigortaya bu sitede çevrim içi başvurun, takip koduyla izleyin ve doğru plan için danışmanlık alın",
   "service1Title": "Uzman sigorta danışmanlığı",
@@ -4563,57 +4563,57 @@
   ],
   "needCta": "Başlayın",
   "needNote": "Ücretsiz ve bağlayıcı değil. Fiyatı ve takvimi başlamadan önce yazılı alırsınız.",
-  "rangeTitle": "Masrafını çıkarmak zorunda olan yazılım",
-  "rangeBody": "Sekiz pahalı sorun, sekiz sistem. Her birinin altında, getirisini neyle ölçtüğümüz yazıyor.",
-  "gainLabel": "Ölçüsü",
+  "rangeTitle": "İşinizi büyütmenin sekiz yolu",
+  "rangeBody": "Her sistem size bir şeyi daha çok kazandırır: satış, kâr, sadık müşteri ya da boş zaman.",
+  "gainLabel": "Kazancınız",
   "kinds": {
    "web": {
     "title": "Web siteleri ve web uygulamaları",
     "name": "Satış sistemi",
-    "line": "Ziyareti siparişe kadar götürür, hangi reklamın kazandırdığını gösterir.",
-    "gain": "ziyaret başına satış"
+    "line": "Ziyaretçiyi alıcıya dönüştürür, en çok satan reklamı gösterir.",
+    "gain": "her ziyaretten daha çok satış"
    },
    "mobile": {
     "title": "Mobil uygulamalar",
-    "name": "Geri getiren sistem",
-    "line": "Müşteri, peşinden koşmadan yeniden alır.",
-    "gain": "tekrar alışveriş"
+    "name": "Sadakat sistemi",
+    "line": "İşiniz müşterinin cebinde, bir sonraki alışverişe tek dokunuş.",
+    "gain": "kalıcı müşteriler"
    },
    "systems": {
     "title": "Kurumsal sistemler",
     "name": "Operasyon sistemi",
-    "line": "Hiçbir iş iki masa arasında kaybolmaz.",
-    "gain": "kişi başına biten iş"
+    "line": "Sipariş, stok ve ekip aynı ritimde ilerler.",
+    "gain": "daha çok başaran bir ekip"
    },
    "data": {
     "title": "Veri ve panolar",
     "name": "Kâr sistemi",
-    "line": "Paranın nereden sızdığını ay bitmeden gösterir.",
-    "gain": "bulunan gizli gider"
+    "line": "Kârın nereden geldiğini gösterir, siz de onu artırırsınız.",
+    "gain": "daha kârlı kararlar"
    },
    "ai": {
     "title": "Yapay zekâ ve otomasyon",
     "name": "Yanıt sistemi",
-    "line": "Hiçbir soru yanıtsız kalmaz, gece üçte bile.",
-    "gain": "kaybedilmeyen müşteri"
+    "line": "Her soru anında yanıt bulur, gece üçte bile.",
+    "gain": "gece gündüz mutlu müşteri"
    },
    "integration": {
     "title": "Entegrasyon",
     "name": "Tek giriş sistemi",
     "line": "Bir kez girin, her yerde doğru olsun.",
-    "gain": "kazanılan saat"
+    "gain": "her gün boş zaman"
    },
    "design": {
     "title": "Ürün ve deneyim tasarımı",
-    "name": "Yarıda bırakılmayan tasarım",
-    "line": "Kullanıcı yolun ortasında vazgeçmez.",
-    "gain": "tamamlanan alışveriş ve kayıt"
+    "name": "Sevilen tasarım",
+    "line": "İlk bakıştan son tıklamaya kadar yol açık.",
+    "gain": "daha çok alışveriş ve kayıt"
    },
    "rescue": {
     "title": "Yenileme ve bakım",
-    "name": "Yazılım kurtarma",
-    "line": "Aynı yazılım, gün ortası arızaları olmadan.",
-    "gain": "önlenen duruş"
+    "name": "Yenilenen yazılım",
+    "line": "Bildiğiniz yazılım, daha hızlı ve büyümeye hazır.",
+    "gain": "hız ve gönül rahatlığı"
    }
   },
   "otherTitle": "Sizinki burada yok mu? Daha iyi.",
@@ -4639,21 +4639,21 @@
    "Spor kulübü",
    "Mağaza"
   ],
-  "payTitle": "Bu tekrarlayan iş size yılda kaça mal oluyor?",
-  "payBody": "Her hafta yinelenen, elle yapılan bir iş düşünün.",
+  "payTitle": "Büyümeye yılda ne kadar ayırabilirsiniz?",
+  "payBody": "Yazılıma devredilebilecek, tekrarlayan bir iş düşünün.",
   "payPeople": "Kaç kişi yapıyor?",
   "payHours": "Kişi başı haftada kaç saat?",
-  "payCost": "Bir saatlik iş kaça mal oluyor?",
+  "payCost": "Bir saatlerinin değeri ne kadar?",
   "payMoney": "${n}",
-  "payYear": "Bir yıllık maliyeti",
-  "payHalf": "Yalnızca yarısı geri gelse: yılda {cost}.",
-  "payCta": "Bunu çözelim",
-  "payHow": "Kişi × saat × 52 hafta × saat maliyeti. Rakamlar sizin, biz yalnızca çarptık.",
-  "payNeed": "{people} kişiyi haftada kişi başı {hours} saat meşgul eden ve yılda yaklaşık {cost} tutan bir işimiz var. Bu maliyeti düşürmek istiyorum.",
+  "payYear": "Bu zamanın bir yıllık değeri",
+  "payHalf": "Yarısını serbest bırakın, büyümek için yılda {cost} sizin olsun.",
+  "payCta": "Bu zamanı serbest bırakalım",
+  "payHow": "Kişi × saat × 52 hafta × bir saatin değeri. Rakamlar sizin, biz yalnızca çarptık.",
+  "payNeed": "{people} kişinin haftada kişi başı {hours} saat ayırdığı bir işimiz var. Bu zamanın değeri yılda yaklaşık {cost}; onu işimizi büyütmek için serbest bırakmak istiyorum.",
   "gains": [
    [
     "Zaman",
-    "İş biter, siz bitmezsiniz."
+    "Akşamlarınız yeniden sizin."
    ],
    [
     "Özgürlük",
@@ -4667,11 +4667,11 @@
   "workTitle": "Neler yaptığımıza bakın",
   "workBody": "İşinize yarayacak bir şey mi gördünüz? Benzerini sizin için yaparız.",
   "workCta": "Tüm çalışmalar",
-  "howTitle": "Dört fiil, sıfır sürpriz",
+  "howTitle": "Dört fiil, tek sonuç",
   "steps": [
    [
     "Ölçeriz",
-    "Sorun bugün kaça mal oluyor?"
+    "Sizin için başarı hangi rakam?"
    ],
    [
     "Yazarız",
