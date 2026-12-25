@@ -74,22 +74,20 @@
       no_log: true
 
     - name: Refuse to deploy a push provider that cannot deliver
-      # The SMS rule again: a real provider with real credentials, or 'none'
-      # said out loud. Pushes are a convenience (the app polls and catches up
-      # on launch), but a named provider that fails every send only fills the
-      # log. The console provider would write members' notices to it.
+      # The SMS rule again: 'webpush' with a key pair, or 'none' said out
+      # loud. The console provider would write members' notices to the log.
       ansible.builtin.assert:
         that:
-          - push_provider in ['none', 'pushe']
+          - push_provider in ['none', 'webpush']
           - >-
             push_provider == 'none' or (
-              vault_pushe_api_token is defined and (vault_pushe_api_token | length) > 0
-              and not (vault_pushe_api_token | string).startswith('REPLACE_ME')
-              and (pushe_app_id | length) > 0
+              vapid_public_key | length == 87
+              and vault_vapid_private_key is defined and (vault_vapid_private_key | length) == 43
             )
         fail_msg: >-
-          push_provider must be pushe with vault_pushe_api_token in vault.yml
-          and pushe_app_id set, or 'none' while there is no Pushe account.
+          push_provider must be 'webpush' with vapid_public_key in main.yml and
+          vault_vapid_private_key in vault.yml (make the pair once with
+          civitechglobal-server/scripts/vapid-keys.mjs), or 'none'.
       no_log: true
 
     - name: Refuse to deploy a mail provider that cannot deliver
@@ -124,10 +122,11 @@
 
     - name: Refuse to deploy a payment driver that cannot take money
       # The same rule as the providers above. 'zibal' names the real gateway
-      # and must carry a real merchant id — the shared string "zibal" is the
-      # PUBLIC test merchant, allowed deliberately for staging. 'sandbox'
-      # marks every payment paid without a network call; the server refuses it
-      # in production unless payment_allow_sandbox says the deploy knows.
+      # and must carry our own merchant id. The shared string "zibal" is the
+      # PUBLIC test merchant: anybody can "pay" with it and no money moves, so
+      # production refuses it as it refuses 'sandbox', which marks every
+      # payment paid without a network call. payment_allow_sandbox says the
+      # deploy knows. (Production ran on the test merchant until 2026-12-25.)
       ansible.builtin.assert:
         that:
           - payment_driver in ['zibal', 'sandbox']
@@ -138,10 +137,15 @@
               and (vault_zibal_merchant_id | length) > 0
               and not (vault_zibal_merchant_id | string).startswith('REPLACE_ME')
             )
+          - >-
+            payment_driver != 'zibal'
+            or (vault_zibal_merchant_id | default('') | string | trim | lower) != 'zibal'
+            or not node_env | string == 'production'
+            or payment_allow_sandbox | string == 'true'
           - payment_driver != 'sandbox' or not node_env | string == 'production' or payment_allow_sandbox | string == 'true'
         fail_msg: >-
-          payment_driver must be 'zibal' with vault_zibal_merchant_id set in
-          vault.yml (from the Zibal panel), or 'sandbox' only outside
+          payment_driver must be 'zibal' with our own vault_zibal_merchant_id in
+          vault.yml (from the Zibal panel, not the test merchant "zibal"), or 'sandbox' only outside
           production / with payment_allow_sandbox=true on purpose.
       no_log: true
 

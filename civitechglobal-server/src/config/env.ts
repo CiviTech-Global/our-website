@@ -174,16 +174,15 @@ export const env = {
   /** Texts one phone may receive in a day, codes included. A flood guard, not a quota. */
   SMS_DAILY_CAP: parseInt(optional('SMS_DAILY_CAP', '12'), 10),
 
-  // --- Push notifications to the mobile app -------------------------------
+  // --- Push notifications ---------------------------------------------------
   //
-  // 'none' registers phones and sends nothing: the default, and the setting
-  // until a Pushe account exists. 'console' logs what would be sent
-  // (development only); 'pushe' sends. See `services/push/index.ts`.
+  // 'webpush' sends to browsers that turned notifications on, signed with the
+  // VAPID key pair below; no provider account is involved. 'console' logs what
+  // would be sent (development only); 'none' sends nothing. The Android app
+  // needs none of this: it asks the server itself. See `services/push/index.ts`.
   PUSH_PROVIDER: optional('PUSH_PROVIDER', 'none'),
-  PUSHE_API_TOKEN: optional('PUSHE_API_TOKEN', ''),
-  PUSHE_APP_ID: optional('PUSHE_APP_ID', ''),
-  /** Placeholder until checked against Pushe's API reference. */
-  PUSHE_API_URL: optional('PUSHE_API_URL', 'https://api.pushe.co/v2/messaging/notifications/'),
+  VAPID_PUBLIC_KEY: optional('VAPID_PUBLIC_KEY', ''),
+  VAPID_PRIVATE_KEY: optional('VAPID_PRIVATE_KEY', ''),
 
   OTP_TTL_SECONDS: parseInt(optional('OTP_TTL_SECONDS', '300'), 10),
   /** Seconds a caller must wait between requesting codes for one number. */

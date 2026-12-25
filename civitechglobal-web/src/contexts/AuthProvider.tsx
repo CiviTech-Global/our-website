@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, refreshAccessToken, setAccessToken } from '@/config/api';
+import { leaveWebPush } from '@/lib/webPush';
 import type {
   AuthResponse,
   AuthUser,
@@ -101,6 +102,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     try {
+      // While the session can still say whose browser this is.
+      await leaveWebPush();
       await api.post('/auth/logout');
     } finally {
       setAccessToken(null);
@@ -113,6 +116,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // laptop or sharing a password, so it must not fail quietly.
   const logoutEverywhere = useCallback(async () => {
     try {
+      // The server forgets every device itself; this browser drops its side.
+      await leaveWebPush();
       await api.post('/auth/logout-all');
     } finally {
       setAccessToken(null);

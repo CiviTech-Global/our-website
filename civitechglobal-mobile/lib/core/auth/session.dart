@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
@@ -42,7 +44,12 @@ class SessionController extends AsyncNotifier<AuthUser?> {
 
   @override
   Future<AuthUser?> build() async {
-    _api.onSessionLost = () => state = const AsyncData(null);
+    _api.onSessionLost = () {
+      state = const AsyncData(null);
+      // Refused by the server, not merely offline: nobody is signed in here,
+      // so the phone stops showing the account's notices.
+      unawaited(ref.read(pushRegistrarProvider).signedOut());
+    };
     if (!await _api.refresh()) return null;
     try {
       return await _me();

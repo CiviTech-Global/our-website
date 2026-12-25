@@ -132,28 +132,31 @@ The browser keeps its refresh token in an httpOnly cookie. The app sends
   preferences.
 - Every other request uses `Authorization: Bearer <accessToken>`.
 
-## Push notifications
+## Notifications while the app is closed
 
-Every in-app notification the server writes is also pushed to the member's
-registered phones (`civitechglobal-server/src/services/push`). Until a Pushe
-account exists this is wired with placeholders:
+No push service is involved. Every way of waking an Android phone from
+outside ends at Google's FCM, the Iranian resellers' included, and that is
+refused, missing or cut off for many of the people this app is for. The phone
+asks our own server instead:
 
-- The app has no push SDK yet. `NoPushTokenSource` (`lib/core/push.dart`)
-  returns no token, so nothing is registered; the Inbox polls while the app
-  is open and catches up on launch, so nothing is missed. Adding Pushe means
-  a `PushTokenSource` backed by `pushe_flutter` and nothing else.
-- The server's `PUSH_PROVIDER` is `none` (production too; `deploy.yml`
-  refuses `pushe` without `vault_pushe_api_token` and `pushe_app_id`).
-  The Pushe request format in `PushePushProvider` must be checked against
-  Pushe's API reference when the account is set up.
-- The app registers the phone at sign-in and on every start, removes it
-  before signing out, and the server forgets every phone of an account when
-  all its sessions end. A tapped push opens its link in the app.
+- `Notices.kt` runs a background job every 15 minutes, the shortest Android
+  allows, and shows the unread notices that arrived since the last time. A
+  phone lying idle stretches the interval, and some makers' battery savers
+  stretch it further, so a notice can come late but never needs Google.
+- It asks `POST /push/check` with a secret this install made for itself. The
+  secret reads notices and nothing else, the server keeps only its hash, and
+  it is never the session's token: refresh tokens rotate, and a job sharing
+  one with the open app would sign the member out.
+- The app registers the phone at sign-in and on every start
+  (`lib/core/push.dart`), and stops when it signs out or the session is
+  refused. The server forgets every phone when all sessions end; the phone's
+  next question is then answered 404 and it stops asking.
+- Android 13 and later asks the person for permission once, after sign-in.
+- A tapped notice opens its link in the app.
 
-To try the whole path locally: run the server with `PUSH_PROVIDER=console`,
-and build with `--dart-define=PUSH_DEV_TOKEN=<any 8+ characters>`. The
-server log then shows `[console push]` with what each notification would
-have sent.
+To try it, build against a local server, sign in, leave the app, create a
+notice, and run the job at once:
+`adb shell cmd jobscheduler run -f ir.rayantamaddonjahangostar.app 1`.
 
 ## Performance
 

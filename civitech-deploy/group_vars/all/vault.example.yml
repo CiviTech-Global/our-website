@@ -45,8 +45,15 @@ vault_sms_otp_template: "REPLACE_ME"
 
 # Zibal payment gateway (zibal.ir). The merchant id (کد مرچنت) from the Zibal
 # panel, menu «درگاه پرداخت». Required when payment_driver is "zibal"; the
-# shared string "zibal" is Zibal's public test merchant.
+# shared string "zibal" is Zibal's public test merchant, which deploy.yml
+# refuses in production. Zibal answers only the server addresses registered in
+# its panel, and calls any other an "invalid IP".
 vault_zibal_merchant_id: "REPLACE_ME"
+
+# The private half of the key pair notifications to browsers are signed with;
+# vapid_public_key in main.yml is the other. Made once per deployment by
+# civitechglobal-server/scripts/vapid-keys.mjs.
+vault_vapid_private_key: "REPLACE_ME"
 
 # Used once by `prisma/seed.ts`, which only creates a SUPER_ADMIN when none
 # exists. Change the password from the admin UI after the first login.

@@ -1,18 +1,24 @@
 import { env } from '../../config/env.js';
 import { logger } from '../../config/logger.js';
+import { encryptFor, isPushEndpoint, unpackSubscription, vapidHeader, vapidSigner, type VapidKeys } from './webpush.js';
 
 /**
  * Push delivery, behind one interface.
  *
- * Every in-app notification the server writes can also reach the member's
- * phone. The provider is a choice made per deployment, not per feature:
- * Pushe first, because Google's services refuse many Iranian addresses and
- * some phones sold here have none at all; FCM can join later for members
- * abroad without any feature knowing.
+ * Every in-app notification the server writes can also reach the member
+ * outside the page, by two roads:
+ *
+ * - A browser is sent a Web Push, encrypted for it, through the push service
+ *   the browser itself chose (`webpush.ts`). No account with anybody.
+ * - The Android app is not sent anything. It asks this server every quarter
+ *   of an hour (`checkNotices` in push-devices.service.ts), because the ways
+ *   of waking a phone from outside all end at Google's FCM, the Iranian
+ *   resellers' included: it refuses many addresses here, is missing from
+ *   some phones, and goes quiet whenever international traffic is cut.
+ *   Pushe, chosen first, went out of service.
  *
  * Push is a convenience on top of the notification row, which is the record.
- * The app polls while it is open and catches up on launch, so a push that
- * never arrives only means a later notice, never lost information.
+ * A push that never arrives only means a later notice, never lost information.
  */
 export interface PushMessage {
   title: string;
@@ -22,71 +28,87 @@ export interface PushMessage {
 }
 
 export interface PushProvider {
-  /** The provider a device token belongs to, as the app registers it. */
+  /** The provider a device's token belongs to, as it was registered. */
   readonly name: string;
-  /** Sends [message] to each device token. Throws on delivery failure. */
-  send(tokens: string[], message: PushMessage): Promise<void>;
+  /**
+   * Sends [message] to each device token, and gives back the tokens that no
+   * longer exist, to be forgotten. Throws when a delivery failed otherwise,
+   * after trying them all.
+   */
+  send(tokens: string[], message: PushMessage): Promise<string[]>;
 }
 
 /**
- * No push at all: the honest setting until an account exists. Devices are
- * still registered, so turning a provider on later reaches every phone that
- * signed in meanwhile, and nothing is sent or pretended to be.
+ * Nothing is sent: the setting without keys. The app's phones still ask for
+ * their notices; browsers are not offered a subscription.
  */
 class NoPushProvider implements PushProvider {
   readonly name = 'none';
 
-  async send(): Promise<void> {}
+  async send(): Promise<string[]> {
+    return [];
+  }
 }
 
 /** Development: what would have been sent, in the log. Refused in production. */
 class ConsolePushProvider implements PushProvider {
   readonly name = 'console';
 
-  async send(tokens: string[], message: PushMessage): Promise<void> {
+  async send(tokens: string[], message: PushMessage): Promise<string[]> {
     logger.info({ devices: tokens.length, message }, '[console push] notification');
+    return [];
   }
 }
 
-/**
- * Pushe (pushe.co) through its REST API, addressed to the devices' Pushe ids.
- *
- * PLACEHOLDER until the account exists: the endpoint, the body's field names
- * and the app id must be checked against Pushe's console and API reference
- * when the credentials arrive. They are kept to this one class for that
- * reason, and the deployment's default is `none`, so nothing here runs in
- * production before then.
- */
-class PushePushProvider implements PushProvider {
-  readonly name = 'pushe';
+/** How long a push service keeps trying a browser that is closed. */
+const TTL_SECONDS = 24 * 60 * 60;
+/** Push services promise to carry 4 KB; the text is far shorter, and cut well before. */
+const MAX_BODY_CHARS = 600;
 
-  constructor(
-    private readonly apiToken: string,
-    private readonly appId: string,
-    private readonly endpoint: string,
-  ) {}
+class WebPushProvider implements PushProvider {
+  readonly name = 'webpush';
+  private readonly signer;
 
-  async send(tokens: string[], message: PushMessage): Promise<void> {
-    const response = await fetch(this.endpoint, {
+  constructor(private readonly keys: VapidKeys) {
+    this.signer = vapidSigner(keys);
+  }
+
+  async send(tokens: string[], message: PushMessage): Promise<string[]> {
+    const body = message.body.length > MAX_BODY_CHARS ? `${message.body.slice(0, MAX_BODY_CHARS)}…` : message.body;
+    const payload = JSON.stringify({ title: message.title.slice(0, 200), body, link: message.link });
+
+    const results = await Promise.allSettled(tokens.map((token) => this.sendOne(token, payload)));
+    const failed = results.find((result) => result.status === 'rejected');
+    const gone = tokens.filter((_, i) => {
+      const result = results[i]!;
+      return result.status === 'fulfilled' && result.value === 'gone';
+    });
+    // One browser's refusal must not keep another's dead subscription alive.
+    if (failed && gone.length === 0) throw failed.reason;
+    if (failed) logger.warn({ err: failed.reason }, 'A web push was not delivered');
+    return gone;
+  }
+
+  private async sendOne(token: string, payload: string): Promise<'sent' | 'gone'> {
+    const subscription = unpackSubscription(token);
+    if (!isPushEndpoint(subscription.endpoint)) return 'gone';
+    const response = await fetch(subscription.endpoint, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-        Authorization: `Token ${this.apiToken}`,
+        Authorization: vapidHeader(subscription.endpoint, this.keys, this.signer),
+        'Content-Encoding': 'aes128gcm',
+        'Content-Type': 'application/octet-stream',
+        TTL: String(TTL_SECONDS),
       },
-      body: JSON.stringify({
-        app_ids: [this.appId],
-        data: { title: message.title, content: message.body },
-        // Read by the app on tap: the route the notification points at.
-        custom_content: message.link ? { link: message.link } : undefined,
-        filters: { device_id: tokens },
-      }),
+      body: new Uint8Array(encryptFor(subscription, payload)),
+      redirect: 'error',
       signal: AbortSignal.timeout(10_000),
     });
-
-    if (!response.ok) {
-      throw new Error(`Pushe responded ${response.status}`);
-    }
+    await response.body?.cancel();
+    // The browser unsubscribed, or its profile is gone.
+    if (response.status === 404 || response.status === 410) return 'gone';
+    if (!response.ok) throw new Error(`${new URL(subscription.endpoint).hostname} responded ${response.status}`);
+    return 'sent';
   }
 }
 
@@ -99,18 +121,22 @@ function build(): PushProvider {
     if (env.isProduction) {
       // Logging every member's notifications instead of sending them would
       // look like a working system, and put their contents in the logs.
-      throw new Error('FATAL: PUSH_PROVIDER=console is not permitted in production. Use none or pushe.');
+      throw new Error('FATAL: PUSH_PROVIDER=console is not permitted in production. Use none or webpush.');
     }
     return new ConsolePushProvider();
   }
 
-  if (name === 'pushe') {
-    if (!env.PUSHE_API_TOKEN) throw new Error('PUSHE_API_TOKEN is required when PUSH_PROVIDER=pushe');
-    if (!env.PUSHE_APP_ID) throw new Error('PUSHE_APP_ID is required when PUSH_PROVIDER=pushe');
-    return new PushePushProvider(env.PUSHE_API_TOKEN, env.PUSHE_APP_ID, env.PUSHE_API_URL);
+  if (name === 'webpush') {
+    if (!env.VAPID_PUBLIC_KEY) throw new Error('VAPID_PUBLIC_KEY is required when PUSH_PROVIDER=webpush');
+    if (!env.VAPID_PRIVATE_KEY) throw new Error('VAPID_PRIVATE_KEY is required when PUSH_PROVIDER=webpush');
+    return new WebPushProvider({
+      publicKey: env.VAPID_PUBLIC_KEY,
+      privateKey: env.VAPID_PRIVATE_KEY,
+      subject: env.APP_URL,
+    });
   }
 
-  throw new Error(`Unknown PUSH_PROVIDER "${env.PUSH_PROVIDER}" (expected: none, console, pushe)`);
+  throw new Error(`Unknown PUSH_PROVIDER "${env.PUSH_PROVIDER}" (expected: none, console, webpush)`);
 }
 
 let provider: PushProvider | undefined;
@@ -122,13 +148,11 @@ export function pushProvider(): PushProvider {
 }
 
 /**
- * Whether a registered phone can actually be reached. The console provider
- * writes to a log nobody holding the phone reads, so it counts as no, as
- * canSendSms does; the app registers either way.
+ * The key a browser subscribes with, or null while no browser can be reached,
+ * so the site does not offer what would never arrive.
  */
-export function canSendPush(): boolean {
-  const { name } = pushProvider();
-  return name !== 'console' && name !== 'none';
+export function webPushKey(): string | null {
+  return pushProvider().name === 'webpush' ? env.VAPID_PUBLIC_KEY : null;
 }
 
 /** For tests: forget the built provider so the next call reads env again. */

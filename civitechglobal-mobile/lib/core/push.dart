@@ -1,65 +1,105 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../l10n/l10n.dart';
 import 'api/api_client.dart';
+import 'config.dart';
 
-/// Where this install's push address comes from, and where taps on its
-/// pushes arrive. One implementation per provider; features never see which.
+/// How this install hears of the member's notices while the app is closed,
+/// and where taps on them arrive. Features never see how.
 abstract class PushTokenSource {
   const PushTokenSource();
 
-  /// The provider the server knows the token by (pushe, fcm).
+  /// What the server knows the token by.
   String get provider;
 
-  /// This install's address with the provider, or null while it has none.
+  /// This install's own secret, or null where nothing can be shown.
   Future<String?> token();
 
-  /// The link of each push the person taps, to open it in the app.
+  /// The server knows this phone now: start listening.
+  Future<void> start(String channelName);
+
+  /// Nobody is signed in here: stop, and forget the token.
+  Future<void> stop();
+
+  /// The link of each notice the person taps, to open it in the app.
   Stream<String> get taps;
 }
 
-/// No push SDK yet: there is no Pushe account, so the app has no address to
-/// register and nothing is ever tapped. The inbox polls while the app is
-/// open and catches up on launch, so nothing is missed meanwhile. The
-/// Pushe SDK replaces this, and nothing else changes.
+/// Where there is nothing to show notices with (tests, and any platform but
+/// Android). The inbox polls while the app is open and catches up on launch.
 class NoPushTokenSource extends PushTokenSource {
   const NoPushTokenSource();
 
   @override
-  String get provider => 'pushe';
+  String get provider => 'poll';
 
   @override
   Future<String?> token() async => null;
 
   @override
+  Future<void> start(String channelName) async {}
+
+  @override
+  Future<void> stop() async {}
+
+  @override
   Stream<String> get taps => const Stream.empty();
 }
 
-/// A fixed token, for a debug build trying registration against a local
-/// server (`--dart-define=PUSH_DEV_TOKEN=...`). Never set in a release.
-class _DevTokenSource extends NoPushTokenSource {
-  const _DevTokenSource(this._token);
+/// Android: the phone asks our own server in the background, and shows what
+/// is new (Notices.kt, which says why nothing wakes it from outside).
+class AndroidNotices extends PushTokenSource {
+  AndroidNotices() {
+    _channel.setMethodCallHandler((call) async {
+      if (call.method == 'tapped') _taps.add(call.arguments as String);
+    });
+    // The tap that started the app came before anybody was listening.
+    _channel
+        .invokeMethod<String>('opened')
+        .then((link) {
+          if (link != null) _taps.add(link);
+        })
+        .catchError((_) {});
+  }
 
-  final String _token;
+  static const _channel = MethodChannel('ir.rayantamaddonjahangostar.app/push');
+
+  final _taps = StreamController<String>();
 
   @override
-  Future<String?> token() async => _token;
+  String get provider => 'poll';
+
+  @override
+  Future<String?> token() => _channel.invokeMethod<String>('token');
+
+  @override
+  Future<void> start(String channelName) => _channel.invokeMethod<void>(
+    'start',
+    {'api': AppConfig.apiBaseUrl, 'channel': channelName},
+  );
+
+  @override
+  Future<void> stop() => _channel.invokeMethod<void>('stop');
+
+  @override
+  Stream<String> get taps => _taps.stream;
 }
 
-const _devToken = String.fromEnvironment('PUSH_DEV_TOKEN');
-
-/// Links of tapped pushes, as they arrive.
+/// Links of tapped notices, as they arrive.
 final pushTapsProvider = StreamProvider<String>(
   (ref) => ref.watch(pushTokenSourceProvider).taps,
 );
 
 final pushTokenSourceProvider = Provider<PushTokenSource>(
-  (ref) => _devToken.isEmpty
-      ? const NoPushTokenSource()
-      : const _DevTokenSource(_devToken),
+  (ref) => !kIsWeb && Platform.isAndroid
+      ? AndroidNotices()
+      : const NoPushTokenSource(),
 );
 
 /// Keeps the server's list of this account's phones right: this phone is
@@ -114,6 +154,9 @@ class PushRegistrar {
             },
           );
       _registered = (userId, token);
+      await _source.start(
+        _ref.read(l10nProvider).strings.market.notificationsNav,
+      );
     } catch (_) {
       // Best effort: the next start tries again, and the inbox polls anyway.
     }
@@ -124,13 +167,26 @@ class PushRegistrar {
     if (_sending case final pending?) await pending;
     final registered = _registered;
     _registered = null;
-    if (registered == null) return;
+    if (registered == null) return signedOut();
     try {
       await _ref
           .read(apiClientProvider)
           .delete<void>('/push/devices/${Uri.encodeComponent(registered.$2)}');
     } catch (_) {
-      // Offline: the server drops it when the session ends or the token moves.
+      // Offline: the server never hears from this token again, and drops it
+      // when the session ends.
+    }
+    await signedOut();
+  }
+
+  /// Nobody is signed in on this phone: it stops asking, whatever the server
+  /// knows. Also for a session that ended by itself.
+  Future<void> signedOut() async {
+    _registered = null;
+    try {
+      await _source.stop();
+    } catch (_) {
+      // Nothing was running.
     }
   }
 }

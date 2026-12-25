@@ -2055,21 +2055,22 @@ model Notification {
   @@map("notifications")
 }
 
-/// A phone that receives this account's notifications as pushes. The token
-/// is the push provider's address for one app install, so it is unique per
-/// provider: an install that signs in as somebody else moves to them rather
-/// than receiving both accounts' notices. Removed on sign-out from that
-/// phone and whenever every session of the account ends.
+/// A phone or browser that receives this account's notifications outside the
+/// page. The token is what reaches it, unique per provider, so a device that
+/// signs in as somebody else moves to them rather than receiving both
+/// accounts' notices. Removed on sign-out from that device and whenever every
+/// session of the account ends.
 model PushDevice {
   id String @id @default(cuid())
 
   userId String @map("user_id")
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  /// pushe today; fcm when it is added. See services/push.
+  /// poll (the app; the token is a hash) or webpush (a browser's
+  /// subscription). See services/push-devices.service.ts.
   provider   String
   token      String
-  /// android; ios if it is ever built.
+  /// android; web for a browser.
   platform   String
   appVersion String? @map("app_version")
   /// The app's language, so a later localised push knows which to use.
@@ -3189,7 +3190,7 @@ model CryptoTransfer {
   recipient     CryptoRecipient
   recipientName String?         @map("recipient_name")
 
-  /// USDT, TRX, TON, BTC or BNB; and TRON, TON, BTC or BSC.
+  /// A key of COINS, and the network it travels on: see services/crypto/coins.
   coin    String
   network String
   address String
